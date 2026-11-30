@@ -30,7 +30,10 @@ const authStorage = vi.hoisted(() => ({
 }))
 const sessionClient = vi.hoisted(() => ({ refreshAccessToken: vi.fn<() => Promise<string>>() }))
 const authApi = vi.hoisted(() => ({
-  verifyEmail: vi.fn<(token: string) => Promise<{ message: string }>>(),
+  verifyEmail:
+    vi.fn<
+      (token: string) => Promise<{ message: string; userId: string; alreadyVerified: boolean }>
+    >(),
   resendVerification: vi.fn<(email: string) => Promise<{ message: string }>>(),
   login: vi.fn(),
   register: vi.fn(),
@@ -69,13 +72,20 @@ function deadlineIn(days: number): Date {
   return new Date(Date.now() + days * MS_PER_DAY)
 }
 
+const VERIFIED_USER_ID = '6f1c2a4e-0b7d-4c35-9e21-3a8f5d6b7c90'
+const OTHER_USER_ID = '0d9e8f7a-6b5c-4d3e-8f2a-1b0c9d8e7f6a'
+
 beforeEach(() => {
   vi.clearAllMocks()
   sessionStorage.clear()
   authStorage.getStoredUser.mockReturnValue(null)
   authStorage.getRefreshToken.mockReturnValue(null)
   sessionClient.refreshAccessToken.mockResolvedValue('access-token')
-  authApi.verifyEmail.mockResolvedValue({ message: 'Email verified successfully' })
+  authApi.verifyEmail.mockResolvedValue({
+    message: 'Email verified successfully',
+    userId: VERIFIED_USER_ID,
+    alreadyVerified: false,
+  })
   authApi.resendVerification.mockResolvedValue({ message: 'generic' })
   authApi.login.mockResolvedValue({
     accessToken: 'access',
@@ -338,14 +348,14 @@ describe('CheckInboxScreen', () => {
     expect(screen.getByLabelText('Email')).toHaveValue(STORED_EMAIL)
   })
 
-  it('refreshes the session and opens the onboarding once the email is verified', async () => {
+  it('refreshes the session and opens the lists once the email is verified', async () => {
     const user = userEvent.setup()
     renderWithQueryClient(<CheckInboxScreen />)
 
     await user.click(screen.getByRole('button', { name: "I've verified my email" }))
 
     await waitFor(() => {
-      expect(router.replace).toHaveBeenCalledWith('/lists/new')
+      expect(router.replace).toHaveBeenCalledWith('/lists')
     })
     expect(sessionClient.refreshAccessToken).toHaveBeenCalledOnce()
   })
@@ -409,7 +419,7 @@ describe('VerifyEmailScreen', () => {
     expect(sessionClient.refreshAccessToken).not.toHaveBeenCalled()
   })
 
-  it('refreshes a stored session, wraps the gift once, then opens the onboarding', async () => {
+  it('refreshes a stored session, wraps the gift once, then opens the lists', async () => {
     authStorage.getRefreshToken.mockReturnValue('refresh-token')
     openVerificationLink(`#token=${VALID_TOKEN}`)
     renderWithQueryClient(<VerifyEmailScreen />)
@@ -417,15 +427,31 @@ describe('VerifyEmailScreen', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Email confirmed' }),
     ).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Continue' })).toHaveAttribute('href', '/lists/new')
+    expect(screen.getByRole('link', { name: 'Continue' })).toHaveAttribute('href', '/lists')
     expect(router.replace).not.toHaveBeenCalled()
     await waitFor(
       () => {
-        expect(router.replace).toHaveBeenCalledExactlyOnceWith('/lists/new')
+        expect(router.replace).toHaveBeenCalledExactlyOnceWith('/lists')
       },
       { timeout: WRAP_TIMEOUT_MS },
     )
     expect(sessionClient.refreshAccessToken).toHaveBeenCalledOnce()
+  })
+
+  it('keeps the other signed-in account untouched when the link belongs to another account', async () => {
+    authStorage.getRefreshToken.mockReturnValue('refresh-token')
+    authStorage.getStoredUser.mockReturnValue({ id: OTHER_USER_ID, email: STORED_EMAIL })
+    openVerificationLink(`#token=${VALID_TOKEN}`)
+    renderWithQueryClient(<VerifyEmailScreen />)
+
+    expect(
+      await screen.findByText(
+        "This email address is confirmed. You're still signed in with your other account on this device.",
+      ),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Continue' })).toHaveAttribute('href', '/lists')
+    expect(sessionClient.refreshAccessToken).not.toHaveBeenCalled()
+    expect(router.replace).not.toHaveBeenCalled()
   })
 
   it('falls back to "please log in" when the stored session cannot be refreshed', async () => {
@@ -481,7 +507,7 @@ describe('VerifyEmailScreen', () => {
 
     await waitFor(
       () => {
-        expect(router.replace).toHaveBeenCalledWith('/lists/new')
+        expect(router.replace).toHaveBeenCalledWith('/lists')
       },
       { timeout: WRAP_TIMEOUT_MS },
     )

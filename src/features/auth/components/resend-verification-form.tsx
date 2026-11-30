@@ -41,7 +41,7 @@ export function ResendVerificationForm({
           isPending={isPending}
           className="w-full"
         />
-        <AuthStatusMessage message={outcomeId === null ? null : t(outcomeId)} />
+        <AuthStatusMessage message={outcomeId === null ? null : t(outcomeId)} reservesLine />
       </form>
     </Form>
   )

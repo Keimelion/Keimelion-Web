@@ -16,7 +16,7 @@ export function useConfirmEmailVerified(): UseMutationResult<boolean, Error, voi
     meta: { silent: true },
     onSuccess: (isSessionResumed) => {
       queryClient.removeQueries({ queryKey: CURRENT_USER_QUERY_KEY })
-      router.replace(isSessionResumed ? AppPaths.NEW_LIST : AppPaths.LOGIN)
+      router.replace(isSessionResumed ? AppPaths.LISTS : AppPaths.LOGIN)
     },
   })
 }

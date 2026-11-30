@@ -4,7 +4,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ApiError } from '@keimelion/sdk/client'
 import { ErrorCode, HttpStatus } from '@keimelion/sdk/enums'
-import { getRefreshToken } from '@/data-access/_shared/auth-storage'
+import { getRefreshToken, getStoredUser } from '@/data-access/_shared/auth-storage'
 import { refreshAccessToken } from '@/data-access/_shared/client'
 import { verifyEmail } from '@/data-access/auth/auth.api'
 import { parseVerificationToken } from '@/features/auth/auth.input-schemas'
@@ -17,6 +17,7 @@ export const EmailVerificationStatuses = {
   FAILED: 'failed',
   TOO_MANY_ATTEMPTS: 'too_many_attempts',
   VERIFIED: 'verified',
+  VERIFIED_FOR_ANOTHER_ACCOUNT: 'verified_for_another_account',
   SIGNING_IN: 'signing_in',
   REDIRECTING_TO_LOGIN: 'redirecting_to_login',
   ACCOUNT_SUSPENDED: 'account_suspended',
@@ -30,6 +31,7 @@ const SessionResumptions = {
   LOGIN_REQUIRED: 'login_required',
   SESSION_ENDED: 'session_ended',
   ACCOUNT_BANNED: 'account_banned',
+  ANOTHER_ACCOUNT_SIGNED_IN: 'another_account_signed_in',
 } as const
 
 type SessionResumption = (typeof SessionResumptions)[keyof typeof SessionResumptions]
@@ -39,6 +41,8 @@ const STATUS_BY_SESSION_RESUMPTION: Record<SessionResumption, EmailVerificationS
   [SessionResumptions.LOGIN_REQUIRED]: EmailVerificationStatuses.VERIFIED,
   [SessionResumptions.SESSION_ENDED]: EmailVerificationStatuses.REDIRECTING_TO_LOGIN,
   [SessionResumptions.ACCOUNT_BANNED]: EmailVerificationStatuses.ACCOUNT_SUSPENDED,
+  [SessionResumptions.ANOTHER_ACCOUNT_SIGNED_IN]:
+    EmailVerificationStatuses.VERIFIED_FOR_ANOTHER_ACCOUNT,
 }
 
 const INVALID_LINK_ERROR_CODES: readonly string[] = [
@@ -94,12 +98,22 @@ function useVerificationTokenFromUrl(onToken: (token: string) => void): Verifica
 
 async function verifyAndResumeSession(token: string): Promise<SessionResumption> {
   try {
-    await verifyEmail(token)
+    const { userId } = await verifyEmail(token)
+    return await resumeSessionOf(userId)
   } catch (verificationError: unknown) {
     return resumeAlreadyVerifiedSession(verificationError)
   }
+}
+
+async function resumeSessionOf(verifiedUserId: string): Promise<SessionResumption> {
   if (getRefreshToken() === null) return SessionResumptions.LOGIN_REQUIRED
+  if (isAnotherAccountSignedIn(verifiedUserId)) return SessionResumptions.ANOTHER_ACCOUNT_SIGNED_IN
   return resumeStoredSession()
+}
+
+function isAnotherAccountSignedIn(verifiedUserId: string): boolean {
+  const storedUser = getStoredUser()
+  return storedUser !== null && storedUser.id !== verifiedUserId
 }
 
 async function resumeStoredSession(): Promise<SessionResumption> {

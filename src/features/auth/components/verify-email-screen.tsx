@@ -39,6 +39,15 @@ export function VerifyEmailScreen(): React.JSX.Element {
           onWrapped={null}
         />
       )
+    case EmailVerificationStatuses.VERIFIED_FOR_ANOTHER_ACCOUNT:
+      return (
+        <VerifiedState
+          descriptionId="auth.verify_email.another_account_description"
+          onWrapped={null}
+        >
+          <ContinueLink href={AppPaths.LISTS} labelId="auth.verify_email.continue" />
+        </VerifiedState>
+      )
     case EmailVerificationStatuses.VERIFIED:
       return (
         <VerifiedState descriptionId="auth.verify_email.verified_description" onWrapped={null}>
@@ -152,15 +161,12 @@ function AccountSuspendedState(): React.JSX.Element {
 
 function SigningInState(): React.JSX.Element {
   const router = useRouter()
-  const openOnboarding = useCallback(() => {
-    router.replace(AppPaths.NEW_LIST)
+  const openLists = useCallback(() => {
+    router.replace(AppPaths.LISTS)
   }, [router])
   return (
-    <VerifiedState
-      descriptionId="auth.verify_email.signing_in_description"
-      onWrapped={openOnboarding}
-    >
-      <ContinueLink href={AppPaths.NEW_LIST} labelId="auth.verify_email.continue" />
+    <VerifiedState descriptionId="auth.verify_email.signing_in_description" onWrapped={openLists}>
+      <ContinueLink href={AppPaths.LISTS} labelId="auth.verify_email.continue" />
     </VerifiedState>
   )
 }

@@ -153,7 +153,7 @@ test('a link without a token shows the invalid state without calling the API', a
   expect(api.handledRequests).toEqual([])
 })
 
-test('a valid link with a stored session signs the user in and opens the onboarding', async ({
+test('a valid link with a stored session signs the user in and opens the lists', async ({
   page,
   context,
   api,
@@ -164,7 +164,7 @@ test('a valid link with a stored session signs the user in and opens the onboard
   api.respond(CURRENT_USER_ROUTE, { status: HTTP_OK, body: { user: VERIFIED_USER } })
   await page.goto(`/auth/verify-email#token=${VALID_TOKEN}`)
 
-  await expect(page).toHaveURL('/lists/new')
+  await expect(page).toHaveURL('/lists')
   await expect.poll(() => api.handledRequests).toContain(CURRENT_USER_ROUTE)
   await expect(page.getByText(/Confirm your email/)).toBeHidden()
   expect(api.handledRequests.slice(0, 2)).toEqual([VERIFY_EMAIL_ROUTE, REFRESH_ROUTE])
@@ -194,7 +194,7 @@ test('"I\'ve verified" keeps the session while the email is still unverified', a
   expectOnlyFailedResourceErrors(consoleErrors)
 })
 
-test('"I\'ve verified" opens the onboarding once the email is verified', async ({
+test('"I\'ve verified" opens the lists once the email is verified', async ({
   page,
   context,
   api,
@@ -206,7 +206,7 @@ test('"I\'ve verified" opens the onboarding once the email is verified', async (
 
   await page.getByRole('button', { name: "I've verified my email" }).click()
 
-  await expect(page).toHaveURL('/lists/new')
+  await expect(page).toHaveURL('/lists')
   await expect.poll(() => api.handledRequests).toContain(CURRENT_USER_ROUTE)
   await expect(page.getByText(/Confirm your email/)).toBeHidden()
 })

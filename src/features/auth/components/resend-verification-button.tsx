@@ -24,7 +24,7 @@ export function ResendVerificationButton({
       }}
     >
       <ResendSubmitButton remainingSeconds={remainingSeconds} isPending={isPending} size="sm" />
-      <AuthStatusMessage message={outcomeId === null ? null : t(outcomeId)} />
+      <AuthStatusMessage message={outcomeId === null ? null : t(outcomeId)} reservesLine={false} />
     </form>
   )
 }
