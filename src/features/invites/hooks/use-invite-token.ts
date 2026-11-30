@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { parseInviteToken, parseStoredInviteToken } from '@/features/invites/invites.input-schemas'
+import { parseInviteToken } from '@/features/invites/invites.input-schemas'
 import { readPendingInviteToken, savePendingInviteToken } from '@/lib/pending-invite'
 import { takeUrlFragment } from '@/lib/url-fragment'
 
@@ -24,5 +24,5 @@ export function useInviteToken(): InviteToken {
 
 function resolveInviteToken(urlFragment: string): string | null {
   if (urlFragment !== '') return parseInviteToken(urlFragment)
-  return parseStoredInviteToken(readPendingInviteToken())
+  return readPendingInviteToken()
 }

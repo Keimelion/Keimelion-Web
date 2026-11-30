@@ -1,7 +1,7 @@
 'use client'
 
 import { useSyncExternalStore } from 'react'
-import { dismissGraceBanner, isGraceBannerDismissed } from '@/data-access/_shared/auth-storage'
+import { dismissGraceBanner, isGraceBannerDismissed } from '@/lib/grace-banner-dismissal'
 import { subscribeToStorage } from '@/lib/subscribe-to-storage'
 
 interface GraceBannerDismissal {

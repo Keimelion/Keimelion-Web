@@ -5,6 +5,7 @@ import { ApiError } from '@keimelion/sdk/client'
 import { ErrorCode } from '@keimelion/sdk/enums'
 import type { UserDetailParsed } from '@keimelion/sdk/schemas'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { savePendingInviteToken } from '@/lib/pending-invite'
 import { renderWithQueryClient } from '@/test/test-utils'
 import { mockDesktopViewport } from '@/test/viewport-mock'
 import { parseResetToken, parseVerificationToken } from './auth.input-schemas'
@@ -20,7 +21,6 @@ import { RESEND_COOLDOWN_SECONDS } from './hooks/use-resend-cooldown'
 import { countGraceDaysLeft, hasGracePeriodEnded } from './grace-period'
 import { PasswordStrengths, ratePasswordStrength } from './password-strength'
 
-const GRACE_BANNER_DISMISSED_KEY = vi.hoisted(() => 'keimelion_grace_banner_dismissed')
 const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }))
 const authStorage = vi.hoisted(() => ({
   getStoredUser: vi.fn<() => Partial<UserDetailParsed> | null>(),
@@ -28,13 +28,6 @@ const authStorage = vi.hoisted(() => ({
   saveSession: vi.fn(),
   saveStoredUser: vi.fn(),
   clearSession: vi.fn(),
-  isGraceBannerDismissed: vi.fn(
-    () => sessionStorage.getItem(GRACE_BANNER_DISMISSED_KEY) === 'true',
-  ),
-  dismissGraceBanner: vi.fn(() => {
-    sessionStorage.setItem(GRACE_BANNER_DISMISSED_KEY, 'true')
-    window.dispatchEvent(new StorageEvent('storage'))
-  }),
 }))
 const sessionClient = vi.hoisted(() => ({ refreshAccessToken: vi.fn<() => Promise<string>>() }))
 const authApi = vi.hoisted(() => ({
@@ -80,7 +73,6 @@ function deadlineIn(days: number): Date {
   return new Date(Date.now() + days * MS_PER_DAY)
 }
 
-const PENDING_INVITE_TOKEN_KEY = 'keimelion_pending_invite_token'
 const INVITE_TOKEN = 'b'.repeat(64)
 const VERIFIED_USER_ID = '6f1c2a4e-0b7d-4c35-9e21-3a8f5d6b7c90'
 const OTHER_USER_ID = '0d9e8f7a-6b5c-4d3e-8f2a-1b0c9d8e7f6a'
@@ -446,7 +438,7 @@ describe('VerifyEmailScreen', () => {
   })
 
   it('sends the log-in back to a pending invitation', async () => {
-    localStorage.setItem(PENDING_INVITE_TOKEN_KEY, INVITE_TOKEN)
+    savePendingInviteToken(INVITE_TOKEN)
     openVerificationLink(`#token=${VALID_TOKEN}`)
     renderWithQueryClient(<VerifyEmailScreen />)
 
@@ -457,7 +449,7 @@ describe('VerifyEmailScreen', () => {
   })
 
   it('takes a signed-in user back to a pending invitation once verified', async () => {
-    localStorage.setItem(PENDING_INVITE_TOKEN_KEY, INVITE_TOKEN)
+    savePendingInviteToken(INVITE_TOKEN)
     authStorage.getRefreshToken.mockReturnValue('refresh-token')
     openVerificationLink(`#token=${VALID_TOKEN}`)
     renderWithQueryClient(<VerifyEmailScreen />)

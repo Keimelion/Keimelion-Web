@@ -4,6 +4,7 @@ import { ApiError } from '@keimelion/sdk/client'
 import { ErrorCode } from '@keimelion/sdk/enums'
 import type { UserDetailParsed } from '@keimelion/sdk/schemas'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { readPendingInviteToken, savePendingInviteToken } from '@/lib/pending-invite'
 import { renderWithQueryClient } from '@/test/test-utils'
 import { AcceptInvitePanel } from './components/accept-invite-panel'
 import { parseInviteToken } from './invites.input-schemas'
@@ -28,7 +29,6 @@ vi.mock('@/lib/notify', () => notify)
 
 const INVITE_TOKEN = 'b'.repeat(64)
 const STORED_EMAIL = 'lea@example.com'
-const PENDING_INVITE_TOKEN_KEY = 'keimelion_pending_invite_token'
 
 function apiError(status: number, code: string): ApiError {
   return new ApiError({ status, code, message: code, metadata: {} })
@@ -81,11 +81,11 @@ describe('AcceptInvitePanel', () => {
       '/auth/signup?next=%2Finvites%2Faccept',
     )
     expect(window.location.hash).toBe('')
-    expect(localStorage.getItem(PENDING_INVITE_TOKEN_KEY)).toBe(INVITE_TOKEN)
+    expect(readPendingInviteToken()).toBe(INVITE_TOKEN)
   })
 
   it('accepts with the token kept from before the login, then opens My lists', async () => {
-    localStorage.setItem(PENDING_INVITE_TOKEN_KEY, INVITE_TOKEN)
+    savePendingInviteToken(INVITE_TOKEN)
     openInviteLink('')
     const user = userEvent.setup()
     renderWithQueryClient(<AcceptInvitePanel isSignedIn />)
@@ -97,7 +97,7 @@ describe('AcceptInvitePanel', () => {
     })
     expect(collaboratorsApi.acceptListInvite).toHaveBeenCalledWith(INVITE_TOKEN)
     expect(notify.notifySuccess).toHaveBeenCalledOnce()
-    expect(localStorage.getItem(PENDING_INVITE_TOKEN_KEY)).toBeNull()
+    expect(readPendingInviteToken()).toBeNull()
   })
 
   it('asks an unverified user to confirm the email first, with the resend button', async () => {
@@ -118,7 +118,7 @@ describe('AcceptInvitePanel', () => {
   })
 
   it('ignores a pending invitation when the link just opened carries a broken token', async () => {
-    localStorage.setItem(PENDING_INVITE_TOKEN_KEY, INVITE_TOKEN)
+    savePendingInviteToken(INVITE_TOKEN)
     openInviteLink('#token=')
     renderWithQueryClient(<AcceptInvitePanel isSignedIn />)
 
@@ -146,7 +146,7 @@ describe('AcceptInvitePanel', () => {
       await user.click(await screen.findByRole('button', { name: 'Accept the invitation' }))
 
       await screen.findByRole('alert')
-      expect(localStorage.getItem(PENDING_INVITE_TOKEN_KEY)).toBe(kept)
+      expect(readPendingInviteToken()).toBe(kept)
     },
   )
 

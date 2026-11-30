@@ -3,12 +3,10 @@ import {
   SESSION_COOKIE_NAME,
   SessionStates,
   clearSession,
-  dismissGraceBanner,
   getAccessToken,
   getRefreshToken,
   getSessionState,
   getStoredUser,
-  isGraceBannerDismissed,
   isKnownRole,
   markAccountBanned,
   markEmailNotVerified,
@@ -17,6 +15,7 @@ import {
   saveStoredUser,
 } from '@/data-access/_shared/auth-storage'
 import type { UserDetailParsed } from '@keimelion/sdk/schemas'
+import { dismissGraceBanner, isGraceBannerDismissed } from '@/lib/grace-banner-dismissal'
 import { subscribeToStorage } from '@/lib/subscribe-to-storage'
 
 const STORED_USER_KEY = 'keimelion_user'

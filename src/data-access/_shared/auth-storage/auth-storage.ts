@@ -1,6 +1,7 @@
 import { UserRoles } from '@keimelion/sdk/enums'
 import { userDetailSchema } from '@keimelion/sdk/schemas'
 import type { UserDetailParsed } from '@keimelion/sdk/schemas'
+import { resetGraceBannerDismissal } from '@/lib/grace-banner-dismissal'
 import { notifyStorageSubscribers } from '@/lib/subscribe-to-storage'
 
 const ACCESS_TOKEN_KEY = 'keimelion_access_token'
@@ -8,7 +9,6 @@ const REFRESH_TOKEN_KEY = 'keimelion_refresh_token'
 const STORED_USER_KEY = 'keimelion_user'
 const EMAIL_NOT_VERIFIED_KEY = 'keimelion_email_not_verified'
 const ACCOUNT_BANNED_KEY = 'keimelion_account_banned'
-const GRACE_BANNER_DISMISSED_KEY = 'keimelion_grace_banner_dismissed'
 const FLAG_SET_VALUE = 'true'
 export const SESSION_COOKIE_NAME = 'keimelion_web_session'
 const SESSION_COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 7
@@ -109,18 +109,9 @@ export function saveSession(
   localStorage.removeItem(EMAIL_NOT_VERIFIED_KEY)
   localStorage.removeItem(ACCOUNT_BANNED_KEY)
   localStorage.setItem(REFRESH_TOKEN_KEY, refreshToken)
-  sessionStorage.removeItem(GRACE_BANNER_DISMISSED_KEY)
+  resetGraceBannerDismissal()
   writeSessionCookie(user.role)
   saveStoredUser(user)
-}
-
-export function isGraceBannerDismissed(): boolean {
-  return sessionStorage.getItem(GRACE_BANNER_DISMISSED_KEY) === FLAG_SET_VALUE
-}
-
-export function dismissGraceBanner(): void {
-  sessionStorage.setItem(GRACE_BANNER_DISMISSED_KEY, FLAG_SET_VALUE)
-  notifyStorageSubscribers()
 }
 
 export function saveStoredUser(user: UserDetailParsed): void {
@@ -142,7 +133,7 @@ export function clearSession(): void {
   localStorage.removeItem(STORED_USER_KEY)
   localStorage.removeItem(EMAIL_NOT_VERIFIED_KEY)
   localStorage.removeItem(ACCOUNT_BANNED_KEY)
-  sessionStorage.removeItem(GRACE_BANNER_DISMISSED_KEY)
+  resetGraceBannerDismissal()
   deleteSessionCookie()
   notifyStorageSubscribers()
 }
