@@ -1,0 +1,25 @@
+import type { UserDetailParsed } from '@keimelion/sdk/schemas'
+import { UserIcon } from '@/components/icons'
+import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+import { getUserInitial } from '@/features/account/user-identity'
+import { cn } from '@/lib/utils'
+
+interface UserAvatarProps {
+  user: UserDetailParsed
+  className: string
+}
+
+export function UserAvatar({ user, className }: UserAvatarProps): React.JSX.Element {
+  const initial = getUserInitial(user)
+  return (
+    <Avatar className={cn('shrink-0', className)}>
+      <AvatarFallback className="bg-paper-rose">
+        {initial === null ? (
+          <UserIcon className="size-1/2" />
+        ) : (
+          <span aria-hidden="true">{initial}</span>
+        )}
+      </AvatarFallback>
+    </Avatar>
+  )
+}

@@ -163,6 +163,7 @@
   "dev.kit.choices.public": "Toute personne qui a le lien",
   "dev.kit.choices.private": "Seulement l'équipe de la liste",
   "dev.kit.choices.radio_cards": "Cartes radio",
+  "dev.kit.choices.appearance_picker": "Sélecteur d'apparence (applique le thème)",
   "dev.kit.choices.appearance": "Apparence",
   "dev.kit.overlays.responsive": "Panneau sur mobile, fenêtre sur ordinateur",
   "dev.kit.overlays.open_responsive": "Fenêtre adaptative",

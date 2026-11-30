@@ -1,12 +1,14 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import type { LineIconProps } from '@/components/icons'
 import { useShouldReduceMotion } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 
 export interface ScrollSpySection {
   id: string
   label: string
+  icon: React.ComponentType<LineIconProps> | null
 }
 
 interface ScrollSpyNavProps {
@@ -16,39 +18,46 @@ interface ScrollSpyNavProps {
 }
 
 const ACTIVE_BAND_ROOT_MARGIN = '0px 0px -60% 0px'
+const READING_LINE_RATIO = 0.4
+const MANUAL_SCROLL_EVENTS = ['wheel', 'touchmove', 'keydown'] as const
 const SECTION_ID_SEPARATOR = ' '
+const HASH_PREFIX = '#'
 
 export function ScrollSpyNav({ label, sections, trailing }: ScrollSpyNavProps): React.JSX.Element {
   const shouldReduceMotion = useShouldReduceMotion()
   const [activeId, setActiveId] = useState(sections[0]?.id ?? null)
-  useActiveSection(sections.map((section) => section.id).join(SECTION_ID_SEPARATOR), setActiveId)
+  const sectionIds = sections.map((section) => section.id).join(SECTION_ID_SEPARATOR)
+  const { pinSection, followReading } = usePinnedSection(setActiveId)
+  useActiveSection(sectionIds, followReading)
+  useLinkedSection(sectionIds, pinSection)
 
   const goToSection = (event: React.MouseEvent<HTMLAnchorElement>, sectionId: string): void => {
     const target = document.getElementById(sectionId)
     if (target === null) return
     event.preventDefault()
     target.scrollIntoView({ behavior: shouldReduceMotion ? 'auto' : 'smooth', block: 'start' })
-    window.history.replaceState(null, '', `#${sectionId}`)
-    setActiveId(sectionId)
+    window.history.replaceState(null, '', `${HASH_PREFIX}${sectionId}`)
+    pinSection(sectionId)
   }
 
   return (
-    <nav aria-label={label} className="hidden lg:sticky lg:top-6 lg:flex lg:flex-col lg:gap-4">
+    <nav aria-label={label} className="hidden lg:sticky lg:top-6 lg:flex lg:flex-col lg:gap-3.5">
       <ul className="flex flex-col gap-1">
-        {sections.map((section) => (
-          <li key={section.id}>
+        {sections.map(({ id, label: sectionLabel, icon: Icon }) => (
+          <li key={id}>
             <a
-              href={`#${section.id}`}
-              aria-current={section.id === activeId ? 'location' : undefined}
+              href={`${HASH_PREFIX}${id}`}
+              aria-current={id === activeId ? 'location' : undefined}
               onClick={(event) => {
-                goToSection(event, section.id)
+                goToSection(event, id)
               }}
               className={cn(
-                'flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold text-muted-foreground transition-press outline-none hover:bg-sunken hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus',
-                'aria-[current=location]:bg-sunken aria-[current=location]:text-ink',
+                'flex min-h-11 items-center gap-2.5 rounded-[14px] px-3.5 text-[15px] font-bold text-muted-foreground transition-press outline-none hover:bg-sunken hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus [&_svg]:size-[18px] [&_svg]:shrink-0',
+                'aria-[current=location]:bg-raised aria-[current=location]:text-ink aria-[current=location]:shadow-[inset_3px_0_0_var(--brand)]',
               )}
             >
-              {section.label}
+              {Icon === null ? null : <Icon />}
+              {sectionLabel}
             </a>
           </li>
         ))}
@@ -58,16 +67,49 @@ export function ScrollSpyNav({ label, sections, trailing }: ScrollSpyNavProps): 
   )
 }
 
-function useActiveSection(sectionIds: string, setActiveId: (sectionId: string) => void): void {
+interface PinnedSection {
+  pinSection: (sectionId: string) => void
+  followReading: (sectionId: string) => void
+}
+
+function usePinnedSection(setActiveId: (sectionId: string) => void): PinnedSection {
+  const pinnedIdRef = useRef<string | null>(null)
   useEffect(() => {
-    const targets = sectionIds
-      .split(SECTION_ID_SEPARATOR)
-      .map((sectionId) => document.getElementById(sectionId))
-      .filter((target) => target !== null)
+    const unpin = (): void => {
+      pinnedIdRef.current = null
+    }
+    MANUAL_SCROLL_EVENTS.forEach((eventName) => {
+      window.addEventListener(eventName, unpin, { passive: true })
+    })
+    return () => {
+      MANUAL_SCROLL_EVENTS.forEach((eventName) => {
+        window.removeEventListener(eventName, unpin)
+      })
+    }
+  }, [])
+  const pinSection = useCallback(
+    (sectionId: string): void => {
+      pinnedIdRef.current = sectionId
+      setActiveId(sectionId)
+    },
+    [setActiveId],
+  )
+  const followReading = useCallback(
+    (sectionId: string): void => {
+      if (pinnedIdRef.current === null) setActiveId(sectionId)
+    },
+    [setActiveId],
+  )
+  return { pinSection, followReading }
+}
+
+function useActiveSection(sectionIds: string, onReading: (sectionId: string) => void): void {
+  useEffect(() => {
+    const targets = findSectionTargets(sectionIds)
     const observer = new IntersectionObserver(
-      (entries) => {
-        const firstVisible = entries.find((entry) => entry.isIntersecting)
-        if (firstVisible !== undefined) setActiveId(firstVisible.target.id)
+      () => {
+        const readingSection = findReadingSection(targets)
+        if (readingSection !== null) onReading(readingSection.id)
       },
       { rootMargin: ACTIVE_BAND_ROOT_MARGIN },
     )
@@ -77,5 +119,30 @@ function useActiveSection(sectionIds: string, setActiveId: (sectionId: string) =
     return () => {
       observer.disconnect()
     }
-  }, [sectionIds, setActiveId])
+  }, [sectionIds, onReading])
+}
+
+function useLinkedSection(sectionIds: string, pinSection: (sectionId: string) => void): void {
+  useEffect(() => {
+    const linkedId = decodeURIComponent(window.location.hash.slice(HASH_PREFIX.length))
+    const target = findSectionTargets(sectionIds).find((candidate) => candidate.id === linkedId)
+    if (target === undefined) return
+    target.scrollIntoView({ block: 'start' })
+    pinSection(target.id)
+  }, [sectionIds, pinSection])
+}
+
+function findSectionTargets(sectionIds: string): HTMLElement[] {
+  return sectionIds
+    .split(SECTION_ID_SEPARATOR)
+    .map((sectionId) => document.getElementById(sectionId))
+    .filter((target) => target !== null)
+}
+
+function findReadingSection(targets: readonly HTMLElement[]): HTMLElement | null {
+  const readingLine = window.innerHeight * READING_LINE_RATIO
+  const passedSections = targets.filter(
+    (target) => target.getBoundingClientRect().top <= readingLine,
+  )
+  return passedSections.at(-1) ?? targets[0] ?? null
 }

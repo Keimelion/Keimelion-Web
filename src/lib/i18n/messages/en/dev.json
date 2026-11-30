@@ -163,6 +163,7 @@
   "dev.kit.choices.public": "Anyone with the link",
   "dev.kit.choices.private": "Only the list team",
   "dev.kit.choices.radio_cards": "Radio cards",
+  "dev.kit.choices.appearance_picker": "Appearance picker (applies the theme)",
   "dev.kit.choices.appearance": "Appearance",
   "dev.kit.overlays.responsive": "Sheet on mobile, dialog on desktop",
   "dev.kit.overlays.open_responsive": "Responsive dialog",

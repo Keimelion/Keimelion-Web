@@ -2,6 +2,7 @@
 
 import { useId, useState } from 'react'
 import { EditIcon, LinkIcon } from '@/components/icons'
+import { AppearancePicker } from '@/components/shared/appearance-picker'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Label } from '@/components/ui/label'
 import { RadioGroup, RadioGroupCard, RadioGroupItem } from '@/components/ui/radio-group'
@@ -59,6 +60,12 @@ export function ChoiceSection(): React.JSX.Element {
         <VisibilityRadios />
         <NotificationCheckboxes />
         <AppearanceCards />
+        <KitSpecimen
+          label={t('dev.kit.choices.appearance_picker')}
+          className="flex-col items-stretch rounded-card bg-raised md:col-span-2"
+        >
+          <AppearancePicker label={t('dev.kit.choices.appearance')} />
+        </KitSpecimen>
       </div>
     </KitSection>
   )
