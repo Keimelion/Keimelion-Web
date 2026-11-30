@@ -9,6 +9,7 @@ import { refreshAccessToken } from '@/data-access/_shared/client'
 import { verifyEmail } from '@/data-access/auth/auth.api'
 import { parseVerificationToken } from '@/features/auth/auth.input-schemas'
 import { CURRENT_USER_QUERY_KEY } from '@/features/auth/hooks/use-current-user'
+import { isSessionEnded } from '@/lib/api-errors'
 import { takeUrlFragment } from '@/lib/url-fragment'
 
 export const EmailVerificationStatuses = {
@@ -52,7 +53,13 @@ const INVALID_LINK_ERROR_CODES: readonly string[] = [
 
 interface EmailVerificationLink {
   status: EmailVerificationStatus
+  verifiedUserId: string | null
   retry: () => void
+}
+
+interface VerificationOutcome {
+  resumption: SessionResumption
+  verifiedUserId: string
 }
 
 export function useEmailVerificationLink(): EmailVerificationLink {
@@ -70,7 +77,11 @@ export function useEmailVerificationLink(): EmailVerificationLink {
     if (token !== null) mutate(token)
   }, [mutate, token])
 
-  return { status: resolveStatus(isTokenUnusable, verification), retry }
+  return {
+    status: resolveStatus(isTokenUnusable, verification),
+    verifiedUserId: verification.data?.verifiedUserId ?? null,
+    retry,
+  }
 }
 
 interface VerificationTokenFromUrl {
@@ -96,13 +107,9 @@ function useVerificationTokenFromUrl(onToken: (token: string) => void): Verifica
   return linkToken
 }
 
-async function verifyAndResumeSession(token: string): Promise<SessionResumption> {
-  try {
-    const { userId } = await verifyEmail(token)
-    return await resumeSessionOf(userId)
-  } catch (verificationError: unknown) {
-    return resumeAlreadyVerifiedSession(verificationError)
-  }
+async function verifyAndResumeSession(token: string): Promise<VerificationOutcome> {
+  const { userId } = await verifyEmail(token)
+  return { resumption: await resumeSessionOf(userId), verifiedUserId: userId }
 }
 
 async function resumeSessionOf(verifiedUserId: string): Promise<SessionResumption> {
@@ -131,24 +138,11 @@ function resolveFailedResumption(refreshError: unknown): SessionResumption {
   return SessionResumptions.LOGIN_REQUIRED
 }
 
-async function resumeAlreadyVerifiedSession(
-  verificationError: unknown,
-): Promise<SessionResumption> {
-  if (!isInvalidLinkError(verificationError) || getRefreshToken() === null) throw verificationError
-  try {
-    await refreshAccessToken()
-    return SessionResumptions.RESUMED
-  } catch (refreshError: unknown) {
-    if (isAccountBanned(refreshError)) return SessionResumptions.ACCOUNT_BANNED
-    throw verificationError
-  }
-}
-
 interface VerificationResult {
   isError: boolean
   isSuccess: boolean
   error: Error | null
-  data: SessionResumption | undefined
+  data: VerificationOutcome | undefined
 }
 
 function resolveStatus(
@@ -160,7 +154,7 @@ function resolveStatus(
   if (!verification.isSuccess || verification.data === undefined) {
     return EmailVerificationStatuses.VERIFYING
   }
-  return STATUS_BY_SESSION_RESUMPTION[verification.data]
+  return STATUS_BY_SESSION_RESUMPTION[verification.data.resumption]
 }
 
 function resolveErrorStatus(error: Error | null): EmailVerificationStatus {
@@ -181,8 +175,4 @@ function isAccountBanned(error: unknown): boolean {
     error.status === HttpStatus.FORBIDDEN &&
     error.code === ErrorCode.ACCOUNT_BANNED
   )
-}
-
-function isSessionEnded(error: unknown): boolean {
-  return error instanceof ApiError && error.status === HttpStatus.UNAUTHORIZED
 }

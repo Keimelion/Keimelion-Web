@@ -14,6 +14,9 @@ import { useGraceBannerDismissal } from '@/features/auth/hooks/use-grace-banner-
 import { useStoredVerificationDeadline } from '@/features/auth/hooks/use-stored-verification-deadline'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { unfold, useShouldReduceMotion } from '@/lib/motion'
+import { useCurrentTime } from '@/lib/use-current-time'
+
+const GRACE_CLOCK_TICK_MS = 60 * 1000
 
 export function EmailVerificationGraceBanner(): React.JSX.Element | null {
   const storedDeadline = useStoredVerificationDeadline()
@@ -29,10 +32,11 @@ interface CurrentUserGraceBannerProps {
 function CurrentUserGraceBanner({
   onDismiss,
 }: CurrentUserGraceBannerProps): React.JSX.Element | null {
-  const { data: user, dataUpdatedAt } = useCurrentUser()
+  const { data: user } = useCurrentUser()
+  const now = useCurrentTime(GRACE_CLOCK_TICK_MS)
   const deadline = user?.emailVerificationDeadlineAt ?? null
   if (user === undefined || deadline === null) return null
-  const daysLeft = countGraceDaysLeft(deadline, dataUpdatedAt)
+  const daysLeft = countGraceDaysLeft(deadline, now)
   if (hasGracePeriodEnded(daysLeft)) return null
   return <GraceBanner email={user.email} daysLeft={daysLeft} onDismiss={onDismiss} />
 }

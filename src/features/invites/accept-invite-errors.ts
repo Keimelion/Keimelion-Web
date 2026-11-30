@@ -8,6 +8,7 @@ const FINAL_INVITE_ERROR_CODES: readonly string[] = [
   ErrorCode.COLLAB_INVITE_EXPIRED,
   ErrorCode.COLLAB_INVITE_ALREADY_RESOLVED,
   ErrorCode.COLLAB_ALREADY_MEMBER,
+  ErrorCode.COLLAB_EMAIL_MISMATCH,
 ]
 
 export function isFinalInviteError(error: Error): boolean {

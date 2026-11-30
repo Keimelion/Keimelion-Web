@@ -3,27 +3,65 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import type { UseMutationResult } from '@tanstack/react-query'
 import { useRouter } from 'next/navigation'
-import { getRefreshToken } from '@/data-access/_shared/auth-storage'
+import { getRefreshToken, getStoredUser } from '@/data-access/_shared/auth-storage'
 import { refreshAccessToken } from '@/data-access/_shared/client'
 import { CURRENT_USER_QUERY_KEY } from '@/features/auth/hooks/use-current-user'
-import { resolvePostVerificationPath } from '@/features/auth/post-verification-path'
-import { AppPaths } from '@/lib/app-paths'
+import {
+  resolvePostVerificationLoginPath,
+  resolvePostVerificationPath,
+} from '@/features/auth/post-verification-path'
+import { isSessionEnded } from '@/lib/api-errors'
+import { navigateWithFullReload } from '@/lib/full-page-navigation'
 
-export function useConfirmEmailVerified(): UseMutationResult<boolean, Error, void> {
+const ConfirmationOutcomes = {
+  SESSION_RESUMED: 'session_resumed',
+  LOGIN_REQUIRED: 'login_required',
+  SESSION_ENDED: 'session_ended',
+} as const
+
+type ConfirmationOutcome = (typeof ConfirmationOutcomes)[keyof typeof ConfirmationOutcomes]
+
+interface ConfirmationResult {
+  outcome: ConfirmationOutcome
+  nextPath: string
+}
+
+export function useConfirmEmailVerified(): UseMutationResult<ConfirmationResult, Error, void> {
   const router = useRouter()
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: resumeVerifiedSession,
     meta: { silent: true },
-    onSuccess: (isSessionResumed) => {
+    onSuccess: ({ outcome, nextPath }) => {
       queryClient.removeQueries({ queryKey: CURRENT_USER_QUERY_KEY })
-      router.replace(isSessionResumed ? resolvePostVerificationPath() : AppPaths.LOGIN)
+      if (outcome === ConfirmationOutcomes.SESSION_ENDED) {
+        navigateWithFullReload(nextPath)
+        return
+      }
+      router.replace(nextPath)
     },
   })
 }
 
-async function resumeVerifiedSession(): Promise<boolean> {
-  if (getRefreshToken() === null) return false
-  await refreshAccessToken()
-  return true
+async function resumeVerifiedSession(): Promise<ConfirmationResult> {
+  const viewerId = getStoredUser()?.id ?? null
+  if (getRefreshToken() === null) {
+    return {
+      outcome: ConfirmationOutcomes.LOGIN_REQUIRED,
+      nextPath: resolvePostVerificationLoginPath(viewerId),
+    }
+  }
+  try {
+    await refreshAccessToken()
+    return {
+      outcome: ConfirmationOutcomes.SESSION_RESUMED,
+      nextPath: resolvePostVerificationPath(viewerId),
+    }
+  } catch (refreshError: unknown) {
+    if (!isSessionEnded(refreshError)) throw refreshError
+    return {
+      outcome: ConfirmationOutcomes.SESSION_ENDED,
+      nextPath: resolvePostVerificationLoginPath(viewerId),
+    }
+  }
 }

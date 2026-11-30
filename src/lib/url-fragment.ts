@@ -8,6 +8,14 @@ export function takeUrlFragment(): string {
 }
 
 export function readLinkToken(urlFragment: string): string | null {
+  return readFragmentParams(urlFragment).get(LINK_TOKEN_PARAM)
+}
+
+export function hasLinkToken(urlFragment: string): boolean {
+  return readFragmentParams(urlFragment).has(LINK_TOKEN_PARAM)
+}
+
+function readFragmentParams(urlFragment: string): URLSearchParams {
   const fragment = urlFragment.startsWith(URL_FRAGMENT_PREFIX) ? urlFragment.slice(1) : urlFragment
-  return new URLSearchParams(fragment).get(LINK_TOKEN_PARAM)
+  return new URLSearchParams(fragment)
 }

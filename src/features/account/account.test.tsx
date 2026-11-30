@@ -60,7 +60,7 @@ describe('AccountMenu', () => {
   })
 
   it('logs out: revokes the session, forgets it locally and goes home', async () => {
-    savePendingInviteToken('b'.repeat(64))
+    savePendingInviteToken('b'.repeat(64), null)
     const user = await openAccountMenu()
 
     await user.click(screen.getByRole('menuitem', { name: 'Log out' }))
@@ -70,7 +70,7 @@ describe('AccountMenu', () => {
     })
     expect(authApi.logout).toHaveBeenCalledWith('refresh-token')
     expect(authStorage.clearSession).toHaveBeenCalledTimes(1)
-    expect(readPendingInviteToken()).toBeNull()
+    expect(readPendingInviteToken(null)).toBeNull()
     expect(router.refresh).toHaveBeenCalledTimes(1)
   })
 

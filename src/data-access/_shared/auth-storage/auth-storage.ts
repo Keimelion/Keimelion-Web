@@ -116,6 +116,7 @@ export function saveSession(
 
 export function saveStoredUser(user: UserDetailParsed): void {
   localStorage.setItem(STORED_USER_KEY, JSON.stringify(user))
+  if (getRefreshToken() !== null) writeSessionCookie(user.role)
   notifyStorageSubscribers()
 }
 

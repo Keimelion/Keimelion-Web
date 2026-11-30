@@ -109,7 +109,7 @@ describe('grace banner dismissal', () => {
 })
 
 describe('saveStoredUser', () => {
-  it('replaces the stored user without touching the tokens or the cookie', () => {
+  it('replaces the stored user without touching the tokens', () => {
     const verifiedUser = { ...OWNER_USER, emailVerificationDeadlineAt: null }
     saveSession('access', 'refresh', OWNER_USER)
     saveStoredUser(verifiedUser)
@@ -117,6 +117,17 @@ describe('saveStoredUser', () => {
     expect(getAccessToken()).toBe('access')
     expect(getRefreshToken()).toBe('refresh')
     expect(readSessionCookie()).toBe('user')
+  })
+
+  it('keeps the session cookie in step with a role change', () => {
+    saveSession('access', 'refresh', OWNER_USER)
+    saveStoredUser({ ...OWNER_USER, role: 'moderator' })
+    expect(readSessionCookie()).toBe('moderator')
+  })
+
+  it('writes no cookie without a session', () => {
+    saveStoredUser(OWNER_USER)
+    expect(readSessionCookie()).toBeNull()
   })
 })
 

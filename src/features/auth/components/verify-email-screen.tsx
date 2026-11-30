@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { AuthBackdrops, AuthShell } from '@/components/shared/auth-shell'
 import { Button } from '@/components/ui/button'
 import { EnvelopeArt, VerifiedArt } from '@/features/auth/components/auth-art'
@@ -18,12 +18,13 @@ import {
   resolvePostVerificationPath,
 } from '@/features/auth/post-verification-path'
 import { AppPaths, FEEDBACK_BUG_PATH } from '@/lib/app-paths'
+import { navigateWithFullReload } from '@/lib/full-page-navigation'
 import type { MessageId } from '@/lib/i18n/messages'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { doNothing } from '@/lib/utils'
 
 export function VerifyEmailScreen(): React.JSX.Element {
-  const { status, retry } = useEmailVerificationLink()
+  const { status, verifiedUserId, retry } = useEmailVerificationLink()
   switch (status) {
     case EmailVerificationStatuses.VERIFYING:
       return <VerifyingState />
@@ -33,16 +34,11 @@ export function VerifyEmailScreen(): React.JSX.Element {
     case EmailVerificationStatuses.TOO_MANY_ATTEMPTS:
       return <FailedState status={status} onRetry={retry} />
     case EmailVerificationStatuses.SIGNING_IN:
-      return <SigningInState />
+      return <SigningInState verifiedUserId={verifiedUserId} />
     case EmailVerificationStatuses.ACCOUNT_SUSPENDED:
       return <AccountSuspendedState />
     case EmailVerificationStatuses.REDIRECTING_TO_LOGIN:
-      return (
-        <VerifiedState
-          descriptionId="auth.verify_email.redirecting_to_login_description"
-          onWrapped={null}
-        />
-      )
+      return <RedirectingToLoginState verifiedUserId={verifiedUserId} />
     case EmailVerificationStatuses.VERIFIED_FOR_ANOTHER_ACCOUNT:
       return (
         <VerifiedState
@@ -53,7 +49,7 @@ export function VerifyEmailScreen(): React.JSX.Element {
         </VerifiedState>
       )
     case EmailVerificationStatuses.VERIFIED:
-      return <VerifiedLoginRequiredState />
+      return <VerifiedLoginRequiredState verifiedUserId={verifiedUserId} />
     default:
       return status satisfies never
   }
@@ -159,9 +155,13 @@ function AccountSuspendedState(): React.JSX.Element {
   )
 }
 
-function SigningInState(): React.JSX.Element {
+interface VerifiedAccountProps {
+  verifiedUserId: string | null
+}
+
+function SigningInState({ verifiedUserId }: VerifiedAccountProps): React.JSX.Element {
   const router = useRouter()
-  const [nextPath] = useState(resolvePostVerificationPath)
+  const [nextPath] = useState(() => resolvePostVerificationPath(verifiedUserId))
   const openNextPage = useCallback(() => {
     router.replace(nextPath)
   }, [router, nextPath])
@@ -179,8 +179,20 @@ function SigningInState(): React.JSX.Element {
   )
 }
 
-function VerifiedLoginRequiredState(): React.JSX.Element {
-  const [loginPath] = useState(resolvePostVerificationLoginPath)
+function RedirectingToLoginState({ verifiedUserId }: VerifiedAccountProps): React.JSX.Element {
+  useEffect(() => {
+    navigateWithFullReload(resolvePostVerificationLoginPath(verifiedUserId))
+  }, [verifiedUserId])
+  return (
+    <VerifiedState
+      descriptionId="auth.verify_email.redirecting_to_login_description"
+      onWrapped={null}
+    />
+  )
+}
+
+function VerifiedLoginRequiredState({ verifiedUserId }: VerifiedAccountProps): React.JSX.Element {
+  const [loginPath] = useState(() => resolvePostVerificationLoginPath(verifiedUserId))
   return (
     <VerifiedState descriptionId="auth.verify_email.verified_description" onWrapped={null}>
       <ContinueLink href={loginPath} labelId="auth.verify_email.log_in" />
