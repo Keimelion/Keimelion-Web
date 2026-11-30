@@ -6,14 +6,13 @@ import {
   getAccessToken,
   getRefreshToken,
   getSessionState,
-  getPostVerificationPath,
   getStoredUser,
   isKnownRole,
   markAccountBanned,
   markEmailNotVerified,
   rotateTokens,
   saveSession,
-  saveUnverifiedSession,
+  saveStoredUser,
 } from '@/data-access/_shared/auth-storage'
 import type { UserDetailParsed } from '@keimelion/sdk/schemas'
 import { subscribeToStorage } from '@/lib/subscribe-to-storage'
@@ -47,6 +46,7 @@ const OWNER_USER: UserDetailParsed = {
   isMarketingOptedIn: false,
   defaultCurrency: 'EUR' as const,
   emailVerifiedAt: null,
+  emailVerificationDeadlineAt: new Date('2024-01-08T00:00:00.000Z'),
   lastActiveAt: null,
   createdAt: new Date('2024-01-01T00:00:00.000Z'),
   updatedAt: new Date('2024-01-01T00:00:00.000Z'),
@@ -94,37 +94,15 @@ describe('saveSession / clearSession', () => {
   })
 })
 
-describe('saveUnverifiedSession', () => {
-  it('keeps the refresh token and user without an access token or cookie, marked unverified', () => {
-    saveSession('old-access', 'old-refresh', OWNER_USER)
-    saveUnverifiedSession('refresh-unverified', OWNER_USER, null)
-    expect(getAccessToken()).toBeNull()
-    expect(getRefreshToken()).toBe('refresh-unverified')
-    expect(getStoredUser()).toEqual(OWNER_USER)
-    expect(readSessionCookie()).toBeNull()
-    expect(getSessionState()).toBe(SessionStates.EMAIL_NOT_VERIFIED)
-  })
-})
-
-describe('getPostVerificationPath', () => {
-  it('keeps the signup return path through the token rotation that follows verification', () => {
-    saveUnverifiedSession('refresh', OWNER_USER, '/invites/accept')
-    rotateTokens('access', 'new-refresh')
-    expect(getPostVerificationPath()).toBe('/invites/accept')
-  })
-
-  it('forgets it on a new sign-up without one, a login or a logout', () => {
-    saveUnverifiedSession('refresh', OWNER_USER, '/invites/accept')
-    saveUnverifiedSession('refresh', OWNER_USER, null)
-    expect(getPostVerificationPath()).toBeNull()
-
-    saveUnverifiedSession('refresh', OWNER_USER, '/invites/accept')
+describe('saveStoredUser', () => {
+  it('replaces the stored user without touching the tokens or the cookie', () => {
+    const verifiedUser = { ...OWNER_USER, emailVerificationDeadlineAt: null }
     saveSession('access', 'refresh', OWNER_USER)
-    expect(getPostVerificationPath()).toBeNull()
-
-    saveUnverifiedSession('refresh', OWNER_USER, '/invites/accept')
-    clearSession()
-    expect(getPostVerificationPath()).toBeNull()
+    saveStoredUser(verifiedUser)
+    expect(getStoredUser()).toEqual(verifiedUser)
+    expect(getAccessToken()).toBe('access')
+    expect(getRefreshToken()).toBe('refresh')
+    expect(readSessionCookie()).toBe('user')
   })
 })
 
@@ -187,8 +165,9 @@ describe('getSessionState', () => {
     expect(readSessionCookie()).toBe('user')
   })
 
-  it('goes back to active, cookie restored, when the tokens rotate', () => {
-    saveUnverifiedSession('refresh', OWNER_USER, null)
+  it('goes back to active when the tokens rotate', () => {
+    saveSession('access', 'refresh', OWNER_USER)
+    markEmailNotVerified()
     rotateTokens('new-access', 'new-refresh')
     expect(getSessionState()).toBe(SessionStates.ACTIVE)
     expect(readSessionCookie()).toBe('user')

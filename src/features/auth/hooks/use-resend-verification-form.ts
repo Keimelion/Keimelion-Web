@@ -3,12 +3,9 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import type { UseFormReturn } from 'react-hook-form'
-import { ApiError } from '@keimelion/sdk/client'
-import { ErrorCode } from '@keimelion/sdk/enums'
 import { resendVerificationInputSchema } from '@/features/auth/auth.input-schemas'
 import type { ResendVerificationInput } from '@/features/auth/auth.input-schemas'
-import { useResendCooldown } from '@/features/auth/hooks/use-resend-cooldown'
-import { useResendVerification } from '@/features/auth/hooks/use-resend-verification'
+import { useResendVerificationAction } from '@/features/auth/hooks/use-resend-verification-action'
 import type { MessageId } from '@/lib/i18n/messages'
 
 interface ResendVerificationForm {
@@ -20,8 +17,7 @@ interface ResendVerificationForm {
 }
 
 export function useResendVerificationForm(defaultEmail: string): ResendVerificationForm {
-  const resend = useResendVerification()
-  const { remainingSeconds, startCooldown } = useResendCooldown()
+  const { resend, isPending, remainingSeconds, outcomeId } = useResendVerificationAction()
   const form = useForm<ResendVerificationInput>({
     resolver: zodResolver(resendVerificationInputSchema),
     mode: 'onTouched',
@@ -29,20 +25,11 @@ export function useResendVerificationForm(defaultEmail: string): ResendVerificat
   })
   return {
     form,
-    submit: (values) => {
-      resend.mutate(values, { onSuccess: startCooldown })
+    submit: ({ email }) => {
+      resend(email)
     },
-    isPending: resend.isPending,
+    isPending,
     remainingSeconds,
-    outcomeId: resolveOutcomeId(resend.isSuccess, resend.error),
+    outcomeId,
   }
-}
-
-function resolveOutcomeId(isSuccess: boolean, error: Error | null): MessageId | null {
-  if (isSuccess) return 'auth.resend_verification.sent'
-  if (error === null) return null
-  if (error instanceof ApiError && error.code === ErrorCode.RATE_LIMIT_EXCEEDED) {
-    return 'auth.resend_verification.too_many_attempts'
-  }
-  return 'auth.resend_verification.failed'
 }

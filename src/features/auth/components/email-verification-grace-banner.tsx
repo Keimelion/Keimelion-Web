@@ -1,0 +1,67 @@
+'use client'
+
+import { motion } from 'motion/react'
+import { useState } from 'react'
+import { MailIcon } from '@/components/icons'
+import { Callout, CalloutTones } from '@/components/shared/callout'
+import { ResendVerificationButton } from '@/features/auth/components/resend-verification-button'
+import { countGraceDaysLeft, isLastGraceDay } from '@/features/auth/grace-period'
+import { useCurrentUser } from '@/features/auth/hooks/use-current-user'
+import { useGraceBannerDismissal } from '@/features/auth/hooks/use-grace-banner-dismissal'
+import { useStoredVerificationDeadline } from '@/features/auth/hooks/use-stored-verification-deadline'
+import { useTranslate } from '@/lib/i18n/use-translate'
+import { unfold, useShouldReduceMotion } from '@/lib/motion'
+
+export function EmailVerificationGraceBanner(): React.JSX.Element | null {
+  const storedDeadline = useStoredVerificationDeadline()
+  const { isDismissed, dismiss } = useGraceBannerDismissal()
+  if (storedDeadline === null || isDismissed) return null
+  return <CurrentUserGraceBanner onDismiss={dismiss} />
+}
+
+interface CurrentUserGraceBannerProps {
+  onDismiss: () => void
+}
+
+function CurrentUserGraceBanner({
+  onDismiss,
+}: CurrentUserGraceBannerProps): React.JSX.Element | null {
+  const { data: user } = useCurrentUser()
+  const [now] = useState(Date.now)
+  const deadline = user?.emailVerificationDeadlineAt ?? null
+  if (user === undefined || deadline === null) return null
+  return (
+    <GraceBanner
+      email={user.email}
+      daysLeft={countGraceDaysLeft(deadline, now)}
+      onDismiss={onDismiss}
+    />
+  )
+}
+
+interface GraceBannerProps {
+  email: string
+  daysLeft: number
+  onDismiss: () => void
+}
+
+function GraceBanner({ email, daysLeft, onDismiss }: GraceBannerProps): React.JSX.Element {
+  const t = useTranslate()
+  const shouldReduceMotion = useShouldReduceMotion()
+  return (
+    <motion.div {...(shouldReduceMotion ? {} : unfold)} className="mt-4 lg:mt-6">
+      <Callout
+        tone={isLastGraceDay(daysLeft) ? CalloutTones.WARNING : CalloutTones.INFO}
+        title={t('auth.grace_banner.title', { days: daysLeft })}
+        kicker={null}
+        icon={MailIcon}
+        action={<ResendVerificationButton email={email} />}
+        onDismiss={onDismiss}
+      >
+        <span className="wrap-anywhere">
+          {t('auth.grace_banner.description', { days: daysLeft, email })}
+        </span>
+      </Callout>
+    </motion.div>
+  )
+}

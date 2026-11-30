@@ -3,7 +3,7 @@
 import { useMutation } from '@tanstack/react-query'
 import type { UseMutationResult } from '@tanstack/react-query'
 import type { RegisterResponseParsed } from '@keimelion/sdk/schemas'
-import { saveUnverifiedSession } from '@/data-access/_shared/auth-storage'
+import { saveSession } from '@/data-access/_shared/auth-storage'
 import { register } from '@/data-access/auth/auth.api'
 import type { SignupInput } from '@/features/auth/auth.input-schemas'
 import { AppPaths } from '@/lib/app-paths'
@@ -19,9 +19,9 @@ export function useSignup(
 }
 
 function openSessionAfterSignup(
-  { refreshToken, user }: RegisterResponseParsed,
+  { accessToken, refreshToken, user }: RegisterResponseParsed,
   returnPath: string | null,
 ): string {
-  saveUnverifiedSession(refreshToken, user, returnPath)
-  return AppPaths.CHECK_INBOX
+  saveSession(accessToken, refreshToken, user)
+  return returnPath ?? AppPaths.NEW_LIST
 }

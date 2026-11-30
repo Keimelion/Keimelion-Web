@@ -9,6 +9,7 @@ import { renderWithQueryClient } from '@/test/test-utils'
 import { mockDesktopViewport } from '@/test/viewport-mock'
 import { parseResetToken, parseVerificationToken } from './auth.input-schemas'
 import { CheckInboxScreen } from './components/check-inbox-screen'
+import { EmailVerificationGraceBanner } from './components/email-verification-grace-banner'
 import { ForgotPasswordScreen } from './components/forgot-password-screen'
 import { LoginScreen } from './components/login-screen'
 import { ResendVerificationForm } from './components/resend-verification-form'
@@ -16,16 +17,16 @@ import { ResetPasswordScreen } from './components/reset-password-screen'
 import { SignupScreen } from './components/signup-screen'
 import { VerifyEmailScreen } from './components/verify-email-screen'
 import { RESEND_COOLDOWN_SECONDS } from './hooks/use-resend-cooldown'
+import { countGraceDaysLeft } from './grace-period'
 import { PasswordStrengths, ratePasswordStrength } from './password-strength'
 
 const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }))
 const authStorage = vi.hoisted(() => ({
-  getStoredUser: vi.fn<() => Pick<UserDetailParsed, 'email'> | null>(),
+  getStoredUser: vi.fn<() => Partial<UserDetailParsed> | null>(),
   getRefreshToken: vi.fn<() => string | null>(),
   saveSession: vi.fn(),
-  saveUnverifiedSession: vi.fn(),
+  saveStoredUser: vi.fn(),
   clearSession: vi.fn(),
-  getPostVerificationPath: vi.fn<() => string | null>(),
 }))
 const sessionClient = vi.hoisted(() => ({ refreshAccessToken: vi.fn<() => Promise<string>>() }))
 const authApi = vi.hoisted(() => ({
@@ -37,10 +38,15 @@ const authApi = vi.hoisted(() => ({
   resetPassword: vi.fn(),
 }))
 
+const usersApi = vi.hoisted(() => ({
+  fetchCurrentUser: vi.fn<() => Promise<Partial<UserDetailParsed>>>(),
+}))
+
 vi.mock('next/navigation', () => ({ useRouter: () => router }))
 vi.mock('@/data-access/_shared/auth-storage', () => authStorage)
 vi.mock('@/data-access/_shared/client', () => sessionClient)
 vi.mock('@/data-access/auth/auth.api', () => authApi)
+vi.mock('@/data-access/users/users.api', () => usersApi)
 
 const VALID_TOKEN = '3f2b8c1e-5d4a-4e6f-9a7b-1c2d3e4f5a6b'
 const STORED_EMAIL = 'lea@example.com'
@@ -49,6 +55,7 @@ const MS_PER_SECOND = 1000
 const RESET_TOKEN = 'a'.repeat(64)
 const WRAP_TIMEOUT_MS = 3000
 const SIGNED_IN_USER = { id: 'user-1', email: STORED_EMAIL, role: 'user' }
+const MS_PER_DAY = 24 * 60 * 60 * 1000
 
 function apiError(status: number, code: string): ApiError {
   return new ApiError({ status, code, message: code, metadata: {} })
@@ -58,11 +65,15 @@ function openVerificationLink(hash: string): void {
   window.history.replaceState(null, '', `/auth/verify-email${hash}`)
 }
 
+function deadlineIn(days: number): Date {
+  return new Date(Date.now() + days * MS_PER_DAY)
+}
+
 beforeEach(() => {
   vi.clearAllMocks()
+  sessionStorage.clear()
   authStorage.getStoredUser.mockReturnValue(null)
   authStorage.getRefreshToken.mockReturnValue(null)
-  authStorage.getPostVerificationPath.mockReturnValue(null)
   sessionClient.refreshAccessToken.mockResolvedValue('access-token')
   authApi.verifyEmail.mockResolvedValue({ message: 'Email verified successfully' })
   authApi.resendVerification.mockResolvedValue({ message: 'generic' })
@@ -71,7 +82,11 @@ beforeEach(() => {
     refreshToken: 'refresh',
     user: SIGNED_IN_USER,
   })
-  authApi.register.mockResolvedValue({ refreshToken: 'refresh', user: SIGNED_IN_USER })
+  authApi.register.mockResolvedValue({
+    accessToken: 'access',
+    refreshToken: 'refresh',
+    user: SIGNED_IN_USER,
+  })
   authApi.requestPasswordReset.mockResolvedValue({ message: 'generic' })
   authApi.resetPassword.mockResolvedValue({ message: 'Password reset successfully' })
   mockDesktopViewport(false)
@@ -182,6 +197,133 @@ describe('ResendVerificationForm', () => {
   })
 })
 
+describe('countGraceDaysLeft', () => {
+  const now = Date.parse('2026-11-30T12:00:00.000Z')
+
+  it('counts every started day left before the deadline', () => {
+    expect(countGraceDaysLeft(new Date('2026-12-07T12:00:00.000Z'), now)).toBe(7)
+    expect(countGraceDaysLeft(new Date('2026-12-02T11:00:00.000Z'), now)).toBe(2)
+  })
+
+  it('is the last day once less than a day is left, never less', () => {
+    expect(countGraceDaysLeft(new Date('2026-12-01T11:59:00.000Z'), now)).toBe(1)
+    expect(countGraceDaysLeft(new Date('2026-11-30T11:00:00.000Z'), now)).toBe(1)
+  })
+})
+
+describe('EmailVerificationGraceBanner', () => {
+  const graceDeadline = deadlineIn(4.5)
+
+  beforeEach(() => {
+    authStorage.getStoredUser.mockReturnValue({
+      email: STORED_EMAIL,
+      emailVerificationDeadlineAt: graceDeadline,
+    })
+    authStorage.getRefreshToken.mockReturnValue('refresh-token')
+    usersApi.fetchCurrentUser.mockResolvedValue({
+      email: STORED_EMAIL,
+      emailVerificationDeadlineAt: graceDeadline,
+    })
+  })
+
+  it('reminds an unverified user how many days are left, from the server deadline', async () => {
+    renderWithQueryClient(<EmailVerificationGraceBanner />)
+
+    expect(await screen.findByText('Confirm your email, 5 days left')).toBeInTheDocument()
+    expect(screen.getByText(new RegExp(STORED_EMAIL))).toBeInTheDocument()
+    expect(usersApi.fetchCurrentUser).toHaveBeenCalledOnce()
+  })
+
+  it('warns on the last day that the account is blocked from tomorrow', async () => {
+    usersApi.fetchCurrentUser.mockResolvedValue({
+      email: STORED_EMAIL,
+      emailVerificationDeadlineAt: deadlineIn(0.5),
+    })
+    renderWithQueryClient(<EmailVerificationGraceBanner />)
+
+    expect(await screen.findByText('Confirm your email today')).toBeInTheDocument()
+    expect(screen.getByText(/Your account will be blocked from tomorrow/)).toBeInTheDocument()
+  })
+
+  it('renders nothing and calls no API for a verified user', () => {
+    authStorage.getStoredUser.mockReturnValue({
+      email: STORED_EMAIL,
+      emailVerificationDeadlineAt: null,
+    })
+    const { container } = renderWithQueryClient(<EmailVerificationGraceBanner />)
+
+    expect(container).toBeEmptyDOMElement()
+    expect(usersApi.fetchCurrentUser).not.toHaveBeenCalled()
+  })
+
+  it('stores the fresh user and shows nothing once the server says the email is verified', async () => {
+    const verifiedUser = { email: STORED_EMAIL, emailVerificationDeadlineAt: null }
+    usersApi.fetchCurrentUser.mockResolvedValue(verifiedUser)
+    renderWithQueryClient(<EmailVerificationGraceBanner />)
+
+    await waitFor(() => {
+      expect(authStorage.saveStoredUser).toHaveBeenCalledWith(verifiedUser)
+    })
+    expect(screen.queryByText(/Confirm your email/)).not.toBeInTheDocument()
+  })
+
+  it('disappears without a reload when the stored user becomes verified', async () => {
+    renderWithQueryClient(<EmailVerificationGraceBanner />)
+    expect(await screen.findByText('Confirm your email, 5 days left')).toBeInTheDocument()
+
+    authStorage.getStoredUser.mockReturnValue({
+      email: STORED_EMAIL,
+      emailVerificationDeadlineAt: null,
+    })
+    act(() => {
+      window.dispatchEvent(new StorageEvent('storage'))
+    })
+
+    expect(screen.queryByText('Confirm your email, 5 days left')).not.toBeInTheDocument()
+  })
+
+  it('resends to the account email with the neutral message and the cooldown', async () => {
+    const user = userEvent.setup()
+    renderWithQueryClient(<EmailVerificationGraceBanner />)
+
+    await user.click(await screen.findByRole('button', { name: 'Resend email' }))
+
+    expect(await screen.findByRole('status')).toHaveTextContent(NEUTRAL_RESEND_MESSAGE)
+    expect(authApi.resendVerification).toHaveBeenCalledWith(STORED_EMAIL)
+    expect(screen.getByRole('button', { name: /Resend in \d+ s/ })).toBeDisabled()
+  })
+
+  it('tells the user to try later when the resend is rate-limited', async () => {
+    authApi.resendVerification.mockRejectedValue(apiError(429, ErrorCode.RATE_LIMIT_EXCEEDED))
+    const user = userEvent.setup()
+    renderWithQueryClient(<EmailVerificationGraceBanner />)
+
+    await user.click(await screen.findByRole('button', { name: 'Resend email' }))
+
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      'Too many attempts, try again later.',
+    )
+  })
+
+  it('stays hidden for the rest of the session once dismissed', async () => {
+    const user = userEvent.setup()
+    const { unmount } = renderWithQueryClient(<EmailVerificationGraceBanner />)
+
+    await user.click(await screen.findByRole('button', { name: 'Dismiss' }))
+
+    expect(screen.queryByText('Confirm your email, 5 days left')).not.toBeInTheDocument()
+    unmount()
+    renderWithQueryClient(<EmailVerificationGraceBanner />)
+    expect(screen.queryByText('Confirm your email, 5 days left')).not.toBeInTheDocument()
+
+    sessionStorage.clear()
+    act(() => {
+      window.dispatchEvent(new StorageEvent('storage'))
+    })
+    expect(await screen.findByText('Confirm your email, 5 days left')).toBeInTheDocument()
+  })
+})
+
 describe('CheckInboxScreen', () => {
   beforeEach(() => {
     authStorage.getStoredUser.mockReturnValue({ email: STORED_EMAIL })
@@ -284,27 +426,6 @@ describe('VerifyEmailScreen', () => {
       { timeout: WRAP_TIMEOUT_MS },
     )
     expect(sessionClient.refreshAccessToken).toHaveBeenCalledOnce()
-  })
-
-  it('takes the user back to the page they signed up from once verified', async () => {
-    authStorage.getRefreshToken.mockReturnValue('refresh-token')
-    authStorage.getPostVerificationPath.mockReturnValue('/invites/accept')
-    openVerificationLink(`#token=${VALID_TOKEN}`)
-    renderWithQueryClient(<VerifyEmailScreen />)
-
-    expect(
-      await screen.findByText('Your account is ready. Taking you back to where you left off.'),
-    ).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Continue' })).toHaveAttribute(
-      'href',
-      '/invites/accept',
-    )
-    await waitFor(
-      () => {
-        expect(router.replace).toHaveBeenCalledExactlyOnceWith('/invites/accept')
-      },
-      { timeout: WRAP_TIMEOUT_MS },
-    )
   })
 
   it('falls back to "please log in" when the stored session cannot be refreshed', async () => {
@@ -563,23 +684,23 @@ describe('SignupScreen', () => {
     expect(authApi.register).not.toHaveBeenCalled()
   })
 
-  it('keeps the unverified session and opens check-inbox after a sign-up', async () => {
+  it('signs the new account in and opens the onboarding right away', async () => {
     renderWithQueryClient(<SignupScreen loginHref="/auth/login" returnPath={null} />)
 
     await fillSignup('Léa', 'Lea@Example.com', 'a long sentence works')
 
     await waitFor(() => {
-      expect(router.replace).toHaveBeenCalledWith('/auth/check-inbox')
+      expect(router.replace).toHaveBeenCalledWith('/lists/new')
     })
     expect(authApi.register).toHaveBeenCalledWith({
       username: 'Léa',
       email: STORED_EMAIL,
       password: 'a long sentence works',
     })
-    expect(authStorage.saveUnverifiedSession).toHaveBeenCalledWith('refresh', SIGNED_IN_USER, null)
+    expect(authStorage.saveSession).toHaveBeenCalledWith('access', 'refresh', SIGNED_IN_USER)
   })
 
-  it('keeps the page the user came from for after the email is verified', async () => {
+  it('goes back to the page the user came from after a sign-up', async () => {
     renderWithQueryClient(
       <SignupScreen
         loginHref="/auth/login?next=%2Finvites%2Faccept"
@@ -590,11 +711,7 @@ describe('SignupScreen', () => {
     await fillSignup('Léa', STORED_EMAIL, 'a long sentence works')
 
     await waitFor(() => {
-      expect(authStorage.saveUnverifiedSession).toHaveBeenCalledWith(
-        'refresh',
-        SIGNED_IN_USER,
-        '/invites/accept',
-      )
+      expect(router.replace).toHaveBeenCalledWith('/invites/accept')
     })
   })
 

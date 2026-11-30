@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
-import { PlaceholderPage } from '@/components/shared/placeholder-page'
+import { hasServerSession } from '@/data-access/_shared/auth-storage/server-session'
+import { AcceptInvitePanel } from '@/features/invites/components/accept-invite-panel'
 import { getServerTranslate } from '@/lib/i18n/server-translate'
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -7,11 +8,14 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t('invites.accept.title') }
 }
 
-export default function AcceptInvitePage(): React.JSX.Element {
+export default async function AcceptInvitePage(): Promise<React.JSX.Element> {
+  const t = await getServerTranslate()
+  const isSignedIn = await hasServerSession()
   return (
-    <PlaceholderPage
-      titleId="invites.accept.title"
-      descriptionId="common.placeholder.coming_soon"
-    />
+    <section className="mx-auto flex w-full max-w-[440px] flex-col gap-4 py-10 lg:py-16">
+      <h1 className="text-display-m">{t('invites.accept.title')}</h1>
+      <p className="text-body text-muted-foreground">{t('invites.accept.description')}</p>
+      <AcceptInvitePanel isSignedIn={isSignedIn} />
+    </section>
   )
 }

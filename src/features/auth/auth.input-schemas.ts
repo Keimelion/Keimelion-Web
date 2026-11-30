@@ -73,7 +73,7 @@ export function parseResetToken(urlFragment: string): string | null {
   return parsed.success ? parsed.data : null
 }
 
-function readLinkToken(urlFragment: string): string | null {
+export function readLinkToken(urlFragment: string): string | null {
   const fragment = urlFragment.startsWith(URL_FRAGMENT_PREFIX) ? urlFragment.slice(1) : urlFragment
   return new URLSearchParams(fragment).get(LINK_TOKEN_PARAM)
 }

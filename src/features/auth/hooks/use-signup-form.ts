@@ -1,6 +1,7 @@
 'use client'
 
 import { zodResolver } from '@hookform/resolvers/zod'
+import { useQueryClient } from '@tanstack/react-query'
 import { useRouter } from 'next/navigation'
 import { useForm } from 'react-hook-form'
 import type { UseFormReturn } from 'react-hook-form'
@@ -30,6 +31,7 @@ interface SignupForm {
 
 export function useSignupForm(returnPath: string | null): SignupForm {
   const router = useRouter()
+  const queryClient = useQueryClient()
   const signup = useSignup(returnPath)
   const form = useForm<SignupInput>({
     resolver: zodResolver(signupInputSchema),
@@ -39,6 +41,7 @@ export function useSignupForm(returnPath: string | null): SignupForm {
   const submit = (values: SignupInput): void => {
     signup.mutate(values, {
       onSuccess: (destination) => {
+        queryClient.clear()
         router.replace(destination)
         router.refresh()
       },

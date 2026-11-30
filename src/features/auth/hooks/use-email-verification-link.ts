@@ -1,6 +1,6 @@
 'use client'
 
-import { useMutation } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ApiError } from '@keimelion/sdk/client'
 import { ErrorCode, HttpStatus } from '@keimelion/sdk/enums'
@@ -8,6 +8,7 @@ import { getRefreshToken } from '@/data-access/_shared/auth-storage'
 import { refreshAccessToken } from '@/data-access/_shared/client'
 import { verifyEmail } from '@/data-access/auth/auth.api'
 import { parseVerificationToken } from '@/features/auth/auth.input-schemas'
+import { CURRENT_USER_QUERY_KEY } from '@/features/auth/hooks/use-current-user'
 import { takeUrlFragment } from '@/features/auth/take-url-fragment'
 
 export const EmailVerificationStatuses = {
@@ -51,9 +52,13 @@ interface EmailVerificationLink {
 }
 
 export function useEmailVerificationLink(): EmailVerificationLink {
+  const queryClient = useQueryClient()
   const verification = useMutation({
     mutationFn: verifyAndResumeSession,
     meta: { silent: true },
+    onSuccess: () => {
+      queryClient.removeQueries({ queryKey: CURRENT_USER_QUERY_KEY })
+    },
   })
   const { mutate } = verification
   const { token, isTokenUnusable } = useVerificationTokenFromUrl(mutate)

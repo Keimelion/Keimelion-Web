@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useCallback, useState } from 'react'
+import { useCallback } from 'react'
 import { AuthBackdrops, AuthShell } from '@/components/shared/auth-shell'
 import { Button } from '@/components/ui/button'
 import { EnvelopeArt, VerifiedArt } from '@/features/auth/components/auth-art'
@@ -13,7 +13,6 @@ import {
   useEmailVerificationLink,
 } from '@/features/auth/hooks/use-email-verification-link'
 import { useStoredUserEmail } from '@/features/auth/hooks/use-stored-user-email'
-import { resolvePostVerificationPath } from '@/features/auth/post-verification-path'
 import { AppPaths, FEEDBACK_BUG_PATH } from '@/lib/app-paths'
 import type { MessageId } from '@/lib/i18n/messages'
 import { useTranslate } from '@/lib/i18n/use-translate'
@@ -153,20 +152,15 @@ function AccountSuspendedState(): React.JSX.Element {
 
 function SigningInState(): React.JSX.Element {
   const router = useRouter()
-  const [nextPath] = useState(resolvePostVerificationPath)
-  const openNextPage = useCallback(() => {
-    router.replace(nextPath)
-  }, [router, nextPath])
+  const openOnboarding = useCallback(() => {
+    router.replace(AppPaths.NEW_LIST)
+  }, [router])
   return (
     <VerifiedState
-      descriptionId={
-        nextPath === AppPaths.NEW_LIST
-          ? 'auth.verify_email.signing_in_description'
-          : 'auth.verify_email.signing_in_return_description'
-      }
-      onWrapped={openNextPage}
+      descriptionId="auth.verify_email.signing_in_description"
+      onWrapped={openOnboarding}
     >
-      <ContinueLink href={nextPath} labelId="auth.verify_email.continue" />
+      <ContinueLink href={AppPaths.NEW_LIST} labelId="auth.verify_email.continue" />
     </VerifiedState>
   )
 }

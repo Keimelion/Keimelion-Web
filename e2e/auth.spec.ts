@@ -23,6 +23,10 @@ const HTTP_UNAUTHORIZED = 401
 const HTTP_FORBIDDEN = 403
 const RESET_TOKEN = 'a'.repeat(64)
 const PASSWORD = 'a long sentence works'
+const CURRENT_USER_ROUTE = 'GET /v1/users/me'
+const GRACE_DAYS = 7
+const MS_PER_DAY = 24 * 60 * 60 * 1000
+const GRACE_DEADLINE = new Date(Date.now() + GRACE_DAYS * MS_PER_DAY).toISOString()
 const FAILED_RESOURCE_ERROR = 'Failed to load resource: the server responded with a status of'
 
 const USER: UserDetailInput = {
@@ -38,6 +42,7 @@ const USER: UserDetailInput = {
   isMarketingOptedIn: false,
   defaultCurrency: 'EUR',
   emailVerifiedAt: '2026-11-01T00:00:00.000Z',
+  emailVerificationDeadlineAt: null,
   lastActiveAt: null,
   createdAt: '2026-11-01T00:00:00.000Z',
   updatedAt: '2026-11-01T00:00:00.000Z',
@@ -49,8 +54,9 @@ const LOGIN_RESPONSE: LoginResponseInput = {
   user: USER,
 }
 const REGISTER_RESPONSE: RegisterResponseInput = {
+  accessToken: 'access',
   refreshToken: 'refresh',
-  user: { ...USER, emailVerifiedAt: null },
+  user: { ...USER, emailVerifiedAt: null, emailVerificationDeadlineAt: GRACE_DEADLINE },
 }
 const FORGOT_PASSWORD_RESPONSE: ForgotPasswordResponseInput = {
   message: 'If this email is registered, a reset link has been sent',
@@ -153,11 +159,12 @@ test('an unverified login opens check-inbox with the typed email', async ({
   expectOnlyFailedResourceErrors(consoleErrors)
 })
 
-test('signing up keeps the form while reading the terms, then opens check-inbox', async ({
+test('signing up keeps the form while reading the terms, then opens the onboarding', async ({
   page,
   api,
 }) => {
   api.respond(REGISTER_ROUTE, { status: HTTP_CREATED, body: REGISTER_RESPONSE })
+  api.respond(CURRENT_USER_ROUTE, { status: HTTP_OK, body: { user: REGISTER_RESPONSE.user } })
   await page.goto('/auth/signup')
   await page.getByLabel('First name').fill('Léa')
   await page.getByLabel('Email').fill('lea@example.com')
@@ -172,9 +179,8 @@ test('signing up keeps the form while reading the terms, then opens check-inbox'
 
   await page.getByRole('button', { name: 'Create my account' }).click()
 
-  await expect(page).toHaveURL('/auth/check-inbox')
-  await expect(page.getByText('lea@example.com', { exact: true })).toBeVisible()
-  await expect(page.getByLabel('Email')).toHaveValue('lea@example.com')
+  await expect(page).toHaveURL('/lists/new')
+  await expect(page.getByText('Confirm your email, 7 days left')).toBeVisible()
 })
 
 test('forgot password confirms without revealing the account', async ({ page, api }) => {
