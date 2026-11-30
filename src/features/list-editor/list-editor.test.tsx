@@ -1,0 +1,584 @@
+import { act, render, renderHook, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { ApiError, ClientErrorCode } from '@keimelion/sdk/client'
+import type {
+  ListDetailParsed,
+  ListItemDetailParsed,
+  OccasionTypesListResponseParsed,
+  PublicListDetailParsed,
+  UserDetailParsed,
+} from '@keimelion/sdk/schemas'
+import { IntlProvider } from 'react-intl'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { enMessages } from '@/lib/i18n/messages/en'
+import {
+  AXEL_ID,
+  buildEditorList,
+  buildListItem,
+  buildPerson,
+  buildPublicList,
+  buildSource,
+  FIXTURE_DATE,
+  LEA_ID,
+  WEDDING_LIST_ID,
+  WEDDING_SLUG,
+  WEDDING_TYPE_ID,
+} from '@/test/list-fixtures'
+import { reducedMotionPreference } from '@/test/reduced-motion-mock'
+import { createTestQueryClient } from '@/test/test-utils'
+import { mockDesktopViewport } from '@/test/viewport-mock'
+import { ListEditor } from './components/list-editor'
+import { getGivenProgress } from './given-progress'
+import { EXTENSION_TIP_VISIBLE_MS } from './hooks/use-extension-tip'
+import { useReorderItems } from './hooks/use-reorder-items'
+import { applySortOrderUpdates, computeSortOrderUpdates, SORT_ORDER_STEP } from './item-order'
+import { getEditorRole } from './list-editor'
+import { parseListId } from './list-editor.input-schemas'
+import { getListMembers } from './list-members'
+
+vi.mock('motion/react', async (importOriginal) => {
+  const { mockMotionWithReducedMotionPreference } = await import('@/test/reduced-motion-mock')
+  return mockMotionWithReducedMotionPreference(importOriginal)
+})
+
+const listsApi = vi.hoisted(() => ({
+  fetchList: vi.fn<(listId: string) => Promise<ListDetailParsed>>(),
+}))
+const publicListsApi = vi.hoisted(() => ({
+  fetchPublicList: vi.fn<(slug: string) => Promise<PublicListDetailParsed>>(),
+}))
+const listItemsApi = vi.hoisted(() => ({
+  updateListItemSortOrder:
+    vi.fn<(listItemId: string, sortOrder: number) => Promise<ListItemDetailParsed>>(),
+}))
+const usersApi = vi.hoisted(() => ({ fetchCurrentUser: vi.fn<() => Promise<UserDetailParsed>>() }))
+const occasionTypesApi = vi.hoisted(() => ({
+  fetchOccasionTypes: vi.fn<() => Promise<OccasionTypesListResponseParsed>>(),
+}))
+const notifications = vi.hoisted(() => ({ notifyError: vi.fn() }))
+
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }),
+}))
+vi.mock('@/data-access/lists/lists.api', () => listsApi)
+vi.mock('@/data-access/public-lists/public-lists.api', () => publicListsApi)
+vi.mock('@/data-access/list-items/list-items.api', () => listItemsApi)
+vi.mock('@/data-access/users/users.api', () => usersApi)
+vi.mock('@/data-access/occasion-types/occasion-types.api', () => occasionTypesApi)
+vi.mock('@/lib/notify', () => notifications)
+
+const TODAY = new Date(2026, 10, 17, 9, 30)
+const CASSEROLE_ID = '10000000-0000-4000-8000-000000000001'
+const PLATES_ID = '10000000-0000-4000-8000-000000000002'
+const MONSTERA_ID = '10000000-0000-4000-8000-000000000003'
+const TRIP_ID = '10000000-0000-4000-8000-000000000004'
+const EXTENSION_TIP_SEEN_KEY = 'keimelion_extension_tip_seen'
+const EXTENSION_TILE_DISMISSED_KEY = 'keimelion_extension_tile_dismissed'
+
+const CASSEROLE = buildListItem({
+  id: CASSEROLE_ID,
+  name: 'Cast-iron casserole, 24 cm',
+  sortOrder: 0,
+  creatorNote: 'the red one!',
+  itemStatus: 'reserved',
+  quantityReservedTotal: 1,
+  sources: [buildSource('95.00'), buildSource('89.00'), buildSource('92.00')],
+})
+const PLATES = buildListItem({
+  id: PLATES_ID,
+  name: 'Stoneware dinner plates',
+  sortOrder: SORT_ORDER_STEP,
+  quantityDesired: 6,
+  quantityReservedTotal: 4,
+  sources: [buildSource('24.00')],
+})
+const MONSTERA = buildListItem({
+  id: MONSTERA_ID,
+  name: 'Monstera deliciosa',
+  sortOrder: SORT_ORDER_STEP * 2,
+  sources: [buildSource('39.00'), buildSource('42.00')],
+})
+const TRIP = buildListItem({ id: TRIP_ID, name: 'A weekend in Lisbon' })
+
+const LEA: UserDetailParsed = {
+  id: LEA_ID,
+  email: 'lea@example.com',
+  username: 'Léa',
+  authProvider: 'email',
+  role: 'user',
+  avatarImageId: null,
+  avatar: null,
+  isCgvAccepted: true,
+  cgvAcceptedAt: FIXTURE_DATE,
+  isMarketingOptedIn: false,
+  defaultCurrency: 'EUR',
+  emailVerifiedAt: FIXTURE_DATE,
+  emailVerificationDeadlineAt: null,
+  lastActiveAt: null,
+  createdAt: FIXTURE_DATE,
+  updatedAt: FIXTURE_DATE,
+}
+
+function renderEditor(): QueryClient {
+  const queryClient = createTestQueryClient()
+  render(
+    <IntlProvider locale="en" messages={enMessages} defaultLocale="en">
+      <QueryClientProvider client={queryClient}>
+        <ListEditor listId={WEDDING_LIST_ID} />
+      </QueryClientProvider>
+    </IntlProvider>,
+  )
+  return queryClient
+}
+
+function itemsList(): HTMLElement {
+  return screen.getByRole('list', { name: 'Gifts on this list' })
+}
+
+function itemNames(): string[] {
+  return within(itemsList())
+    .getAllByRole('listitem')
+    .map((row) => within(row).getByText(/./, { selector: 'p.font-bold' }).textContent)
+}
+
+beforeEach(() => {
+  vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ['Date'] })
+  vi.setSystemTime(TODAY)
+  mockDesktopViewport(false)
+  reducedMotionPreference.isReduced = true
+  localStorage.clear()
+  listsApi.fetchList.mockResolvedValue(buildEditorList())
+  publicListsApi.fetchPublicList.mockResolvedValue(buildPublicList([CASSEROLE, PLATES, MONSTERA]))
+  usersApi.fetchCurrentUser.mockResolvedValue(LEA)
+  occasionTypesApi.fetchOccasionTypes.mockResolvedValue([
+    { id: WEDDING_TYPE_ID, slug: 'wedding', label: 'Wedding', emoji: null },
+  ])
+})
+
+afterEach(() => {
+  vi.useRealTimers()
+  vi.unstubAllGlobals()
+  vi.clearAllMocks()
+})
+
+describe('computeSortOrderUpdates', () => {
+  const first = { id: 'first', sortOrder: SORT_ORDER_STEP }
+  const second = { id: 'second', sortOrder: SORT_ORDER_STEP * 2 }
+  const third = { id: 'third', sortOrder: SORT_ORDER_STEP * 3 }
+
+  it('moves only the dragged item between its new neighbours', () => {
+    expect(computeSortOrderUpdates([first, third, second], 'third')).toEqual([
+      { id: 'third', sortOrder: SORT_ORDER_STEP * 1.5 },
+    ])
+  })
+
+  it('moves an item to the top or to the bottom with a single update', () => {
+    expect(computeSortOrderUpdates([third, first, second], 'third')).toEqual([
+      { id: 'third', sortOrder: SORT_ORDER_STEP / 2 },
+    ])
+    expect(computeSortOrderUpdates([second, third, first], 'first')).toEqual([
+      { id: 'first', sortOrder: SORT_ORDER_STEP * 4 },
+    ])
+  })
+
+  it('renumbers the list when there is no room left between the neighbours', () => {
+    const tightItems = [
+      { id: 'first', sortOrder: 0 },
+      { id: 'moved', sortOrder: 5 },
+      { id: 'second', sortOrder: 1 },
+    ]
+    expect(computeSortOrderUpdates(tightItems, 'moved')).toEqual([
+      { id: 'first', sortOrder: SORT_ORDER_STEP },
+      { id: 'moved', sortOrder: SORT_ORDER_STEP * 2 },
+      { id: 'second', sortOrder: SORT_ORDER_STEP * 3 },
+    ])
+  })
+
+  it('renumbers the list while some items have no sort order yet, skipping the unchanged ones', () => {
+    const unsortedItems = [
+      { id: 'moved', sortOrder: SORT_ORDER_STEP },
+      { id: 'first', sortOrder: null },
+      { id: 'second', sortOrder: null },
+    ]
+    expect(computeSortOrderUpdates(unsortedItems, 'moved')).toEqual([
+      { id: 'first', sortOrder: SORT_ORDER_STEP * 2 },
+      { id: 'second', sortOrder: SORT_ORDER_STEP * 3 },
+    ])
+  })
+
+  it('applies the updates without touching the other items', () => {
+    expect(applySortOrderUpdates([first, second], [{ id: 'second', sortOrder: 7 }])).toEqual([
+      first,
+      { id: 'second', sortOrder: 7 },
+    ])
+  })
+})
+
+describe('getGivenProgress', () => {
+  it('stays empty while nothing is given', () => {
+    expect(getGivenProgress(MONSTERA)).toBeNull()
+  })
+
+  it('counts the given quantity, capped at the wanted one', () => {
+    expect(getGivenProgress(PLATES)).toEqual({ given: 4, wanted: 6 })
+    expect(getGivenProgress({ ...PLATES, quantityReservedTotal: 9 })).toEqual({
+      given: 6,
+      wanted: 6,
+    })
+    expect(getGivenProgress(CASSEROLE)).toEqual({ given: 1, wanted: 1 })
+  })
+})
+
+describe('getEditorRole and getListMembers', () => {
+  it('tells the owner from an editor', () => {
+    expect(getEditorRole(buildEditorList(), LEA_ID)).toBe('owner')
+    expect(getEditorRole(buildEditorList(), AXEL_ID)).toBe('editor')
+  })
+
+  it('lists the owner, the editors and the pending invites, never the declined ones', () => {
+    const list = buildEditorList({
+      collaborators: [
+        {
+          inviteId: null,
+          user: buildPerson(LEA_ID, 'Léa'),
+          invitedEmail: null,
+          status: 'accepted',
+          role: 'owner',
+        },
+        {
+          inviteId: null,
+          user: buildPerson(AXEL_ID, 'Axel'),
+          invitedEmail: null,
+          status: 'accepted',
+          role: 'editor',
+        },
+        {
+          inviteId: TRIP_ID,
+          user: null,
+          invitedEmail: 'camille@example.com',
+          status: 'pending',
+          role: 'editor',
+        },
+        {
+          inviteId: PLATES_ID,
+          user: null,
+          invitedEmail: 'gone@example.com',
+          status: 'declined',
+          role: 'editor',
+        },
+      ],
+    })
+
+    expect(getListMembers(list).map(({ name, role, status }) => [name, role, status])).toEqual([
+      ['Léa', 'owner', 'accepted'],
+      ['Axel', 'editor', 'accepted'],
+      ['camille@example.com', 'editor', 'pending'],
+    ])
+  })
+})
+
+describe('parseListId', () => {
+  it('accepts a list id and rejects anything else', () => {
+    expect(parseListId(WEDDING_LIST_ID)).toBe(WEDDING_LIST_ID)
+    expect(parseListId('not-a-list')).toBeNull()
+  })
+})
+
+describe('ListEditor', () => {
+  it('shows the skeleton, then the header with the occasion, the countdown, the role and the people', async () => {
+    renderEditor()
+
+    expect(screen.getByRole('status')).toHaveTextContent('Loading your list')
+    expect(
+      await screen.findByRole('heading', { level: 1, name: "Léa & Axel's wedding" }),
+    ).toBeInTheDocument()
+    expect(screen.getByText('you · owner')).toBeInTheDocument()
+    expect(
+      screen.getByText(
+        (_content, element) =>
+          element?.tagName === 'P' &&
+          element.textContent === 'Wedding · June 14, 2027 · in 209 days',
+      ),
+    ).toBeInTheDocument()
+    expect(
+      within(screen.getByRole('list', { name: 'People on this list' })).getAllByRole('listitem'),
+    ).toHaveLength(2)
+    expect(await screen.findByText('2 editors · 3 items')).toBeInTheDocument()
+  })
+
+  it('names an editor as such', async () => {
+    usersApi.fetchCurrentUser.mockResolvedValue({ ...LEA, id: AXEL_ID, username: 'Axel' })
+    renderEditor()
+
+    expect(await screen.findByText('you · editor')).toBeInTheDocument()
+  })
+
+  it('lists every item with its cheapest price, shops, quantity and note, in order', async () => {
+    renderEditor()
+
+    await screen.findByRole('list', { name: 'Gifts on this list' })
+    expect(itemNames()).toEqual([
+      'Cast-iron casserole, 24 cm',
+      'Stoneware dinner plates',
+      'Monstera deliciosa',
+    ])
+    expect(screen.getByText('€89 · 3 shops · ×1')).toBeInTheDocument()
+    expect(screen.getByText('€24 · 1 shop · ×6')).toBeInTheDocument()
+    expect(screen.getByText('the red one!')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Move Monstera deliciosa' })).toBeInTheDocument()
+  })
+
+  it('hides what has been given until the toggle reveals it, never who', async () => {
+    const user = userEvent.setup()
+    renderEditor()
+
+    const toggle = await screen.findByRole('switch', { name: /Show what's been given/ })
+    expect(toggle).not.toBeChecked()
+    expect(screen.queryByText('given')).not.toBeInTheDocument()
+    expect(screen.queryByText('4 of 6 given')).not.toBeInTheDocument()
+
+    await user.click(toggle)
+
+    expect(screen.getAllByText('given').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('4 of 6 given').length).toBeGreaterThan(0)
+  })
+
+  it('previews the guest page with inactive Reserve buttons and every gift available', async () => {
+    const user = userEvent.setup()
+    renderEditor()
+
+    await user.click(await screen.findByRole('switch', { name: /Show what's been given/ }))
+    await user.click(screen.getByRole('tab', { name: 'Guest view' }))
+
+    expect(screen.getByText(/Exactly what your guests see/)).toBeInTheDocument()
+    expect(screen.getByText("we're getting married!")).toBeInTheDocument()
+    expect(screen.getByText('3 gifts')).toBeInTheDocument()
+    const reserveButtons = screen.getAllByRole('button', { name: 'Reserve' })
+    expect(reserveButtons).toHaveLength(3)
+    reserveButtons.forEach((button) => {
+      expect(button).toBeDisabled()
+    })
+    expect(screen.queryByText('given')).not.toBeInTheDocument()
+    expect(screen.queryByText(/of 6 given/)).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Move/ })).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('tab', { name: 'Edit' }))
+    expect(await screen.findByRole('list', { name: 'Gifts on this list' })).toBeInTheDocument()
+  })
+
+  it('opens the add flow from the floating button', async () => {
+    const user = userEvent.setup()
+    renderEditor()
+
+    await screen.findByRole('list', { name: 'Gifts on this list' })
+    const [floatingButton] = screen.getAllByRole('button', { name: 'Add a gift' })
+    if (floatingButton === undefined) throw new Error('No Add a gift button')
+    await user.click(floatingButton)
+
+    expect(await screen.findByRole('dialog', { name: 'Add a gift' })).toBeInTheDocument()
+  })
+
+  it('invites the first wish on an empty list', async () => {
+    publicListsApi.fetchPublicList.mockResolvedValue(buildPublicList([]))
+    renderEditor()
+
+    expect(
+      await screen.findByRole('heading', { name: 'Your list is waiting for its first wish' }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Paste a product link' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Add it by hand' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Need ideas? Browse gifts' })).toHaveAttribute(
+      'href',
+      '/browse',
+    )
+    expect(screen.queryByRole('switch')).not.toBeInTheDocument()
+  })
+
+  it('promotes the extension on an empty list on desktop until it is dismissed', async () => {
+    const user = userEvent.setup()
+    mockDesktopViewport(true)
+    publicListsApi.fetchPublicList.mockResolvedValue(buildPublicList([]))
+    renderEditor()
+
+    expect(
+      await screen.findByRole('heading', { name: 'Add gifts from any shop in one click' }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Get the extension' })).toHaveAttribute(
+      'href',
+      '/extension',
+    )
+
+    await user.click(screen.getByRole('button', { name: "Don't show again" }))
+
+    expect(
+      await screen.findByRole('heading', { name: 'Your list is waiting for its first wish' }),
+    ).toBeInTheDocument()
+    expect(localStorage.getItem(EXTENSION_TILE_DISMISSED_KEY)).toBe('true')
+  })
+
+  it('shows the extension tip once, on desktop, after an item added by hand arrives', async () => {
+    const user = userEvent.setup()
+    mockDesktopViewport(true)
+    const queryClient = renderEditor()
+    await screen.findByRole('list', { name: 'Gifts on this list' })
+    expect(screen.queryByText(/Next time, add it in one click/)).not.toBeInTheDocument()
+
+    act(() => {
+      queryClient.setQueryData(
+        ['public-lists', WEDDING_SLUG],
+        buildPublicList([CASSEROLE, PLATES, MONSTERA, TRIP]),
+      )
+    })
+
+    expect(
+      await screen.findByText('Next time, add it in one click from the shop.'),
+    ).toBeInTheDocument()
+    expect(screen.getByText('A weekend in Lisbon')).toBeInTheDocument()
+    expect(localStorage.getItem(EXTENSION_TIP_SEEN_KEY)).toBe('true')
+    expect(EXTENSION_TIP_VISIBLE_MS).toBeGreaterThan(0)
+
+    await user.click(screen.getByRole('button', { name: 'Not now' }))
+    await waitFor(() => {
+      expect(screen.queryByText(/Next time, add it in one click/)).not.toBeInTheDocument()
+    })
+  })
+
+  it('never shows the extension tip again once it has been seen', async () => {
+    mockDesktopViewport(true)
+    localStorage.setItem(EXTENSION_TIP_SEEN_KEY, 'true')
+    const queryClient = renderEditor()
+    await screen.findByRole('list', { name: 'Gifts on this list' })
+
+    act(() => {
+      queryClient.setQueryData(
+        ['public-lists', WEDDING_SLUG],
+        buildPublicList([CASSEROLE, PLATES, MONSTERA, TRIP]),
+      )
+    })
+
+    expect(await screen.findByText('A weekend in Lisbon')).toBeInTheDocument()
+    expect(screen.queryByText(/Next time, add it in one click/)).not.toBeInTheDocument()
+  })
+
+  it('tells a missing list apart from a list that is not shared with the user', async () => {
+    listsApi.fetchList.mockRejectedValueOnce(
+      new ApiError({ status: 404, code: 'NOT_FOUND', message: 'nope', metadata: {} }),
+    )
+    renderEditor()
+
+    expect(await screen.findByRole('heading', { name: "This list can't be found" })).toBeVisible()
+    expect(screen.getByRole('link', { name: 'Back to my lists' })).toHaveAttribute('href', '/lists')
+  })
+
+  it('explains that the list is not open to the user on a 403', async () => {
+    listsApi.fetchList.mockRejectedValueOnce(
+      new ApiError({ status: 403, code: 'FORBIDDEN', message: 'nope', metadata: {} }),
+    )
+    renderEditor()
+
+    expect(
+      await screen.findByRole('heading', { name: "This list isn't open to you" }),
+    ).toBeVisible()
+  })
+
+  it('reassures on a connection error, then Try again loads the list', async () => {
+    const user = userEvent.setup()
+    listsApi.fetchList.mockRejectedValueOnce(
+      new ApiError({
+        status: 0,
+        code: ClientErrorCode.NETWORK_ERROR,
+        message: 'offline',
+        metadata: {},
+      }),
+    )
+    renderEditor()
+
+    expect(
+      await screen.findByText(/Your items are safe, it's only the connection/),
+    ).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Try again' }))
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: "Léa & Axel's wedding" }),
+    ).toBeInTheDocument()
+  })
+
+  it('keeps the header when only the items fail to load', async () => {
+    publicListsApi.fetchPublicList.mockRejectedValueOnce(
+      new ApiError({ status: 500, code: 'INTERNAL_ERROR', message: 'boom', metadata: {} }),
+    )
+    renderEditor()
+
+    expect(
+      await screen.findByRole('heading', { name: 'The items got lost on the way' }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: "Léa & Axel's wedding" })).toBeVisible()
+    expect(screen.getByText(/try again in a moment/)).toBeInTheDocument()
+  })
+})
+
+describe('useReorderItems', () => {
+  function renderReorder(): {
+    queryClient: QueryClient
+    reorder: ReturnType<typeof useReorderItems>
+  } {
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false, gcTime: Infinity }, mutations: { retry: false } },
+    })
+    queryClient.setQueryData(
+      ['public-lists', WEDDING_SLUG],
+      buildPublicList([CASSEROLE, PLATES, MONSTERA]),
+    )
+    const { result } = renderHook(() => useReorderItems(WEDDING_SLUG), {
+      wrapper: ({ children }: { children: React.ReactNode }) => (
+        <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+      ),
+    })
+    return { queryClient, reorder: result.current }
+  }
+
+  function cachedOrder(queryClient: QueryClient): string[] {
+    return (
+      queryClient
+        .getQueryData<PublicListDetailParsed>(['public-lists', WEDDING_SLUG])
+        ?.items.map(({ id }) => id) ?? []
+    )
+  }
+
+  it('saves the moved item only and shows the new order at once', async () => {
+    listItemsApi.updateListItemSortOrder.mockResolvedValue({} as ListItemDetailParsed)
+    const { queryClient, reorder } = renderReorder()
+
+    act(() => {
+      reorder.reorderItems([CASSEROLE, MONSTERA, PLATES], MONSTERA_ID)
+    })
+
+    await waitFor(() => {
+      expect(listItemsApi.updateListItemSortOrder).toHaveBeenCalledWith(
+        MONSTERA_ID,
+        SORT_ORDER_STEP / 2,
+      )
+    })
+    expect(listItemsApi.updateListItemSortOrder).toHaveBeenCalledTimes(1)
+    expect(cachedOrder(queryClient)).toEqual([CASSEROLE_ID, MONSTERA_ID, PLATES_ID])
+  })
+
+  it('puts the previous order back and says so when saving fails', async () => {
+    listItemsApi.updateListItemSortOrder.mockRejectedValue(new Error('boom'))
+    publicListsApi.fetchPublicList.mockResolvedValue(buildPublicList([CASSEROLE, PLATES, MONSTERA]))
+    const { queryClient, reorder } = renderReorder()
+
+    act(() => {
+      reorder.reorderItems([MONSTERA, CASSEROLE, PLATES], MONSTERA_ID)
+    })
+
+    await waitFor(() => {
+      expect(notifications.notifyError).toHaveBeenCalledWith({
+        title: "We couldn't save the new order. Please try again.",
+      })
+    })
+    expect(cachedOrder(queryClient)).toEqual([CASSEROLE_ID, PLATES_ID, MONSTERA_ID])
+  })
+})

@@ -1,0 +1,46 @@
+'use client'
+
+import Link from 'next/link'
+import { ChevronLeftIcon } from '@/components/icons'
+import { ModeSwitch } from '@/features/list-editor/components/mode-switch'
+import { AppPaths } from '@/lib/app-paths'
+import { useTranslate } from '@/lib/i18n/use-translate'
+
+interface EditorToolbarProps {
+  listTitle: string
+}
+
+export function EditorToolbar({ listTitle }: EditorToolbarProps): React.JSX.Element {
+  const t = useTranslate()
+  return (
+    <div className="relative flex min-h-12 items-center justify-center gap-4 lg:justify-between">
+      <Link
+        href={AppPaths.LISTS}
+        className="touch-target absolute left-0 inline-flex size-10 items-center justify-center rounded-pill text-ink transition-press outline-none hover:bg-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus lg:hidden"
+      >
+        <ChevronLeftIcon className="size-[22px]" />
+        <span className="sr-only">{t('lists.overview.title')}</span>
+      </Link>
+      <nav aria-label={t('lists.editor.breadcrumb')} className="hidden min-w-0 lg:block">
+        <ol className="flex min-w-0 items-center gap-2 text-[15px]">
+          <li className="shrink-0">
+            <Link
+              href={AppPaths.LISTS}
+              className="inline-flex h-9 items-center gap-1.5 rounded-pill bg-raised pr-3.5 pl-2 font-bold text-ink shadow-card transition-press outline-none hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+            >
+              <ChevronLeftIcon className="size-[18px]" />
+              {t('lists.overview.title')}
+            </Link>
+          </li>
+          <li aria-hidden="true" className="text-muted-foreground">
+            /
+          </li>
+          <li aria-current="page" className="min-w-0 truncate font-semibold text-muted-foreground">
+            {listTitle}
+          </li>
+        </ol>
+      </nav>
+      <ModeSwitch />
+    </div>
+  )
+}

@@ -1,0 +1,14 @@
+{
+  "public_list.header.kicker_wedding": "we're getting married!",
+  "public_list.header.kicker_birth": "a baby is on the way!",
+  "public_list.header.kicker_first_home": "we've got a new home!",
+  "public_list.header.kicker_birthday": "it's party time!",
+  "public_list.header.kicker_other": "a little celebration!",
+  "public_list.header.gift_count": "{count, plural, one {# gift} other {# gifts}}",
+  "public_list.items.label": "Gifts",
+  "public_list.item.from_price": "from {price}",
+  "public_list.item.quantity": "×{count}",
+  "public_list.item.quantity_label": "{count} wanted",
+  "public_list.item.note": "“{note}”",
+  "public_list.item.reserve": "Reserve"
+}

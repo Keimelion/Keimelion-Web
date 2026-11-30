@@ -1,0 +1,162 @@
+'use client'
+
+import type { OccasionTypeSummaryParsed } from '@keimelion/sdk/schemas'
+import type { UseQueryResult } from '@tanstack/react-query'
+import { useState } from 'react'
+import { PlusIcon } from '@/components/icons'
+import { Button } from '@/components/ui/button'
+import { AddGiftFab } from '@/features/list-editor/components/add-gift-fab'
+import { EditorEmptyState } from '@/features/list-editor/components/editor-empty-state'
+import { EditorHeader } from '@/features/list-editor/components/editor-header'
+import { ExtensionPromo } from '@/features/list-editor/components/extension-promo'
+import { ExtensionTip } from '@/features/list-editor/components/extension-tip'
+import { ItemsList } from '@/features/list-editor/components/items-list'
+import { ItemsSkeleton } from '@/features/list-editor/components/items-skeleton'
+import { ListEditorLoadError } from '@/features/list-editor/components/list-editor-load-error'
+import { ShowGivenToggle } from '@/features/list-editor/components/show-given-toggle'
+import { useArrivedItemIds } from '@/features/list-editor/hooks/use-arrived-item-ids'
+import { useExtensionTip } from '@/features/list-editor/hooks/use-extension-tip'
+import { useReorderItems } from '@/features/list-editor/hooks/use-reorder-items'
+import type { EditorList, EditorRole } from '@/features/list-editor/list-editor'
+import { useExtensionTileDismissal } from '@/features/lists/hooks/use-extension-tile-dismissal'
+import { isAddedByHand } from '@/features/public-list/public-list'
+import type { PublicList, PublicListItem } from '@/features/public-list/public-list'
+import { useTranslate } from '@/lib/i18n/use-translate'
+import { useIsDesktopViewport } from '@/lib/use-is-desktop-viewport'
+import { cn } from '@/lib/utils'
+
+interface EditViewProps {
+  list: EditorList
+  occasion: OccasionTypeSummaryParsed | null
+  role: EditorRole
+  itemsQuery: UseQueryResult<PublicList>
+  onAddGift: () => void
+}
+
+export function EditView({
+  list,
+  occasion,
+  role,
+  itemsQuery,
+  onAddGift,
+}: EditViewProps): React.JSX.Element {
+  return (
+    <div className="flex min-w-0 flex-col gap-3 lg:gap-4">
+      <EditorHeader
+        list={list}
+        occasion={occasion}
+        role={role}
+        itemCount={itemsQuery.data?.items.length ?? null}
+      />
+      <EditItems list={list} itemsQuery={itemsQuery} onAddGift={onAddGift} />
+    </div>
+  )
+}
+
+interface EditItemsProps {
+  list: EditorList
+  itemsQuery: UseQueryResult<PublicList>
+  onAddGift: () => void
+}
+
+function EditItems({ list, itemsQuery, onAddGift }: EditItemsProps): React.JSX.Element {
+  if (itemsQuery.isPending) return <ItemsSkeleton />
+  if (itemsQuery.isError) {
+    return (
+      <ListEditorLoadError
+        error={itemsQuery.error}
+        isRetrying={itemsQuery.isFetching}
+        onRetry={() => void itemsQuery.refetch()}
+      />
+    )
+  }
+  return <LoadedItems list={list} items={itemsQuery.data.items} onAddGift={onAddGift} />
+}
+
+interface LoadedItemsProps {
+  list: EditorList
+  items: readonly PublicListItem[]
+  onAddGift: () => void
+}
+
+function LoadedItems({ list, items, onAddGift }: LoadedItemsProps): React.JSX.Element {
+  const isDesktop = useIsDesktopViewport()
+  const [isGivenShown, setIsGivenShown] = useState(false)
+  const { reorderItems } = useReorderItems(list.slug)
+  const arrivedItemIds = useArrivedItemIds(items)
+  const hasArrivedByHand = items.some(
+    (listItem) => arrivedItemIds.has(listItem.id) && isAddedByHand(listItem),
+  )
+  const extensionTip = useExtensionTip(isDesktop && hasArrivedByHand)
+  return (
+    <>
+      <ItemsToolbar
+        hasItems={items.length > 0}
+        isGivenShown={isGivenShown}
+        onGivenShownChange={setIsGivenShown}
+        onAddGift={onAddGift}
+      />
+      {items.length === 0 ? (
+        <EmptyItems listTitle={list.title} isDesktop={isDesktop} onAddGift={onAddGift} />
+      ) : (
+        <>
+          <ItemsList
+            items={items}
+            isGivenShown={isGivenShown}
+            arrivedItemIds={arrivedItemIds}
+            onReorder={reorderItems}
+          />
+          <AddGiftFab onAddGift={onAddGift} />
+        </>
+      )}
+      <ExtensionTip isOpen={extensionTip.isOpen} onClose={extensionTip.close} />
+    </>
+  )
+}
+
+interface ItemsToolbarProps {
+  hasItems: boolean
+  isGivenShown: boolean
+  onGivenShownChange: (isGivenShown: boolean) => void
+  onAddGift: () => void
+}
+
+function ItemsToolbar({
+  hasItems,
+  isGivenShown,
+  onGivenShownChange,
+  onAddGift,
+}: ItemsToolbarProps): React.JSX.Element {
+  const t = useTranslate()
+  return (
+    <div
+      className={cn(
+        'flex min-w-0 flex-col gap-3 lg:flex-row lg:items-center',
+        !hasItems && 'hidden lg:flex',
+      )}
+    >
+      <Button className="hidden lg:inline-flex" onClick={onAddGift}>
+        <PlusIcon />
+        {t('lists.editor.add_gift')}
+      </Button>
+      <p className="hidden flex-1 text-sm text-muted-foreground lg:block">
+        {t('lists.editor.paste_hint')}
+      </p>
+      {hasItems ? (
+        <ShowGivenToggle isGivenShown={isGivenShown} onGivenShownChange={onGivenShownChange} />
+      ) : null}
+    </div>
+  )
+}
+
+interface EmptyItemsProps {
+  listTitle: string
+  isDesktop: boolean
+  onAddGift: () => void
+}
+
+function EmptyItems({ listTitle, isDesktop, onAddGift }: EmptyItemsProps): React.JSX.Element {
+  const { isDismissed, dismiss } = useExtensionTileDismissal()
+  if (isDesktop && !isDismissed) return <ExtensionPromo listTitle={listTitle} onDismiss={dismiss} />
+  return <EditorEmptyState onAddGift={onAddGift} />
+}

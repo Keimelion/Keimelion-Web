@@ -1,0 +1,14 @@
+{
+  "public_list.header.kicker_wedding": "on se marie !",
+  "public_list.header.kicker_birth": "un bébé arrive !",
+  "public_list.header.kicker_first_home": "on pend la crémaillère !",
+  "public_list.header.kicker_birthday": "c'est la fête !",
+  "public_list.header.kicker_other": "une petite fête !",
+  "public_list.header.gift_count": "{count, plural, one {# cadeau} other {# cadeaux}}",
+  "public_list.items.label": "Cadeaux",
+  "public_list.item.from_price": "à partir de {price}",
+  "public_list.item.quantity": "×{count}",
+  "public_list.item.quantity_label": "{count, plural, one {# souhaité} other {# souhaités}}",
+  "public_list.item.note": "« {note} »",
+  "public_list.item.reserve": "Réserver"
+}
