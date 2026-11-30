@@ -46,6 +46,20 @@ describe('TopNav', () => {
     expect(screen.queryByRole('link', { name: 'Log in' })).not.toBeInTheDocument()
   })
 
+  it('leaves the language and theme pickers to the profile when signed in', async () => {
+    await renderTopNav(true)
+
+    expect(screen.queryByRole('button', { name: /select language/i })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /theme/i })).not.toBeInTheDocument()
+  })
+
+  it('keeps the language and theme pickers for a guest', async () => {
+    await renderTopNav(false)
+
+    expect(screen.getByRole('button', { name: /select language/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /theme/i })).toBeInTheDocument()
+  })
+
   it('shows Browse, Log in and Create my list to a guest', async () => {
     await renderTopNav(false)
 

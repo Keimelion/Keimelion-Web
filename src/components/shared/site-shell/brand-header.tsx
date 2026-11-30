@@ -8,11 +8,13 @@ import { cn } from '@/lib/utils'
 
 interface BrandHeaderProps {
   isLogoCentered: boolean
+  hasPreferencePickers: boolean
   className?: string | undefined
 }
 
 export async function BrandHeader({
   isLogoCentered,
+  hasPreferencePickers,
   className,
 }: BrandHeaderProps): Promise<React.JSX.Element> {
   const t = await getServerTranslate()
@@ -29,10 +31,12 @@ export async function BrandHeader({
         <BowLogo tone={BowLogoTones.BRAND} hasWordmark />
         <span className="sr-only">{t('common.nav.home_link')}</span>
       </Link>
-      <div className="flex items-center gap-2 justify-self-end">
-        <LocalePicker />
-        <ThemePicker />
-      </div>
+      {hasPreferencePickers ? (
+        <div className="flex items-center gap-2 justify-self-end">
+          <LocalePicker />
+          <ThemePicker />
+        </div>
+      ) : null}
     </header>
   )
 }

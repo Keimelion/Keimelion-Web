@@ -27,6 +27,8 @@ test.describe('mobile', () => {
     await page.goto('/')
 
     expect(await mainNavigationLinks(page)).toEqual(['Home', 'Browse', 'Log in'])
+    await expect(page.getByRole('button', { name: 'Select language' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Choose theme' })).toBeVisible()
     await expect(page.getByRole('link', { name: 'Home', exact: true })).toHaveAttribute(
       'aria-current',
       'page',
@@ -49,6 +51,8 @@ test.describe('mobile', () => {
       'page',
     )
     await expect(page.getByRole('contentinfo')).toBeHidden()
+    await expect(page.getByRole('button', { name: 'Select language' })).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Choose theme' })).toHaveCount(0)
     await expectNoAccessibilityViolations(page)
   })
 
@@ -85,6 +89,8 @@ test.describe('desktop', () => {
       'page',
     )
     await expect(page.getByRole('link', { name: 'New list' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Select language' })).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Choose theme' })).toHaveCount(0)
     await page.getByRole('button', { name: 'Your account' }).click()
     await expect(page.getByRole('menuitem', { name: 'Log out' })).toBeVisible()
   })

@@ -8,7 +8,7 @@ interface GuestShellProps {
 export function GuestShell({ children }: GuestShellProps): React.JSX.Element {
   return (
     <div className="flex min-h-screen flex-col">
-      <BrandHeader isLogoCentered={false} />
+      <BrandHeader isLogoCentered={false} hasPreferencePickers />
       <main className="mx-auto flex w-full flex-1 flex-col px-4 pb-12 md:max-w-tablet lg:max-w-desktop lg:px-12">
         {children}
       </main>
