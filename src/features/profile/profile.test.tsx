@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { ApiError } from '@keimelion/sdk/client'
 import type {
@@ -12,6 +12,7 @@ import type {
 } from '@keimelion/sdk/schemas'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AppPaths } from '@/lib/app-paths'
+import { I18nProvider } from '@/lib/i18n/i18n-provider'
 import { useLocaleStore } from '@/lib/i18n/locale-store'
 import { renderWithQueryClient } from '@/test/test-utils'
 import { mockDesktopViewport } from '@/test/viewport-mock'
@@ -46,6 +47,7 @@ vi.mock('@/data-access/auth/auth.api', () => authApi)
 
 const CREATED_AT = new Date('2026-06-01T00:00:00.000Z')
 const NEW_PASSWORD = 'a-much-longer-password'
+const SETTLE_DELAY_MS = 20
 
 const LEA: UserDetailParsed = {
   id: '6f1c2a4e-0b7d-4c35-9e21-3a8f5d6b7c90',
@@ -244,6 +246,38 @@ describe('Email preferences', () => {
     })
     expect(toggle).toBeChecked()
   })
+
+  it('ignores a slower answer when the reader toggles again before it lands', async () => {
+    const pendingSaves: ((user: UserDetailParsed) => void)[] = []
+    usersApi.updateCurrentUser.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          pendingSaves.push(resolve)
+        }),
+    )
+    const user = userEvent.setup()
+    renderWithQueryClient(<ProfileScreen />)
+
+    const toggle = await screen.findByRole('switch', { name: 'News & ideas by email' })
+    await user.click(toggle)
+    await user.click(toggle)
+    await waitFor(() => {
+      expect(pendingSaves).toHaveLength(2)
+    })
+    const [confirmTurnOn, confirmTurnOff] = pendingSaves
+    await act(async () => {
+      confirmTurnOn?.({ ...LEA, isMarketingOptedIn: true })
+      await new Promise((resolve) => {
+        setTimeout(resolve, SETTLE_DELAY_MS)
+      })
+    })
+
+    expect(toggle).not.toBeChecked()
+    confirmTurnOff?.({ ...LEA, isMarketingOptedIn: false })
+    await waitFor(() => {
+      expect(toggle).not.toBeChecked()
+    })
+  })
 })
 
 describe('PersonalInfoForm', () => {
@@ -301,6 +335,28 @@ describe('PersonalInfoForm', () => {
     expect(useLocaleStore.getState().locale).toBe('fr')
     expect(router.refresh).toHaveBeenCalled()
     expect(usersApi.updateCurrentUser).not.toHaveBeenCalled()
+  })
+
+  it('follows a language switched elsewhere and keeps it when saving the first name', async () => {
+    usersApi.updateCurrentUser.mockResolvedValue({ ...LEA, username: 'Lea_M' })
+    const user = userEvent.setup()
+    renderWithQueryClient(
+      <I18nProvider requestLocale="en">
+        <PersonalInfoForm user={LEA} layout={PersonalInfoLayouts.GRID} secondaryAction={null} />
+      </I18nProvider>,
+    )
+
+    act(() => {
+      useLocaleStore.getState().setLocale('fr')
+    })
+    expect(await screen.findByRole('combobox', { name: 'Langue' })).toHaveTextContent('Français')
+    const firstName = screen.getByRole('textbox', { name: 'Prénom' })
+    await user.clear(firstName)
+    await user.type(firstName, 'Lea_M')
+    await user.click(screen.getByRole('button', { name: 'Enregistrer' }))
+
+    expect(await screen.findByRole('status')).toHaveTextContent("C'est enregistré")
+    expect(useLocaleStore.getState().locale).toBe('fr')
   })
 
   it('shows a server failure under the form', async () => {

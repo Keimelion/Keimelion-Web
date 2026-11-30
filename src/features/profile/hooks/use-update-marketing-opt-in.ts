@@ -10,6 +10,9 @@ import { isSessionEnded } from '@/lib/api-errors'
 import { translate } from '@/lib/i18n/translate'
 import { notifyError } from '@/lib/notify'
 
+const MARKETING_OPT_IN_MUTATION_KEY = [...CURRENT_USER_QUERY_KEY, 'marketing-opt-in'] as const
+const SETTLING_MUTATION_COUNT = 1
+
 interface MarketingOptInContext {
   previousUser: UserDetailParsed | undefined
 }
@@ -21,7 +24,10 @@ export function useUpdateMarketingOptIn(): UseMutationResult<
   MarketingOptInContext
 > {
   const queryClient = useQueryClient()
+  const hasNewerToggle = (): boolean =>
+    queryClient.isMutating({ mutationKey: MARKETING_OPT_IN_MUTATION_KEY }) > SETTLING_MUTATION_COUNT
   return useMutation({
+    mutationKey: MARKETING_OPT_IN_MUTATION_KEY,
     mutationFn: (isMarketingOptedIn: boolean) => updateCurrentUser({ isMarketingOptedIn }),
     meta: { silent: true },
     onMutate: async (isMarketingOptedIn) => {
@@ -33,13 +39,18 @@ export function useUpdateMarketingOptIn(): UseMutationResult<
       return { previousUser }
     },
     onError: (error, _isMarketingOptedIn, context) => {
-      if (context?.previousUser !== undefined) {
+      const isLatestToggle = !hasNewerToggle()
+      if (isLatestToggle && context?.previousUser !== undefined) {
         queryClient.setQueryData(CURRENT_USER_QUERY_KEY, context.previousUser)
       }
       if (isSessionEnded(error)) return
+      if (isLatestToggle) {
+        void queryClient.invalidateQueries({ queryKey: CURRENT_USER_QUERY_KEY, exact: true })
+      }
       notifyError({ title: translate('profile.emails.save_failed') })
     },
     onSuccess: (user) => {
+      if (hasNewerToggle()) return
       writeCurrentUser(queryClient, user)
     },
   })
