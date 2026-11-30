@@ -15,7 +15,7 @@ const emailInputSchema = z
   .toLowerCase()
   .pipe(z.email({ error: () => translate('auth.fields.email_invalid') }))
 
-const newPasswordInputSchema = z
+export const newPasswordInputSchema = z
   .string()
   .min(MIN_PASSWORD_LENGTH, {
     error: () => translate('auth.fields.password_too_short', { min: MIN_PASSWORD_LENGTH }),
@@ -23,6 +23,11 @@ const newPasswordInputSchema = z
   .max(MAX_PASSWORD_LENGTH, {
     error: () => translate('auth.fields.password_too_long', { max: MAX_PASSWORD_LENGTH }),
   })
+
+export const firstNameInputSchema = z
+  .string()
+  .trim()
+  .regex(USERNAME_REGEX, { error: () => translate('auth.fields.first_name_invalid') })
 
 export const resendVerificationInputSchema = z.object({ email: emailInputSchema })
 
@@ -36,10 +41,7 @@ export const loginInputSchema = z.object({
 export type LoginInput = z.infer<typeof loginInputSchema>
 
 export const signupInputSchema = z.object({
-  username: z
-    .string()
-    .trim()
-    .regex(USERNAME_REGEX, { error: () => translate('auth.fields.first_name_invalid') }),
+  username: firstNameInputSchema,
   email: emailInputSchema,
   password: newPasswordInputSchema,
 })

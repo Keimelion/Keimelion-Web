@@ -1,6 +1,6 @@
 'use client'
 
-import { CopyIcon, EditIcon, ShareIcon, TrashIcon } from '@/components/icons'
+import { CopyIcon, EditIcon, EyeIcon, ShareIcon, TrashIcon, UserIcon } from '@/components/icons'
 import { CopyField } from '@/components/shared/copy-field'
 import { MoreMenu, MoreMenuTones } from '@/components/shared/more-menu'
 import type { MoreMenuItem } from '@/components/shared/more-menu'
@@ -88,9 +88,9 @@ export function NavigationSection(): React.JSX.Element {
 function ScrollSpyDemo(): React.JSX.Element {
   const t = useTranslate()
   const sections: readonly ScrollSpySection[] = [
-    { id: 'kit-spy-account', label: t('dev.kit.navigation.account') },
-    { id: 'kit-spy-appearance', label: t('dev.kit.navigation.appearance') },
-    { id: 'kit-spy-privacy', label: t('dev.kit.navigation.privacy') },
+    { id: 'kit-spy-account', label: t('dev.kit.navigation.account'), icon: UserIcon },
+    { id: 'kit-spy-appearance', label: t('dev.kit.navigation.appearance'), icon: EyeIcon },
+    { id: 'kit-spy-privacy', label: t('dev.kit.navigation.privacy'), icon: null },
   ]
   return (
     <KitSpecimen label={t('dev.kit.navigation.scroll_spy')} className="items-start">

@@ -2,9 +2,11 @@ import type {
   ListsListResponseInput,
   OccasionTypesListResponseInput,
   UsersGetProfileResponseInput,
+  UsersListReservationsResponseInput,
 } from '@keimelion/sdk/schemas'
 
-const CURRENT_USER_ROUTE = 'GET /v1/users/me'
+export const CURRENT_USER_ROUTE = 'GET /v1/users/me'
+export const MY_RESERVATIONS_ROUTE = 'GET /v1/users/me/reservations'
 export const LISTS_ROUTE = 'GET /v1/lists'
 const OCCASION_TYPES_ROUTE = 'GET /v1/occasion-types'
 
@@ -12,7 +14,7 @@ export const CURRENT_USER_ID = '6f1c2a4e-0b7d-4c35-9e21-3a8f5d6b7c90'
 
 const FIXTURE_TIMESTAMP = '2026-11-01T00:00:00.000Z'
 
-const CURRENT_USER_RESPONSE: UsersGetProfileResponseInput = {
+export const CURRENT_USER_RESPONSE: UsersGetProfileResponseInput = {
   user: {
     id: CURRENT_USER_ID,
     email: 'lea@example.com',
@@ -51,8 +53,14 @@ const NO_LISTS_RESPONSE: ListsListResponseInput = {
   pagination: { page: 1, limit: 20, total: 0, totalPages: 0 },
 }
 
+const NO_RESERVATIONS_RESPONSE: UsersListReservationsResponseInput = {
+  items: [],
+  pagination: { page: 1, limit: 1, total: 0, totalPages: 0 },
+}
+
 export const DEFAULT_API_RESPONSES: ReadonlyMap<string, unknown> = new Map<string, unknown>([
   [CURRENT_USER_ROUTE, CURRENT_USER_RESPONSE],
+  [MY_RESERVATIONS_ROUTE, NO_RESERVATIONS_RESPONSE],
   [LISTS_ROUTE, NO_LISTS_RESPONSE],
   [OCCASION_TYPES_ROUTE, OCCASION_TYPES_RESPONSE],
 ])

@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from 'react'
 import { getStoredUser } from '@/data-access/_shared/auth-storage'
+import { getUserInitial } from '@/features/account/user-identity'
 import { subscribeToStorage } from '@/lib/subscribe-to-storage'
 
 export function useStoredUserInitial(): string | null {
@@ -11,8 +12,7 @@ export function useStoredUserInitial(): string | null {
 function readStoredUserInitial(): string | null {
   const user = getStoredUser()
   if (user === null) return null
-  const [firstCharacter] = Array.from(user.username ?? user.email)
-  return firstCharacter?.toLocaleUpperCase() ?? null
+  return getUserInitial(user)
 }
 
 function readServerInitial(): null {

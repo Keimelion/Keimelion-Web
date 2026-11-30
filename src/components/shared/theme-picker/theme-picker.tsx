@@ -3,7 +3,6 @@
 import { Monitor, Moon, Sun } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { useTheme } from 'next-themes'
-import { flushSync } from 'react-dom'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -12,27 +11,25 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import type { MessageId } from '@/lib/i18n/messages'
 import { useTranslate } from '@/lib/i18n/use-translate'
-
-const ThemeSettings = {
-  LIGHT: 'light',
-  DARK: 'dark',
-  SYSTEM: 'system',
-} as const
-
-type ThemeSetting = (typeof ThemeSettings)[keyof typeof ThemeSettings]
+import {
+  THEME_LABEL_IDS,
+  ThemeSettings,
+  crossFadeThemeChange,
+  isThemeSetting,
+  resolveThemeSetting,
+} from './theme-settings'
+import type { ThemeSetting } from './theme-settings'
 
 interface ThemeOption {
   value: ThemeSetting
-  labelId: MessageId
   icon: LucideIcon
 }
 
 const THEME_OPTIONS: readonly ThemeOption[] = [
-  { value: ThemeSettings.LIGHT, labelId: 'common.theme_picker.light', icon: Sun },
-  { value: ThemeSettings.DARK, labelId: 'common.theme_picker.dark', icon: Moon },
-  { value: ThemeSettings.SYSTEM, labelId: 'common.theme_picker.system', icon: Monitor },
+  { value: ThemeSettings.LIGHT, icon: Sun },
+  { value: ThemeSettings.DARK, icon: Moon },
+  { value: ThemeSettings.SYSTEM, icon: Monitor },
 ]
 
 export function ThemePicker(): React.JSX.Element {
@@ -56,29 +53,15 @@ export function ThemePicker(): React.JSX.Element {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        <DropdownMenuRadioGroup value={theme ?? ThemeSettings.SYSTEM} onValueChange={selectTheme}>
-          {THEME_OPTIONS.map(({ value, labelId, icon: Icon }) => (
+        <DropdownMenuRadioGroup value={resolveThemeSetting(theme)} onValueChange={selectTheme}>
+          {THEME_OPTIONS.map(({ value, icon: Icon }) => (
             <DropdownMenuRadioItem key={value} value={value} className="gap-2">
               <Icon aria-hidden="true" className="size-4" />
-              {t(labelId)}
+              {t(THEME_LABEL_IDS[value])}
             </DropdownMenuRadioItem>
           ))}
         </DropdownMenuRadioGroup>
       </DropdownMenuContent>
     </DropdownMenu>
   )
-}
-
-function isThemeSetting(value: string): value is ThemeSetting {
-  return THEME_OPTIONS.some((option) => option.value === value)
-}
-
-function crossFadeThemeChange(applyTheme: () => void): void {
-  if (!('startViewTransition' in document)) {
-    applyTheme()
-    return
-  }
-  document.startViewTransition(() => {
-    flushSync(applyTheme)
-  })
 }

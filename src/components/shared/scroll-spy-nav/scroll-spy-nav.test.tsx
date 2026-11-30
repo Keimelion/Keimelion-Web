@@ -1,16 +1,19 @@
-import { act, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ScrollSpyNav } from './scroll-spy-nav'
 
-type ObserverCallback = (entries: { isIntersecting: boolean; target: Element }[]) => void
+type ObserverCallback = () => void
 
 const observerCallbacks: ObserverCallback[] = []
 const scrollIntoView = vi.fn()
 
+const ABOVE_READING_LINE = 10
+const BELOW_READING_LINE = 900
+
 const SECTIONS = [
-  { id: 'account', label: 'Account' },
-  { id: 'appearance', label: 'Appearance' },
+  { id: 'account', label: 'Account', icon: null },
+  { id: 'appearance', label: 'Appearance', icon: null },
 ]
 
 beforeEach(() => {
@@ -31,7 +34,20 @@ afterEach(() => {
   vi.unstubAllGlobals()
   observerCallbacks.length = 0
   scrollIntoView.mockClear()
+  window.history.replaceState(null, '', '/')
 })
+
+function placeSectionTop(sectionId: string, top: number): void {
+  const section = document.getElementById(sectionId)
+  if (section === null) throw new Error(`Section ${sectionId} not rendered`)
+  section.getBoundingClientRect = () => DOMRect.fromRect({ x: 0, y: top, width: 0, height: 0 })
+}
+
+function reportScroll(): void {
+  act(() => {
+    observerCallbacks.at(-1)?.()
+  })
+}
 
 function renderNav(): void {
   render(
@@ -58,20 +74,39 @@ describe('ScrollSpyNav', () => {
     expect(screen.getByRole('link', { name: 'Send feedback' })).toBeInTheDocument()
   })
 
-  it('follows the section in view', () => {
+  it('follows the last section that passed the reading line', () => {
     renderNav()
 
-    act(() => {
-      observerCallbacks.at(-1)?.([
-        { isIntersecting: true, target: document.getElementById('appearance') as Element },
-      ])
-    })
+    placeSectionTop('account', -400)
+    placeSectionTop('appearance', ABOVE_READING_LINE)
+    reportScroll()
 
     expect(screen.getByRole('link', { name: 'Appearance' })).toHaveAttribute(
       'aria-current',
       'location',
     )
     expect(screen.getByRole('link', { name: 'Account' })).not.toHaveAttribute('aria-current')
+  })
+
+  it('keeps a clicked section until the reader scrolls by hand', async () => {
+    const user = userEvent.setup()
+    renderNav()
+    placeSectionTop('account', ABOVE_READING_LINE)
+    placeSectionTop('appearance', BELOW_READING_LINE)
+
+    await user.click(screen.getByRole('link', { name: 'Appearance' }))
+    reportScroll()
+    expect(screen.getByRole('link', { name: 'Appearance' })).toHaveAttribute(
+      'aria-current',
+      'location',
+    )
+
+    fireEvent.wheel(window)
+    reportScroll()
+    expect(screen.getByRole('link', { name: 'Account' })).toHaveAttribute(
+      'aria-current',
+      'location',
+    )
   })
 
   it('scrolls to a section on click', async () => {
@@ -86,5 +121,45 @@ describe('ScrollSpyNav', () => {
       'location',
     )
     expect(window.location.hash).toBe('#appearance')
+  })
+
+  it('scrolls to the section named in the link fragment on arrival', () => {
+    window.history.replaceState(null, '', '/#appearance')
+
+    renderNav()
+
+    expect(scrollIntoView).toHaveBeenCalledWith({ block: 'start' })
+    expect(screen.getByRole('link', { name: 'Appearance' })).toHaveAttribute(
+      'aria-current',
+      'location',
+    )
+  })
+
+  it('ignores a malformed link fragment instead of crashing', () => {
+    window.history.replaceState(null, '', '/#%E0%A4%A')
+
+    renderNav()
+
+    expect(scrollIntoView).not.toHaveBeenCalled()
+    expect(screen.getByRole('link', { name: 'Account' })).toHaveAttribute(
+      'aria-current',
+      'location',
+    )
+  })
+
+  it('lets the reading position take over after a press anywhere on the page', async () => {
+    const user = userEvent.setup()
+    renderNav()
+    placeSectionTop('account', ABOVE_READING_LINE)
+    placeSectionTop('appearance', BELOW_READING_LINE)
+
+    await user.click(screen.getByRole('link', { name: 'Appearance' }))
+    fireEvent.pointerDown(window)
+    reportScroll()
+
+    expect(screen.getByRole('link', { name: 'Account' })).toHaveAttribute(
+      'aria-current',
+      'location',
+    )
   })
 })
