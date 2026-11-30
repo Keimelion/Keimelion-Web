@@ -27,11 +27,25 @@ describe('getOccasionPaper', () => {
 
 describe('getPersonPaper', () => {
   it('gives the same person the same paper every time', () => {
-    expect(getPersonPaper('lea')).toBe(getPersonPaper('lea'))
+    expect(getPersonPaper('lea', OccasionPapers.LILAC)).toBe(
+      getPersonPaper('lea', OccasionPapers.LILAC),
+    )
+  })
+
+  it('never gives a person the paper they sit on', () => {
+    Object.values(OccasionPapers).forEach((backgroundPaper) => {
+      ;['lea', 'axel', 'sam', 'karim', 'ines', 'jo'].forEach((personId) => {
+        expect(getPersonPaper(personId, backgroundPaper)).not.toBe(backgroundPaper)
+      })
+    })
   })
 
   it('spreads people over the occasion papers', () => {
-    const papers = new Set(['lea', 'axel', 'sam', 'karim', 'ines', 'jo'].map(getPersonPaper))
+    const papers = new Set(
+      ['lea', 'axel', 'sam', 'karim', 'ines', 'jo'].map((personId) =>
+        getPersonPaper(personId, OccasionPapers.LILAC),
+      ),
+    )
     expect(papers.size).toBeGreaterThan(1)
     papers.forEach((paper) => {
       expect(Object.values(OccasionPapers)).toContain(paper)

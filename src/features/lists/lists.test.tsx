@@ -8,6 +8,7 @@ import type {
   UserDetailParsed,
 } from '@keimelion/sdk/schemas'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { OccasionPapers } from '@/lib/occasions/occasion-paper'
 import { reducedMotionPreference } from '@/test/reduced-motion-mock'
 import { renderWithQueryClient } from '@/test/test-utils'
 import { MyLists } from './components/my-lists'
@@ -365,9 +366,8 @@ describe('getListPeople', () => {
       ],
     })
 
-    expect(getListPeople(listWithOwnerCollaborator).map(({ name }) => name)).toEqual([
-      'Léa',
-      'Axel',
-    ])
+    expect(
+      getListPeople(listWithOwnerCollaborator, OccasionPapers.LILAC).map(({ name }) => name),
+    ).toEqual(['Léa', 'Axel'])
   })
 })

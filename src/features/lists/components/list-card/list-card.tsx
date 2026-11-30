@@ -19,6 +19,7 @@ import {
   OCCASION_PAPER_CLASS_NAMES,
   OccasionSlugs,
 } from '@/lib/occasions/occasion-paper'
+import type { OccasionPaper } from '@/lib/occasions/occasion-paper'
 import { OCCASION_SHAPE_BY_PAPER } from '@/lib/occasions/occasion-shape'
 import { cn } from '@/lib/utils'
 import { edgeRun, shapePop, titleFadeIn, whenUnfolding } from './list-card-motion'
@@ -41,7 +42,7 @@ export function ListCard({ list, occasion, isJustCreated }: ListCardProps): Reac
     <motion.li
       {...whenUnfolding(isUnfolding, unfold)}
       className={cn(
-        'relative flex min-w-0 flex-col gap-2.5 overflow-hidden rounded-card px-4 pt-4 pb-[34px] text-ink lg:min-h-[198px]',
+        'relative flex min-w-0 flex-col gap-2.5 overflow-hidden rounded-card px-4 pt-4 pb-[34px] text-ink',
         OCCASION_PAPER_CLASS_NAMES[paper].paper,
       )}
     >
@@ -54,6 +55,7 @@ export function ListCard({ list, occasion, isJustCreated }: ListCardProps): Reac
       <ListCardTitle list={list} isUnfolding={isUnfolding} />
       <ListCardFooter
         list={list}
+        paper={paper}
         eventDay={eventDay}
         isDueDate={occasionSlug === OccasionSlugs.BIRTH}
       />
@@ -121,18 +123,24 @@ function ListCardTitle({ list, isUnfolding }: ListCardTitleProps): React.JSX.Ele
 
 interface ListCardFooterProps {
   list: MyList
+  paper: OccasionPaper
   eventDay: Date | null
   isDueDate: boolean
 }
 
-function ListCardFooter({ list, eventDay, isDueDate }: ListCardFooterProps): React.JSX.Element {
+function ListCardFooter({
+  list,
+  paper,
+  eventDay,
+  isDueDate,
+}: ListCardFooterProps): React.JSX.Element {
   const t = useTranslate()
   return (
     <div className="mt-auto flex min-h-8 items-center gap-3">
       <ListCardCountdown eventDay={eventDay} isDueDate={isDueDate} />
       <div className="ml-auto">
         <AvatarStack
-          people={getListPeople(list)}
+          people={getListPeople(list, paper)}
           maxVisible={MAX_VISIBLE_PEOPLE}
           label={t('lists.card.people')}
         />

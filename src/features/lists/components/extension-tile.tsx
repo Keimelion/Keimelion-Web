@@ -12,7 +12,7 @@ export function ExtensionTile(): React.JSX.Element | null {
   const { isDismissed, dismiss } = useExtensionTileDismissal()
   if (isDismissed) return null
   return (
-    <li className="relative hidden min-h-[198px] flex-col gap-4 rounded-card bg-inverse p-[18px] text-on-inverse lg:flex">
+    <li className="relative hidden flex-col gap-3 rounded-card bg-inverse p-[18px] text-on-inverse lg:flex">
       <BrowserBar />
       <Button
         variant="ghost"

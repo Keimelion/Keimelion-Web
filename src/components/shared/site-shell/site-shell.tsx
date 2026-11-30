@@ -18,7 +18,7 @@ export function SiteShell({
 }: SiteShellProps): React.JSX.Element {
   return (
     <div className="flex min-h-screen flex-col pb-bottom-bar lg:pb-0">
-      <BrandHeader className="lg:hidden" />
+      <BrandHeader isLogoCentered className="lg:hidden" />
       <TopNav isSignedIn={isSignedIn} accountMenu={accountMenu} />
       <main className="mx-auto flex w-full flex-1 flex-col px-4 pb-22 md:max-w-tablet lg:max-w-desktop lg:px-12 lg:pb-12">
         {children}

@@ -78,8 +78,7 @@ export function getOccasionPaper(occasionSlug: string | null): OccasionPaper {
   return OCCASION_PAPER_BY_SLUG.get(occasionSlug) ?? FALLBACK_OCCASION_PAPER
 }
 
-export function getPersonPaper(personId: string): OccasionPaper {
-  return (
-    OCCASION_PAPER_LIST[hashSeed(personId) % OCCASION_PAPER_LIST.length] ?? FALLBACK_OCCASION_PAPER
-  )
+export function getPersonPaper(personId: string, backgroundPaper: OccasionPaper): OccasionPaper {
+  const contrastingPapers = OCCASION_PAPER_LIST.filter((paper) => paper !== backgroundPaper)
+  return contrastingPapers[hashSeed(personId) % contrastingPapers.length] ?? FALLBACK_OCCASION_PAPER
 }

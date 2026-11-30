@@ -2,6 +2,7 @@ import { InviteStatuses } from '@keimelion/sdk/enums'
 import type { ListsListResponseParsed } from '@keimelion/sdk/schemas'
 import type { AvatarPerson } from '@/components/shared/avatar-stack'
 import { getPersonPaper } from '@/lib/occasions/occasion-paper'
+import type { OccasionPaper } from '@/lib/occasions/occasion-paper'
 
 export type MyList = ListsListResponseParsed['items'][number]
 
@@ -22,16 +23,20 @@ export function splitListsByOwnership(
   }
 }
 
-export function getListPeople(list: MyList): AvatarPerson[] {
+export function getListPeople(list: MyList, cardPaper: OccasionPaper): AvatarPerson[] {
   const acceptedMembers = list.collaborators
     .filter((collaborator) => collaborator.status === InviteStatuses.ACCEPTED)
     .map((collaborator) => collaborator.user)
   const members = [list.owner, ...acceptedMembers].filter((member) => member !== null)
   return members
     .filter((member, position) => members.findIndex(({ id }) => id === member.id) === position)
-    .map(toAvatarPerson)
+    .map((member) => toAvatarPerson(member, cardPaper))
 }
 
-function toAvatarPerson(member: ListMember): AvatarPerson {
-  return { id: member.id, name: member.username ?? member.email, paper: getPersonPaper(member.id) }
+function toAvatarPerson(member: ListMember, cardPaper: OccasionPaper): AvatarPerson {
+  return {
+    id: member.id,
+    name: member.username ?? member.email,
+    paper: getPersonPaper(member.id, cardPaper),
+  }
 }
