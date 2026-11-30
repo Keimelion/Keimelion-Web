@@ -19,7 +19,7 @@ interface ScrollSpyNavProps {
 
 const ACTIVE_BAND_ROOT_MARGIN = '0px 0px -60% 0px'
 const READING_LINE_RATIO = 0.4
-const MANUAL_SCROLL_EVENTS = ['wheel', 'touchmove', 'keydown'] as const
+const MANUAL_SCROLL_EVENTS = ['wheel', 'touchmove', 'keydown', 'pointerdown'] as const
 const SECTION_ID_SEPARATOR = ' '
 const HASH_PREFIX = '#'
 
@@ -124,12 +124,23 @@ function useActiveSection(sectionIds: string, onReading: (sectionId: string) => 
 
 function useLinkedSection(sectionIds: string, pinSection: (sectionId: string) => void): void {
   useEffect(() => {
-    const linkedId = decodeURIComponent(window.location.hash.slice(HASH_PREFIX.length))
+    const linkedId = readLinkedSectionId()
+    if (linkedId === null) return
     const target = findSectionTargets(sectionIds).find((candidate) => candidate.id === linkedId)
     if (target === undefined) return
     target.scrollIntoView({ block: 'start' })
     pinSection(target.id)
   }, [sectionIds, pinSection])
+}
+
+function readLinkedSectionId(): string | null {
+  const fragment = window.location.hash.slice(HASH_PREFIX.length)
+  if (fragment.length === 0) return null
+  try {
+    return decodeURIComponent(fragment)
+  } catch {
+    return null
+  }
 }
 
 function findSectionTargets(sectionIds: string): HTMLElement[] {

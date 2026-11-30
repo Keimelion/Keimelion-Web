@@ -134,4 +134,32 @@ describe('ScrollSpyNav', () => {
       'location',
     )
   })
+
+  it('ignores a malformed link fragment instead of crashing', () => {
+    window.history.replaceState(null, '', '/#%E0%A4%A')
+
+    renderNav()
+
+    expect(scrollIntoView).not.toHaveBeenCalled()
+    expect(screen.getByRole('link', { name: 'Account' })).toHaveAttribute(
+      'aria-current',
+      'location',
+    )
+  })
+
+  it('lets the reading position take over after a press anywhere on the page', async () => {
+    const user = userEvent.setup()
+    renderNav()
+    placeSectionTop('account', ABOVE_READING_LINE)
+    placeSectionTop('appearance', BELOW_READING_LINE)
+
+    await user.click(screen.getByRole('link', { name: 'Appearance' }))
+    fireEvent.pointerDown(window)
+    reportScroll()
+
+    expect(screen.getByRole('link', { name: 'Account' })).toHaveAttribute(
+      'aria-current',
+      'location',
+    )
+  })
 })

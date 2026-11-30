@@ -2,7 +2,7 @@
 
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useRouter } from 'next/navigation'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import type { UseFormReturn } from 'react-hook-form'
 import type { UserDetailParsed } from '@keimelion/sdk/schemas'
@@ -42,6 +42,7 @@ export function usePersonalInfoForm(user: UserDetailParsed): PersonalInfoForm {
     mode: 'onTouched',
     defaultValues: { username: user.username ?? '', locale },
   })
+  useActiveLocaleSync(form, locale)
   const { isDirty } = form.formState
   const markSaved = (values: PersonalInfoInput): void => {
     applyLocale(values.locale)
@@ -68,6 +69,13 @@ export function usePersonalInfoForm(user: UserDetailParsed): PersonalInfoForm {
     )
   }
   return { form, submit, isPending: update.isPending, isDirty, isSaved: isSaved && !isDirty }
+}
+
+function useActiveLocaleSync(form: UseFormReturn<PersonalInfoInput>, activeLocale: Locale): void {
+  useEffect(() => {
+    if (form.getFieldState('locale').isDirty) return
+    form.resetField('locale', { defaultValue: activeLocale })
+  }, [form, activeLocale])
 }
 
 function useLocaleSwitch(currentLocale: Locale): (nextLocale: Locale) => void {
