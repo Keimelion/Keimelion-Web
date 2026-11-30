@@ -77,26 +77,24 @@ interface ListCardKickerProps {
 function ListCardKicker({ occasion, eventDay }: ListCardKickerProps): React.JSX.Element {
   const t = useTranslate()
   const today = useClientToday(null)
+  const dateId = eventDay === null ? null : resolveKickerDateId(occasion, eventDay, today)
   const dateLabel =
-    eventDay === null
-      ? null
-      : t(resolveKickerDateId(occasion, eventDay, today), { date: eventDay.getTime() })
-  return (
-    <span className="min-w-0 truncate">
-      {occasion?.label}
-      {occasion !== null && dateLabel !== null ? <span aria-hidden="true"> · </span> : null}
-      {dateLabel}
-    </span>
-  )
+    eventDay === null || dateId === null ? null : t(dateId, { date: eventDay.getTime() })
+  const kicker =
+    occasion !== null && dateLabel !== null
+      ? t('lists.card.kicker', { occasion: occasion.label, date: dateLabel })
+      : (occasion?.label ?? dateLabel)
+  return <span className="min-w-0 truncate">{kicker}</span>
 }
 
 function resolveKickerDateId(
   occasion: OccasionTypeSummaryParsed | null,
   eventDay: Date,
   today: Date | null,
-): MessageId {
+): MessageId | null {
   if (occasion?.slug === OccasionSlugs.BIRTH) return 'lists.card.due_month'
-  if (today?.getFullYear() === eventDay.getFullYear()) return 'lists.card.date'
+  if (today === null) return null
+  if (today.getFullYear() === eventDay.getFullYear()) return 'lists.card.date'
   return 'lists.card.date_with_year'
 }
 

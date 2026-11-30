@@ -1,13 +1,13 @@
 'use client'
 
 import type { OccasionTypesListResponseParsed } from '@keimelion/sdk/schemas'
+import { Button } from '@/components/ui/button'
 import { ExtensionTile } from '@/features/lists/components/extension-tile'
 import { ListCard } from '@/features/lists/components/list-card'
 import { ListsSection } from '@/features/lists/components/lists-section'
 import { NewListTile } from '@/features/lists/components/new-list-tile'
 import { splitListsByOwnership } from '@/features/lists/my-lists'
 import type { MyList } from '@/features/lists/my-lists'
-import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/lib/i18n/use-translate'
 
 interface ListsBoardProps {
@@ -17,6 +17,7 @@ interface ListsBoardProps {
   createdListId: string | null
   hasMoreLists: boolean
   isLoadingMoreLists: boolean
+  hasMoreListsError: boolean
   onShowMoreLists: () => void
 }
 
@@ -27,6 +28,7 @@ export function ListsBoard({
   createdListId,
   hasMoreLists,
   isLoadingMoreLists,
+  hasMoreListsError,
   onShowMoreLists,
 }: ListsBoardProps): React.JSX.Element {
   const t = useTranslate()
@@ -47,14 +49,16 @@ export function ListsBoard({
         </ListsSection>
       )}
       {hasMoreLists ? (
-        <Button
-          variant="ghost"
-          className="self-center"
-          isLoading={isLoadingMoreLists}
-          onClick={onShowMoreLists}
-        >
-          {t('lists.overview.show_more')}
-        </Button>
+        <div className="flex flex-col items-center gap-2">
+          <Button variant="ghost" isLoading={isLoadingMoreLists} onClick={onShowMoreLists}>
+            {t('lists.overview.show_more')}
+          </Button>
+          {hasMoreListsError && !isLoadingMoreLists ? (
+            <p role="alert" className="text-small text-danger">
+              {t('lists.overview.show_more_error')}
+            </p>
+          ) : null}
+        </div>
       ) : null}
     </div>
   )

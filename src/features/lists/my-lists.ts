@@ -1,4 +1,4 @@
-import { InviteStatuses } from '@keimelion/sdk/enums'
+import { InviteStatuses, ListStatuses } from '@keimelion/sdk/enums'
 import type { ListsListResponseParsed } from '@keimelion/sdk/schemas'
 import type { AvatarPerson } from '@/components/shared/avatar-stack'
 import { getPersonPaper } from '@/lib/occasions/occasion-paper'
@@ -11,6 +11,25 @@ type ListMember = NonNullable<MyList['owner']>
 interface ListsByOwnership {
   mine: MyList[]
   shared: MyList[]
+}
+
+export function hasVisibleList(page: ListsListResponseParsed): boolean {
+  return page.items.some(isVisibleList)
+}
+
+export function collectVisibleLists(pages: readonly ListsListResponseParsed[]): MyList[] {
+  const seenListIds = new Set<string>()
+  return pages
+    .flatMap((page) => page.items)
+    .filter((list) => {
+      if (!isVisibleList(list) || seenListIds.has(list.id)) return false
+      seenListIds.add(list.id)
+      return true
+    })
+}
+
+function isVisibleList(list: MyList): boolean {
+  return list.listStatus !== ListStatuses.DELETED
 }
 
 export function splitListsByOwnership(

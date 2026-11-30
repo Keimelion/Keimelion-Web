@@ -50,6 +50,7 @@ const BIRTH_LIST_ID = 'd4d4d4d4-d4d4-4d4d-8d4d-d4d4d4d4d4d4'
 const PARTY_LIST_ID = 'e5e5e5e5-e5e5-4e5e-8e5e-e5e5e5e5e5e5'
 const FLAP_STEP_MS = 1400
 const FLAP_REMAINING_STEPS = ['birthday', 'other', 'wedding']
+const EXTENSION_TILE_DISMISSED_KEY = 'keimelion_extension_tile_dismissed'
 const CREATED_AT = new Date('2026-11-01T00:00:00.000Z')
 
 const OCCASION_TYPES: OccasionTypesListResponseParsed = [
@@ -154,6 +155,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers()
+  vi.restoreAllMocks()
 })
 
 describe('MyLists', () => {
@@ -321,6 +323,85 @@ describe('MyLists', () => {
       sort: 'createdAt:desc',
     })
     expect(screen.queryByRole('button', { name: 'Show more lists' })).not.toBeInTheDocument()
+  })
+
+  it('keeps the loaded lists on screen when the next page fails', async () => {
+    const user = userEvent.setup()
+    listsApi.fetchLists
+      .mockResolvedValueOnce(listsPage([WEDDING_LIST], 1, 2))
+      .mockRejectedValueOnce(
+        new ApiError({ status: 500, code: 'INTERNAL_ERROR', message: 'boom', metadata: {} }),
+      )
+    renderWithQueryClient(<MyLists />)
+
+    await user.click(await screen.findByRole('button', { name: 'Show more lists' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent("We couldn't load more lists")
+    expect(screen.getByRole('link', { name: "Léa & Axel's wedding" })).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Your lists are hiding' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Show more lists' })).toBeInTheDocument()
+  })
+
+  it('shows a list only once when the pages shift between two fetches', async () => {
+    const user = userEvent.setup()
+    listsApi.fetchLists
+      .mockResolvedValueOnce(listsPage([WEDDING_LIST], 1, 2))
+      .mockResolvedValueOnce(listsPage([WEDDING_LIST, BIRTH_LIST], 2, 2))
+    renderWithQueryClient(<MyLists />)
+
+    await user.click(await screen.findByRole('button', { name: 'Show more lists' }))
+
+    await screen.findByRole('link', { name: 'Baby Nour' })
+    expect(screen.getAllByRole('link', { name: "Léa & Axel's wedding" })).toHaveLength(1)
+  })
+
+  it('hides a list marked as deleted', async () => {
+    listsApi.fetchLists.mockResolvedValue(
+      listsPage([WEDDING_LIST, buildList({ ...BIRTH_LIST, listStatus: 'deleted' })]),
+    )
+    renderWithQueryClient(<MyLists />)
+
+    await screen.findByRole('link', { name: "Léa & Axel's wedding" })
+    expect(screen.queryByRole('link', { name: 'Baby Nour' })).not.toBeInTheDocument()
+  })
+
+  it('skips a first page of deleted lists instead of showing the first visit', async () => {
+    listsApi.fetchLists
+      .mockResolvedValueOnce(listsPage([buildList({ ...BIRTH_LIST, listStatus: 'deleted' })], 1, 2))
+      .mockResolvedValueOnce(listsPage([WEDDING_LIST], 2, 2))
+    renderWithQueryClient(<MyLists />)
+
+    await screen.findByRole('link', { name: "Léa & Axel's wedding" })
+    expect(listsApi.fetchLists).toHaveBeenCalledTimes(2)
+    expect(screen.queryByText('What are we celebrating?')).not.toBeInTheDocument()
+  })
+
+  it('keeps loading past a page of deleted lists after Show more', async () => {
+    const user = userEvent.setup()
+    listsApi.fetchLists
+      .mockResolvedValueOnce(listsPage([WEDDING_LIST], 1, 3))
+      .mockResolvedValueOnce(
+        listsPage([buildList({ ...UNDATED_LIST, listStatus: 'deleted' })], 2, 3),
+      )
+      .mockResolvedValueOnce(listsPage([BIRTH_LIST], 3, 3))
+    renderWithQueryClient(<MyLists />)
+
+    await user.click(await screen.findByRole('button', { name: 'Show more lists' }))
+
+    await screen.findByRole('link', { name: 'Baby Nour' })
+    expect(listsApi.fetchLists).toHaveBeenCalledTimes(3)
+  })
+
+  it('still shows the board when the browser blocks storage', async () => {
+    const readStorage = localStorage.getItem.bind(localStorage)
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation((key: string) => {
+      if (key === EXTENSION_TILE_DISMISSED_KEY) throw new DOMException('blocked', 'SecurityError')
+      return readStorage(key)
+    })
+    renderWithQueryClient(<MyLists />)
+
+    expect(await screen.findByRole('region', { name: 'Mine' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Get it' })).not.toBeInTheDocument()
   })
 
   it('drops the created-list marker from the URL once read', async () => {

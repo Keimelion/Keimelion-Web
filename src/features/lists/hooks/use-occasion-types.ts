@@ -1,6 +1,6 @@
 'use client'
 
-import { useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import type { UseQueryResult } from '@tanstack/react-query'
 import type { OccasionTypesListResponseParsed } from '@keimelion/sdk/schemas'
 import { fetchOccasionTypes } from '@/data-access/occasion-types/occasion-types.api'
@@ -14,5 +14,6 @@ export function useOccasionTypes(): UseQueryResult<OccasionTypesListResponsePars
     queryKey: [...OCCASION_TYPES_QUERY_KEY, locale],
     queryFn: fetchOccasionTypes,
     staleTime: Infinity,
+    placeholderData: keepPreviousData,
   })
 }

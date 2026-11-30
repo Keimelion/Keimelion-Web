@@ -12,7 +12,6 @@ interface CountdownLabelInput {
   isDueDate: boolean
 }
 
-const DAYS_BEFORE_MONTHS = 365
 const MONTHS_PER_YEAR = 12
 
 export function getCountdownLabel({
@@ -29,13 +28,11 @@ export function getCountdownLabel({
   if (phase === CountdownPhases.TOMORROW) {
     return { id: 'common.countdown_label.tomorrow', values: {} }
   }
-  if (daysLeft < DAYS_BEFORE_MONTHS) {
+  const monthsLeft = countWholeMonthsBetween(today, eventDay)
+  if (monthsLeft < MONTHS_PER_YEAR) {
     return { id: 'common.countdown_label.in_days', values: { count: daysLeft } }
   }
-  return {
-    id: 'common.countdown_label.in_months',
-    values: { count: countWholeMonthsBetween(today, eventDay) },
-  }
+  return { id: 'common.countdown_label.in_months', values: { count: monthsLeft } }
 }
 
 function countWholeMonthsBetween(start: Date, end: Date): number {

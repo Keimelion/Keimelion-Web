@@ -4,10 +4,18 @@ const EXTENSION_TILE_DISMISSED_KEY = 'keimelion_extension_tile_dismissed'
 const DISMISSED_VALUE = 'true'
 
 export function isExtensionTileDismissed(): boolean {
-  return localStorage.getItem(EXTENSION_TILE_DISMISSED_KEY) === DISMISSED_VALUE
+  try {
+    return localStorage.getItem(EXTENSION_TILE_DISMISSED_KEY) === DISMISSED_VALUE
+  } catch {
+    return true
+  }
 }
 
 export function dismissExtensionTile(): void {
-  localStorage.setItem(EXTENSION_TILE_DISMISSED_KEY, DISMISSED_VALUE)
+  try {
+    localStorage.setItem(EXTENSION_TILE_DISMISSED_KEY, DISMISSED_VALUE)
+  } catch {
+    return
+  }
   notifyStorageSubscribers()
 }

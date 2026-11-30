@@ -9,6 +9,7 @@ import { useCurrentUser } from '@/features/auth/hooks/use-current-user'
 import { useCreatedListId } from '@/features/lists/hooks/use-created-list-id'
 import { useMyLists } from '@/features/lists/hooks/use-my-lists'
 import { useOccasionTypes } from '@/features/lists/hooks/use-occasion-types'
+import { collectVisibleLists } from '@/features/lists/my-lists'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { ListsBoard } from './lists-board'
 
@@ -23,32 +24,41 @@ export function MyLists(): React.JSX.Element {
   const userQuery = useCurrentUser()
   const occasionTypesQuery = useOccasionTypes()
   const createdListId = useCreatedListId()
-  if (listsQuery.isError || userQuery.isError) {
-    const retry = (): void => {
-      void listsQuery.refetch()
-      void userQuery.refetch()
+  const listPages = listsQuery.data?.pages
+  const user = userQuery.data
+  if (listPages === undefined || user === undefined) {
+    if (listsQuery.isError || userQuery.isError) {
+      const retry = (): void => {
+        void listsQuery.refetch()
+        void userQuery.refetch()
+      }
+      return (
+        <MyListsError
+          error={listsQuery.error ?? userQuery.error}
+          isRetrying={listsQuery.isFetching || userQuery.isFetching}
+          onRetry={retry}
+        />
+      )
     }
-    return (
-      <MyListsError
-        error={listsQuery.error ?? userQuery.error}
-        isRetrying={listsQuery.isFetching || userQuery.isFetching}
-        onRetry={retry}
-      />
-    )
-  }
-  if (listsQuery.isPending || userQuery.isPending || occasionTypesQuery.isPending) {
     return <ListsSkeleton loadingLabel={t('lists.overview.loading')} />
   }
-  const lists = listsQuery.data.pages.flatMap((page) => page.items)
-  if (lists.length === 0) return <FirstVisit userName={userQuery.data.username} />
+  if (occasionTypesQuery.isPending) {
+    return <ListsSkeleton loadingLabel={t('lists.overview.loading')} />
+  }
+  const lists = collectVisibleLists(listPages)
+  if (lists.length === 0 && listsQuery.hasNextPage && !listsQuery.isFetchNextPageError) {
+    return <ListsSkeleton loadingLabel={t('lists.overview.loading')} />
+  }
+  if (lists.length === 0) return <FirstVisit userName={user.username} />
   return (
     <ListsBoard
       lists={lists}
-      currentUserId={userQuery.data.id}
+      currentUserId={user.id}
       occasionTypes={occasionTypesQuery.data ?? []}
       createdListId={createdListId}
       hasMoreLists={listsQuery.hasNextPage}
       isLoadingMoreLists={listsQuery.isFetchingNextPage}
+      hasMoreListsError={listsQuery.isFetchNextPageError}
       onShowMoreLists={() => void listsQuery.fetchNextPage()}
     />
   )

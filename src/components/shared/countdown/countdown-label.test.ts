@@ -30,6 +30,20 @@ describe('getCountdownLabel', () => {
     })
   })
 
+  it('switches to months on the calendar year, across a leap day', () => {
+    const today = new Date(2027, 2, 1)
+    expect(getCountdownLabel({ eventDay: new Date(2028, 1, 28), today, isDueDate: false })).toEqual(
+      { id: 'common.countdown_label.in_days', values: { count: 364 } },
+    )
+    expect(getCountdownLabel({ eventDay: new Date(2028, 1, 29), today, isDueDate: false })).toEqual(
+      { id: 'common.countdown_label.in_days', values: { count: 365 } },
+    )
+    expect(getCountdownLabel({ eventDay: new Date(2028, 2, 1), today, isDueDate: false })).toEqual({
+      id: 'common.countdown_label.in_months',
+      values: { count: 12 },
+    })
+  })
+
   it('says tomorrow and today', () => {
     expect(label(new Date(2026, 10, 18))?.id).toBe('common.countdown_label.tomorrow')
     expect(label(new Date(2026, 10, 17))?.id).toBe('common.countdown_label.today')
