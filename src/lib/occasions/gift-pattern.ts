@@ -1,3 +1,5 @@
+import { hashSeed } from '@/lib/hash-seed'
+
 export const GiftPatterns = {
   DOTS: 'dots',
   STRIPES: 'stripes',
@@ -11,12 +13,6 @@ export type GiftPattern = (typeof GiftPatterns)[keyof typeof GiftPatterns]
 
 export const GIFT_PATTERN_LIST: readonly GiftPattern[] = Object.values(GiftPatterns)
 
-const HASH_MULTIPLIER = 31
-
 export function getGiftPattern(seed: string): GiftPattern {
-  const hash = Array.from(seed).reduce(
-    (total, character) => (total * HASH_MULTIPLIER + (character.codePointAt(0) ?? 0)) >>> 0,
-    0,
-  )
-  return GIFT_PATTERN_LIST[hash % GIFT_PATTERN_LIST.length] ?? GiftPatterns.DOTS
+  return GIFT_PATTERN_LIST[hashSeed(seed) % GIFT_PATTERN_LIST.length] ?? GiftPatterns.DOTS
 }

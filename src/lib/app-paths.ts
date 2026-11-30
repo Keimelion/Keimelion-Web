@@ -17,6 +17,7 @@ export const AppPaths = {
   AFFILIATE_LINKS: '/legal/affiliate-links',
   COOKIES: '/legal/cookies',
   ACCEPT_LIST_INVITE: '/invites/accept',
+  EXTENSION: '/extension',
   DEV_TOKENS: '/dev/tokens',
 } as const
 
@@ -24,7 +25,13 @@ export const SIGNED_IN_PATH_PREFIXES: readonly string[] = [AppPaths.LISTS, AppPa
 
 export const LOGIN_RETURN_PARAM = 'next'
 
+export const CREATED_LIST_PARAM = 'created'
+
 export const FEEDBACK_BUG_PATH = `${AppPaths.FEEDBACK}?type=bug`
+
+export function buildListPath(listId: string): string {
+  return `${AppPaths.LISTS}/${encodeURIComponent(listId)}`
+}
 
 export function isPathWithin(pathname: string, prefix: string): boolean {
   return pathname === prefix || pathname.startsWith(`${prefix}/`)

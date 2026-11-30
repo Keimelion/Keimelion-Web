@@ -34,7 +34,7 @@ describe('Button', () => {
   it('renders its child element when used as a slot', () => {
     render(
       <Button asChild isLoading>
-        <a href="/lists">My lists</a>
+        <a href="#my-lists">My lists</a>
       </Button>,
     )
 

@@ -1,4 +1,6 @@
 import type { Page, Route } from '@playwright/test'
+import { DEFAULT_API_RESPONSES } from './api-fixtures'
+
 const API_VERSION_PREFIX = '/v1/'
 const HEALTH_PATH = '/health'
 const HTTP_OK = 200
@@ -10,8 +12,6 @@ const CORS_HEADERS = {
   'access-control-allow-headers': '*',
   'access-control-allow-methods': 'GET, POST, PATCH, PUT, DELETE, OPTIONS',
 }
-
-const RESPONSES = new Map<string, unknown>()
 
 interface MockResponse {
   status: number
@@ -53,7 +53,7 @@ export async function mockApi(page: Page): Promise<MockApi> {
       return
     }
 
-    const body = RESPONSES.get(routeKey)
+    const body = DEFAULT_API_RESPONSES.get(routeKey)
     if (body === undefined) {
       unhandledRequests.push(routeKey)
       await route.fulfill({
