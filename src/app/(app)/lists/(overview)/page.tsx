@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
-import { PlaceholderPage } from '@/components/shared/placeholder-page'
+import { ListsOverviewHeader } from '@/features/lists/components/lists-overview-header'
+import { MyLists } from '@/features/lists/components/my-lists'
 import { getServerTranslate } from '@/lib/i18n/server-translate'
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -9,9 +10,9 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function ListsPage(): React.JSX.Element {
   return (
-    <PlaceholderPage
-      titleId="lists.overview.title"
-      descriptionId="common.placeholder.coming_soon"
-    />
+    <section className="flex flex-col gap-5 py-6 lg:gap-6 lg:py-10">
+      <ListsOverviewHeader />
+      <MyLists />
+    </section>
   )
 }

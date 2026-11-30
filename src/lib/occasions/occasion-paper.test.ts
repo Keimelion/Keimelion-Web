@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { getOccasionPaper, OccasionPapers } from './occasion-paper'
+import { getOccasionPaper, getPersonPaper, OccasionPapers } from './occasion-paper'
 
 describe('getOccasionPaper', () => {
   it.each([
@@ -22,5 +22,19 @@ describe('getOccasionPaper', () => {
 
   it('does not resolve object prototype keys as occasions', () => {
     expect(getOccasionPaper('constructor')).toBe(OccasionPapers.MINT)
+  })
+})
+
+describe('getPersonPaper', () => {
+  it('gives the same person the same paper every time', () => {
+    expect(getPersonPaper('lea')).toBe(getPersonPaper('lea'))
+  })
+
+  it('spreads people over the occasion papers', () => {
+    const papers = new Set(['lea', 'axel', 'sam', 'karim', 'ines', 'jo'].map(getPersonPaper))
+    expect(papers.size).toBeGreaterThan(1)
+    papers.forEach((paper) => {
+      expect(Object.values(OccasionPapers)).toContain(paper)
+    })
   })
 })

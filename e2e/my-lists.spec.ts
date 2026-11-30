@@ -1,0 +1,187 @@
+import type { BrowserContext, Page } from '@playwright/test'
+import type { ApiErrorBodyInput, ListsListResponseInput } from '@keimelion/sdk/schemas'
+import { CURRENT_USER_ID, LISTS_ROUTE, OCCASION_TYPES_RESPONSE } from './support/api-fixtures'
+import { expect, expectNoAccessibilityViolations, test } from './support/test'
+
+type ListFixture = ListsListResponseInput['items'][number]
+
+const SESSION_COOKIE_NAME = 'keimelion_web_session'
+const MOBILE_VIEWPORT = { width: 390, height: 844 }
+const DESKTOP_VIEWPORT = { width: 1440, height: 900 }
+const COLOR_SCHEMES = ['light', 'dark'] as const
+const HTTP_OK = 200
+const HTTP_SERVER_ERROR = 500
+const FAILED_RESOURCE_ERROR = 'Failed to load resource: the server responded with a status of'
+const MS_PER_DAY = 24 * 60 * 60 * 1000
+const CALENDAR_DATE_LENGTH = 10
+const WEDDING_IN_DAYS = 200
+const BIRTH_IN_DAYS = 120
+const FLAP_SEQUENCE_TIMEOUT_MS = 10_000
+const FIXTURE_TIMESTAMP = '2026-11-01T00:00:00.000Z'
+const WEDDING_LIST_ID = 'c3c3c3c3-c3c3-4c3c-8c3c-c3c3c3c3c3c3'
+const BIRTH_LIST_ID = 'd4d4d4d4-d4d4-4d4d-8d4d-d4d4d4d4d4d4'
+const SAM_ID = '0d9e8f7a-6b5c-4d3e-8f2a-1b0c9d8e7f6a'
+const WEDDING_TITLE = "Léa & Axel's wedding"
+const BIRTH_TITLE = 'Baby Nour'
+
+function occasionTypeId(slug: string): string {
+  return OCCASION_TYPES_RESPONSE.find((occasionType) => occasionType.slug === slug)?.id ?? ''
+}
+
+function member(id: string, username: string): NonNullable<ListFixture['owner']> {
+  return { id, email: `${username.toLowerCase()}@example.com`, username, avatar: null }
+}
+
+function calendarDateIn(days: number): string {
+  return new Date(Date.now() + days * MS_PER_DAY).toISOString().slice(0, CALENDAR_DATE_LENGTH)
+}
+
+function expectOnlyFailedResourceErrors(consoleErrors: string[]): void {
+  expect(consoleErrors.every((message) => message.startsWith(FAILED_RESOURCE_ERROR))).toBe(true)
+  consoleErrors.length = 0
+}
+
+const WEDDING_LIST: ListFixture = {
+  id: WEDDING_LIST_ID,
+  title: WEDDING_TITLE,
+  slug: 'lea-axel-wedding',
+  description: null,
+  listStatus: 'active',
+  occasionTypeId: occasionTypeId('wedding'),
+  eventDate: calendarDateIn(WEDDING_IN_DAYS),
+  owner: member(CURRENT_USER_ID, 'Léa'),
+  collaborators: [],
+  tags: [],
+  createdAt: FIXTURE_TIMESTAMP,
+  updatedAt: FIXTURE_TIMESTAMP,
+}
+
+const BIRTH_LIST: ListFixture = {
+  ...WEDDING_LIST,
+  id: BIRTH_LIST_ID,
+  title: BIRTH_TITLE,
+  slug: 'baby-nour',
+  occasionTypeId: occasionTypeId('birth'),
+  eventDate: calendarDateIn(BIRTH_IN_DAYS),
+  owner: member(SAM_ID, 'Sam'),
+  collaborators: [
+    {
+      inviteId: null,
+      user: member(CURRENT_USER_ID, 'Léa'),
+      invitedEmail: null,
+      status: 'accepted',
+      role: 'editor',
+    },
+  ],
+}
+
+const TWO_LISTS_RESPONSE: ListsListResponseInput = {
+  items: [WEDDING_LIST, BIRTH_LIST],
+  pagination: { page: 1, limit: 20, total: 2, totalPages: 1 },
+}
+
+const SERVER_ERROR_BODY: ApiErrorBodyInput = {
+  message: 'Internal error',
+  code: 'INTERNAL_ERROR',
+  metadata: {},
+}
+
+async function signIn(context: BrowserContext, baseURL: string | undefined): Promise<void> {
+  await context.addCookies([{ name: SESSION_COOKIE_NAME, value: 'user', url: baseURL ?? '' }])
+}
+
+function section(page: Page, name: string): ReturnType<Page['getByRole']> {
+  return page.getByRole('region', { name })
+}
+
+test.beforeEach(async ({ context, baseURL }) => {
+  await signIn(context, baseURL)
+})
+
+for (const colorScheme of COLOR_SCHEMES) {
+  test.describe(`${colorScheme} theme`, () => {
+    test.use({ colorScheme })
+
+    for (const viewport of [MOBILE_VIEWPORT, DESKTOP_VIEWPORT]) {
+      const size = `${String(viewport.width)} px`
+
+      test(`my lists and the lists shared with me at ${size}`, async ({ page, api }) => {
+        await page.setViewportSize(viewport)
+        api.respond(LISTS_ROUTE, { status: HTTP_OK, body: TWO_LISTS_RESPONSE })
+        await page.goto('/lists')
+
+        await expect(section(page, 'Mine').getByRole('link', { name: WEDDING_TITLE })).toBeVisible()
+        await expect(
+          section(page, 'Shared with me').getByRole('link', { name: BIRTH_TITLE }),
+        ).toBeVisible()
+        await expect(section(page, 'Mine').getByText(/^in \d+ days$/)).toBeVisible()
+        await expect(section(page, 'Shared with me').getByText(/^due in \w+$/)).toBeVisible()
+        await expect(page.getByRole('link', { name: 'Get it' })).toBeVisible({
+          visible: viewport === DESKTOP_VIEWPORT,
+        })
+        await expectNoAccessibilityViolations(page)
+      })
+
+      test(`a first visit flips through the occasions at ${size}`, async ({ page }) => {
+        await page.setViewportSize(viewport)
+        await page.goto('/lists')
+
+        await expect(page.getByText('welcome, Léa!')).toBeVisible()
+        await expect(page.getByRole('heading', { name: 'What are we celebrating?' })).toBeVisible()
+        await expect(page.getByText('a birth?')).toBeVisible()
+        await expect(page.getByText('a wedding?')).toBeVisible({
+          timeout: FLAP_SEQUENCE_TIMEOUT_MS,
+        })
+        await expectNoAccessibilityViolations(page)
+      })
+    }
+
+    test('a failed load shows the error state, then Try again loads the lists', async ({
+      page,
+      api,
+      consoleErrors,
+    }) => {
+      api.respond(LISTS_ROUTE, { status: HTTP_SERVER_ERROR, body: SERVER_ERROR_BODY })
+      await page.goto('/lists')
+
+      await expect(page.getByRole('heading', { name: 'Your lists are hiding' })).toBeVisible()
+      await expectNoAccessibilityViolations(page)
+
+      api.respond(LISTS_ROUTE, { status: HTTP_OK, body: TWO_LISTS_RESPONSE })
+      await page.getByRole('button', { name: 'Try again' }).click()
+      await expect(page.getByRole('link', { name: WEDDING_TITLE })).toBeVisible()
+      expectOnlyFailedResourceErrors(consoleErrors)
+    })
+  })
+}
+
+test.describe('desktop', () => {
+  test.use({ viewport: DESKTOP_VIEWPORT })
+
+  test('the extension tile stays closed once dismissed', async ({ page, api }) => {
+    api.respond(LISTS_ROUTE, { status: HTTP_OK, body: TWO_LISTS_RESPONSE })
+    await page.goto('/lists')
+
+    await page.getByRole('button', { name: 'Hide the extension tile' }).click()
+    await expect(page.getByRole('link', { name: 'Get it' })).toBeHidden()
+    await page.reload()
+    await expect(page.getByRole('link', { name: WEDDING_TITLE })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Get it' })).toBeHidden()
+  })
+
+  test('a card opens the list editor', async ({ page, api }) => {
+    api.respond(LISTS_ROUTE, { status: HTTP_OK, body: TWO_LISTS_RESPONSE })
+    await page.goto('/lists')
+
+    await page.getByRole('link', { name: BIRTH_TITLE }).click()
+    await expect(page).toHaveURL(`/lists/${BIRTH_LIST_ID}`)
+  })
+
+  test('a list just created unfolds, then the marker leaves the URL', async ({ page, api }) => {
+    api.respond(LISTS_ROUTE, { status: HTTP_OK, body: TWO_LISTS_RESPONSE })
+    await page.goto(`/lists?created=${WEDDING_LIST_ID}`)
+
+    await expect(page.getByRole('link', { name: WEDDING_TITLE })).toBeVisible()
+    await expect(page).toHaveURL('/lists')
+  })
+})

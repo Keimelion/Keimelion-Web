@@ -1,3 +1,6 @@
 export * from './countdown'
+export { getCountdownLabel } from './countdown-label'
+export type { CountdownLabel } from './countdown-label'
 export { forgetCountdownClaims } from './countdown-memory'
 export { toCalendarDayKey } from './countdown-state'
+export { useClientToday } from './use-client-today'

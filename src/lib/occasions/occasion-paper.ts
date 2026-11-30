@@ -1,3 +1,15 @@
+import { hashSeed } from '@/lib/hash-seed'
+
+export const OccasionSlugs = {
+  WEDDING: 'wedding',
+  BIRTH: 'birth',
+  FIRST_HOME: 'first-apartment',
+  BIRTHDAY: 'birthday',
+  OTHER: 'other',
+} as const
+
+export type OccasionSlug = (typeof OccasionSlugs)[keyof typeof OccasionSlugs]
+
 export const OccasionPapers = {
   LILAC: 'lilac',
   ROSE: 'rose',
@@ -49,17 +61,25 @@ export const OCCASION_PAPER_CLASS_NAMES: Readonly<Record<OccasionPaper, Occasion
     },
   }
 
+const OCCASION_PAPER_LIST: readonly OccasionPaper[] = Object.values(OccasionPapers)
+
 const FALLBACK_OCCASION_PAPER = OccasionPapers.MINT
 
 const OCCASION_PAPER_BY_SLUG: ReadonlyMap<string, OccasionPaper> = new Map([
-  ['wedding', OccasionPapers.LILAC],
-  ['birth', OccasionPapers.ROSE],
-  ['first-apartment', OccasionPapers.SKY],
-  ['birthday', OccasionPapers.MUSTARD],
-  ['other', OccasionPapers.MINT],
+  [OccasionSlugs.WEDDING, OccasionPapers.LILAC],
+  [OccasionSlugs.BIRTH, OccasionPapers.ROSE],
+  [OccasionSlugs.FIRST_HOME, OccasionPapers.SKY],
+  [OccasionSlugs.BIRTHDAY, OccasionPapers.MUSTARD],
+  [OccasionSlugs.OTHER, OccasionPapers.MINT],
 ])
 
 export function getOccasionPaper(occasionSlug: string | null): OccasionPaper {
   if (occasionSlug === null) return FALLBACK_OCCASION_PAPER
   return OCCASION_PAPER_BY_SLUG.get(occasionSlug) ?? FALLBACK_OCCASION_PAPER
+}
+
+export function getPersonPaper(personId: string): OccasionPaper {
+  return (
+    OCCASION_PAPER_LIST[hashSeed(personId) % OCCASION_PAPER_LIST.length] ?? FALLBACK_OCCASION_PAPER
+  )
 }
