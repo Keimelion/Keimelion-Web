@@ -1,14 +1,16 @@
 'use client'
 
-import { useMutation } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ApiError } from '@keimelion/sdk/client'
 import { ErrorCode, HttpStatus } from '@keimelion/sdk/enums'
-import { getRefreshToken } from '@/data-access/_shared/auth-storage'
+import { getRefreshToken, getStoredUser } from '@/data-access/_shared/auth-storage'
 import { refreshAccessToken } from '@/data-access/_shared/client'
 import { verifyEmail } from '@/data-access/auth/auth.api'
 import { parseVerificationToken } from '@/features/auth/auth.input-schemas'
-import { takeUrlFragment } from '@/features/auth/take-url-fragment'
+import { CURRENT_USER_QUERY_KEY } from '@/features/auth/hooks/use-current-user'
+import { isSessionEnded } from '@/lib/api-errors'
+import { takeUrlFragment } from '@/lib/url-fragment'
 
 export const EmailVerificationStatuses = {
   VERIFYING: 'verifying',
@@ -16,6 +18,7 @@ export const EmailVerificationStatuses = {
   FAILED: 'failed',
   TOO_MANY_ATTEMPTS: 'too_many_attempts',
   VERIFIED: 'verified',
+  VERIFIED_FOR_ANOTHER_ACCOUNT: 'verified_for_another_account',
   SIGNING_IN: 'signing_in',
   REDIRECTING_TO_LOGIN: 'redirecting_to_login',
   ACCOUNT_SUSPENDED: 'account_suspended',
@@ -29,6 +32,7 @@ const SessionResumptions = {
   LOGIN_REQUIRED: 'login_required',
   SESSION_ENDED: 'session_ended',
   ACCOUNT_BANNED: 'account_banned',
+  ANOTHER_ACCOUNT_SIGNED_IN: 'another_account_signed_in',
 } as const
 
 type SessionResumption = (typeof SessionResumptions)[keyof typeof SessionResumptions]
@@ -38,6 +42,8 @@ const STATUS_BY_SESSION_RESUMPTION: Record<SessionResumption, EmailVerificationS
   [SessionResumptions.LOGIN_REQUIRED]: EmailVerificationStatuses.VERIFIED,
   [SessionResumptions.SESSION_ENDED]: EmailVerificationStatuses.REDIRECTING_TO_LOGIN,
   [SessionResumptions.ACCOUNT_BANNED]: EmailVerificationStatuses.ACCOUNT_SUSPENDED,
+  [SessionResumptions.ANOTHER_ACCOUNT_SIGNED_IN]:
+    EmailVerificationStatuses.VERIFIED_FOR_ANOTHER_ACCOUNT,
 }
 
 const INVALID_LINK_ERROR_CODES: readonly string[] = [
@@ -47,13 +53,23 @@ const INVALID_LINK_ERROR_CODES: readonly string[] = [
 
 interface EmailVerificationLink {
   status: EmailVerificationStatus
+  verifiedUserId: string | null
   retry: () => void
 }
 
+interface VerificationOutcome {
+  resumption: SessionResumption
+  verifiedUserId: string
+}
+
 export function useEmailVerificationLink(): EmailVerificationLink {
+  const queryClient = useQueryClient()
   const verification = useMutation({
     mutationFn: verifyAndResumeSession,
     meta: { silent: true },
+    onSuccess: () => {
+      queryClient.removeQueries({ queryKey: CURRENT_USER_QUERY_KEY })
+    },
   })
   const { mutate } = verification
   const { token, isTokenUnusable } = useVerificationTokenFromUrl(mutate)
@@ -61,7 +77,11 @@ export function useEmailVerificationLink(): EmailVerificationLink {
     if (token !== null) mutate(token)
   }, [mutate, token])
 
-  return { status: resolveStatus(isTokenUnusable, verification), retry }
+  return {
+    status: resolveStatus(isTokenUnusable, verification),
+    verifiedUserId: verification.data?.verifiedUserId ?? null,
+    retry,
+  }
 }
 
 interface VerificationTokenFromUrl {
@@ -87,14 +107,20 @@ function useVerificationTokenFromUrl(onToken: (token: string) => void): Verifica
   return linkToken
 }
 
-async function verifyAndResumeSession(token: string): Promise<SessionResumption> {
-  try {
-    await verifyEmail(token)
-  } catch (verificationError: unknown) {
-    return resumeAlreadyVerifiedSession(verificationError)
-  }
+async function verifyAndResumeSession(token: string): Promise<VerificationOutcome> {
+  const { userId } = await verifyEmail(token)
+  return { resumption: await resumeSessionOf(userId), verifiedUserId: userId }
+}
+
+async function resumeSessionOf(verifiedUserId: string): Promise<SessionResumption> {
   if (getRefreshToken() === null) return SessionResumptions.LOGIN_REQUIRED
+  if (isAnotherAccountSignedIn(verifiedUserId)) return SessionResumptions.ANOTHER_ACCOUNT_SIGNED_IN
   return resumeStoredSession()
+}
+
+function isAnotherAccountSignedIn(verifiedUserId: string): boolean {
+  const storedUser = getStoredUser()
+  return storedUser !== null && storedUser.id !== verifiedUserId
 }
 
 async function resumeStoredSession(): Promise<SessionResumption> {
@@ -112,24 +138,11 @@ function resolveFailedResumption(refreshError: unknown): SessionResumption {
   return SessionResumptions.LOGIN_REQUIRED
 }
 
-async function resumeAlreadyVerifiedSession(
-  verificationError: unknown,
-): Promise<SessionResumption> {
-  if (!isInvalidLinkError(verificationError) || getRefreshToken() === null) throw verificationError
-  try {
-    await refreshAccessToken()
-    return SessionResumptions.RESUMED
-  } catch (refreshError: unknown) {
-    if (isAccountBanned(refreshError)) return SessionResumptions.ACCOUNT_BANNED
-    throw verificationError
-  }
-}
-
 interface VerificationResult {
   isError: boolean
   isSuccess: boolean
   error: Error | null
-  data: SessionResumption | undefined
+  data: VerificationOutcome | undefined
 }
 
 function resolveStatus(
@@ -141,7 +154,7 @@ function resolveStatus(
   if (!verification.isSuccess || verification.data === undefined) {
     return EmailVerificationStatuses.VERIFYING
   }
-  return STATUS_BY_SESSION_RESUMPTION[verification.data]
+  return STATUS_BY_SESSION_RESUMPTION[verification.data.resumption]
 }
 
 function resolveErrorStatus(error: Error | null): EmailVerificationStatus {
@@ -162,8 +175,4 @@ function isAccountBanned(error: unknown): boolean {
     error.status === HttpStatus.FORBIDDEN &&
     error.code === ErrorCode.ACCOUNT_BANNED
   )
-}
-
-function isSessionEnded(error: unknown): boolean {
-  return error instanceof ApiError && error.status === HttpStatus.UNAUTHORIZED
 }

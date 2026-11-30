@@ -1,3 +1,18 @@
 {
-  "invites.accept.title": "Rejoindre une liste"
+  "invites.accept.title": "Rejoindre une liste",
+  "invites.accept.description": "On vous invite à modifier une liste. Acceptez pour y ajouter des idées cadeaux et la faire vivre à plusieurs.",
+  "invites.accept.submit": "Accepter l'invitation",
+  "invites.accept.accepted": "Invitation acceptée. La liste vous attend dans Mes listes.",
+  "invites.accept.invalid_link": "Ce lien d'invitation est incomplet. Rouvrez-le depuis l'e-mail, ou demandez-en un nouveau à la personne qui vous a invité.",
+  "invites.accept.sign_in_first": "Connectez-vous ou créez un compte avec l'adresse e-mail invitée pour accepter.",
+  "invites.accept.log_in": "Se connecter",
+  "invites.accept.sign_up": "Créer un compte",
+  "invites.accept.confirm_email_title": "Confirmez d'abord votre adresse e-mail",
+  "invites.accept.confirm_email_description": "Pour rejoindre une liste, votre adresse e-mail doit être confirmée. Ouvrez le lien que nous vous avons envoyé, puis acceptez de nouveau l'invitation.",
+  "invites.accept.confirm_email_description_with_email": "Pour rejoindre une liste, votre adresse e-mail doit être confirmée. Ouvrez le lien envoyé à {email}, puis acceptez de nouveau l'invitation.",
+  "invites.accept.errors.not_found": "Cette invitation n'existe plus. Demandez à la personne qui vous a invité de recommencer.",
+  "invites.accept.errors.expired": "Cette invitation a expiré. Demandez-en une nouvelle à la personne qui vous a invité.",
+  "invites.accept.errors.already_resolved": "Cette invitation a déjà été acceptée ou refusée.",
+  "invites.accept.errors.email_mismatch": "Cette invitation a été envoyée à une autre adresse e-mail. Connectez-vous avec cette adresse pour l'accepter.",
+  "invites.accept.errors.already_member": "Vous pouvez déjà modifier cette liste."
 }

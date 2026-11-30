@@ -35,6 +35,7 @@
 
   --container-tablet: 720px;
   --container-desktop: 1440px;
+  --container-form: 440px;
 
   --color-surface: var(--surface);
   --color-raised: var(--raised);

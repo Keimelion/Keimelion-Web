@@ -23,7 +23,7 @@ export function ConfirmEmailVerifiedButton(): React.JSX.Element {
       >
         {t('auth.check_inbox.confirm')}
       </Button>
-      <AuthStatusMessage message={hintId === null ? null : t(hintId)} />
+      <AuthStatusMessage message={hintId === null ? null : t(hintId)} reservesLine />
     </div>
   )
 }

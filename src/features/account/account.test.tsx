@@ -2,6 +2,7 @@ import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { UserDetailParsed } from '@keimelion/sdk/schemas'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { readPendingInviteToken, savePendingInviteToken } from '@/lib/pending-invite'
 import { renderWithQueryClient } from '@/test/test-utils'
 import { AccountMenu } from './components/account-menu'
 
@@ -59,6 +60,7 @@ describe('AccountMenu', () => {
   })
 
   it('logs out: revokes the session, forgets it locally and goes home', async () => {
+    savePendingInviteToken('b'.repeat(64), null)
     const user = await openAccountMenu()
 
     await user.click(screen.getByRole('menuitem', { name: 'Log out' }))
@@ -68,6 +70,7 @@ describe('AccountMenu', () => {
     })
     expect(authApi.logout).toHaveBeenCalledWith('refresh-token')
     expect(authStorage.clearSession).toHaveBeenCalledTimes(1)
+    expect(readPendingInviteToken(null)).toBeNull()
     expect(router.refresh).toHaveBeenCalledTimes(1)
   })
 

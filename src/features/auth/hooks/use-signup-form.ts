@@ -1,6 +1,7 @@
 'use client'
 
 import { zodResolver } from '@hookform/resolvers/zod'
+import { useQueryClient } from '@tanstack/react-query'
 import { useRouter } from 'next/navigation'
 import { useForm } from 'react-hook-form'
 import type { UseFormReturn } from 'react-hook-form'
@@ -9,10 +10,10 @@ import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from '@keimelion/sdk/schemas
 import {
   AUTH_FORM_ROOT_ERROR,
   findRejectedField,
-  hasErrorCode,
   resolveRequestErrorId,
 } from '@/features/auth/auth-form-errors'
 import type { AuthFormError } from '@/features/auth/auth-form-errors'
+import { hasErrorCode } from '@/lib/api-errors'
 import { signupInputSchema } from '@/features/auth/auth.input-schemas'
 import type { SignupInput } from '@/features/auth/auth.input-schemas'
 import { useSignup } from '@/features/auth/hooks/use-signup'
@@ -30,6 +31,7 @@ interface SignupForm {
 
 export function useSignupForm(returnPath: string | null): SignupForm {
   const router = useRouter()
+  const queryClient = useQueryClient()
   const signup = useSignup(returnPath)
   const form = useForm<SignupInput>({
     resolver: zodResolver(signupInputSchema),
@@ -39,6 +41,7 @@ export function useSignupForm(returnPath: string | null): SignupForm {
   const submit = (values: SignupInput): void => {
     signup.mutate(values, {
       onSuccess: (destination) => {
+        queryClient.clear()
         router.replace(destination)
         router.refresh()
       },

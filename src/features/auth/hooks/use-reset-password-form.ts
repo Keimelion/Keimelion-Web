@@ -10,10 +10,10 @@ import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from '@keimelion/sdk/schemas
 import {
   AUTH_FORM_ROOT_ERROR,
   findRejectedField,
-  hasErrorCode,
   resolveRequestErrorId,
 } from '@/features/auth/auth-form-errors'
 import type { AuthFormError } from '@/features/auth/auth-form-errors'
+import { hasErrorCode } from '@/lib/api-errors'
 import { resetPasswordInputSchema } from '@/features/auth/auth.input-schemas'
 import type { ResetPasswordInput } from '@/features/auth/auth.input-schemas'
 import { useResetPassword } from '@/features/auth/hooks/use-reset-password'

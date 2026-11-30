@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import { clearSession, getRefreshToken } from '@/data-access/_shared/auth-storage'
 import { logout } from '@/data-access/auth/auth.api'
 import { AppPaths } from '@/lib/app-paths'
+import { forgetPendingInviteToken } from '@/lib/pending-invite'
 
 export function useLogout(): UseMutationResult<void, Error, void> {
   const queryClient = useQueryClient()
@@ -15,6 +16,7 @@ export function useLogout(): UseMutationResult<void, Error, void> {
     meta: { silent: true, skipUnauthorizedRedirect: true, skipEmailNotVerifiedRedirect: true },
     onSettled: () => {
       clearSession()
+      forgetPendingInviteToken()
       queryClient.clear()
       router.replace(AppPaths.HOME)
       router.refresh()

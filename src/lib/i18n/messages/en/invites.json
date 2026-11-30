@@ -1,3 +1,18 @@
 {
-  "invites.accept.title": "Join a list"
+  "invites.accept.title": "Join a list",
+  "invites.accept.description": "You've been invited to edit a list. Accept to add gift ideas and keep it up to date together.",
+  "invites.accept.submit": "Accept the invitation",
+  "invites.accept.accepted": "Invitation accepted. The list is now in My lists.",
+  "invites.accept.invalid_link": "This invitation link is incomplete. Open it again from the email, or ask the list owner to send a new one.",
+  "invites.accept.sign_in_first": "Log in or create an account with the invited email address to accept.",
+  "invites.accept.log_in": "Log in",
+  "invites.accept.sign_up": "Create an account",
+  "invites.accept.confirm_email_title": "Confirm your email first",
+  "invites.accept.confirm_email_description": "To join a list, your email address must be confirmed. Open the link we sent you, then accept the invitation again.",
+  "invites.accept.confirm_email_description_with_email": "To join a list, your email address must be confirmed. Open the link we sent to {email}, then accept the invitation again.",
+  "invites.accept.errors.not_found": "This invitation no longer exists. Ask the list owner to invite you again.",
+  "invites.accept.errors.expired": "This invitation has expired. Ask the list owner to send a new one.",
+  "invites.accept.errors.already_resolved": "This invitation has already been accepted or declined.",
+  "invites.accept.errors.email_mismatch": "This invitation was sent to another email address. Log in with that address to accept it.",
+  "invites.accept.errors.already_member": "You can already edit this list."
 }

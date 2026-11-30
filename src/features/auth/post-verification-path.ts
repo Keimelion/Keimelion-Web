@@ -1,8 +1,13 @@
-import { getPostVerificationPath } from '@/data-access/_shared/auth-storage'
 import { AppPaths } from '@/lib/app-paths'
-import { resolveLoginReturnPath } from '@/lib/login-return-path'
+import { buildLoginPath } from '@/lib/login-return-path'
+import { hasPendingInvite } from '@/lib/pending-invite'
 
-export function resolvePostVerificationPath(): string {
-  const storedPath = getPostVerificationPath()
-  return storedPath === null ? AppPaths.NEW_LIST : resolveLoginReturnPath(storedPath)
+export function resolvePostVerificationPath(verifiedUserId: string | null): string {
+  return hasPendingInvite(verifiedUserId) ? AppPaths.ACCEPT_LIST_INVITE : AppPaths.LISTS
+}
+
+export function resolvePostVerificationLoginPath(verifiedUserId: string | null): string {
+  return hasPendingInvite(verifiedUserId)
+    ? buildLoginPath(AppPaths.ACCEPT_LIST_INVITE)
+    : AppPaths.LOGIN
 }

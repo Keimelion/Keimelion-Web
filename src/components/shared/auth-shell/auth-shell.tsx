@@ -51,7 +51,7 @@ export function AuthShell({
         <AuthShellHeading kicker={kicker} title={title} />
       </div>
       <main className="relative z-10 -mt-[22px] flex-1 rounded-t-sheet bg-surface px-[22px] pt-[22px] pb-12 lg:col-start-2 lg:row-start-3 lg:mt-0 lg:rounded-none lg:bg-transparent lg:px-0 lg:pt-0">
-        <div className="mx-auto flex w-full min-w-0 flex-col gap-4 md:max-w-tablet lg:max-w-[440px]">
+        <div className="mx-auto flex w-full min-w-0 flex-col gap-4 md:max-w-tablet lg:max-w-form">
           {children}
         </div>
       </main>
@@ -121,7 +121,7 @@ interface AuthShellHeadingProps {
 
 function AuthShellHeading({ kicker, title }: AuthShellHeadingProps): React.JSX.Element {
   return (
-    <hgroup className="absolute inset-x-0 bottom-9 mx-auto flex w-full flex-col px-[22px] md:max-w-tablet lg:static lg:col-start-2 lg:row-start-2 lg:max-w-[440px] lg:px-0 lg:pb-4">
+    <hgroup className="absolute inset-x-0 bottom-9 mx-auto flex w-full flex-col px-[22px] md:max-w-tablet lg:static lg:col-start-2 lg:row-start-2 lg:max-w-form lg:px-0 lg:pb-4">
       <p className="font-hand text-[26px] leading-[26px] font-semibold text-hand-on-paper lg:text-[30px] lg:leading-[34px] lg:text-hand">
         {kicker}
       </p>

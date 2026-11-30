@@ -1,9 +1,9 @@
 'use client'
 
-import { Button } from '@/components/ui/button'
 import { Form } from '@/components/ui/form'
 import { AuthTextField } from '@/features/auth/components/auth-fields'
 import { AuthStatusMessage } from '@/features/auth/components/auth-status-message'
+import { ResendSubmitButton } from '@/features/auth/components/resend-submit-button'
 import { useResendVerificationForm } from '@/features/auth/hooks/use-resend-verification-form'
 import { useTranslate } from '@/lib/i18n/use-translate'
 
@@ -36,35 +36,13 @@ export function ResendVerificationForm({
           description={null}
           inputProps={{ autoComplete: 'email', disabled: isPending }}
         />
-        <ResendSubmitButton remainingSeconds={remainingSeconds} isPending={isPending} />
-        <AuthStatusMessage message={outcomeId === null ? null : t(outcomeId)} />
+        <ResendSubmitButton
+          remainingSeconds={remainingSeconds}
+          isPending={isPending}
+          className="w-full"
+        />
+        <AuthStatusMessage message={outcomeId === null ? null : t(outcomeId)} reservesLine />
       </form>
     </Form>
-  )
-}
-
-interface ResendSubmitButtonProps {
-  remainingSeconds: number
-  isPending: boolean
-}
-
-function ResendSubmitButton({
-  remainingSeconds,
-  isPending,
-}: ResendSubmitButtonProps): React.JSX.Element {
-  const t = useTranslate()
-  const isCoolingDown = remainingSeconds > 0
-  return (
-    <Button
-      type="submit"
-      variant="ghost"
-      className="w-full"
-      disabled={isCoolingDown}
-      isLoading={isPending}
-    >
-      {isCoolingDown
-        ? t('auth.resend_verification.cooldown', { seconds: remainingSeconds })
-        : t('auth.resend_verification.submit')}
-    </Button>
   )
 }

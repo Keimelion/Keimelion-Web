@@ -11,6 +11,7 @@ import { expect, expectNoAccessibilityViolations, test } from './support/test'
 const VERIFY_EMAIL_ROUTE = 'POST /v1/auth/verify-email'
 const RESEND_VERIFICATION_ROUTE = 'POST /v1/auth/resend-verification'
 const REFRESH_ROUTE = 'POST /v1/auth/refresh'
+const CURRENT_USER_ROUTE = 'GET /v1/users/me'
 const VALID_TOKEN = '3f2b8c1e-5d4a-4e6f-9a7b-1c2d3e4f5a6b'
 const MOBILE_VIEWPORT = { width: 390, height: 844 }
 const DESKTOP_VIEWPORT = { width: 1440, height: 900 }
@@ -34,6 +35,7 @@ const UNVERIFIED_USER: UserDetailInput = {
   isMarketingOptedIn: false,
   defaultCurrency: 'EUR',
   emailVerifiedAt: null,
+  emailVerificationDeadlineAt: '2026-11-08T00:00:00.000Z',
   lastActiveAt: null,
   createdAt: '2026-11-01T00:00:00.000Z',
   updatedAt: '2026-11-01T00:00:00.000Z',
@@ -42,7 +44,16 @@ const UNVERIFIED_USER: UserDetailInput = {
 const GENERIC_RESEND_RESPONSE: ResendVerificationResponseInput = {
   message: 'If the account exists and is not verified, a new email has been sent',
 }
-const VERIFIED_RESPONSE: VerifyEmailResponseInput = { message: 'Email verified successfully' }
+const VERIFIED_RESPONSE: VerifyEmailResponseInput = {
+  message: 'Email verified successfully',
+  userId: UNVERIFIED_USER.id,
+  alreadyVerified: false,
+}
+const VERIFIED_USER: UserDetailInput = {
+  ...UNVERIFIED_USER,
+  emailVerifiedAt: '2026-11-30T00:00:00.000Z',
+  emailVerificationDeadlineAt: null,
+}
 const REFRESHED_TOKENS: RefreshResponseInput = {
   accessToken: 'fresh-access',
   refreshToken: 'fresh-refresh',
@@ -142,7 +153,7 @@ test('a link without a token shows the invalid state without calling the API', a
   expect(api.handledRequests).toEqual([])
 })
 
-test('a valid link with a stored session signs the user in and opens the onboarding', async ({
+test('a valid link with a stored session signs the user in and opens the lists', async ({
   page,
   context,
   api,
@@ -150,10 +161,13 @@ test('a valid link with a stored session signs the user in and opens the onboard
   await storeUnverifiedSession(context)
   api.respond(VERIFY_EMAIL_ROUTE, { status: HTTP_OK, body: VERIFIED_RESPONSE })
   api.respond(REFRESH_ROUTE, { status: HTTP_OK, body: REFRESHED_TOKENS })
+  api.respond(CURRENT_USER_ROUTE, { status: HTTP_OK, body: { user: VERIFIED_USER } })
   await page.goto(`/auth/verify-email#token=${VALID_TOKEN}`)
 
-  await expect(page).toHaveURL('/lists/new')
-  expect(api.handledRequests).toEqual([VERIFY_EMAIL_ROUTE, REFRESH_ROUTE])
+  await expect(page).toHaveURL('/lists')
+  await expect.poll(() => api.handledRequests).toContain(CURRENT_USER_ROUTE)
+  await expect(page.getByText(/Confirm your email/)).toBeHidden()
+  expect(api.handledRequests.slice(0, 2)).toEqual([VERIFY_EMAIL_ROUTE, REFRESH_ROUTE])
 })
 
 test('"I\'ve verified" keeps the session while the email is still unverified', async ({
@@ -180,18 +194,21 @@ test('"I\'ve verified" keeps the session while the email is still unverified', a
   expectOnlyFailedResourceErrors(consoleErrors)
 })
 
-test('"I\'ve verified" opens the onboarding once the email is verified', async ({
+test('"I\'ve verified" opens the lists once the email is verified', async ({
   page,
   context,
   api,
 }) => {
   await storeUnverifiedSession(context)
   api.respond(REFRESH_ROUTE, { status: HTTP_OK, body: REFRESHED_TOKENS })
+  api.respond(CURRENT_USER_ROUTE, { status: HTTP_OK, body: { user: VERIFIED_USER } })
   await page.goto('/auth/check-inbox')
 
   await page.getByRole('button', { name: "I've verified my email" }).click()
 
-  await expect(page).toHaveURL('/lists/new')
+  await expect(page).toHaveURL('/lists')
+  await expect.poll(() => api.handledRequests).toContain(CURRENT_USER_ROUTE)
+  await expect(page.getByText(/Confirm your email/)).toBeHidden()
 })
 
 test('a rate-limited resend tells the user to try again later', async ({
