@@ -32,8 +32,12 @@ export async function TopNav({ isSignedIn, accountMenu }: TopNavProps): Promise<
           </nav>
         </div>
         <div className="flex items-center gap-3.5">
-          <LocalePicker />
-          <ThemePicker />
+          {isSignedIn ? null : (
+            <>
+              <LocalePicker />
+              <ThemePicker />
+            </>
+          )}
           {isSignedIn ? (
             <SignedInActions t={t} accountMenu={accountMenu} />
           ) : (
