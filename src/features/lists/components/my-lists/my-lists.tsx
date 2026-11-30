@@ -45,8 +45,26 @@ export function MyLists(): React.JSX.Element {
   if (occasionTypesQuery.isPending) {
     return <ListsSkeleton loadingLabel={t('lists.overview.loading')} />
   }
+  if (occasionTypesQuery.isError && occasionTypesQuery.data === undefined) {
+    return (
+      <MyListsError
+        error={occasionTypesQuery.error}
+        isRetrying={occasionTypesQuery.isFetching}
+        onRetry={() => void occasionTypesQuery.refetch()}
+      />
+    )
+  }
   const lists = collectVisibleLists(listPages)
-  if (lists.length === 0 && listsQuery.hasNextPage && !listsQuery.isFetchNextPageError) {
+  if (lists.length === 0 && listsQuery.hasNextPage && listsQuery.isFetchNextPageError) {
+    return (
+      <MyListsError
+        error={listsQuery.error}
+        isRetrying={listsQuery.isFetchingNextPage}
+        onRetry={() => void listsQuery.fetchNextPage()}
+      />
+    )
+  }
+  if (lists.length === 0 && listsQuery.hasNextPage) {
     return <ListsSkeleton loadingLabel={t('lists.overview.loading')} />
   }
   if (lists.length === 0) return <FirstVisit userName={user.username} />
@@ -54,7 +72,7 @@ export function MyLists(): React.JSX.Element {
     <ListsBoard
       lists={lists}
       currentUserId={user.id}
-      occasionTypes={occasionTypesQuery.data ?? []}
+      occasionTypes={occasionTypesQuery.data}
       createdListId={createdListId}
       hasMoreLists={listsQuery.hasNextPage}
       isLoadingMoreLists={listsQuery.isFetchingNextPage}

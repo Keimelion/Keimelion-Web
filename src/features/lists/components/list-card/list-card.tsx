@@ -80,11 +80,15 @@ function ListCardKicker({ occasion, eventDay }: ListCardKickerProps): React.JSX.
   const dateId = eventDay === null ? null : resolveKickerDateId(occasion, eventDay, today)
   const dateLabel =
     eventDay === null || dateId === null ? null : t(dateId, { date: eventDay.getTime() })
-  const kicker =
-    occasion !== null && dateLabel !== null
-      ? t('lists.card.kicker', { occasion: occasion.label, date: dateLabel })
-      : (occasion?.label ?? dateLabel)
-  return <span className="min-w-0 truncate">{kicker}</span>
+  return (
+    <span className="min-w-0 truncate">
+      {occasion?.label}
+      {occasion !== null && dateLabel !== null ? (
+        <span aria-hidden="true">{t('lists.card.kicker_separator')}</span>
+      ) : null}
+      {dateLabel}
+    </span>
+  )
 }
 
 function resolveKickerDateId(

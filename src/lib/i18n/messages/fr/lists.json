@@ -13,7 +13,7 @@
   "lists.card.people": "Les personnes de cette liste",
   "lists.card.date": "{date, date, ::MMMMd}",
   "lists.card.date_with_year": "{date, date, ::yMMMMd}",
-  "lists.card.kicker": "{occasion} · {date}",
+  "lists.card.kicker_separator": " · ",
   "lists.card.due_month": "Prévue en {date, date, ::MMMM}",
   "lists.first_visit.greeting": "bienvenue, {name} !",
   "lists.first_visit.greeting_anonymous": "bienvenue !",

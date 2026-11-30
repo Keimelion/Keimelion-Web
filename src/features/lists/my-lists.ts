@@ -13,8 +13,11 @@ interface ListsByOwnership {
   shared: MyList[]
 }
 
-export function hasVisibleList(page: ListsListResponseParsed): boolean {
-  return page.items.some(isVisibleList)
+export function hasNewVisibleList(pages: readonly ListsListResponseParsed[]): boolean {
+  const lastPage = pages.at(-1)
+  if (lastPage === undefined) return false
+  const shownListIds = new Set(collectVisibleLists(pages.slice(0, -1)).map(({ id }) => id))
+  return lastPage.items.some((list) => isVisibleList(list) && !shownListIds.has(list.id))
 }
 
 export function collectVisibleLists(pages: readonly ListsListResponseParsed[]): MyList[] {

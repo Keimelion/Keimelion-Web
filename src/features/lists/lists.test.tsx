@@ -142,7 +142,7 @@ function card(title: string): HTMLElement {
 }
 
 beforeEach(() => {
-  vi.clearAllMocks()
+  vi.resetAllMocks()
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(TODAY)
   localStorage.clear()
@@ -374,6 +374,53 @@ describe('MyLists', () => {
     await screen.findByRole('link', { name: "Léa & Axel's wedding" })
     expect(listsApi.fetchLists).toHaveBeenCalledTimes(2)
     expect(screen.queryByText('What are we celebrating?')).not.toBeInTheDocument()
+  })
+
+  it('offers a retry instead of the first visit when the page after deleted lists fails', async () => {
+    const user = userEvent.setup()
+    listsApi.fetchLists
+      .mockResolvedValueOnce(listsPage([buildList({ ...BIRTH_LIST, listStatus: 'deleted' })], 1, 2))
+      .mockRejectedValueOnce(
+        new ApiError({ status: 500, code: 'INTERNAL_ERROR', message: 'boom', metadata: {} }),
+      )
+      .mockResolvedValueOnce(listsPage([WEDDING_LIST], 2, 2))
+    renderWithQueryClient(<MyLists />)
+
+    expect(
+      await screen.findByRole('heading', { name: 'Your lists are hiding' }),
+    ).toBeInTheDocument()
+    expect(screen.queryByText('What are we celebrating?')).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Try again' }))
+    expect(await screen.findByRole('link', { name: "Léa & Axel's wedding" })).toBeInTheDocument()
+  })
+
+  it('keeps loading when a new page only repeats lists already shown', async () => {
+    const user = userEvent.setup()
+    listsApi.fetchLists
+      .mockResolvedValueOnce(listsPage([WEDDING_LIST], 1, 3))
+      .mockResolvedValueOnce(listsPage([WEDDING_LIST], 2, 3))
+      .mockResolvedValueOnce(listsPage([BIRTH_LIST], 3, 3))
+    renderWithQueryClient(<MyLists />)
+
+    await user.click(await screen.findByRole('button', { name: 'Show more lists' }))
+
+    await screen.findByRole('link', { name: 'Baby Nour' })
+    expect(listsApi.fetchLists).toHaveBeenCalledTimes(3)
+  })
+
+  it('offers a retry when the occasions cannot be loaded', async () => {
+    const user = userEvent.setup()
+    occasionTypesApi.fetchOccasionTypes
+      .mockRejectedValueOnce(
+        new ApiError({ status: 500, code: 'INTERNAL_ERROR', message: 'boom', metadata: {} }),
+      )
+      .mockResolvedValueOnce(OCCASION_TYPES)
+    renderWithQueryClient(<MyLists />)
+
+    await user.click(await screen.findByRole('button', { name: 'Try again' }))
+
+    expect(await screen.findByRole('region', { name: 'Mine' })).toBeInTheDocument()
+    expect(card("Léa & Axel's wedding")).toHaveTextContent('Wedding · June 14, 2027')
   })
 
   it('keeps loading past a page of deleted lists after Show more', async () => {

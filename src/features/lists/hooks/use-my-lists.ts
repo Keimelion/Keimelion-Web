@@ -6,7 +6,7 @@ import { PAGINATION_DEFAULT_LIMIT } from '@keimelion/sdk/schemas'
 import type { ListsListResponseParsed } from '@keimelion/sdk/schemas'
 import { useEffect } from 'react'
 import { fetchLists } from '@/data-access/lists/lists.api'
-import { hasVisibleList } from '@/features/lists/my-lists'
+import { hasNewVisibleList } from '@/features/lists/my-lists'
 
 const LISTS_QUERY_KEY = ['lists'] as const
 
@@ -23,11 +23,10 @@ export function useMyLists(): UseInfiniteQueryResult<InfiniteData<ListsListRespo
     getNextPageParam: ({ pagination }) =>
       pagination.page < pagination.totalPages ? pagination.page + 1 : null,
   })
-  const { data, hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage } = listsQuery
-  const lastPage = data?.pages.at(-1)
-  const isLastPageHidden = lastPage !== undefined && !hasVisibleList(lastPage)
+  const { data, hasNextPage, isFetching, isFetchNextPageError, fetchNextPage } = listsQuery
+  const isLastPageHidden = data !== undefined && !hasNewVisibleList(data.pages)
   const shouldSkipHiddenPage =
-    isLastPageHidden && hasNextPage && !isFetchingNextPage && !isFetchNextPageError
+    isLastPageHidden && hasNextPage && !isFetching && !isFetchNextPageError
 
   useEffect(() => {
     if (!shouldSkipHiddenPage) return
