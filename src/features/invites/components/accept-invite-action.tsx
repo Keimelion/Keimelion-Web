@@ -5,16 +5,19 @@ import { ErrorCode } from '@keimelion/sdk/enums'
 import { MailIcon } from '@/components/icons'
 import { Callout, CalloutTones } from '@/components/shared/callout'
 import { Button } from '@/components/ui/button'
-import { hasErrorCode } from '@/features/auth/auth-form-errors'
 import { ResendVerificationButton } from '@/features/auth/components/resend-verification-button'
 import { ResendVerificationForm } from '@/features/auth/components/resend-verification-form'
 import { useStoredUserEmail } from '@/features/auth/hooks/use-stored-user-email'
-import { resolveAcceptInviteErrorId } from '@/features/invites/accept-invite-errors'
+import {
+  isFinalInviteError,
+  resolveAcceptInviteErrorId,
+} from '@/features/invites/accept-invite-errors'
 import { useAcceptListInvite } from '@/features/invites/hooks/use-accept-list-invite'
-import { forgetPendingInviteToken } from '@/features/invites/hooks/use-invite-token'
+import { hasErrorCode } from '@/lib/api-errors'
 import { AppPaths } from '@/lib/app-paths'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { notifySuccess } from '@/lib/notify'
+import { forgetPendingInviteToken } from '@/lib/pending-invite'
 
 interface AcceptInviteActionProps {
   token: string
@@ -33,11 +36,18 @@ export function AcceptInviteAction({ token }: AcceptInviteActionProps): React.JS
         notifySuccess({ title: t('invites.accept.accepted') })
         router.replace(AppPaths.LISTS)
       },
+      onError: (acceptError) => {
+        if (isFinalInviteError(acceptError)) forgetPendingInviteToken()
+      },
     })
   }
   return (
     <div className="flex flex-col gap-4">
-      {isEmailNotVerified ? <EmailConfirmationRequired /> : null}
+      {isEmailNotVerified ? (
+        <div role="alert">
+          <EmailConfirmationRequired />
+        </div>
+      ) : null}
       <Button
         className="w-full"
         isLoading={acceptInvite.isPending || acceptInvite.isSuccess}

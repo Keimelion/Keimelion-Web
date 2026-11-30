@@ -3,6 +3,17 @@ import { ErrorCode } from '@keimelion/sdk/enums'
 import { resolveRequestErrorId } from '@/features/auth/auth-form-errors'
 import type { MessageId } from '@/lib/i18n/messages'
 
+const FINAL_INVITE_ERROR_CODES: readonly string[] = [
+  ErrorCode.COLLAB_INVITE_NOT_FOUND,
+  ErrorCode.COLLAB_INVITE_EXPIRED,
+  ErrorCode.COLLAB_INVITE_ALREADY_RESOLVED,
+  ErrorCode.COLLAB_ALREADY_MEMBER,
+]
+
+export function isFinalInviteError(error: Error): boolean {
+  return error instanceof ApiError && FINAL_INVITE_ERROR_CODES.includes(error.code)
+}
+
 export function resolveAcceptInviteErrorId(error: Error): MessageId {
   if (!(error instanceof ApiError)) return resolveRequestErrorId(error)
   switch (error.code) {

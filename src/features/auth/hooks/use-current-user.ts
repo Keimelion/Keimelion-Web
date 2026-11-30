@@ -7,12 +7,14 @@ import { getRefreshToken, saveStoredUser } from '@/data-access/_shared/auth-stor
 import { fetchCurrentUser } from '@/data-access/users/users.api'
 
 export const CURRENT_USER_QUERY_KEY = ['users', 'me'] as const
+const REFETCH_INTERVAL_MS = 60 * 60 * 1000
 
 export function useCurrentUser(): UseQueryResult<UserDetailParsed> {
   return useQuery({
     queryKey: CURRENT_USER_QUERY_KEY,
     queryFn: fetchAndStoreCurrentUser,
     refetchOnWindowFocus: 'always',
+    refetchInterval: REFETCH_INTERVAL_MS,
   })
 }
 

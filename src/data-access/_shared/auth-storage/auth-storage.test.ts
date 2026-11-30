@@ -3,10 +3,12 @@ import {
   SESSION_COOKIE_NAME,
   SessionStates,
   clearSession,
+  dismissGraceBanner,
   getAccessToken,
   getRefreshToken,
   getSessionState,
   getStoredUser,
+  isGraceBannerDismissed,
   isKnownRole,
   markAccountBanned,
   markEmailNotVerified,
@@ -91,6 +93,19 @@ describe('saveSession / clearSession', () => {
     expect(getRefreshToken()).toBeNull()
     expect(getStoredUser()).toBeNull()
     expect(readSessionCookie()).toBeNull()
+  })
+})
+
+describe('grace banner dismissal', () => {
+  it('lasts until the next sign-in or sign-out in this tab', () => {
+    dismissGraceBanner()
+    expect(isGraceBannerDismissed()).toBe(true)
+    saveSession('access', 'refresh', OWNER_USER)
+    expect(isGraceBannerDismissed()).toBe(false)
+
+    dismissGraceBanner()
+    clearSession()
+    expect(isGraceBannerDismissed()).toBe(false)
   })
 })
 

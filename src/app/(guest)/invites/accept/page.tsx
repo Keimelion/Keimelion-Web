@@ -12,7 +12,7 @@ export default async function AcceptInvitePage(): Promise<React.JSX.Element> {
   const t = await getServerTranslate()
   const isSignedIn = await hasServerSession()
   return (
-    <section className="mx-auto flex w-full max-w-[440px] flex-col gap-4 py-10 lg:py-16">
+    <section className="mx-auto flex w-full max-w-form flex-col gap-4 py-10 lg:py-16">
       <h1 className="text-display-m">{t('invites.accept.title')}</h1>
       <p className="text-body text-muted-foreground">{t('invites.accept.description')}</p>
       <AcceptInvitePanel isSignedIn={isSignedIn} />

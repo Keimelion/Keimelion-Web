@@ -9,7 +9,7 @@ import { refreshAccessToken } from '@/data-access/_shared/client'
 import { verifyEmail } from '@/data-access/auth/auth.api'
 import { parseVerificationToken } from '@/features/auth/auth.input-schemas'
 import { CURRENT_USER_QUERY_KEY } from '@/features/auth/hooks/use-current-user'
-import { takeUrlFragment } from '@/features/auth/take-url-fragment'
+import { takeUrlFragment } from '@/lib/url-fragment'
 
 export const EmailVerificationStatuses = {
   VERIFYING: 'verifying',

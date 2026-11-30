@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useCallback } from 'react'
+import { useCallback, useState } from 'react'
 import { AuthBackdrops, AuthShell } from '@/components/shared/auth-shell'
 import { Button } from '@/components/ui/button'
 import { EnvelopeArt, VerifiedArt } from '@/features/auth/components/auth-art'
@@ -13,6 +13,10 @@ import {
   useEmailVerificationLink,
 } from '@/features/auth/hooks/use-email-verification-link'
 import { useStoredUserEmail } from '@/features/auth/hooks/use-stored-user-email'
+import {
+  resolvePostVerificationLoginPath,
+  resolvePostVerificationPath,
+} from '@/features/auth/post-verification-path'
 import { AppPaths, FEEDBACK_BUG_PATH } from '@/lib/app-paths'
 import type { MessageId } from '@/lib/i18n/messages'
 import { useTranslate } from '@/lib/i18n/use-translate'
@@ -49,11 +53,7 @@ export function VerifyEmailScreen(): React.JSX.Element {
         </VerifiedState>
       )
     case EmailVerificationStatuses.VERIFIED:
-      return (
-        <VerifiedState descriptionId="auth.verify_email.verified_description" onWrapped={null}>
-          <ContinueLink href={AppPaths.LOGIN} labelId="auth.verify_email.log_in" />
-        </VerifiedState>
-      )
+      return <VerifiedLoginRequiredState />
     default:
       return status satisfies never
   }
@@ -161,12 +161,29 @@ function AccountSuspendedState(): React.JSX.Element {
 
 function SigningInState(): React.JSX.Element {
   const router = useRouter()
-  const openLists = useCallback(() => {
-    router.replace(AppPaths.LISTS)
-  }, [router])
+  const [nextPath] = useState(resolvePostVerificationPath)
+  const openNextPage = useCallback(() => {
+    router.replace(nextPath)
+  }, [router, nextPath])
   return (
-    <VerifiedState descriptionId="auth.verify_email.signing_in_description" onWrapped={openLists}>
-      <ContinueLink href={AppPaths.LISTS} labelId="auth.verify_email.continue" />
+    <VerifiedState
+      descriptionId={
+        nextPath === AppPaths.ACCEPT_LIST_INVITE
+          ? 'auth.verify_email.signing_in_invite_description'
+          : 'auth.verify_email.signing_in_description'
+      }
+      onWrapped={openNextPage}
+    >
+      <ContinueLink href={nextPath} labelId="auth.verify_email.continue" />
+    </VerifiedState>
+  )
+}
+
+function VerifiedLoginRequiredState(): React.JSX.Element {
+  const [loginPath] = useState(resolvePostVerificationLoginPath)
+  return (
+    <VerifiedState descriptionId="auth.verify_email.verified_description" onWrapped={null}>
+      <ContinueLink href={loginPath} labelId="auth.verify_email.log_in" />
     </VerifiedState>
   )
 }

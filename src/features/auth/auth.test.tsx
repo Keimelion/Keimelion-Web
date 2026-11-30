@@ -17,9 +17,10 @@ import { ResetPasswordScreen } from './components/reset-password-screen'
 import { SignupScreen } from './components/signup-screen'
 import { VerifyEmailScreen } from './components/verify-email-screen'
 import { RESEND_COOLDOWN_SECONDS } from './hooks/use-resend-cooldown'
-import { countGraceDaysLeft } from './grace-period'
+import { countGraceDaysLeft, hasGracePeriodEnded } from './grace-period'
 import { PasswordStrengths, ratePasswordStrength } from './password-strength'
 
+const GRACE_BANNER_DISMISSED_KEY = vi.hoisted(() => 'keimelion_grace_banner_dismissed')
 const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }))
 const authStorage = vi.hoisted(() => ({
   getStoredUser: vi.fn<() => Partial<UserDetailParsed> | null>(),
@@ -27,6 +28,13 @@ const authStorage = vi.hoisted(() => ({
   saveSession: vi.fn(),
   saveStoredUser: vi.fn(),
   clearSession: vi.fn(),
+  isGraceBannerDismissed: vi.fn(
+    () => sessionStorage.getItem(GRACE_BANNER_DISMISSED_KEY) === 'true',
+  ),
+  dismissGraceBanner: vi.fn(() => {
+    sessionStorage.setItem(GRACE_BANNER_DISMISSED_KEY, 'true')
+    window.dispatchEvent(new StorageEvent('storage'))
+  }),
 }))
 const sessionClient = vi.hoisted(() => ({ refreshAccessToken: vi.fn<() => Promise<string>>() }))
 const authApi = vi.hoisted(() => ({
@@ -72,12 +80,15 @@ function deadlineIn(days: number): Date {
   return new Date(Date.now() + days * MS_PER_DAY)
 }
 
+const PENDING_INVITE_TOKEN_KEY = 'keimelion_pending_invite_token'
+const INVITE_TOKEN = 'b'.repeat(64)
 const VERIFIED_USER_ID = '6f1c2a4e-0b7d-4c35-9e21-3a8f5d6b7c90'
 const OTHER_USER_ID = '0d9e8f7a-6b5c-4d3e-8f2a-1b0c9d8e7f6a'
 
 beforeEach(() => {
   vi.clearAllMocks()
   sessionStorage.clear()
+  localStorage.clear()
   authStorage.getStoredUser.mockReturnValue(null)
   authStorage.getRefreshToken.mockReturnValue(null)
   sessionClient.refreshAccessToken.mockResolvedValue('access-token')
@@ -215,9 +226,11 @@ describe('countGraceDaysLeft', () => {
     expect(countGraceDaysLeft(new Date('2026-12-02T11:00:00.000Z'), now)).toBe(2)
   })
 
-  it('is the last day once less than a day is left, never less', () => {
+  it('is the last day once less than a day is left, and none once the deadline is past', () => {
     expect(countGraceDaysLeft(new Date('2026-12-01T11:59:00.000Z'), now)).toBe(1)
-    expect(countGraceDaysLeft(new Date('2026-11-30T11:00:00.000Z'), now)).toBe(1)
+    expect(hasGracePeriodEnded(countGraceDaysLeft(new Date('2026-11-30T11:00:00.000Z'), now))).toBe(
+      true,
+    )
   })
 })
 
@@ -253,6 +266,19 @@ describe('EmailVerificationGraceBanner', () => {
 
     expect(await screen.findByText('Confirm your email today')).toBeInTheDocument()
     expect(screen.getByText(/Your account will be blocked from tomorrow/)).toBeInTheDocument()
+  })
+
+  it('renders nothing once the deadline is past', async () => {
+    usersApi.fetchCurrentUser.mockResolvedValue({
+      email: STORED_EMAIL,
+      emailVerificationDeadlineAt: deadlineIn(-0.5),
+    })
+    renderWithQueryClient(<EmailVerificationGraceBanner />)
+
+    await waitFor(() => {
+      expect(usersApi.fetchCurrentUser).toHaveBeenCalledOnce()
+    })
+    expect(screen.queryByText(/Confirm your email/)).not.toBeInTheDocument()
   })
 
   it('renders nothing and calls no API for a verified user', () => {
@@ -417,6 +443,38 @@ describe('VerifyEmailScreen', () => {
     ).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Log in' })).toHaveAttribute('href', '/auth/login')
     expect(sessionClient.refreshAccessToken).not.toHaveBeenCalled()
+  })
+
+  it('sends the log-in back to a pending invitation', async () => {
+    localStorage.setItem(PENDING_INVITE_TOKEN_KEY, INVITE_TOKEN)
+    openVerificationLink(`#token=${VALID_TOKEN}`)
+    renderWithQueryClient(<VerifyEmailScreen />)
+
+    expect(await screen.findByRole('link', { name: 'Log in' })).toHaveAttribute(
+      'href',
+      '/auth/login?next=%2Finvites%2Faccept',
+    )
+  })
+
+  it('takes a signed-in user back to a pending invitation once verified', async () => {
+    localStorage.setItem(PENDING_INVITE_TOKEN_KEY, INVITE_TOKEN)
+    authStorage.getRefreshToken.mockReturnValue('refresh-token')
+    openVerificationLink(`#token=${VALID_TOKEN}`)
+    renderWithQueryClient(<VerifyEmailScreen />)
+
+    expect(
+      await screen.findByText('Your email is confirmed. Taking you back to your invitation.'),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Continue' })).toHaveAttribute(
+      'href',
+      '/invites/accept',
+    )
+    await waitFor(
+      () => {
+        expect(router.replace).toHaveBeenCalledExactlyOnceWith('/invites/accept')
+      },
+      { timeout: WRAP_TIMEOUT_MS },
+    )
   })
 
   it('refreshes a stored session, wraps the gift once, then opens the lists', async () => {

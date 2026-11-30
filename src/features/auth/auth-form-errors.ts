@@ -14,10 +14,6 @@ const VALIDATION_ERROR_CODES: readonly string[] = [
   ErrorCode.UNPROCESSABLE_ENTITY,
 ]
 
-export function hasErrorCode(error: unknown, code: ErrorCode): error is ApiError {
-  return error instanceof ApiError && error.code === code
-}
-
 export function findRejectedField<TField extends string>(
   error: unknown,
   fields: readonly TField[],

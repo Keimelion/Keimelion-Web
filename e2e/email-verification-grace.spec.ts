@@ -162,9 +162,12 @@ test.describe('reduced motion', () => {
     await page.goto('/lists')
 
     await expect(banner(page)).toBeVisible()
-    const animatedStyle = await banner(page).evaluate(
-      (element) => element.parentElement?.getAttribute('style') ?? null,
+    const isRenderedInPlace = await banner(page).evaluate(
+      (element) =>
+        element instanceof HTMLElement &&
+        element.getBoundingClientRect().height === element.offsetHeight &&
+        element.checkVisibility({ opacityProperty: true }),
     )
-    expect(animatedStyle).toBeNull()
+    expect(isRenderedInPlace).toBe(true)
   })
 })

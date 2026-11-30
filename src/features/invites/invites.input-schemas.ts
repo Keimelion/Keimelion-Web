@@ -1,5 +1,5 @@
 import { collaboratorsAcceptInviteRequestSchema } from '@keimelion/sdk/schemas'
-import { readLinkToken } from '@/features/auth/auth.input-schemas'
+import { readLinkToken } from '@/lib/url-fragment'
 
 const inviteTokenSchema = collaboratorsAcceptInviteRequestSchema.shape.token.min(1)
 

@@ -7,9 +7,7 @@ import {
   verifyEmailRequestSchema,
 } from '@keimelion/sdk/schemas'
 import { translate } from '@/lib/i18n/translate'
-
-const LINK_TOKEN_PARAM = 'token'
-const URL_FRAGMENT_PREFIX = '#'
+import { readLinkToken } from '@/lib/url-fragment'
 
 const emailInputSchema = z
   .string()
@@ -71,9 +69,4 @@ export function parseResetToken(urlFragment: string): string | null {
     readLinkToken(urlFragment),
   )
   return parsed.success ? parsed.data : null
-}
-
-export function readLinkToken(urlFragment: string): string | null {
-  const fragment = urlFragment.startsWith(URL_FRAGMENT_PREFIX) ? urlFragment.slice(1) : urlFragment
-  return new URLSearchParams(fragment).get(LINK_TOKEN_PARAM)
 }

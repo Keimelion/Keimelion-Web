@@ -40,7 +40,7 @@ function openInviteLink(hash: string): void {
 
 beforeEach(() => {
   vi.clearAllMocks()
-  sessionStorage.clear()
+  localStorage.clear()
   authStorage.getStoredUser.mockReturnValue({ email: STORED_EMAIL })
   collaboratorsApi.acceptListInvite.mockResolvedValue({ invite: {} })
   authApi.resendVerification.mockResolvedValue({ message: 'generic' })
@@ -81,11 +81,11 @@ describe('AcceptInvitePanel', () => {
       '/auth/signup?next=%2Finvites%2Faccept',
     )
     expect(window.location.hash).toBe('')
-    expect(sessionStorage.getItem(PENDING_INVITE_TOKEN_KEY)).toBe(INVITE_TOKEN)
+    expect(localStorage.getItem(PENDING_INVITE_TOKEN_KEY)).toBe(INVITE_TOKEN)
   })
 
   it('accepts with the token kept from before the login, then opens My lists', async () => {
-    sessionStorage.setItem(PENDING_INVITE_TOKEN_KEY, INVITE_TOKEN)
+    localStorage.setItem(PENDING_INVITE_TOKEN_KEY, INVITE_TOKEN)
     openInviteLink('')
     const user = userEvent.setup()
     renderWithQueryClient(<AcceptInvitePanel isSignedIn />)
@@ -97,7 +97,7 @@ describe('AcceptInvitePanel', () => {
     })
     expect(collaboratorsApi.acceptListInvite).toHaveBeenCalledWith(INVITE_TOKEN)
     expect(notify.notifySuccess).toHaveBeenCalledOnce()
-    expect(sessionStorage.getItem(PENDING_INVITE_TOKEN_KEY)).toBeNull()
+    expect(localStorage.getItem(PENDING_INVITE_TOKEN_KEY)).toBeNull()
   })
 
   it('asks an unverified user to confirm the email first, with the resend button', async () => {
@@ -108,8 +108,7 @@ describe('AcceptInvitePanel', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Accept the invitation' }))
 
-    expect(await screen.findByText('Confirm your email first')).toBeInTheDocument()
-    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(await screen.findByRole('alert')).toHaveTextContent('Confirm your email first')
     await user.click(screen.getByRole('button', { name: 'Resend email' }))
     expect(await screen.findByRole('status')).toHaveTextContent(
       "If your account isn't verified yet, a new link has been sent.",
@@ -117,6 +116,39 @@ describe('AcceptInvitePanel', () => {
     expect(authApi.resendVerification).toHaveBeenCalledWith(STORED_EMAIL)
     expect(router.replace).not.toHaveBeenCalled()
   })
+
+  it('ignores a pending invitation when the link just opened carries a broken token', async () => {
+    localStorage.setItem(PENDING_INVITE_TOKEN_KEY, INVITE_TOKEN)
+    openInviteLink('#token=')
+    renderWithQueryClient(<AcceptInvitePanel isSignedIn />)
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'This invitation link is incomplete.',
+    )
+    expect(screen.queryByRole('button', { name: 'Accept the invitation' })).not.toBeInTheDocument()
+  })
+
+  it.each([
+    [ErrorCode.COLLAB_INVITE_NOT_FOUND, null],
+    [ErrorCode.COLLAB_INVITE_EXPIRED, null],
+    [ErrorCode.COLLAB_INVITE_ALREADY_RESOLVED, null],
+    [ErrorCode.COLLAB_ALREADY_MEMBER, null],
+    [ErrorCode.COLLAB_EMAIL_MISMATCH, INVITE_TOKEN],
+    [ErrorCode.EMAIL_NOT_VERIFIED, INVITE_TOKEN],
+  ])(
+    'after %s, keeps the pending invitation only if it can still be accepted',
+    async (code, kept) => {
+      collaboratorsApi.acceptListInvite.mockRejectedValue(apiError(400, code))
+      openInviteLink(`#token=${INVITE_TOKEN}`)
+      const user = userEvent.setup()
+      renderWithQueryClient(<AcceptInvitePanel isSignedIn />)
+
+      await user.click(await screen.findByRole('button', { name: 'Accept the invitation' }))
+
+      await screen.findByRole('alert')
+      expect(localStorage.getItem(PENDING_INVITE_TOKEN_KEY)).toBe(kept)
+    },
+  )
 
   it.each([
     [ErrorCode.COLLAB_INVITE_EXPIRED, 'This invitation has expired.'],

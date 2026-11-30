@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { parseResetToken } from '@/features/auth/auth.input-schemas'
-import { takeUrlFragment } from '@/features/auth/take-url-fragment'
+import { takeUrlFragment } from '@/lib/url-fragment'
 
 export const ResetTokenStates = {
   READING: 'reading',

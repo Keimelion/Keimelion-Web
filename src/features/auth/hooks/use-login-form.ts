@@ -9,10 +9,10 @@ import { ErrorCode } from '@keimelion/sdk/enums'
 import {
   AUTH_FORM_ROOT_ERROR,
   findRejectedField,
-  hasErrorCode,
   resolveRequestErrorId,
 } from '@/features/auth/auth-form-errors'
 import type { AuthFormError } from '@/features/auth/auth-form-errors'
+import { hasErrorCode } from '@/lib/api-errors'
 import { loginInputSchema } from '@/features/auth/auth.input-schemas'
 import type { LoginInput } from '@/features/auth/auth.input-schemas'
 import { useLogin } from '@/features/auth/hooks/use-login'

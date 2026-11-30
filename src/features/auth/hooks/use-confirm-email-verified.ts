@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import { getRefreshToken } from '@/data-access/_shared/auth-storage'
 import { refreshAccessToken } from '@/data-access/_shared/client'
 import { CURRENT_USER_QUERY_KEY } from '@/features/auth/hooks/use-current-user'
+import { resolvePostVerificationPath } from '@/features/auth/post-verification-path'
 import { AppPaths } from '@/lib/app-paths'
 
 export function useConfirmEmailVerified(): UseMutationResult<boolean, Error, void> {
@@ -16,7 +17,7 @@ export function useConfirmEmailVerified(): UseMutationResult<boolean, Error, voi
     meta: { silent: true },
     onSuccess: (isSessionResumed) => {
       queryClient.removeQueries({ queryKey: CURRENT_USER_QUERY_KEY })
-      router.replace(isSessionResumed ? AppPaths.LISTS : AppPaths.LOGIN)
+      router.replace(isSessionResumed ? resolvePostVerificationPath() : AppPaths.LOGIN)
     },
   })
 }

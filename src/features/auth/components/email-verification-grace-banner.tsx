@@ -1,11 +1,14 @@
 'use client'
 
 import { motion } from 'motion/react'
-import { useState } from 'react'
 import { MailIcon } from '@/components/icons'
 import { Callout, CalloutTones } from '@/components/shared/callout'
 import { ResendVerificationButton } from '@/features/auth/components/resend-verification-button'
-import { countGraceDaysLeft, isLastGraceDay } from '@/features/auth/grace-period'
+import {
+  countGraceDaysLeft,
+  hasGracePeriodEnded,
+  isLastGraceDay,
+} from '@/features/auth/grace-period'
 import { useCurrentUser } from '@/features/auth/hooks/use-current-user'
 import { useGraceBannerDismissal } from '@/features/auth/hooks/use-grace-banner-dismissal'
 import { useStoredVerificationDeadline } from '@/features/auth/hooks/use-stored-verification-deadline'
@@ -26,17 +29,12 @@ interface CurrentUserGraceBannerProps {
 function CurrentUserGraceBanner({
   onDismiss,
 }: CurrentUserGraceBannerProps): React.JSX.Element | null {
-  const { data: user } = useCurrentUser()
-  const [now] = useState(Date.now)
+  const { data: user, dataUpdatedAt } = useCurrentUser()
   const deadline = user?.emailVerificationDeadlineAt ?? null
   if (user === undefined || deadline === null) return null
-  return (
-    <GraceBanner
-      email={user.email}
-      daysLeft={countGraceDaysLeft(deadline, now)}
-      onDismiss={onDismiss}
-    />
-  )
+  const daysLeft = countGraceDaysLeft(deadline, dataUpdatedAt)
+  if (hasGracePeriodEnded(daysLeft)) return null
+  return <GraceBanner email={user.email} daysLeft={daysLeft} onDismiss={onDismiss} />
 }
 
 interface GraceBannerProps {

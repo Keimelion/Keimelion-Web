@@ -1,10 +1,8 @@
 'use client'
 
-import { useCallback, useSyncExternalStore } from 'react'
-import { notifyStorageSubscribers, subscribeToStorage } from '@/lib/subscribe-to-storage'
-
-const GRACE_BANNER_DISMISSED_KEY = 'keimelion_grace_banner_dismissed'
-const DISMISSED_VALUE = 'true'
+import { useSyncExternalStore } from 'react'
+import { dismissGraceBanner, isGraceBannerDismissed } from '@/data-access/_shared/auth-storage'
+import { subscribeToStorage } from '@/lib/subscribe-to-storage'
 
 interface GraceBannerDismissal {
   isDismissed: boolean
@@ -12,16 +10,12 @@ interface GraceBannerDismissal {
 }
 
 export function useGraceBannerDismissal(): GraceBannerDismissal {
-  const isDismissed = useSyncExternalStore(subscribeToStorage, readDismissal, readServerDismissal)
-  const dismiss = useCallback(() => {
-    sessionStorage.setItem(GRACE_BANNER_DISMISSED_KEY, DISMISSED_VALUE)
-    notifyStorageSubscribers()
-  }, [])
-  return { isDismissed, dismiss }
-}
-
-function readDismissal(): boolean {
-  return sessionStorage.getItem(GRACE_BANNER_DISMISSED_KEY) === DISMISSED_VALUE
+  const isDismissed = useSyncExternalStore(
+    subscribeToStorage,
+    isGraceBannerDismissed,
+    readServerDismissal,
+  )
+  return { isDismissed, dismiss: dismissGraceBanner }
 }
 
 function readServerDismissal(): boolean {
