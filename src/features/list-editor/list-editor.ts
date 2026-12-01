@@ -1,4 +1,4 @@
-import { ListUserRoles } from '@keimelion/sdk/enums'
+import { InviteStatuses, ListUserRoles } from '@keimelion/sdk/enums'
 import type { ListDetailParsed } from '@keimelion/sdk/schemas'
 
 export type EditorList = ListDetailParsed
@@ -17,6 +17,13 @@ export const EditorModes = {
 
 export type EditorMode = (typeof EditorModes)[keyof typeof EditorModes]
 
-export function getEditorRole(list: EditorList, currentUserId: string): EditorRole {
-  return list.owner?.id === currentUserId ? EditorRoles.OWNER : EditorRoles.EDITOR
+export function getEditorRole(list: EditorList, currentUserId: string): EditorRole | null {
+  if (list.owner?.id === currentUserId) return EditorRoles.OWNER
+  const isAcceptedEditor = list.collaborators.some(
+    ({ user, role, status }) =>
+      user?.id === currentUserId &&
+      role === ListUserRoles.EDITOR &&
+      status === InviteStatuses.ACCEPTED,
+  )
+  return isAcceptedEditor ? EditorRoles.EDITOR : null
 }

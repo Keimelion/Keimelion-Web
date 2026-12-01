@@ -1,4 +1,8 @@
+import { sortOrderSchema } from '@keimelion/sdk/schemas'
+
 export const SORT_ORDER_STEP = 1024
+
+export const MAX_SORT_ORDER = sortOrderSchema.maxValue ?? Number.MAX_SAFE_INTEGER
 
 interface SortableItem {
   id: string
@@ -42,11 +46,20 @@ function findSortOrderBetweenNeighbours(
   if (!isStrictlyIncreasing(otherSortOrders)) return null
   const previous = orderedItems[movedIndex - 1]?.sortOrder ?? null
   const next = orderedItems[movedIndex + 1]?.sortOrder ?? null
-  if (next === null) return (previous ?? 0) + SORT_ORDER_STEP
   const lowerBound = previous ?? -1
+  if (next === null) return findSortOrderAtTheEnd(lowerBound)
   if (next - lowerBound < 2) return null
   if (previous === null) return Math.max(Math.floor(next / 2), next - SORT_ORDER_STEP)
   return previous + Math.floor((next - previous) / 2)
+}
+
+function findSortOrderAtTheEnd(lowerBound: number): number | null {
+  const upperBound = MAX_SORT_ORDER + 1
+  if (upperBound - lowerBound < 2) return null
+  return Math.min(
+    lowerBound + SORT_ORDER_STEP,
+    lowerBound + Math.floor((upperBound - lowerBound) / 2),
+  )
 }
 
 function isStrictlyIncreasing(sortOrders: readonly (number | null)[]): boolean {
@@ -58,8 +71,12 @@ function isStrictlyIncreasing(sortOrders: readonly (number | null)[]): boolean {
 }
 
 function renumberSortOrders(orderedItems: readonly SortableItem[]): SortOrderUpdate[] {
+  const step = Math.max(
+    1,
+    Math.min(SORT_ORDER_STEP, Math.floor(MAX_SORT_ORDER / (orderedItems.length + 1))),
+  )
   return orderedItems.flatMap((item, position) => {
-    const sortOrder = (position + 1) * SORT_ORDER_STEP
+    const sortOrder = (position + 1) * step
     return item.sortOrder === sortOrder ? [] : [{ id: item.id, sortOrder }]
   })
 }

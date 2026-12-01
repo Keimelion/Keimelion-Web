@@ -60,7 +60,9 @@ interface EditItemsProps {
 }
 
 function EditItems({ list, itemsQuery, onAddGift }: EditItemsProps): React.JSX.Element {
-  if (itemsQuery.isPending) return <ItemsSkeleton />
+  if (itemsQuery.data !== undefined) {
+    return <LoadedItems list={list} items={itemsQuery.data.items} onAddGift={onAddGift} />
+  }
   if (itemsQuery.isError) {
     return (
       <ListEditorLoadError
@@ -70,7 +72,7 @@ function EditItems({ list, itemsQuery, onAddGift }: EditItemsProps): React.JSX.E
       />
     )
   }
-  return <LoadedItems list={list} items={itemsQuery.data.items} onAddGift={onAddGift} />
+  return <ItemsSkeleton />
 }
 
 interface LoadedItemsProps {

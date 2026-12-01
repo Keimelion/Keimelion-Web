@@ -29,6 +29,12 @@ export function getListMembers(list: EditorList): ListMember[] {
   return [...owner, ...collaborators]
 }
 
+export function countEditors(list: EditorList): number {
+  return getListMembers(list).filter(
+    ({ role, status }) => status === InviteStatuses.ACCEPTED && role !== ListUserRoles.VIEWER,
+  ).length
+}
+
 function isVisibleCollaborator(collaborator: Collaborator, ownerId: string | null): boolean {
   if (!VISIBLE_STATUSES.includes(collaborator.status)) return false
   return collaborator.user?.id !== ownerId

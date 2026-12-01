@@ -8,6 +8,7 @@ import { PaperEdge } from '@/components/shared/paper-edge'
 import { Tag, TagTones } from '@/components/shared/tag'
 import { EditorRoles } from '@/features/list-editor/list-editor'
 import type { EditorList, EditorRole } from '@/features/list-editor/list-editor'
+import { countEditors } from '@/features/list-editor/list-members'
 import { ListKicker } from '@/features/lists/components/list-kicker'
 import { getListPeople } from '@/features/lists/my-lists'
 import { fromCalendarDate } from '@/lib/calendar-date'
@@ -130,7 +131,7 @@ function EditorPeople({ list, paper, itemCount }: EditorPeopleProps): React.JSX.
       />
       {itemCount === null ? null : (
         <p className="min-w-0 text-[13px] font-semibold">
-          {t('lists.editor.summary', { editors: people.length, items: itemCount })}
+          {t('lists.editor.summary', { editors: countEditors(list), items: itemCount })}
         </p>
       )}
     </div>

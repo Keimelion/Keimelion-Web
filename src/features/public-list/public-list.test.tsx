@@ -19,6 +19,16 @@ describe('getCheapestPrice', () => {
     expect(countShops(listItem)).toBe(3)
   })
 
+  it('compares prices only within the currency of the first priced shop', () => {
+    const listItem = buildListItem({
+      id: ITEM_ID,
+      name: 'Casserole',
+      sources: [buildSource(null), buildSource('100', 'USD'), buildSource('95', 'GBP')],
+    })
+
+    expect(getCheapestPrice(listItem)).toEqual({ amount: 100, currency: 'USD' })
+  })
+
   it('returns null when no shop has a price', () => {
     const listItem = buildListItem({ id: ITEM_ID, name: 'Trip', sources: [buildSource(null)] })
 

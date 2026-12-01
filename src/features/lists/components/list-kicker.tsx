@@ -29,7 +29,7 @@ export function ListKicker({
   return (
     <span className={cn('min-w-0 truncate', className)}>
       {parts.map((part, position) => (
-        <span key={part}>
+        <span key={position}>
           {position === 0 ? null : <span aria-hidden="true">{t('common.separator')}</span>}
           {part}
         </span>

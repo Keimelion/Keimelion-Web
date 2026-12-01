@@ -125,7 +125,11 @@ function ItemDetails({ listItem, givenProgress }: ItemInfoProps): React.JSX.Elem
   )
 }
 
-function ItemMeta({ listItem }: Pick<ItemInfoProps, 'listItem'>): React.JSX.Element {
+interface ItemMetaProps {
+  listItem: PublicListItem
+}
+
+function ItemMeta({ listItem }: ItemMetaProps): React.JSX.Element {
   const t = useTranslate()
   const formatPrice = useFormatPrice()
   const price = getCheapestPrice(listItem)

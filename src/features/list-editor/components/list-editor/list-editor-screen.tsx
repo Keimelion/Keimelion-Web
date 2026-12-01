@@ -1,6 +1,7 @@
 'use client'
 
 import type { OccasionTypeSummaryParsed } from '@keimelion/sdk/schemas'
+import type { UseQueryResult } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Tabs, TabsContent } from '@/components/ui/tabs'
 import { AddGiftDialog } from '@/features/list-editor/components/add-gift-dialog'
@@ -13,6 +14,7 @@ import { SharePanelSlot } from '@/features/list-editor/components/share-panel-sl
 import { EditorModes } from '@/features/list-editor/list-editor'
 import type { EditorList, EditorMode, EditorRole } from '@/features/list-editor/list-editor'
 import { usePublicList } from '@/features/public-list/hooks/use-public-list'
+import type { PublicList } from '@/features/public-list/public-list'
 import { getOccasionPaper } from '@/lib/occasions/occasion-paper'
 
 interface ListEditorScreenProps {
@@ -55,17 +57,7 @@ export function ListEditorScreen({
             />
           </TabsContent>
           <TabsContent value={EditorModes.GUEST_VIEW} className="mt-0">
-            {itemsQuery.isPending ? <ItemsSkeleton /> : null}
-            {itemsQuery.isError ? (
-              <ListEditorLoadError
-                error={itemsQuery.error}
-                isRetrying={itemsQuery.isFetching}
-                onRetry={() => void itemsQuery.refetch()}
-              />
-            ) : null}
-            {itemsQuery.isSuccess ? (
-              <GuestPreview list={list} occasion={occasion} items={itemsQuery.data.items} />
-            ) : null}
+            <GuestItems list={list} occasion={occasion} itemsQuery={itemsQuery} />
           </TabsContent>
         </div>
         <SharePanelSlot
@@ -77,4 +69,26 @@ export function ListEditorScreen({
       <AddGiftDialog open={isAddGiftOpen} onOpenChange={setIsAddGiftOpen} />
     </Tabs>
   )
+}
+
+interface GuestItemsProps {
+  list: EditorList
+  occasion: OccasionTypeSummaryParsed | null
+  itemsQuery: UseQueryResult<PublicList>
+}
+
+function GuestItems({ list, occasion, itemsQuery }: GuestItemsProps): React.JSX.Element {
+  if (itemsQuery.data !== undefined) {
+    return <GuestPreview list={list} occasion={occasion} items={itemsQuery.data.items} />
+  }
+  if (itemsQuery.isError) {
+    return (
+      <ListEditorLoadError
+        error={itemsQuery.error}
+        isRetrying={itemsQuery.isFetching}
+        onRetry={() => void itemsQuery.refetch()}
+      />
+    )
+  }
+  return <ItemsSkeleton />
 }

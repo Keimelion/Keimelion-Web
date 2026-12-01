@@ -32,10 +32,15 @@ import { ListEditor } from './components/list-editor'
 import { getGivenProgress } from './given-progress'
 import { EXTENSION_TIP_VISIBLE_MS } from './hooks/use-extension-tip'
 import { useReorderItems } from './hooks/use-reorder-items'
-import { applySortOrderUpdates, computeSortOrderUpdates, SORT_ORDER_STEP } from './item-order'
+import {
+  applySortOrderUpdates,
+  computeSortOrderUpdates,
+  MAX_SORT_ORDER,
+  SORT_ORDER_STEP,
+} from './item-order'
 import { getEditorRole } from './list-editor'
 import { parseListId } from './list-editor.input-schemas'
-import { getListMembers } from './list-members'
+import { countEditors, getListMembers } from './list-members'
 
 vi.mock('motion/react', async (importOriginal) => {
   const { mockMotionWithReducedMotionPreference } = await import('@/test/reduced-motion-mock')
@@ -207,6 +212,35 @@ describe('computeSortOrderUpdates', () => {
     ])
   })
 
+  it('never goes past the highest sort order the API accepts', () => {
+    const longList = Array.from({ length: 40 }, (_item, position) => ({
+      id: `item-${String(position)}`,
+      sortOrder: null,
+    }))
+    const renumbered = computeSortOrderUpdates(longList, 'item-0')
+    expect(renumbered).toHaveLength(40)
+    expect(Math.max(...renumbered.map(({ sortOrder }) => sortOrder))).toBeLessThanOrEqual(
+      MAX_SORT_ORDER,
+    )
+
+    const nearTheEnd = [
+      { id: 'last', sortOrder: MAX_SORT_ORDER - 100 },
+      { id: 'moved', sortOrder: 10 },
+    ]
+    const [movedToTheEnd] = computeSortOrderUpdates(nearTheEnd, 'moved')
+    expect(movedToTheEnd?.sortOrder).toBeGreaterThan(MAX_SORT_ORDER - 100)
+    expect(movedToTheEnd?.sortOrder).toBeLessThanOrEqual(MAX_SORT_ORDER)
+
+    const atTheEnd = [
+      { id: 'last', sortOrder: MAX_SORT_ORDER },
+      { id: 'moved', sortOrder: 10 },
+    ]
+    expect(computeSortOrderUpdates(atTheEnd, 'moved')).toEqual([
+      { id: 'last', sortOrder: SORT_ORDER_STEP },
+      { id: 'moved', sortOrder: SORT_ORDER_STEP * 2 },
+    ])
+  })
+
   it('applies the updates without touching the other items', () => {
     expect(applySortOrderUpdates([first, second], [{ id: 'second', sortOrder: 7 }])).toEqual([
       first,
@@ -234,6 +268,49 @@ describe('getEditorRole and getListMembers', () => {
   it('tells the owner from an editor', () => {
     expect(getEditorRole(buildEditorList(), LEA_ID)).toBe('owner')
     expect(getEditorRole(buildEditorList(), AXEL_ID)).toBe('editor')
+  })
+
+  it('gives no editor role to a viewer or to an editor whose invite is still pending', () => {
+    const viewerList = buildEditorList({
+      collaborators: [
+        {
+          inviteId: null,
+          user: buildPerson(AXEL_ID, 'Axel'),
+          invitedEmail: null,
+          status: 'accepted',
+          role: 'viewer',
+        },
+      ],
+    })
+    const pendingList = buildEditorList({
+      collaborators: [
+        {
+          inviteId: null,
+          user: buildPerson(AXEL_ID, 'Axel'),
+          invitedEmail: null,
+          status: 'pending',
+          role: 'editor',
+        },
+      ],
+    })
+    expect(getEditorRole(viewerList, AXEL_ID)).toBeNull()
+    expect(getEditorRole(pendingList, AXEL_ID)).toBeNull()
+  })
+
+  it('counts the owner and the accepted editors, never the viewers', () => {
+    const list = buildEditorList({
+      collaborators: [
+        ...buildEditorList().collaborators,
+        {
+          inviteId: null,
+          user: buildPerson(TRIP_ID, 'Camille'),
+          invitedEmail: null,
+          status: 'accepted',
+          role: 'viewer',
+        },
+      ],
+    })
+    expect(countEditors(list)).toBe(2)
   })
 
   it('lists the owner, the editors and the pending invites, never the declined ones', () => {
@@ -579,6 +656,8 @@ describe('useReorderItems', () => {
         title: "We couldn't save the new order. Please try again.",
       })
     })
-    expect(cachedOrder(queryClient)).toEqual([CASSEROLE_ID, PLATES_ID, MONSTERA_ID])
+    await waitFor(() => {
+      expect(cachedOrder(queryClient)).toEqual([CASSEROLE_ID, PLATES_ID, MONSTERA_ID])
+    })
   })
 })
