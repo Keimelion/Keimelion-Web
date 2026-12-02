@@ -22,7 +22,7 @@ interface PublicListHeaderProps {
   progress: ReservedProgress
   titleLevel: 'h1' | 'h2'
   filters: React.ReactNode
-  className?: string | undefined
+  className: string
 }
 
 export function PublicListHeader({

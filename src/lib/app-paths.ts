@@ -24,7 +24,6 @@ export const AppPaths = {
   COOKIES: '/legal/cookies',
   ACCEPT_LIST_INVITE: '/invites/accept',
   PUBLIC_LIST: '/l',
-  MANAGE_RESERVATION: '/r',
   EXTENSION: '/extension',
   DEV_TOKENS: '/dev/tokens',
 } as const
@@ -34,8 +33,6 @@ export const SIGNED_IN_PATH_PREFIXES: readonly string[] = [AppPaths.LISTS, AppPa
 export const LOGIN_RETURN_PARAM = 'next'
 
 export const CREATED_LIST_PARAM = 'created'
-
-const RESERVATION_TOKEN_PARAM = 'token'
 
 export const FEEDBACK_BUG_PATH = `${AppPaths.FEEDBACK}?type=bug`
 
@@ -50,14 +47,6 @@ export function buildCreatedListPath(listId: string): string {
 
 export function buildPublicListPath(slug: string): string {
   return `${AppPaths.PUBLIC_LIST}/${encodeURIComponent(slug)}`
-}
-
-export function buildManageReservationPath(
-  reservationId: string,
-  reservationToken: string,
-): string {
-  const fragment = new URLSearchParams({ [RESERVATION_TOKEN_PARAM]: reservationToken })
-  return `${AppPaths.MANAGE_RESERVATION}/${encodeURIComponent(reservationId)}#${fragment.toString()}`
 }
 
 export function isPathWithin(pathname: string, prefix: string): boolean {

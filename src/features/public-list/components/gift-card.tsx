@@ -1,6 +1,5 @@
 'use client'
 
-import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { GiftMeta } from '@/features/public-list/components/gift-meta'
 import { GiftThumb } from '@/features/public-list/components/gift-thumb'
@@ -95,7 +94,11 @@ function GiftAction({ listItem, view, mode }: GiftActionProps): React.JSX.Elemen
         <p className="text-[13px] font-bold lg:text-sm">{t('public_list.item.already_reserved')}</p>
       )
     case GiftStatuses.YOURS:
-      return <ReservedByYou listItem={listItem} managePath={view.managePath} />
+      return (
+        <p className="font-hand text-xl leading-5 font-semibold text-hand">
+          {t('public_list.item.you_reserved')}
+        </p>
+      )
     case GiftStatuses.AVAILABLE:
       return (
         <Button
@@ -115,28 +118,6 @@ function GiftAction({ listItem, view, mode }: GiftActionProps): React.JSX.Elemen
         </Button>
       )
     default:
-      return view satisfies never
+      return view.status satisfies never
   }
-}
-
-interface ReservedByYouProps {
-  listItem: PublicListItem
-  managePath: string
-}
-
-function ReservedByYou({ listItem, managePath }: ReservedByYouProps): React.JSX.Element {
-  const t = useTranslate()
-  return (
-    <div className="flex flex-col items-end gap-0.5">
-      <p className="font-hand text-xl leading-5 font-semibold text-hand">
-        {t('public_list.item.you_reserved')}
-      </p>
-      <Button asChild variant="ghost" size="sm">
-        <Link href={managePath} prefetch={false}>
-          {t('public_list.item.manage')}
-          <span className="sr-only"> {listItem.name}</span>
-        </Link>
-      </Button>
-    </div>
-  )
 }

@@ -78,9 +78,7 @@ for (const colorScheme of COLOR_SCHEMES) {
         await expectNoAccessibilityViolations(page)
       })
 
-      test(`this device's reservation shows with a link to manage it at ${size}`, async ({
-        page,
-      }) => {
+      test(`this device's reservation shows at ${size}`, async ({ page }) => {
         await page.setViewportSize(viewport)
         await page.addInitScript(
           ({ key, value }) => {
@@ -96,10 +94,6 @@ for (const colorScheme of COLOR_SCHEMES) {
         await page.goto(WEDDING_PATH)
 
         await expect(page.getByText('You reserved this')).toBeVisible()
-        await expect(page.getByRole('link', { name: /^Manage/ })).toHaveAttribute(
-          'href',
-          `/r/${RESERVATION_ID}#token=${RESERVATION_TOKEN}`,
-        )
         await expectNoAccessibilityViolations(page)
       })
 

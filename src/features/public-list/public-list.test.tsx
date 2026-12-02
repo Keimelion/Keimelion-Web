@@ -267,7 +267,7 @@ describe('GiftCard', () => {
     expect(onReserve).toHaveBeenCalledWith(TEA_SET)
   })
 
-  it('tells this device it reserved the gift, with a link to manage it', () => {
+  it('tells this device it reserved the gift', () => {
     const deviceReservation = {
       reservationId: RESERVATION_ID,
       listItemId: CASSEROLE_ID,
@@ -281,10 +281,7 @@ describe('GiftCard', () => {
     const card = giftCard('Cast-iron casserole, 24 cm')
     expect(within(card).getByText('You reserved this')).toBeInTheDocument()
     expect(within(card).queryByText('Already reserved')).not.toBeInTheDocument()
-    expect(within(card).getByRole('link', { name: /^Manage/ })).toHaveAttribute(
-      'href',
-      `/r/${RESERVATION_ID}#token=${RESERVATION_TOKEN}`,
-    )
+    expect(within(card).queryByRole('button', { name: /^Reserve/ })).not.toBeInTheDocument()
   })
 
   it('previews every gift as available, with Reserve inactive and no shop link', () => {

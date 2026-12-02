@@ -4,7 +4,6 @@ import {
   isItemReserved,
 } from '@/features/public-list/public-list'
 import type { PublicListItem } from '@/features/public-list/public-list'
-import { buildManageReservationPath } from '@/lib/app-paths'
 import type { DeviceReservation } from '@/lib/device-reservations'
 
 interface GiftCardPreviewMode {
@@ -30,16 +29,11 @@ interface GiftViewBase {
   shopUrl: string | null
 }
 
-interface OpenGiftView extends GiftViewBase {
-  status: typeof GiftStatuses.AVAILABLE | typeof GiftStatuses.RESERVED
-}
+export type GiftStatus = (typeof GiftStatuses)[keyof typeof GiftStatuses]
 
-interface YourGiftView extends GiftViewBase {
-  status: typeof GiftStatuses.YOURS
-  managePath: string
+export interface GiftView extends GiftViewBase {
+  status: GiftStatus
 }
-
-export type GiftView = OpenGiftView | YourGiftView
 
 export function resolveGiftView(listItem: PublicListItem, mode: GiftCardMode): GiftView {
   if (mode.kind === 'preview') {
@@ -49,17 +43,7 @@ export function resolveGiftView(listItem: PublicListItem, mode: GiftCardMode): G
     remaining: getRemainingQuantity(listItem),
     shopUrl: getShopUrl(listItem),
   }
-  const deviceReservation = mode.deviceReservations.get(listItem.id) ?? null
-  if (deviceReservation !== null) {
-    return {
-      ...base,
-      status: GiftStatuses.YOURS,
-      managePath: buildManageReservationPath(
-        deviceReservation.reservationId,
-        deviceReservation.token,
-      ),
-    }
-  }
+  if (mode.deviceReservations.has(listItem.id)) return { ...base, status: GiftStatuses.YOURS }
   if (isItemReserved(listItem)) return { ...base, status: GiftStatuses.RESERVED }
   return { ...base, status: GiftStatuses.AVAILABLE }
 }

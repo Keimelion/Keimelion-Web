@@ -26,6 +26,7 @@ export function GuestPreview({ list, occasion, items }: GuestPreviewProps): Reac
         progress={{ reserved: NOTHING_RESERVED, total: items.length }}
         titleLevel="h2"
         filters={null}
+        className=""
       />
       <GiftGrid
         items={items}
