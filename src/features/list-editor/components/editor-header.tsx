@@ -1,6 +1,7 @@
 'use client'
 
 import type { OccasionTypeSummaryParsed } from '@keimelion/sdk/schemas'
+import { motion } from 'motion/react'
 import { AvatarStack } from '@/components/shared/avatar-stack'
 import { getCountdownLabel, useClientToday } from '@/components/shared/countdown'
 import { OccasionIcon } from '@/components/shared/occasion-icon'
@@ -10,9 +11,11 @@ import { EditorRoles } from '@/features/list-editor/list-editor'
 import type { EditorList, EditorRole } from '@/features/list-editor/list-editor'
 import { countEditors } from '@/features/list-editor/list-members'
 import { ListKicker } from '@/features/lists/components/list-kicker'
+import { edgeRun, shapePop, titleFadeIn, whenUnfolding } from '@/features/lists/list-unfold-motion'
 import { getListPeople } from '@/features/lists/my-lists'
 import { fromCalendarDate } from '@/lib/calendar-date'
 import { useTranslate } from '@/lib/i18n/use-translate'
+import { unfold, useShouldReduceMotion } from '@/lib/motion'
 import {
   getOccasionPaper,
   OCCASION_PAPER_CLASS_NAMES,
@@ -29,6 +32,7 @@ interface EditorHeaderProps {
   occasion: OccasionTypeSummaryParsed | null
   role: EditorRole
   itemCount: number | null
+  isUnfolding: boolean
 }
 
 export function EditorHeader({
@@ -36,13 +40,17 @@ export function EditorHeader({
   occasion,
   role,
   itemCount,
+  isUnfolding,
 }: EditorHeaderProps): React.JSX.Element {
   const t = useTranslate()
+  const shouldReduceMotion = useShouldReduceMotion()
+  const isPlaying = isUnfolding && !shouldReduceMotion
   const occasionSlug = occasion?.slug ?? null
   const paper = getOccasionPaper(occasionSlug)
   const eventDay = list.eventDate === null ? null : fromCalendarDate(new Date(list.eventDate))
   return (
-    <header
+    <motion.header
+      {...whenUnfolding(isPlaying, unfold)}
       className={cn(
         'relative flex min-w-0 flex-col gap-1.5 overflow-hidden rounded-[24px] px-[18px] pt-4 pb-8 text-ink lg:rounded-[26px] lg:px-[26px] lg:pt-[22px] lg:pb-[38px]',
         OCCASION_PAPER_CLASS_NAMES[paper].paper,
@@ -50,7 +58,9 @@ export function EditorHeader({
     >
       <div className="flex min-w-0 items-start justify-between gap-3">
         <p className="flex min-w-0 items-start gap-2 font-mono text-label uppercase">
-          <OccasionIcon shape={OCCASION_SHAPE_BY_PAPER[paper]} className="size-[18px] shrink-0" />
+          <motion.span className="inline-flex shrink-0" {...whenUnfolding(isPlaying, shapePop)}>
+            <OccasionIcon shape={OCCASION_SHAPE_BY_PAPER[paper]} className="size-[18px]" />
+          </motion.span>
           <EditorKicker
             occasion={occasion}
             eventDay={eventDay}
@@ -61,13 +71,21 @@ export function EditorHeader({
           {t(role === EditorRoles.OWNER ? 'lists.editor.role_owner' : 'lists.editor.role_editor')}
         </Tag>
       </div>
-      <h1 className="text-[30px] leading-8 wrap-anywhere lg:text-[42px] lg:leading-[44px]">
+      <motion.h1
+        {...whenUnfolding(isPlaying, titleFadeIn)}
+        className="text-[30px] leading-8 wrap-anywhere lg:text-[42px] lg:leading-[44px]"
+      >
         {list.title}
-      </h1>
+      </motion.h1>
       <ListTags list={list} />
       <EditorPeople list={list} paper={paper} itemCount={itemCount} />
-      <PaperEdge occasionSlug={occasionSlug} />
-    </header>
+      <motion.span
+        {...whenUnfolding(isPlaying, edgeRun)}
+        className="absolute inset-x-0 bottom-0 h-[18px]"
+      >
+        <PaperEdge occasionSlug={occasionSlug} />
+      </motion.span>
+    </motion.header>
   )
 }
 

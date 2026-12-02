@@ -33,6 +33,7 @@ const usersApi = vi.hoisted(() => ({ fetchCurrentUser: vi.fn<() => Promise<UserD
 
 vi.mock('next/navigation', () => ({
   useRouter: () => router,
+  usePathname: () => '/lists',
   useSearchParams: () => new URLSearchParams(navigation.search),
 }))
 vi.mock('@/data-access/lists/lists.api', () => listsApi)

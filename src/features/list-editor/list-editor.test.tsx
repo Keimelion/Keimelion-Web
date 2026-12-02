@@ -49,6 +49,7 @@ vi.mock('motion/react', async (importOriginal) => {
 
 const listsApi = vi.hoisted(() => ({
   fetchList: vi.fn<(listId: string) => Promise<ListDetailParsed>>(),
+  updateList: vi.fn<(input: { listId: string }) => Promise<ListDetailParsed>>(),
 }))
 const publicListsApi = vi.hoisted(() => ({
   fetchPublicList: vi.fn<(slug: string) => Promise<PublicListDetailParsed>>(),
@@ -61,10 +62,15 @@ const usersApi = vi.hoisted(() => ({ fetchCurrentUser: vi.fn<() => Promise<UserD
 const occasionTypesApi = vi.hoisted(() => ({
   fetchOccasionTypes: vi.fn<() => Promise<OccasionTypesListResponseParsed>>(),
 }))
-const notifications = vi.hoisted(() => ({ notifyError: vi.fn() }))
+const notifications = vi.hoisted(() => ({ notifyError: vi.fn(), notifySuccess: vi.fn() }))
+
+const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }))
+const navigation = vi.hoisted(() => ({ search: '' }))
 
 vi.mock('next/navigation', () => ({
-  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }),
+  useRouter: () => router,
+  usePathname: () => `/lists/${WEDDING_LIST_ID}`,
+  useSearchParams: () => new URLSearchParams(navigation.search),
 }))
 vi.mock('@/data-access/lists/lists.api', () => listsApi)
 vi.mock('@/data-access/public-lists/public-lists.api', () => publicListsApi)
@@ -162,6 +168,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  navigation.search = ''
   vi.useRealTimers()
   vi.unstubAllGlobals()
   vi.clearAllMocks()
@@ -382,6 +389,41 @@ describe('ListEditor', () => {
       within(screen.getByRole('list', { name: 'People on this list' })).getAllByRole('listitem'),
     ).toHaveLength(2)
     expect(await screen.findByText('2 editors · 3 items')).toBeInTheDocument()
+  })
+
+  it('lands a just-created list in the editor, then drops the marker from the URL', async () => {
+    navigation.search = `?created=${WEDDING_LIST_ID}`
+    renderEditor()
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: "Léa & Axel's wedding" }),
+    ).toBeInTheDocument()
+    expect(router.replace).toHaveBeenCalledWith(`/lists/${WEDDING_LIST_ID}`, { scroll: false })
+  })
+
+  it('opens the list form prefilled from Edit details, and saves', async () => {
+    mockDesktopViewport(true)
+    listsApi.updateList.mockResolvedValue({ ...buildEditorList(), title: 'Our wedding' })
+    const user = userEvent.setup()
+    renderEditor()
+
+    const [editDetailsButton] = await screen.findAllByRole('button', { name: 'Edit details' })
+    if (editDetailsButton === undefined) throw new Error('Edit details is missing')
+    await user.click(editDetailsButton)
+    const form = await screen.findByRole('dialog', { name: 'Edit list' })
+    const name = within(form).getByRole('textbox', { name: 'Name' })
+    expect(name).toHaveValue("Léa & Axel's wedding")
+    await user.clear(name)
+    await user.type(name, 'Our wedding')
+    await user.click(within(form).getByRole('button', { name: 'Save' }))
+
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog', { name: 'Edit list' })).not.toBeInTheDocument()
+    })
+    expect(notifications.notifySuccess).toHaveBeenCalledWith({ title: 'Changes saved' })
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Our wedding' }),
+    ).toBeInTheDocument()
   })
 
   it('names an editor as such', async () => {

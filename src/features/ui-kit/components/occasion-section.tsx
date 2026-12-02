@@ -10,6 +10,7 @@ import { cn } from '@/lib/utils'
 import { KIT_PHOTO_SOURCE, OCCASION_PAPER_LABEL_IDS } from '../ui-kit'
 import { KitSection } from './kit-section'
 import { KitSpecimen } from './kit-specimen'
+import { OccasionPickerDemo } from './occasion-picker-demo'
 
 const PAPERS = Object.values(OccasionPapers)
 
@@ -43,6 +44,9 @@ export async function OccasionSection(): Promise<React.JSX.Element> {
           </li>
         ))}
       </ul>
+      <KitSpecimen label={t('dev.kit.occasions.picker')}>
+        <OccasionPickerDemo />
+      </KitSpecimen>
       <KitSpecimen label={t('dev.kit.occasions.thumbs')}>
         {PAPERS.map((paper) => (
           <Thumb

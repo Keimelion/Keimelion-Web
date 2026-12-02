@@ -22,7 +22,7 @@ import {
 import type { OccasionPaper } from '@/lib/occasions/occasion-paper'
 import { OCCASION_SHAPE_BY_PAPER } from '@/lib/occasions/occasion-shape'
 import { cn } from '@/lib/utils'
-import { edgeRun, shapePop, titleFadeIn, whenUnfolding } from './list-card-motion'
+import { edgeRun, shapePop, titleFadeIn, whenUnfolding } from '@/features/lists/list-unfold-motion'
 
 const MAX_VISIBLE_PEOPLE = 4
 

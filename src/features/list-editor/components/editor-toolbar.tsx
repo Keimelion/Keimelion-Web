@@ -1,16 +1,18 @@
 'use client'
 
 import Link from 'next/link'
-import { ChevronLeftIcon } from '@/components/icons'
+import { ChevronLeftIcon, EditIcon } from '@/components/icons'
+import { Button } from '@/components/ui/button'
 import { ModeSwitch } from '@/features/list-editor/components/mode-switch'
 import { AppPaths } from '@/lib/app-paths'
 import { useTranslate } from '@/lib/i18n/use-translate'
 
 interface EditorToolbarProps {
   listTitle: string
+  onEditDetails: () => void
 }
 
-export function EditorToolbar({ listTitle }: EditorToolbarProps): React.JSX.Element {
+export function EditorToolbar({ listTitle, onEditDetails }: EditorToolbarProps): React.JSX.Element {
   const t = useTranslate()
   return (
     <div className="relative flex min-h-12 items-center justify-center gap-4 lg:justify-between">
@@ -40,7 +42,22 @@ export function EditorToolbar({ listTitle }: EditorToolbarProps): React.JSX.Elem
           </li>
         </ol>
       </nav>
-      <ModeSwitch />
+      <div className="flex items-center gap-2.5">
+        <ModeSwitch />
+        <Button variant="light" size="sm" className="hidden lg:inline-flex" onClick={onEditDetails}>
+          <EditIcon />
+          {t('lists.editor.edit_details')}
+        </Button>
+      </div>
+      <Button
+        variant="light"
+        size="icon-sm"
+        className="absolute right-0 size-10 lg:hidden"
+        onClick={onEditDetails}
+      >
+        <EditIcon />
+        <span className="sr-only">{t('lists.editor.edit_details')}</span>
+      </Button>
     </div>
   )
 }

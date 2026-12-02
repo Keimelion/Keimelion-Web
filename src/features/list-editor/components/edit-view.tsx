@@ -30,6 +30,7 @@ interface EditViewProps {
   occasion: OccasionTypeSummaryParsed | null
   role: EditorRole
   itemsQuery: UseQueryResult<PublicList>
+  isUnfolding: boolean
   onAddGift: () => void
 }
 
@@ -38,6 +39,7 @@ export function EditView({
   occasion,
   role,
   itemsQuery,
+  isUnfolding,
   onAddGift,
 }: EditViewProps): React.JSX.Element {
   return (
@@ -47,6 +49,7 @@ export function EditView({
         occasion={occasion}
         role={role}
         itemCount={itemsQuery.data?.items.length ?? null}
+        isUnfolding={isUnfolding}
       />
       <EditItems list={list} itemsQuery={itemsQuery} onAddGift={onAddGift} />
     </div>
