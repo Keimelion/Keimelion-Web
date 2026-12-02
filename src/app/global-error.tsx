@@ -9,10 +9,10 @@ import { useTranslate } from '@/lib/i18n/use-translate'
 
 interface GlobalErrorProps {
   error: Error & { digest?: string }
-  reset: () => void
+  retry: () => void
 }
 
-export default function GlobalError({ error, reset }: GlobalErrorProps): React.JSX.Element {
+export default function GlobalError({ error, retry }: GlobalErrorProps): React.JSX.Element {
   useEffect(() => {
     console.error('Root layout error:', error)
   }, [error])
@@ -21,7 +21,7 @@ export default function GlobalError({ error, reset }: GlobalErrorProps): React.J
     <html lang={DEFAULT_LOCALE}>
       <body className="flex min-h-screen flex-col items-center justify-center gap-4 bg-surface p-8 text-center font-sans text-ink">
         <I18nProvider requestLocale={DEFAULT_LOCALE}>
-          <GlobalErrorContent onRetry={reset} />
+          <GlobalErrorContent onRetry={retry} />
         </I18nProvider>
       </body>
     </html>

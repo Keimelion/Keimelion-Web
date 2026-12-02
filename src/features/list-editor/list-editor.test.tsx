@@ -472,8 +472,11 @@ describe('ListEditor', () => {
 
     expect(screen.getByText(/Exactly what your guests see/)).toBeInTheDocument()
     expect(screen.getByText("we're getting married!")).toBeInTheDocument()
-    expect(screen.getByText('3 gifts')).toBeInTheDocument()
-    const reserveButtons = screen.getAllByRole('button', { name: 'Reserve' })
+    expect(screen.getByRole('progressbar', { name: 'Gifts reserved' })).toHaveAttribute(
+      'aria-valuetext',
+      '0 of 3 reserved',
+    )
+    const reserveButtons = screen.getAllByRole('button', { name: /^Reserve/ })
     expect(reserveButtons).toHaveLength(3)
     reserveButtons.forEach((button) => {
       expect(button).toBeDisabled()

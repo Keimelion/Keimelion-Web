@@ -68,6 +68,11 @@ function CountdownCard({ sample }: CountdownCardProps): React.JSX.Element {
             ? 'dev.kit.countdown.home_kicker'
             : 'dev.kit.countdown.wedding_kicker',
         )}
+        aside={
+          <span className="font-mono text-label uppercase">
+            {t('dev.kit.countdown.aside', { date: createEventDate().getTime() })}
+          </span>
+        }
       >
         <h3 className="text-[28px] leading-[30px]">
           {t(

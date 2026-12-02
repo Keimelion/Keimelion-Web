@@ -16,6 +16,7 @@ const EVENT_DAY = new Date(2027, 5, 14)
 const EVENT_DATE = toCalendarDate(EVENT_DAY)
 const KICKER = "we're getting married!"
 const TITLE = "Léa & Axel's wedding"
+const ASIDE = 'SAT JUNE 14'
 
 function daysBefore(days: number): Date {
   return new Date(2027, 5, 14 - days)
@@ -23,7 +24,7 @@ function daysBefore(days: number): Date {
 
 function renderCountdown(date: Date | null, today: Date | null): ReturnType<typeof renderWithIntl> {
   return renderWithIntl(
-    <Countdown date={date} today={today} occasionKicker={KICKER}>
+    <Countdown date={date} today={today} occasionKicker={KICKER} aside={<span>{ASIDE}</span>}>
       <h3>{TITLE}</h3>
     </Countdown>,
   )
@@ -46,6 +47,7 @@ describe('Countdown', () => {
     expect(screen.getByText(KICKER)).toBeInTheDocument()
     expect(screen.getByText('209 days to go')).toBeInTheDocument()
     expect(screen.getByText('9')).toBeInTheDocument()
+    expect(screen.getByText(ASIDE)).toBeInTheDocument()
   })
 
   it('switches the kicker to "almost there!" 7 days or less ahead', () => {
@@ -61,6 +63,7 @@ describe('Countdown', () => {
 
     expect(screen.getByText('see you tomorrow!')).toBeInTheDocument()
     expect(screen.getByText('Tomorrow')).toBeInTheDocument()
+    expect(screen.getByText(ASIDE)).toBeInTheDocument()
   })
 
   it('celebrates with confetti once per visit on the day itself', () => {
@@ -68,6 +71,7 @@ describe('Countdown', () => {
 
     expect(screen.getByText("it's the big day!")).toBeInTheDocument()
     expect(screen.getByText('Today, June 14')).toBeInTheDocument()
+    expect(screen.queryByText(ASIDE)).not.toBeInTheDocument()
     expect(screen.getByTestId('confetti')).toBeInTheDocument()
 
     unmount()

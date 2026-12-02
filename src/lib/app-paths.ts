@@ -24,6 +24,7 @@ export const AppPaths = {
   AFFILIATE_LINKS: '/legal/affiliate-links',
   COOKIES: '/legal/cookies',
   ACCEPT_LIST_INVITE: '/invites/accept',
+  PUBLIC_LIST: '/l',
   EXTENSION: '/extension',
   DEV_TOKENS: '/dev/tokens',
 } as const
@@ -43,6 +44,10 @@ export function buildListPath(listId: string): string {
 export function buildCreatedListPath(listId: string): string {
   const query = new URLSearchParams({ [CREATED_LIST_PARAM]: listId })
   return `${buildListPath(listId)}?${query.toString()}`
+}
+
+export function buildPublicListPath(slug: string): string {
+  return `${AppPaths.PUBLIC_LIST}/${encodeURIComponent(slug)}`
 }
 
 export function isPathWithin(pathname: string, prefix: string): boolean {
