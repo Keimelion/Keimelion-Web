@@ -14,6 +14,7 @@ export interface ScrollSpySection {
 interface ScrollSpyNavProps {
   label: string
   sections: readonly ScrollSpySection[]
+  initialSectionId: string | null
   trailing: React.ReactNode
 }
 
@@ -23,13 +24,18 @@ const MANUAL_SCROLL_EVENTS = ['wheel', 'touchmove', 'keydown', 'pointerdown'] as
 const SECTION_ID_SEPARATOR = ' '
 const HASH_PREFIX = '#'
 
-export function ScrollSpyNav({ label, sections, trailing }: ScrollSpyNavProps): React.JSX.Element {
+export function ScrollSpyNav({
+  label,
+  sections,
+  initialSectionId,
+  trailing,
+}: ScrollSpyNavProps): React.JSX.Element {
   const shouldReduceMotion = useShouldReduceMotion()
   const [activeId, setActiveId] = useState(sections[0]?.id ?? null)
   const sectionIds = sections.map((section) => section.id).join(SECTION_ID_SEPARATOR)
   const { pinSection, followReading } = usePinnedSection(setActiveId)
   useActiveSection(sectionIds, followReading)
-  useLinkedSection(sectionIds, pinSection)
+  useArrivalSection(sectionIds, initialSectionId, pinSection)
 
   const goToSection = (event: React.MouseEvent<HTMLAnchorElement>, sectionId: string): void => {
     const target = document.getElementById(sectionId)
@@ -122,15 +128,19 @@ function useActiveSection(sectionIds: string, onReading: (sectionId: string) => 
   }, [sectionIds, onReading])
 }
 
-function useLinkedSection(sectionIds: string, pinSection: (sectionId: string) => void): void {
+function useArrivalSection(
+  sectionIds: string,
+  initialSectionId: string | null,
+  pinSection: (sectionId: string) => void,
+): void {
   useEffect(() => {
-    const linkedId = readLinkedSectionId()
-    if (linkedId === null) return
-    const target = findSectionTargets(sectionIds).find((candidate) => candidate.id === linkedId)
+    const arrivalId = readLinkedSectionId() ?? initialSectionId
+    if (arrivalId === null) return
+    const target = findSectionTargets(sectionIds).find((candidate) => candidate.id === arrivalId)
     if (target === undefined) return
     target.scrollIntoView({ block: 'start' })
     pinSection(target.id)
-  }, [sectionIds, pinSection])
+  }, [sectionIds, initialSectionId, pinSection])
 }
 
 function readLinkedSectionId(): string | null {

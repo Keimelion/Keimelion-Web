@@ -1,0 +1,19 @@
+{
+  "legal.title": "Informations légales",
+  "legal.description": "Mentions légales, conditions d'utilisation, confidentialité, liens affiliés et cookies, expliqués simplement.",
+  "legal.index_kicker": "les petites lignes, en clair",
+  "legal.nav_label": "Pages légales",
+  "legal.in_short": "en bref",
+  "legal.contact.title": "Une question ?",
+  "legal.contact.updated": "Mis à jour le {date} · v{version}",
+  "legal.notice.kicker": "qui nous sommes",
+  "legal.notice.description": "Éditeur, hébergeur, contact.",
+  "legal.terms.kicker": "les règles de la maison",
+  "legal.terms.description": "Comment fonctionne Keimêlion, ce que vous pouvez faire ou non.",
+  "legal.privacy.kicker": "vos données, en clair",
+  "legal.privacy.description": "Ce que nous collectons, pourquoi et pour combien de temps.",
+  "legal.affiliate_links.kicker": "comment nous gagnons de l'argent",
+  "legal.affiliate_links.description": "Pourquoi certains liens Boutique nous rapportent une petite commission.",
+  "legal.cookies.kicker": "presque aucun",
+  "legal.cookies.description": "Pourquoi il n'y a pas de bandeau cookies."
+}

@@ -2,22 +2,32 @@
 
 import { ResponsiveDialog } from '@/components/shared/responsive-dialog'
 import { Button } from '@/components/ui/button'
+import { LEGAL_PAGE_DETAILS } from '@/features/legal/legal-pages'
+import type { LegalPage } from '@/features/legal/legal-pages'
 import { useTranslate } from '@/lib/i18n/use-translate'
 
+export interface OpenLegalDocument {
+  page: LegalPage
+  content: React.ReactNode
+}
+
 interface LegalDocumentSheetProps {
-  title: string | null
+  legalDocument: OpenLegalDocument | null
   onClose: () => void
 }
 
-export function LegalDocumentSheet({ title, onClose }: LegalDocumentSheetProps): React.JSX.Element {
+export function LegalDocumentSheet({
+  legalDocument,
+  onClose,
+}: LegalDocumentSheetProps): React.JSX.Element {
   const t = useTranslate()
   return (
     <ResponsiveDialog
-      open={title !== null}
+      open={legalDocument !== null}
       onOpenChange={(isOpen) => {
         if (!isOpen) onClose()
       }}
-      title={title ?? ''}
+      title={legalDocument === null ? '' : t(LEGAL_PAGE_DETAILS[legalDocument.page].titleId)}
       description={null}
       footer={
         <Button variant="ghost" onClick={onClose}>
@@ -25,7 +35,7 @@ export function LegalDocumentSheet({ title, onClose }: LegalDocumentSheetProps):
         </Button>
       }
     >
-      <p className="text-body text-muted-foreground">{t('common.placeholder.coming_soon')}</p>
+      {legalDocument?.content}
     </ResponsiveDialog>
   )
 }

@@ -30,7 +30,7 @@ export function AccountMenu(): React.JSX.Element {
       icon: LockIcon,
       tone: MoreMenuTones.DEFAULT,
       onSelect: () => {
-        router.push(AppPaths.LEGAL_NOTICE)
+        router.push(AppPaths.LEGAL)
       },
     },
     {

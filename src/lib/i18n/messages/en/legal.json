@@ -1,0 +1,19 @@
+{
+  "legal.title": "Legal",
+  "legal.description": "Legal notice, terms of use, privacy, affiliate links and cookies, in plain words.",
+  "legal.index_kicker": "the small print, made small",
+  "legal.nav_label": "Legal pages",
+  "legal.in_short": "in short",
+  "legal.contact.title": "A question?",
+  "legal.contact.updated": "Updated {date} · v{version}",
+  "legal.notice.kicker": "who we are",
+  "legal.notice.description": "Publisher, host, contact.",
+  "legal.terms.kicker": "the house rules",
+  "legal.terms.description": "How Keimêlion works, what you can and can't do.",
+  "legal.privacy.kicker": "your data, plainly",
+  "legal.privacy.description": "What we collect, why, and for how long.",
+  "legal.affiliate_links.kicker": "how we earn money",
+  "legal.affiliate_links.description": "Why some Shop links earn us a small commission.",
+  "legal.cookies.kicker": "almost none",
+  "legal.cookies.description": "Why there's no cookie banner."
+}

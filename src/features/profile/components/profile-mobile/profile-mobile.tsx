@@ -124,7 +124,7 @@ function PrivacyGroup(): React.JSX.Element {
         isDanger={false}
       />
       <ProfileLinkRow
-        href={AppPaths.LEGAL_NOTICE}
+        href={AppPaths.LEGAL}
         icon={BookIcon}
         label={t('profile.privacy.legal_title')}
         detail={t('profile.privacy.legal_summary')}

@@ -4,6 +4,7 @@ import dev from './en/dev.json'
 import errorMessages from './en/error.json'
 import home from './en/home.json'
 import invites from './en/invites.json'
+import legal from './en/legal.json'
 import lists from './en/lists.json'
 import profile from './en/profile.json'
 import publicList from './en/public-list.json'
@@ -17,6 +18,7 @@ export const enMessages = {
   ...publicList,
   ...profile,
   ...invites,
+  ...legal,
   ...errorMessages,
   ...query,
   ...dev,

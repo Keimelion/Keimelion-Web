@@ -99,6 +99,7 @@ function ScrollSpyDemo(): React.JSX.Element {
           <ScrollSpyNav
             label={t('dev.kit.navigation.profile')}
             sections={sections}
+            initialSectionId={null}
             trailing={
               <Button variant="ghost" size="sm" asChild>
                 <a href="#kit-spy-privacy">{t('dev.kit.navigation.send_feedback')}</a>

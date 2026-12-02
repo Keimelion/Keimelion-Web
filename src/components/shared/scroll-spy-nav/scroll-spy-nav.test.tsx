@@ -49,12 +49,13 @@ function reportScroll(): void {
   })
 }
 
-function renderNav(): void {
+function renderNav(initialSectionId: string | null = null): void {
   render(
     <>
       <ScrollSpyNav
         label="Profile"
         sections={SECTIONS}
+        initialSectionId={initialSectionId}
         trailing={<a href="#feedback">Send feedback</a>}
       />
       <section id="account">Account section</section>
@@ -130,6 +131,27 @@ describe('ScrollSpyNav', () => {
 
     expect(scrollIntoView).toHaveBeenCalledWith({ block: 'start' })
     expect(screen.getByRole('link', { name: 'Appearance' })).toHaveAttribute(
+      'aria-current',
+      'location',
+    )
+  })
+
+  it('scrolls to the initial section on arrival when the link has no fragment', () => {
+    renderNav('appearance')
+
+    expect(scrollIntoView).toHaveBeenCalledWith({ block: 'start' })
+    expect(screen.getByRole('link', { name: 'Appearance' })).toHaveAttribute(
+      'aria-current',
+      'location',
+    )
+  })
+
+  it('prefers the link fragment over the initial section', () => {
+    window.history.replaceState(null, '', '/#account')
+
+    renderNav('appearance')
+
+    expect(screen.getByRole('link', { name: 'Account' })).toHaveAttribute(
       'aria-current',
       'location',
     )

@@ -10,20 +10,27 @@ import type { SignupInput } from '@/features/auth/auth.input-schemas'
 import { AuthPasswordField, AuthTextField } from '@/features/auth/components/auth-fields'
 import { AuthFormRootError } from '@/features/auth/components/auth-form-root-error'
 import { INLINE_AUTH_LINK_CLASS_NAME } from '@/features/auth/components/auth-link-styles'
-import { LegalDocumentSheet } from '@/features/auth/components/legal-document-sheet'
 import { SignupTerms } from '@/features/auth/components/signup-terms'
+import type { SignupLegalDocuments } from '@/features/auth/components/signup-terms'
 import { useSignupForm } from '@/features/auth/hooks/use-signup-form'
+import { LegalDocumentSheet } from '@/features/legal/components/legal-document-sheet'
+import type { OpenLegalDocument } from '@/features/legal/components/legal-document-sheet'
 import { useTranslate } from '@/lib/i18n/use-translate'
 
 interface SignupFormProps {
   loginHref: string
   returnPath: string | null
+  legalDocuments: SignupLegalDocuments
 }
 
-export function SignupForm({ loginHref, returnPath }: SignupFormProps): React.JSX.Element {
+export function SignupForm({
+  loginHref,
+  returnPath,
+  legalDocuments,
+}: SignupFormProps): React.JSX.Element {
   const t = useTranslate()
   const { form, submit, isPending } = useSignupForm(returnPath)
-  const [openLegalTitle, setOpenLegalTitle] = useState<string | null>(null)
+  const [openLegalDocument, setOpenLegalDocument] = useState<OpenLegalDocument | null>(null)
   return (
     <Form {...form}>
       <form
@@ -34,7 +41,7 @@ export function SignupForm({ loginHref, returnPath }: SignupFormProps): React.JS
         }}
       >
         <SignupFields form={form} isPending={isPending} />
-        <SignupTerms onOpenDocument={setOpenLegalTitle} />
+        <SignupTerms legalDocuments={legalDocuments} onOpenDocument={setOpenLegalDocument} />
         <AuthFormRootError message={form.formState.errors.root?.server?.message} />
         <Button type="submit" className="w-full" isLoading={isPending}>
           {t('auth.signup.submit')}
@@ -47,9 +54,9 @@ export function SignupForm({ loginHref, returnPath }: SignupFormProps): React.JS
         </p>
       </form>
       <LegalDocumentSheet
-        title={openLegalTitle}
+        legalDocument={openLegalDocument}
         onClose={() => {
-          setOpenLegalTitle(null)
+          setOpenLegalDocument(null)
         }}
       />
     </Form>

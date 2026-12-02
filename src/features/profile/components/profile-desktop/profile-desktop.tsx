@@ -2,7 +2,7 @@
 
 import type { UserDetailParsed } from '@keimelion/sdk/schemas'
 import Link from 'next/link'
-import { EyeIcon, GiftIcon, LockIcon, MailIcon, UserIcon } from '@/components/icons'
+import { BookIcon, EyeIcon, GiftIcon, LockIcon, MailIcon, UserIcon } from '@/components/icons'
 import { AppearancePicker } from '@/components/shared/appearance-picker'
 import { ScrollSpyNav } from '@/components/shared/scroll-spy-nav'
 import type { ScrollSpySection } from '@/components/shared/scroll-spy-nav'
@@ -44,7 +44,13 @@ export function ProfileDesktop({ user }: ProfileDesktopProps): React.JSX.Element
         <ScrollSpyNav
           label={t('profile.nav_label')}
           sections={sections}
-          trailing={<FeedbackLink />}
+          initialSectionId={null}
+          trailing={
+            <>
+              <LegalLink />
+              <FeedbackLink />
+            </>
+          }
         />
       </div>
       <div className="flex min-w-0 flex-col gap-5">
@@ -75,6 +81,19 @@ export function ProfileDesktop({ user }: ProfileDesktopProps): React.JSX.Element
         <PrivacyCard />
       </div>
     </div>
+  )
+}
+
+function LegalLink(): React.JSX.Element {
+  const t = useTranslate()
+  return (
+    <Link
+      href={AppPaths.LEGAL}
+      className="-mt-2 flex min-h-11 items-center gap-2.5 rounded-[14px] px-3.5 text-[15px] font-bold text-muted-foreground transition-press outline-none hover:bg-sunken hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+    >
+      <BookIcon className="size-[18px]" />
+      {t('profile.privacy.legal_title')}
+    </Link>
   )
 }
 

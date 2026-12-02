@@ -55,6 +55,10 @@ describe('AccountMenu', () => {
     expect(router.push).toHaveBeenCalledWith('/profile')
 
     await user.click(screen.getByRole('button', { name: 'Your account' }))
+    await user.click(screen.getByRole('menuitem', { name: 'Legal' }))
+    expect(router.push).toHaveBeenCalledWith('/legal')
+
+    await user.click(screen.getByRole('button', { name: 'Your account' }))
     await user.click(screen.getByRole('menuitem', { name: 'Send feedback' }))
     expect(router.push).toHaveBeenCalledWith('/feedback')
   })

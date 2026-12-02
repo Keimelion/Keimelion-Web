@@ -1,9 +1,10 @@
 'use client'
 
 import { useState } from 'react'
-import { Chip } from '@/components/shared/chip'
+import { Chip, ChipLink } from '@/components/shared/chip'
 import { OccasionIcon } from '@/components/shared/occasion-icon'
 import { Tag, TagTones } from '@/components/shared/tag'
+import { AppPaths } from '@/lib/app-paths'
 import type { MessageId } from '@/lib/i18n/messages'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { OccasionShapes } from '@/lib/occasions/occasion-shape'
@@ -50,6 +51,14 @@ export function ChipSection(): React.JSX.Element {
         <Chip isSelected={false} disabled>
           {t('dev.kit.chips.disabled')}
         </Chip>
+      </KitSpecimen>
+      <KitSpecimen label={t('dev.kit.chips.page_links')}>
+        <ChipLink href={AppPaths.TERMS_OF_USE} isCurrent={false}>
+          {t('common.footer.terms_of_use')}
+        </ChipLink>
+        <ChipLink href={AppPaths.PRIVACY} isCurrent>
+          {t('common.footer.privacy')}
+        </ChipLink>
       </KitSpecimen>
       <KitSpecimen label={t('dev.kit.chips.tags')}>
         <Tag tone={TagTones.BRAND}>{t('dev.kit.chips.kitchen')}</Tag>
