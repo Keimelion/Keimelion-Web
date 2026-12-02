@@ -1,14 +1,13 @@
 import type { Metadata } from 'next'
-import { PlaceholderPage } from '@/components/shared/placeholder-page'
+import { ListsOverview } from '@/features/lists/components/lists-overview'
+import { NewListDialog } from '@/features/lists/components/new-list-dialog'
 import { getServerTranslate } from '@/lib/i18n/server-translate'
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getServerTranslate()
-  return { title: t('common.nav.new_list') }
+  return { title: t('lists.form.create_title') }
 }
 
 export default function NewListPage(): React.JSX.Element {
-  return (
-    <PlaceholderPage titleId="common.nav.new_list" descriptionId="common.placeholder.coming_soon" />
-  )
+  return <ListsOverview dialog={<NewListDialog />} />
 }

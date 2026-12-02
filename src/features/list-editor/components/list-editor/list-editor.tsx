@@ -6,6 +6,7 @@ import { ListEditorSkeleton } from '@/features/list-editor/components/list-edito
 import { UnreachableList } from '@/features/list-editor/components/unreachable-list'
 import { useList } from '@/features/list-editor/hooks/use-list'
 import { getEditorRole } from '@/features/list-editor/list-editor'
+import { useCreatedListId } from '@/features/lists/hooks/use-created-list-id'
 import { useOccasionTypes } from '@/features/lists/hooks/use-occasion-types'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { ListEditorScreen } from './list-editor-screen'
@@ -19,6 +20,7 @@ export function ListEditor({ listId }: ListEditorProps): React.JSX.Element {
   const listQuery = useList(listId)
   const userQuery = useCurrentUser()
   const occasionTypesQuery = useOccasionTypes()
+  const createdListId = useCreatedListId()
   const list = listQuery.data
   const user = userQuery.data
   if (list === undefined || user === undefined) {
@@ -54,6 +56,7 @@ export function ListEditor({ listId }: ListEditorProps): React.JSX.Element {
       currentUserId={user.id}
       role={role}
       occasion={occasionTypesQuery.data?.find(({ id }) => id === list.occasionTypeId) ?? null}
+      isJustCreated={createdListId === listId}
     />
   )
 }

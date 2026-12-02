@@ -5,6 +5,7 @@ import type { UseQueryResult } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Tabs, TabsContent } from '@/components/ui/tabs'
 import { AddGiftDialog } from '@/features/list-editor/components/add-gift-dialog'
+import { EditListDialog } from '@/features/list-editor/components/edit-list-dialog'
 import { EditView } from '@/features/list-editor/components/edit-view'
 import { EditorToolbar } from '@/features/list-editor/components/editor-toolbar'
 import { GuestPreview } from '@/features/list-editor/components/guest-preview'
@@ -22,6 +23,7 @@ interface ListEditorScreenProps {
   currentUserId: string
   role: EditorRole
   occasion: OccasionTypeSummaryParsed | null
+  isJustCreated: boolean
 }
 
 export function ListEditorScreen({
@@ -29,9 +31,12 @@ export function ListEditorScreen({
   currentUserId,
   role,
   occasion,
+  isJustCreated,
 }: ListEditorScreenProps): React.JSX.Element {
   const [mode, setMode] = useState<EditorMode>(EditorModes.EDIT)
   const [isAddGiftOpen, setIsAddGiftOpen] = useState(false)
+  const [isEditOpen, setIsEditOpen] = useState(false)
+  const [isUnfolding, setIsUnfolding] = useState(isJustCreated)
   const itemsQuery = usePublicList(list.slug)
   const openAddGift = (): void => {
     setIsAddGiftOpen(true)
@@ -40,11 +45,17 @@ export function ListEditorScreen({
     <Tabs
       value={mode}
       onValueChange={(value) => {
+        setIsUnfolding(false)
         setMode(value === EditorModes.GUEST_VIEW ? EditorModes.GUEST_VIEW : EditorModes.EDIT)
       }}
       className="flex min-w-0 flex-col gap-2 pt-2 lg:gap-4 lg:pt-7"
     >
-      <EditorToolbar listTitle={list.title} />
+      <EditorToolbar
+        listTitle={list.title}
+        onEditDetails={() => {
+          setIsEditOpen(true)
+        }}
+      />
       <div className="grid min-w-0 gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div className="min-w-0">
           <TabsContent value={EditorModes.EDIT} className="mt-0">
@@ -53,6 +64,7 @@ export function ListEditorScreen({
               occasion={occasion}
               role={role}
               itemsQuery={itemsQuery}
+              isUnfolding={isUnfolding}
               onAddGift={openAddGift}
             />
           </TabsContent>
@@ -67,6 +79,15 @@ export function ListEditorScreen({
         />
       </div>
       <AddGiftDialog open={isAddGiftOpen} onOpenChange={setIsAddGiftOpen} />
+      {isEditOpen ? (
+        <EditListDialog
+          list={list}
+          role={role}
+          onClose={() => {
+            setIsEditOpen(false)
+          }}
+        />
+      ) : null}
     </Tabs>
   )
 }

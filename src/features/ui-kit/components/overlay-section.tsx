@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { BottomSheet } from '@/components/shared/bottom-sheet'
 import { ConfirmDialog, ConfirmTones } from '@/components/shared/confirm-dialog'
+import { FormDialog } from '@/components/shared/form-dialog'
 import { ResponsiveDialog } from '@/components/shared/responsive-dialog'
 import { Button } from '@/components/ui/button'
 import {
@@ -94,6 +95,7 @@ export function OverlaySection(): React.JSX.Element {
       <KitSpecimen label={t('dev.kit.overlays.responsive')}>
         <ResponsiveDialogDemo />
         <ConfirmDialogDemo />
+        <FormDialogDemo />
       </KitSpecimen>
       <BottomSheet
         open={isSheetOpen}
@@ -186,6 +188,46 @@ function ConfirmDialogDemo(): React.JSX.Element {
           setIsPending(true)
         }}
       />
+    </>
+  )
+}
+
+function FormDialogDemo(): React.JSX.Element {
+  const t = useTranslate()
+  const [isOpen, setIsOpen] = useState(false)
+  const close = (): void => {
+    setIsOpen(false)
+  }
+  return (
+    <>
+      <Button
+        variant="ghost"
+        onClick={() => {
+          setIsOpen(true)
+        }}
+      >
+        {t('dev.kit.overlays.open_form_dialog')}
+      </Button>
+      <FormDialog
+        open={isOpen}
+        onOpenChange={setIsOpen}
+        title={t('dev.kit.overlays.form_dialog_title')}
+        action={
+          <Button size="sm" onClick={close}>
+            {t('dev.kit.overlays.sheet_action')}
+          </Button>
+        }
+        aside={
+          <p className="rounded-card bg-paper-mustard p-5 text-ink">
+            {t('dev.kit.overlays.form_dialog_aside')}
+          </p>
+        }
+      >
+        <p className="text-sm">{t('dev.kit.overlays.form_dialog_body')}</p>
+        <Button className="hidden w-fit self-end lg:inline-flex" onClick={close}>
+          {t('dev.kit.overlays.sheet_action')}
+        </Button>
+      </FormDialog>
     </>
   )
 }

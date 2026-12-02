@@ -261,5 +261,11 @@
   "dev.kit.auth_shell.sample_kicker": "ça arrive",
   "dev.kit.auth_shell.sample_title": "Mot de passe oublié ?",
   "dev.kit.auth_shell.sample_body": "Le formulaire se place ici : dans la feuille sur mobile, dans la colonne de droite sur ordinateur.",
-  "dev.kit.auth_shell.sample_action": "Envoyer le lien"
+  "dev.kit.auth_shell.sample_action": "Envoyer le lien",
+  "dev.kit.occasions.picker": "Choix de l'occasion : des tuiles dans leur papier, la choisie cerclée d'encre",
+  "dev.kit.occasions.picker_disabled": "Choix de l'occasion, désactivé",
+  "dev.kit.overlays.open_form_dialog": "Fenêtre de formulaire",
+  "dev.kit.overlays.form_dialog_title": "Nouvelle liste",
+  "dev.kit.overlays.form_dialog_aside": "L'encart : un aperçu en direct, à gauche à partir de 1024 px, au-dessus des champs en dessous.",
+  "dev.kit.overlays.form_dialog_body": "Une feuille plein écran sous 1024 px, avec fermer, le titre et l'action principale en haut. Une large fenêtre au-dessus."
 }
