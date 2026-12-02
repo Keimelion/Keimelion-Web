@@ -12,8 +12,8 @@ const ABOVE_READING_LINE = 10
 const BELOW_READING_LINE = 900
 
 const SECTIONS = [
-  { id: 'account', label: 'Account', icon: null },
-  { id: 'appearance', label: 'Appearance', icon: null },
+  { id: 'account', label: 'Account', icon: null, path: null },
+  { id: 'appearance', label: 'Appearance', icon: null, path: null },
 ]
 
 beforeEach(() => {
@@ -122,6 +122,54 @@ describe('ScrollSpyNav', () => {
       'location',
     )
     expect(window.location.hash).toBe('#appearance')
+  })
+
+  it('replaces the URL with the section path when the section has its own page', async () => {
+    const user = userEvent.setup()
+    window.history.replaceState(null, '', '/legal/cookies')
+    render(
+      <>
+        <ScrollSpyNav
+          label="Legal"
+          sections={[
+            { id: 'cookies', label: 'Cookies', icon: null, path: '/legal/cookies' },
+            { id: 'privacy', label: 'Privacy', icon: null, path: '/legal/privacy' },
+          ]}
+          initialSectionId={null}
+          trailing={null}
+        />
+        <section id="cookies">Cookies section</section>
+        <section id="privacy">Privacy section</section>
+      </>,
+    )
+
+    expect(screen.getByRole('link', { name: 'Privacy' })).toHaveAttribute('href', '/legal/privacy')
+    await user.click(screen.getByRole('link', { name: 'Privacy' }))
+
+    expect(window.location.pathname).toBe('/legal/privacy')
+    expect(window.location.hash).toBe('')
+  })
+
+  it('scrolls to the initial section only once, even when it is withdrawn and restored', () => {
+    const navigation = (initialSectionId: string | null): React.JSX.Element => (
+      <>
+        <ScrollSpyNav
+          label="Profile"
+          sections={SECTIONS}
+          initialSectionId={initialSectionId}
+          trailing={null}
+        />
+        <section id="account">Account section</section>
+        <section id="appearance">Appearance section</section>
+      </>
+    )
+    const { rerender } = render(navigation('appearance'))
+    expect(scrollIntoView).toHaveBeenCalledTimes(1)
+
+    rerender(navigation(null))
+    rerender(navigation('appearance'))
+
+    expect(scrollIntoView).toHaveBeenCalledTimes(1)
   })
 
   it('scrolls to the section named in the link fragment on arrival', () => {

@@ -18,4 +18,4 @@ Don't add illegal, hateful or misleading content. We can hide a public list that
 
 ## Changes
 
-If these terms change, we'll email you 30 days before. Version 1.0, [LAST_UPDATED].
+If these terms change, we'll email you 30 days before.

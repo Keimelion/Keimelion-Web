@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { INLINE_AUTH_LINK_CLASS_NAME } from '@/features/auth/components/auth-link-styles'
+import { INLINE_LINK_CLASS_NAME } from '@/components/shared/inline-link-styles'
 import type { OpenLegalDocument } from '@/features/legal/components/legal-document-sheet'
 import { LEGAL_PAGE_DETAILS, LegalPages } from '@/features/legal/legal-pages'
 import { useTranslateRich } from '@/lib/i18n/use-translate-rich'
@@ -28,7 +28,7 @@ export function SignupTerms({
     (chunks: React.ReactNode[]): React.ReactNode => (
       <Link
         href={LEGAL_PAGE_DETAILS[legalDocument.page].path}
-        className={INLINE_AUTH_LINK_CLASS_NAME}
+        className={INLINE_LINK_CLASS_NAME}
         onClick={(event) => {
           if (isOpeningElsewhere(event)) return
           event.preventDefault()

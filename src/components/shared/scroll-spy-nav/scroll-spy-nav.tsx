@@ -4,11 +4,13 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { LineIconProps } from '@/components/icons'
 import { useShouldReduceMotion } from '@/lib/motion'
 import { cn } from '@/lib/utils'
+import { SCROLL_SPY_LINK_CLASS_NAME } from './scroll-spy-nav-styles'
 
 export interface ScrollSpySection {
   id: string
   label: string
   icon: React.ComponentType<LineIconProps> | null
+  path: string | null
 }
 
 interface ScrollSpyNavProps {
@@ -37,33 +39,36 @@ export function ScrollSpyNav({
   useActiveSection(sectionIds, followReading)
   useArrivalSection(sectionIds, initialSectionId, pinSection)
 
-  const goToSection = (event: React.MouseEvent<HTMLAnchorElement>, sectionId: string): void => {
-    const target = document.getElementById(sectionId)
+  const goToSection = (
+    event: React.MouseEvent<HTMLAnchorElement>,
+    section: ScrollSpySection,
+  ): void => {
+    const target = document.getElementById(section.id)
     if (target === null) return
     event.preventDefault()
     target.scrollIntoView({ behavior: shouldReduceMotion ? 'auto' : 'smooth', block: 'start' })
-    window.history.replaceState(null, '', `${HASH_PREFIX}${sectionId}`)
-    pinSection(sectionId)
+    window.history.replaceState(window.history.state, '', buildSectionHref(section))
+    pinSection(section.id)
   }
 
   return (
     <nav aria-label={label} className="hidden lg:sticky lg:top-6 lg:flex lg:flex-col lg:gap-3.5">
       <ul className="flex flex-col gap-1">
-        {sections.map(({ id, label: sectionLabel, icon: Icon }) => (
-          <li key={id}>
+        {sections.map((section) => (
+          <li key={section.id}>
             <a
-              href={`${HASH_PREFIX}${id}`}
-              aria-current={id === activeId ? 'location' : undefined}
+              href={buildSectionHref(section)}
+              aria-current={section.id === activeId ? 'location' : undefined}
               onClick={(event) => {
-                goToSection(event, id)
+                goToSection(event, section)
               }}
               className={cn(
-                'flex min-h-11 items-center gap-2.5 rounded-[14px] px-3.5 text-[15px] font-bold text-muted-foreground transition-press outline-none hover:bg-sunken hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus [&_svg]:size-[18px] [&_svg]:shrink-0',
+                SCROLL_SPY_LINK_CLASS_NAME,
                 'aria-[current=location]:bg-raised aria-[current=location]:text-ink aria-[current=location]:shadow-[inset_3px_0_0_var(--brand)]',
               )}
             >
-              {Icon === null ? null : <Icon />}
-              {sectionLabel}
+              {section.icon === null ? null : <section.icon />}
+              {section.label}
             </a>
           </li>
         ))}
@@ -71,6 +76,10 @@ export function ScrollSpyNav({
       {trailing}
     </nav>
   )
+}
+
+function buildSectionHref(section: ScrollSpySection): string {
+  return section.path ?? `${HASH_PREFIX}${section.id}`
 }
 
 interface PinnedSection {
@@ -133,11 +142,13 @@ function useArrivalSection(
   initialSectionId: string | null,
   pinSection: (sectionId: string) => void,
 ): void {
+  const handledArrivalIdRef = useRef<string | null>(null)
   useEffect(() => {
     const arrivalId = readLinkedSectionId() ?? initialSectionId
-    if (arrivalId === null) return
+    if (arrivalId === null || arrivalId === handledArrivalIdRef.current) return
     const target = findSectionTargets(sectionIds).find((candidate) => candidate.id === arrivalId)
     if (target === undefined) return
+    handledArrivalIdRef.current = arrivalId
     target.scrollIntoView({ block: 'start' })
     pinSection(target.id)
   }, [sectionIds, initialSectionId, pinSection])

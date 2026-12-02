@@ -20,7 +20,7 @@ export async function LegalScreen({ currentPage }: LegalScreenProps): Promise<Re
   const isIndex = currentPage === null
   return (
     <div className="flex flex-col gap-3.5 py-4 lg:grid lg:grid-cols-[260px_minmax(0,1fr)] lg:items-start lg:gap-9 lg:py-8">
-      <div className="flex flex-col gap-3 lg:sticky lg:top-6">
+      <div className="flex flex-col gap-3 lg:sticky lg:top-6 lg:max-h-[calc(100dvh-3rem)] lg:overflow-y-auto">
         {isIndex ? null : <BackToIndexLink label={t('legal.title')} />}
         <LegalHeading title={t('legal.title')} kicker={isIndex ? t('legal.index_kicker') : null} />
         <LegalNav currentPage={currentPage} trailing={<LegalContact className="mt-4" />} />

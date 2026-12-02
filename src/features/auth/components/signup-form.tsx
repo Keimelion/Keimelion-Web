@@ -9,7 +9,7 @@ import { Form } from '@/components/ui/form'
 import type { SignupInput } from '@/features/auth/auth.input-schemas'
 import { AuthPasswordField, AuthTextField } from '@/features/auth/components/auth-fields'
 import { AuthFormRootError } from '@/features/auth/components/auth-form-root-error'
-import { INLINE_AUTH_LINK_CLASS_NAME } from '@/features/auth/components/auth-link-styles'
+import { INLINE_LINK_CLASS_NAME } from '@/components/shared/inline-link-styles'
 import { SignupTerms } from '@/features/auth/components/signup-terms'
 import type { SignupLegalDocuments } from '@/features/auth/components/signup-terms'
 import { useSignupForm } from '@/features/auth/hooks/use-signup-form'
@@ -48,7 +48,7 @@ export function SignupForm({
         </Button>
         <p className="text-center text-[15px] text-muted-foreground lg:text-left">
           {t('auth.signup.have_account')}{' '}
-          <Link href={loginHref} className={INLINE_AUTH_LINK_CLASS_NAME}>
+          <Link href={loginHref} className={INLINE_LINK_CLASS_NAME}>
             {t('auth.signup.log_in')}
           </Link>
         </p>

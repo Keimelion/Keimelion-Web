@@ -1,12 +1,20 @@
 import Markdown from 'react-markdown'
 import type { Components } from 'react-markdown'
 import { Callout, CalloutTones } from '@/components/shared/callout'
-import { INLINE_AUTH_LINK_CLASS_NAME } from '@/features/auth/components/auth-link-styles'
+import { INLINE_LINK_CLASS_NAME } from '@/components/shared/inline-link-styles'
 import { readLegalMarkdown } from '@/features/legal/legal-content'
 import type { LegalPage } from '@/features/legal/legal-pages'
 import { getRequestLocale, getServerTranslate } from '@/lib/i18n/server-translate'
 
 const ALLOWED_ELEMENTS = ['p', 'h2', 'ul', 'li', 'strong', 'em', 'a', 'code', 'blockquote']
+const EXTERNAL_LINK_PATTERN = /^https?:\/\//
+const NEW_TAB_TARGET = '_blank'
+const NEW_TAB_REL = 'noopener noreferrer'
+
+interface LegalComponentLabels {
+  inShort: string
+  opensInNewTab: string
+}
 
 interface LegalDocumentProps {
   page: LegalPage
@@ -21,7 +29,10 @@ export async function LegalDocument({ page }: LegalDocumentProps): Promise<React
         allowedElements={ALLOWED_ELEMENTS}
         unwrapDisallowed
         skipHtml
-        components={buildLegalComponents(t('legal.in_short'))}
+        components={buildLegalComponents({
+          inShort: t('legal.in_short'),
+          opensInNewTab: t('legal.opens_in_new_tab'),
+        })}
       >
         {markdown}
       </Markdown>
@@ -29,13 +40,13 @@ export async function LegalDocument({ page }: LegalDocumentProps): Promise<React
   )
 }
 
-function buildLegalComponents(inShortLabel: string): Components {
+function buildLegalComponents(labels: LegalComponentLabels): Components {
   return {
     blockquote: ({ children }): React.JSX.Element => (
       <Callout
         tone={CalloutTones.SUMMARY}
         title={null}
-        kicker={inShortLabel}
+        kicker={labels.inShort}
         icon={null}
         action={null}
         onDismiss={null}
@@ -54,10 +65,20 @@ function buildLegalComponents(inShortLabel: string): Components {
     code: ({ children }): React.JSX.Element => (
       <code className="rounded-sm bg-sunken px-1 font-mono text-[13px] text-ink">{children}</code>
     ),
-    a: ({ href, children }): React.JSX.Element => (
-      <a href={href} className={INLINE_AUTH_LINK_CLASS_NAME}>
-        {children}
-      </a>
-    ),
+    a: ({ href, children }): React.JSX.Element => {
+      if (href === undefined || !EXTERNAL_LINK_PATTERN.test(href)) {
+        return (
+          <a href={href} className={INLINE_LINK_CLASS_NAME}>
+            {children}
+          </a>
+        )
+      }
+      return (
+        <a href={href} target={NEW_TAB_TARGET} rel={NEW_TAB_REL} className={INLINE_LINK_CLASS_NAME}>
+          {children}
+          <span className="sr-only"> {labels.opensInNewTab}</span>
+        </a>
+      )
+    },
   }
 }

@@ -81,7 +81,6 @@ describe('legal content', () => {
       'keimelion_locale',
       'keimelion.locale',
       '`theme`',
-      'keimelion_reservations',
       'keimelion_pending_invite',
       'keimelion_extension_tip_seen',
       'keimelion_extension_tile_dismissed',
@@ -110,6 +109,17 @@ describe('LegalDocument', () => {
     expect(screen.getByRole('link', { name: 'hello@keimelion.app' })).toHaveAttribute(
       'href',
       'mailto:hello@keimelion.app',
+    )
+  })
+
+  it('opens external links in a new tab so an open form keeps what was typed', async () => {
+    renderWithIntl(await LegalDocument({ page: LegalPages.PRIVACY }))
+
+    const authority = screen.getByRole('link', { name: /^CNIL\s*\(opens in a new tab\)$/ })
+    expect(authority).toHaveAttribute('target', '_blank')
+    expect(authority).toHaveAttribute('rel', 'noopener noreferrer')
+    expect(screen.getByRole('link', { name: 'privacy@keimelion.app' })).not.toHaveAttribute(
+      'target',
     )
   })
 
@@ -167,6 +177,14 @@ describe('LegalNav', () => {
       )
     })
     expect(scrollIntoView).toHaveBeenCalledWith({ block: 'start' })
+  })
+
+  it('links each entry to the page path so a copied URL opens that page', () => {
+    mockDesktopViewport(true)
+
+    renderNavWithSections()
+
+    expect(screen.getByRole('link', { name: 'Privacy' })).toHaveAttribute('href', '/legal/privacy')
   })
 
   it('leaves the page where it is on mobile', () => {

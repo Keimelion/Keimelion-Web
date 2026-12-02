@@ -13,6 +13,7 @@ import {
   TrashIcon,
   UserIcon,
 } from '@/components/icons'
+import { ButtonRow, LinkRow, RowGroup } from '@/components/shared/row-group'
 import {
   THEME_LABEL_IDS,
   resolveThemeSetting,
@@ -23,7 +24,6 @@ import { AppPaths } from '@/lib/app-paths'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { AppearanceSheet } from './appearance-sheet'
 import { ProfileHeader } from './profile-header'
-import { ProfileButtonRow, ProfileGroup, ProfileLinkRow } from './profile-rows'
 
 interface ProfileMobileProps {
   user: UserDetailParsed
@@ -34,8 +34,8 @@ export function ProfileMobile({ user }: ProfileMobileProps): React.JSX.Element {
   return (
     <div className="flex flex-col gap-3.5 py-4">
       <ProfileHeader user={user} />
-      <ProfileGroup title={t('profile.groups.gifts')}>
-        <ProfileLinkRow
+      <RowGroup title={t('profile.groups.gifts')}>
+        <LinkRow
           href={AppPaths.PROFILE_RESERVATIONS}
           icon={GiftIcon}
           label={t('profile.sections.reservations')}
@@ -43,7 +43,7 @@ export function ProfileMobile({ user }: ProfileMobileProps): React.JSX.Element {
           trailing={null}
           isDanger={false}
         />
-        <ProfileLinkRow
+        <LinkRow
           href={AppPaths.PROFILE_INVITATIONS}
           icon={MailIcon}
           label={t('profile.sections.invitations')}
@@ -51,7 +51,7 @@ export function ProfileMobile({ user }: ProfileMobileProps): React.JSX.Element {
           trailing={null}
           isDanger={false}
         />
-      </ProfileGroup>
+      </RowGroup>
       <AccountGroup user={user} />
       <PrivacyGroup />
     </div>
@@ -67,8 +67,8 @@ function AccountGroup({ user }: AccountGroupProps): React.JSX.Element {
   const { theme } = useTheme()
   const [isAppearanceOpen, setIsAppearanceOpen] = useState(false)
   return (
-    <ProfileGroup title={t('profile.groups.account')}>
-      <ProfileLinkRow
+    <RowGroup title={t('profile.groups.account')}>
+      <LinkRow
         href={AppPaths.PROFILE_INFO}
         icon={UserIcon}
         label={t('profile.sections.personal_info')}
@@ -77,7 +77,7 @@ function AccountGroup({ user }: AccountGroupProps): React.JSX.Element {
         isDanger={false}
       />
       {hasPassword(user) ? (
-        <ProfileLinkRow
+        <LinkRow
           href={AppPaths.PROFILE_PASSWORD}
           icon={LockIcon}
           label={t('profile.sections.password')}
@@ -86,7 +86,7 @@ function AccountGroup({ user }: AccountGroupProps): React.JSX.Element {
           isDanger={false}
         />
       ) : null}
-      <ProfileButtonRow
+      <ButtonRow
         onClick={() => {
           setIsAppearanceOpen(true)
         }}
@@ -96,7 +96,7 @@ function AccountGroup({ user }: AccountGroupProps): React.JSX.Element {
         trailing={t(THEME_LABEL_IDS[resolveThemeSetting(theme)])}
         isDanger={false}
       />
-      <ProfileLinkRow
+      <LinkRow
         href={AppPaths.PROFILE_EMAILS}
         icon={MailIcon}
         label={t('profile.sections.emails')}
@@ -107,15 +107,15 @@ function AccountGroup({ user }: AccountGroupProps): React.JSX.Element {
         isDanger={false}
       />
       <AppearanceSheet open={isAppearanceOpen} onOpenChange={setIsAppearanceOpen} />
-    </ProfileGroup>
+    </RowGroup>
   )
 }
 
 function PrivacyGroup(): React.JSX.Element {
   const t = useTranslate()
   return (
-    <ProfileGroup title={t('profile.sections.privacy')}>
-      <ProfileLinkRow
+    <RowGroup title={t('profile.sections.privacy')}>
+      <LinkRow
         href={AppPaths.PROFILE_PRIVACY}
         icon={DownloadIcon}
         label={t('profile.privacy.download_title')}
@@ -123,7 +123,7 @@ function PrivacyGroup(): React.JSX.Element {
         trailing={null}
         isDanger={false}
       />
-      <ProfileLinkRow
+      <LinkRow
         href={AppPaths.LEGAL}
         icon={BookIcon}
         label={t('profile.privacy.legal_title')}
@@ -131,7 +131,7 @@ function PrivacyGroup(): React.JSX.Element {
         trailing={null}
         isDanger={false}
       />
-      <ProfileLinkRow
+      <LinkRow
         href={AppPaths.FEEDBACK}
         icon={MailIcon}
         label={t('common.account_menu.send_feedback')}
@@ -139,7 +139,7 @@ function PrivacyGroup(): React.JSX.Element {
         trailing={null}
         isDanger={false}
       />
-      <ProfileLinkRow
+      <LinkRow
         href={AppPaths.PROFILE_PRIVACY}
         icon={TrashIcon}
         label={t('profile.privacy.delete_title')}
@@ -147,6 +147,6 @@ function PrivacyGroup(): React.JSX.Element {
         trailing={null}
         isDanger
       />
-    </ProfileGroup>
+    </RowGroup>
   )
 }

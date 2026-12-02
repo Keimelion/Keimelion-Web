@@ -19,6 +19,7 @@ export function LegalNav({ currentPage, trailing }: LegalNavProps): React.JSX.El
     id: page,
     label: t(LEGAL_PAGE_DETAILS[page].titleId),
     icon: LEGAL_PAGE_DETAILS[page].icon,
+    path: LEGAL_PAGE_DETAILS[page].path,
   }))
   return (
     <ScrollSpyNav

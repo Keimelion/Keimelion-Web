@@ -18,4 +18,4 @@ N'ajoutez aucun contenu illégal, haineux ou trompeur. Nous pouvons masquer une 
 
 ## Les changements
 
-Si ces conditions évoluent, nous vous prévenons par e-mail 30 jours à l'avance. Version 1.0 du [LAST_UPDATED].
+Si ces conditions évoluent, nous vous prévenons par e-mail 30 jours à l'avance.

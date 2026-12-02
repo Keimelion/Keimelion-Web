@@ -4,12 +4,13 @@ import type { UserDetailParsed } from '@keimelion/sdk/schemas'
 import Link from 'next/link'
 import { BookIcon, EyeIcon, GiftIcon, LockIcon, MailIcon, UserIcon } from '@/components/icons'
 import { AppearancePicker } from '@/components/shared/appearance-picker'
-import { ScrollSpyNav } from '@/components/shared/scroll-spy-nav'
+import { SCROLL_SPY_LINK_CLASS_NAME, ScrollSpyNav } from '@/components/shared/scroll-spy-nav'
 import type { ScrollSpySection } from '@/components/shared/scroll-spy-nav'
 import { EmailPreferences } from '@/features/profile/components/email-preferences'
 import { ProfileSectionIds } from '@/features/profile/profile-sections'
 import { AppPaths } from '@/lib/app-paths'
 import { useTranslate } from '@/lib/i18n/use-translate'
+import { cn } from '@/lib/utils'
 import { PersonalInfoCard } from './personal-info-card'
 import { PrivacyCard } from './privacy-card'
 import { ProfileSectionCard } from './profile-section-card'
@@ -26,16 +27,38 @@ export function ProfileDesktop({ user }: ProfileDesktopProps): React.JSX.Element
       id: ProfileSectionIds.PERSONAL_INFO,
       label: t('profile.sections.personal_info'),
       icon: UserIcon,
+      path: null,
     },
     {
       id: ProfileSectionIds.RESERVATIONS,
       label: t('profile.sections.reservations'),
       icon: GiftIcon,
+      path: null,
     },
-    { id: ProfileSectionIds.INVITATIONS, label: t('profile.sections.invitations'), icon: MailIcon },
-    { id: ProfileSectionIds.EMAILS, label: t('profile.sections.emails'), icon: MailIcon },
-    { id: ProfileSectionIds.APPEARANCE, label: t('profile.appearance.title'), icon: EyeIcon },
-    { id: ProfileSectionIds.PRIVACY, label: t('profile.sections.privacy'), icon: LockIcon },
+    {
+      id: ProfileSectionIds.INVITATIONS,
+      label: t('profile.sections.invitations'),
+      icon: MailIcon,
+      path: null,
+    },
+    {
+      id: ProfileSectionIds.EMAILS,
+      label: t('profile.sections.emails'),
+      icon: MailIcon,
+      path: null,
+    },
+    {
+      id: ProfileSectionIds.APPEARANCE,
+      label: t('profile.appearance.title'),
+      icon: EyeIcon,
+      path: null,
+    },
+    {
+      id: ProfileSectionIds.PRIVACY,
+      label: t('profile.sections.privacy'),
+      icon: LockIcon,
+      path: null,
+    },
   ]
   return (
     <div className="grid grid-cols-[260px_minmax(0,1fr)] items-start gap-9 py-8">
@@ -87,11 +110,8 @@ export function ProfileDesktop({ user }: ProfileDesktopProps): React.JSX.Element
 function LegalLink(): React.JSX.Element {
   const t = useTranslate()
   return (
-    <Link
-      href={AppPaths.LEGAL}
-      className="-mt-2 flex min-h-11 items-center gap-2.5 rounded-[14px] px-3.5 text-[15px] font-bold text-muted-foreground transition-press outline-none hover:bg-sunken hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-    >
-      <BookIcon className="size-[18px]" />
+    <Link href={AppPaths.LEGAL} className={cn(SCROLL_SPY_LINK_CLASS_NAME, '-mt-2')}>
+      <BookIcon />
       {t('profile.privacy.legal_title')}
     </Link>
   )
