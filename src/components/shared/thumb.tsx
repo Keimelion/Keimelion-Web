@@ -8,20 +8,29 @@ export const ThumbSizes = {
   SM: 'sm',
   MD: 'md',
   LG: 'lg',
+  CARD: 'card',
 } as const
 
 export type ThumbSize = (typeof ThumbSizes)[keyof typeof ThumbSizes]
 
+export const THUMB_CARD_BOX_CLASS_NAME =
+  'size-[72px] rounded-[14px] lg:aspect-[10/7] lg:h-auto lg:w-full lg:rounded-[18px]'
+
 interface ThumbSizeStyle {
   box: string
   icon: string
-  pixels: number
+  sizes: string
 }
 
 const THUMB_SIZE_STYLES: Readonly<Record<ThumbSize, ThumbSizeStyle>> = {
-  [ThumbSizes.SM]: { box: 'size-10 rounded-[10px]', icon: 'size-6', pixels: 40 },
-  [ThumbSizes.MD]: { box: 'size-16 rounded-[14px]', icon: 'size-[39px]', pixels: 64 },
-  [ThumbSizes.LG]: { box: 'size-[90px] rounded-thumb', icon: 'size-[55px]', pixels: 90 },
+  [ThumbSizes.SM]: { box: 'size-10 rounded-[10px]', icon: 'size-6', sizes: '40px' },
+  [ThumbSizes.MD]: { box: 'size-16 rounded-[14px]', icon: 'size-[39px]', sizes: '64px' },
+  [ThumbSizes.LG]: { box: 'size-[90px] rounded-thumb', icon: 'size-[55px]', sizes: '90px' },
+  [ThumbSizes.CARD]: {
+    box: THUMB_CARD_BOX_CLASS_NAME,
+    icon: 'size-11 lg:size-24',
+    sizes: '(min-width: 1024px) 420px, 72px',
+  },
 }
 
 interface DrawingThumbProps {
@@ -50,7 +59,7 @@ export function Thumb(props: ThumbProps): React.JSX.Element {
           alt={props.alt}
           fill
           unoptimized
-          sizes={`${String(sizeStyle.pixels)}px`}
+          sizes={sizeStyle.sizes}
           className="object-cover brightness-(--photo-brightness)"
         />
       </span>

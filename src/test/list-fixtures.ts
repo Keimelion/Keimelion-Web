@@ -4,6 +4,8 @@ type PublicListItemFixture = PublicListDetailParsed['items'][number]
 
 type ItemSourceFixture = PublicListItemFixture['item']['sources'][number]
 
+type ItemCategoryFixture = PublicListItemFixture['item']['categories'][number]
+
 export const FIXTURE_DATE = new Date('2026-11-01T00:00:00.000Z')
 export const LEA_ID = '6f1c2a4e-0b7d-4c35-9e21-3a8f5d6b7c90'
 export const AXEL_ID = '2b3c4d5e-6f70-4812-9a3b-4c5d6e7f8091'
@@ -55,6 +57,14 @@ export function buildSource(price: string | null, currency = 'EUR'): ItemSourceF
   }
 }
 
+export function buildShopSource(price: string | null): ItemSourceFixture {
+  return { ...buildSource(price), sourceUrl: 'https://shop.example/product?ref=raw' }
+}
+
+export function buildCategory(id: string, name: string): ItemCategoryFixture {
+  return { id, parentId: null, name, slug: name.toLowerCase(), depth: 0 }
+}
+
 interface ListItemFixtureInput {
   id: string
   name: string
@@ -64,6 +74,7 @@ interface ListItemFixtureInput {
   itemStatus?: PublicListItemFixture['itemStatus']
   creatorNote?: string | null
   sources?: ItemSourceFixture[]
+  categories?: ItemCategoryFixture[]
 }
 
 export function buildListItem(input: ListItemFixtureInput): PublicListItemFixture {
@@ -86,7 +97,7 @@ export function buildListItem(input: ListItemFixtureInput): PublicListItemFixtur
       imageId: null,
       image: null,
       sources: input.sources ?? [],
-      categories: [],
+      categories: input.categories ?? [],
       tags: [],
       createdAt: FIXTURE_DATE,
       updatedAt: FIXTURE_DATE,

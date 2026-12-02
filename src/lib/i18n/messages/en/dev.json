@@ -137,6 +137,7 @@
   "dev.kit.countdown.wedding_title": "Léa & Axel's wedding",
   "dev.kit.countdown.home_kicker": "for our new home",
   "dev.kit.countdown.home_title": "Our first flat",
+  "dev.kit.countdown.aside": "{date, date, ::EEEMMMMd}",
   "dev.kit.feedback.title": "Waiting, empty, celebrating",
   "dev.kit.feedback.kicker": "never a spinner alone",
   "dev.kit.feedback.skeleton": "Skeleton",

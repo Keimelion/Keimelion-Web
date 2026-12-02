@@ -176,6 +176,15 @@ function respondWithList(api: MockApi, items: PublicItemFixture[]): void {
   api.respond(ITEMS_ROUTE, { status: HTTP_OK, body: publicList(items) })
 }
 
+async function waitForKeyboardSensorListeners(page: Page): Promise<void> {
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) => {
+        setTimeout(resolve)
+      }),
+  )
+}
+
 function itemsList(page: Page): ReturnType<Page['getByRole']> {
   return page.getByRole('list', { name: 'Gifts on this list' })
 }
@@ -284,6 +293,10 @@ for (const colorScheme of COLOR_SCHEMES) {
 test('a gift moves with the keyboard and its new place is saved', async ({ page, api }) => {
   await page.setViewportSize(DESKTOP_VIEWPORT)
   respondWithList(api, ITEMS)
+  const movedSortOrder = SORT_ORDER_STEP * 1.5
+  const reorderedItems = ITEMS.map((listItem) =>
+    listItem.id === MONSTERA_ID ? { ...listItem, sortOrder: movedSortOrder } : listItem,
+  ).sort((first, second) => (first.sortOrder ?? 0) - (second.sortOrder ?? 0))
   const updated: ListItemsUpdateResponseInput = {
     listItem: {
       id: MONSTERA_ID,
@@ -292,7 +305,7 @@ test('a gift moves with the keyboard and its new place is saved', async ({ page,
       quantityDesired: 1,
       quantityReservedTotal: 0,
       itemStatus: 'available',
-      sortOrder: SORT_ORDER_STEP * 1.5,
+      sortOrder: movedSortOrder,
       creatorNote: null,
       customName: null,
       customUrl: null,
@@ -307,8 +320,10 @@ test('a gift moves with the keyboard and its new place is saved', async ({ page,
   await handle.focus()
   await page.keyboard.press('Space')
   await expect(page.getByText('Monstera deliciosa is at position 3 of 3.')).toBeAttached()
+  await waitForKeyboardSensorListeners(page)
   await page.keyboard.press('ArrowUp')
   await expect(page.getByText('Monstera deliciosa is at position 2 of 3.')).toBeAttached()
+  respondWithList(api, reorderedItems)
   await page.keyboard.press('Space')
 
   await expect

@@ -6,10 +6,10 @@ import { ErrorState } from './error-state'
 
 interface RouteErrorStateProps {
   error: Error & { digest?: string }
-  reset: () => void
+  retry: () => void
 }
 
-export function RouteErrorState({ error, reset }: RouteErrorStateProps): React.JSX.Element {
+export function RouteErrorState({ error, retry }: RouteErrorStateProps): React.JSX.Element {
   const t = useTranslate()
 
   useEffect(() => {
@@ -22,7 +22,7 @@ export function RouteErrorState({ error, reset }: RouteErrorStateProps): React.J
         title={t('error.title')}
         description={t('error.description')}
         isRetrying={false}
-        onRetry={reset}
+        onRetry={retry}
       />
     </div>
   )

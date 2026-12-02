@@ -1,13 +1,14 @@
 'use client'
 
 import type { OccasionTypeSummaryParsed } from '@keimelion/sdk/schemas'
-import { Button } from '@/components/ui/button'
 import { GuestPreviewBanner } from '@/features/list-editor/components/guest-preview-banner'
 import type { EditorList } from '@/features/list-editor/list-editor'
-import { PublicItemRow } from '@/features/public-list/components/public-item-row'
+import { GiftGrid } from '@/features/public-list/components/gift-grid'
 import { PublicListHeader } from '@/features/public-list/components/public-list-header'
 import type { PublicListItem } from '@/features/public-list/public-list'
-import { useTranslate } from '@/lib/i18n/use-translate'
+import { getOccasionPaper } from '@/lib/occasions/occasion-paper'
+
+const NOTHING_RESERVED = 0
 
 interface GuestPreviewProps {
   list: EditorList
@@ -16,28 +17,22 @@ interface GuestPreviewProps {
 }
 
 export function GuestPreview({ list, occasion, items }: GuestPreviewProps): React.JSX.Element {
-  const t = useTranslate()
   return (
     <div className="flex min-w-0 flex-col gap-3 lg:gap-4">
       <GuestPreviewBanner />
-      <PublicListHeader list={list} occasion={occasion} giftCount={items.length} />
-      <ul aria-label={t('public_list.items.label')} className="flex min-w-0 flex-col gap-2">
-        {items.map((listItem) => (
-          <PublicItemRow
-            key={listItem.id}
-            listItem={listItem}
-            action={
-              <Button
-                size="sm"
-                disabled
-                className="disabled:bg-brand disabled:text-on-brand disabled:opacity-55"
-              >
-                {t('public_list.item.reserve')}
-              </Button>
-            }
-          />
-        ))}
-      </ul>
+      <PublicListHeader
+        list={list}
+        occasion={occasion}
+        progress={{ reserved: NOTHING_RESERVED, total: items.length }}
+        titleLevel="h2"
+        filters={null}
+        className=""
+      />
+      <GiftGrid
+        items={items}
+        paper={getOccasionPaper(occasion?.slug ?? null)}
+        mode={{ kind: 'preview' }}
+      />
     </div>
   )
 }

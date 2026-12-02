@@ -1,5 +1,5 @@
 import { GiftIcon } from '@/components/icons'
-import { Thumb } from '@/components/shared/thumb'
+import { Thumb, ThumbSizes } from '@/components/shared/thumb'
 import type { ThumbSize } from '@/components/shared/thumb'
 import type { PublicListItem } from '@/features/public-list/public-list'
 import { getItemPaper } from '@/lib/occasions/occasion-paper'
@@ -14,5 +14,6 @@ export function ItemThumb({ listItem, size }: ItemThumbProps): React.JSX.Element
   if (image === null) {
     return <Thumb kind="drawing" size={size} paper={getItemPaper(listItem.id)} icon={GiftIcon} />
   }
-  return <Thumb kind="photo" size={size} src={image.urls.sm} alt={listItem.name} />
+  const source = size === ThumbSizes.CARD ? image.urls.md : image.urls.sm
+  return <Thumb kind="photo" size={size} src={source} alt={listItem.name} />
 }
