@@ -39,12 +39,17 @@ export function ResponsiveDialog({
   }
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent {...(description === null ? { 'aria-describedby': undefined } : {})}>
+      <DialogContent
+        className="max-h-[calc(100dvh-2rem)]"
+        {...(description === null ? { 'aria-describedby': undefined } : {})}
+      >
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           {description === null ? null : <DialogDescription>{description}</DialogDescription>}
         </DialogHeader>
-        <div className="flex min-w-0 flex-col gap-4">{children}</div>
+        <div className="-m-1 flex min-h-0 min-w-0 flex-col gap-4 overflow-y-auto p-1">
+          {children}
+        </div>
         {footer === null ? null : <DialogFooter>{footer}</DialogFooter>}
       </DialogContent>
     </Dialog>

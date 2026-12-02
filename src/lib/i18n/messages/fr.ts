@@ -5,6 +5,7 @@ import dev from './fr/dev.json'
 import errorMessages from './fr/error.json'
 import home from './fr/home.json'
 import invites from './fr/invites.json'
+import legal from './fr/legal.json'
 import lists from './fr/lists.json'
 import profile from './fr/profile.json'
 import publicList from './fr/public-list.json'
@@ -18,6 +19,7 @@ export const frMessages = {
   ...publicList,
   ...profile,
   ...invites,
+  ...legal,
   ...errorMessages,
   ...query,
   ...dev,

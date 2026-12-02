@@ -118,6 +118,10 @@ describe('ProfileScreen on mobile', () => {
       'href',
       AppPaths.PROFILE_PRIVACY,
     )
+    expect(within(privacy).getByRole('link', { name: /Legal/ })).toHaveAttribute(
+      'href',
+      AppPaths.LEGAL,
+    )
     expect(within(privacy).getByRole('link', { name: /Send feedback/ })).toBeInTheDocument()
   })
 
@@ -184,8 +188,10 @@ describe('ProfileScreen on desktop', () => {
       'Emails',
       'Appearance',
       'Privacy',
+      'Legal',
       'Send feedback',
     ])
+    expect(within(menu).getByRole('link', { name: 'Legal' })).toHaveAttribute('href', '/legal')
     expect(within(menu).getByRole('link', { name: 'Appearance' })).toHaveAttribute(
       'href',
       '#appearance',

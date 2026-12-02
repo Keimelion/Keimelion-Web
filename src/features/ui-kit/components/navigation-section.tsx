@@ -1,9 +1,18 @@
 'use client'
 
-import { CopyIcon, EditIcon, EyeIcon, ShareIcon, TrashIcon, UserIcon } from '@/components/icons'
+import {
+  BookIcon,
+  CopyIcon,
+  EditIcon,
+  EyeIcon,
+  ShareIcon,
+  TrashIcon,
+  UserIcon,
+} from '@/components/icons'
 import { CopyField } from '@/components/shared/copy-field'
 import { MoreMenu, MoreMenuTones } from '@/components/shared/more-menu'
 import type { MoreMenuItem } from '@/components/shared/more-menu'
+import { ButtonRow, LinkRow, RowGroup } from '@/components/shared/row-group'
 import { ScrollSpyNav } from '@/components/shared/scroll-spy-nav'
 import type { ScrollSpySection } from '@/components/shared/scroll-spy-nav'
 import { Button } from '@/components/ui/button'
@@ -13,6 +22,7 @@ import { KitSection } from './kit-section'
 import { KitSpecimen } from './kit-specimen'
 
 const SHARE_LINK_SAMPLE = 'https://keimelion.example/l/lea-axel-2027'
+const SAMPLE_ROW_HREF = '#kit-spy-privacy'
 
 export function NavigationSection(): React.JSX.Element {
   const t = useTranslate()
@@ -80,6 +90,30 @@ export function NavigationSection(): React.JSX.Element {
           <CopyField value={SHARE_LINK_SAMPLE} label={t('dev.kit.navigation.share_link')} />
         </KitSpecimen>
       </div>
+      <KitSpecimen label={t('dev.kit.navigation.rows')} className="w-full max-w-md">
+        <div className="w-full">
+          <RowGroup title={t('dev.kit.navigation.rows_group')}>
+            <LinkRow
+              href={SAMPLE_ROW_HREF}
+              icon={BookIcon}
+              label={t('dev.kit.navigation.rows_link')}
+              detail={t('dev.kit.navigation.rows_detail')}
+              trailing={null}
+              isDanger={false}
+            />
+            <ButtonRow
+              onClick={() => {
+                announce(t('dev.kit.navigation.delete'))
+              }}
+              icon={TrashIcon}
+              label={t('dev.kit.navigation.delete')}
+              detail={null}
+              trailing={null}
+              isDanger
+            />
+          </RowGroup>
+        </div>
+      </KitSpecimen>
       <ScrollSpyDemo />
     </KitSection>
   )
@@ -88,9 +122,14 @@ export function NavigationSection(): React.JSX.Element {
 function ScrollSpyDemo(): React.JSX.Element {
   const t = useTranslate()
   const sections: readonly ScrollSpySection[] = [
-    { id: 'kit-spy-account', label: t('dev.kit.navigation.account'), icon: UserIcon },
-    { id: 'kit-spy-appearance', label: t('dev.kit.navigation.appearance'), icon: EyeIcon },
-    { id: 'kit-spy-privacy', label: t('dev.kit.navigation.privacy'), icon: null },
+    { id: 'kit-spy-account', label: t('dev.kit.navigation.account'), icon: UserIcon, path: null },
+    {
+      id: 'kit-spy-appearance',
+      label: t('dev.kit.navigation.appearance'),
+      icon: EyeIcon,
+      path: null,
+    },
+    { id: 'kit-spy-privacy', label: t('dev.kit.navigation.privacy'), icon: null, path: null },
   ]
   return (
     <KitSpecimen label={t('dev.kit.navigation.scroll_spy')} className="items-start">
@@ -99,6 +138,7 @@ function ScrollSpyDemo(): React.JSX.Element {
           <ScrollSpyNav
             label={t('dev.kit.navigation.profile')}
             sections={sections}
+            initialSectionId={null}
             trailing={
               <Button variant="ghost" size="sm" asChild>
                 <a href="#kit-spy-privacy">{t('dev.kit.navigation.send_feedback')}</a>

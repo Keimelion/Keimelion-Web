@@ -59,6 +59,16 @@ export function ListActivitySection(): React.JSX.Element {
           </Button>
         )}
         <Callout
+          tone={CalloutTones.SUMMARY}
+          title={null}
+          kicker={t('dev.kit.activity.summary_kicker')}
+          icon={null}
+          action={null}
+          onDismiss={null}
+        >
+          {t('dev.kit.activity.summary_body')}
+        </Callout>
+        <Callout
           tone={CalloutTones.WARNING}
           title={t('dev.kit.activity.warning_title')}
           kicker={null}

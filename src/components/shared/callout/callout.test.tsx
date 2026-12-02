@@ -3,7 +3,8 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { LockIcon } from '@/components/icons'
 import { renderWithIntl } from '@/test/test-utils'
-import { Callout, CalloutTones } from './callout'
+import { Callout } from './callout'
+import { CalloutTones } from './callout-tones'
 
 describe('Callout', () => {
   it('labels itself with its title and shows its body and action', () => {
@@ -46,5 +47,24 @@ describe('Callout', () => {
     await user.click(screen.getByRole('button', { name: 'Dismiss' }))
 
     expect(onDismiss).toHaveBeenCalledTimes(1)
+  })
+
+  it('names an untitled summary after its kicker', () => {
+    renderWithIntl(
+      <Callout
+        tone={CalloutTones.SUMMARY}
+        title={null}
+        kicker="in short"
+        icon={null}
+        action={null}
+        onDismiss={null}
+      >
+        No ads, no data sold.
+      </Callout>,
+    )
+
+    expect(screen.getByRole('complementary', { name: 'in short' })).toHaveTextContent(
+      'No ads, no data sold.',
+    )
   })
 })

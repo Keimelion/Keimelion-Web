@@ -1,14 +1,12 @@
 'use client'
 
 import Link from 'next/link'
+import { INLINE_LINK_CLASS_NAME } from '@/components/shared/inline-link-styles'
 import { Button } from '@/components/ui/button'
 import { Form } from '@/components/ui/form'
 import { AuthPasswordField, AuthTextField } from '@/features/auth/components/auth-fields'
 import { AuthFormRootError } from '@/features/auth/components/auth-form-root-error'
-import {
-  INLINE_AUTH_LINK_CLASS_NAME,
-  STANDALONE_AUTH_LINK_CLASS_NAME,
-} from '@/features/auth/components/auth-link-styles'
+import { STANDALONE_AUTH_LINK_CLASS_NAME } from '@/features/auth/components/auth-link-styles'
 import { useLoginForm } from '@/features/auth/hooks/use-login-form'
 import { AppPaths } from '@/lib/app-paths'
 import { useTranslate } from '@/lib/i18n/use-translate'
@@ -55,7 +53,7 @@ export function LoginForm({ returnPath, signupHref }: LoginFormProps): React.JSX
         </Button>
         <p className="text-center text-[15px] text-muted-foreground lg:text-left">
           {t('auth.login.new_here')}{' '}
-          <Link href={signupHref} className={INLINE_AUTH_LINK_CLASS_NAME}>
+          <Link href={signupHref} className={INLINE_LINK_CLASS_NAME}>
             {t('auth.login.create_account')}
           </Link>
         </p>

@@ -787,6 +787,11 @@ describe('LoginScreen', () => {
 })
 
 describe('SignupScreen', () => {
+  const LEGAL_DOCUMENTS = {
+    terms: <p>Free for everyone.</p>,
+    privacy: <p>We collect only what makes lists work.</p>,
+  }
+
   async function fillSignup(username: string, email: string, password: string): Promise<void> {
     const user = userEvent.setup()
     await user.type(screen.getByLabelText('First name'), username)
@@ -796,7 +801,9 @@ describe('SignupScreen', () => {
   }
 
   it('shows the password rule and checks the fields inline', async () => {
-    renderWithQueryClient(<SignupScreen loginHref="/auth/login" returnPath={null} />)
+    renderWithQueryClient(
+      <SignupScreen loginHref="/auth/login" returnPath={null} legalDocuments={LEGAL_DOCUMENTS} />,
+    )
 
     expect(
       screen.getByText('At least 8 characters. A short sentence works great.'),
@@ -811,7 +818,9 @@ describe('SignupScreen', () => {
   })
 
   it('signs the new account in and opens the onboarding right away', async () => {
-    renderWithQueryClient(<SignupScreen loginHref="/auth/login" returnPath={null} />)
+    renderWithQueryClient(
+      <SignupScreen loginHref="/auth/login" returnPath={null} legalDocuments={LEGAL_DOCUMENTS} />,
+    )
 
     await fillSignup('Léa', 'Lea@Example.com', 'a long sentence works')
 
@@ -831,6 +840,7 @@ describe('SignupScreen', () => {
       <SignupScreen
         loginHref="/auth/login?next=%2Finvites%2Faccept"
         returnPath="/invites/accept"
+        legalDocuments={LEGAL_DOCUMENTS}
       />,
     )
 
@@ -843,7 +853,9 @@ describe('SignupScreen', () => {
 
   it('shows a taken email under the email field', async () => {
     authApi.register.mockRejectedValue(apiError(409, ErrorCode.CONFLICT))
-    renderWithQueryClient(<SignupScreen loginHref="/auth/login" returnPath={null} />)
+    renderWithQueryClient(
+      <SignupScreen loginHref="/auth/login" returnPath={null} legalDocuments={LEGAL_DOCUMENTS} />,
+    )
 
     await fillSignup('Léa', STORED_EMAIL, 'a long sentence works')
 
@@ -855,12 +867,16 @@ describe('SignupScreen', () => {
 
   it('opens the terms in a sheet without losing the form', async () => {
     const user = userEvent.setup()
-    renderWithQueryClient(<SignupScreen loginHref="/auth/login" returnPath={null} />)
+    renderWithQueryClient(
+      <SignupScreen loginHref="/auth/login" returnPath={null} legalDocuments={LEGAL_DOCUMENTS} />,
+    )
     await user.type(screen.getByLabelText('First name'), 'Léa')
 
     await user.click(screen.getByRole('link', { name: 'Terms of use' }))
 
-    expect(await screen.findByRole('dialog', { name: 'Terms of use' })).toBeInTheDocument()
+    expect(await screen.findByRole('dialog', { name: 'Terms of use' })).toHaveTextContent(
+      'Free for everyone.',
+    )
     await user.click(screen.getByRole('button', { name: 'Close' }))
     await waitFor(() => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument()

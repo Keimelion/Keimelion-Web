@@ -17,6 +17,7 @@ export const AppPaths = {
   PROFILE_INVITATIONS: '/profile/invitations',
   PROFILE_PRIVACY: '/profile/privacy',
   FEEDBACK: '/feedback',
+  LEGAL: '/legal',
   LEGAL_NOTICE: '/legal/notice',
   TERMS_OF_USE: '/legal/terms',
   PRIVACY: '/legal/privacy',

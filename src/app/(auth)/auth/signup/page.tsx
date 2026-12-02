@@ -1,5 +1,7 @@
 import type { Metadata } from 'next'
 import { SignupScreen } from '@/features/auth/components/signup-screen'
+import { LegalDocument } from '@/features/legal/components/legal-document'
+import { LegalPages } from '@/features/legal/legal-pages'
 import { AppPaths, LOGIN_RETURN_PARAM } from '@/lib/app-paths'
 import { getServerTranslate } from '@/lib/i18n/server-translate'
 import {
@@ -25,6 +27,10 @@ export default async function SignupPage({
     <SignupScreen
       loginHref={buildAuthPathKeepingReturn(AppPaths.LOGIN, rawReturnPath)}
       returnPath={rawReturnPath === null ? null : resolveLoginReturnPath(rawReturnPath)}
+      legalDocuments={{
+        terms: <LegalDocument page={LegalPages.TERMS} />,
+        privacy: <LegalDocument page={LegalPages.PRIVACY} />,
+      }}
     />
   )
 }

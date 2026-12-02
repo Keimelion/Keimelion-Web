@@ -1,30 +1,38 @@
 'use client'
 
 import Link from 'next/link'
-import { INLINE_AUTH_LINK_CLASS_NAME } from '@/features/auth/components/auth-link-styles'
-import { AppPaths } from '@/lib/app-paths'
-import { useTranslate } from '@/lib/i18n/use-translate'
+import { INLINE_LINK_CLASS_NAME } from '@/components/shared/inline-link-styles'
+import type { OpenLegalDocument } from '@/features/legal/components/legal-document-sheet'
+import { LEGAL_PAGE_DETAILS, LegalPages } from '@/features/legal/legal-pages'
 import { useTranslateRich } from '@/lib/i18n/use-translate-rich'
 
 const PRIMARY_MOUSE_BUTTON = 0
 
-interface SignupTermsProps {
-  onOpenDocument: (title: string) => void
+export interface SignupLegalDocuments {
+  terms: React.ReactNode
+  privacy: React.ReactNode
 }
 
-export function SignupTerms({ onOpenDocument }: SignupTermsProps): React.JSX.Element {
-  const t = useTranslate()
+interface SignupTermsProps {
+  legalDocuments: SignupLegalDocuments
+  onOpenDocument: (legalDocument: OpenLegalDocument) => void
+}
+
+export function SignupTerms({
+  legalDocuments,
+  onOpenDocument,
+}: SignupTermsProps): React.JSX.Element {
   const translateRich = useTranslateRich()
   const renderDocumentLink =
-    (href: string, title: string) =>
+    (legalDocument: OpenLegalDocument) =>
     (chunks: React.ReactNode[]): React.ReactNode => (
       <Link
-        href={href}
-        className={INLINE_AUTH_LINK_CLASS_NAME}
+        href={LEGAL_PAGE_DETAILS[legalDocument.page].path}
+        className={INLINE_LINK_CLASS_NAME}
         onClick={(event) => {
           if (isOpeningElsewhere(event)) return
           event.preventDefault()
-          onOpenDocument(title)
+          onOpenDocument(legalDocument)
         }}
       >
         {chunks}
@@ -33,8 +41,8 @@ export function SignupTerms({ onOpenDocument }: SignupTermsProps): React.JSX.Ele
   return (
     <p className="text-small text-muted-foreground">
       {translateRich('auth.signup.terms', {
-        terms: renderDocumentLink(AppPaths.TERMS_OF_USE, t('common.footer.terms_of_use')),
-        privacy: renderDocumentLink(AppPaths.PRIVACY, t('common.footer.privacy')),
+        terms: renderDocumentLink({ page: LegalPages.TERMS, content: legalDocuments.terms }),
+        privacy: renderDocumentLink({ page: LegalPages.PRIVACY, content: legalDocuments.privacy }),
       })}
     </p>
   )
