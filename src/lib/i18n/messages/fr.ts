@@ -7,6 +7,7 @@ import home from './fr/home.json'
 import invites from './fr/invites.json'
 import lists from './fr/lists.json'
 import profile from './fr/profile.json'
+import publicList from './fr/public-list.json'
 import query from './fr/query.json'
 
 export const frMessages = {
@@ -14,6 +15,7 @@ export const frMessages = {
   ...home,
   ...auth,
   ...lists,
+  ...publicList,
   ...profile,
   ...invites,
   ...errorMessages,

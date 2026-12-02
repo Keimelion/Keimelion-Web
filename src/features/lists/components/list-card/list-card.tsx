@@ -7,11 +7,11 @@ import { AvatarStack } from '@/components/shared/avatar-stack'
 import { getCountdownLabel, useClientToday } from '@/components/shared/countdown'
 import { OccasionIcon } from '@/components/shared/occasion-icon'
 import { PaperEdge } from '@/components/shared/paper-edge'
+import { ListKicker } from '@/features/lists/components/list-kicker'
 import { getListPeople } from '@/features/lists/my-lists'
 import type { MyList } from '@/features/lists/my-lists'
 import { buildListPath } from '@/lib/app-paths'
 import { fromCalendarDate } from '@/lib/calendar-date'
-import type { MessageId } from '@/lib/i18n/messages'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { unfold, useShouldReduceMotion } from '@/lib/motion'
 import {
@@ -50,7 +50,7 @@ export function ListCard({ list, occasion, isJustCreated }: ListCardProps): Reac
         <motion.span className="inline-flex shrink-0" {...whenUnfolding(isUnfolding, shapePop)}>
           <OccasionIcon shape={OCCASION_SHAPE_BY_PAPER[paper]} className="size-[22px]" />
         </motion.span>
-        <ListCardKicker occasion={occasion} eventDay={eventDay} />
+        <ListKicker occasion={occasion} eventDay={eventDay} trailing={null} />
       </p>
       <ListCardTitle list={list} isUnfolding={isUnfolding} />
       <ListCardFooter
@@ -67,39 +67,6 @@ export function ListCard({ list, occasion, isJustCreated }: ListCardProps): Reac
       </motion.span>
     </motion.li>
   )
-}
-
-interface ListCardKickerProps {
-  occasion: OccasionTypeSummaryParsed | null
-  eventDay: Date | null
-}
-
-function ListCardKicker({ occasion, eventDay }: ListCardKickerProps): React.JSX.Element {
-  const t = useTranslate()
-  const today = useClientToday(null)
-  const dateId = eventDay === null ? null : resolveKickerDateId(occasion, eventDay, today)
-  const dateLabel =
-    eventDay === null || dateId === null ? null : t(dateId, { date: eventDay.getTime() })
-  return (
-    <span className="min-w-0 truncate">
-      {occasion?.label}
-      {occasion !== null && dateLabel !== null ? (
-        <span aria-hidden="true">{t('lists.card.kicker_separator')}</span>
-      ) : null}
-      {dateLabel}
-    </span>
-  )
-}
-
-function resolveKickerDateId(
-  occasion: OccasionTypeSummaryParsed | null,
-  eventDay: Date,
-  today: Date | null,
-): MessageId | null {
-  if (occasion?.slug === OccasionSlugs.BIRTH) return 'lists.card.due_month'
-  if (today === null) return null
-  if (today.getFullYear() === eventDay.getFullYear()) return 'lists.card.date'
-  return 'lists.card.date_with_year'
 }
 
 interface ListCardTitleProps {

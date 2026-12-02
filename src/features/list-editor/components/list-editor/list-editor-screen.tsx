@@ -1,0 +1,94 @@
+'use client'
+
+import type { OccasionTypeSummaryParsed } from '@keimelion/sdk/schemas'
+import type { UseQueryResult } from '@tanstack/react-query'
+import { useState } from 'react'
+import { Tabs, TabsContent } from '@/components/ui/tabs'
+import { AddGiftDialog } from '@/features/list-editor/components/add-gift-dialog'
+import { EditView } from '@/features/list-editor/components/edit-view'
+import { EditorToolbar } from '@/features/list-editor/components/editor-toolbar'
+import { GuestPreview } from '@/features/list-editor/components/guest-preview'
+import { ItemsSkeleton } from '@/features/list-editor/components/items-skeleton'
+import { ListEditorLoadError } from '@/features/list-editor/components/list-editor-load-error'
+import { SharePanelSlot } from '@/features/list-editor/components/share-panel-slot'
+import { EditorModes } from '@/features/list-editor/list-editor'
+import type { EditorList, EditorMode, EditorRole } from '@/features/list-editor/list-editor'
+import { usePublicList } from '@/features/public-list/hooks/use-public-list'
+import type { PublicList } from '@/features/public-list/public-list'
+import { getOccasionPaper } from '@/lib/occasions/occasion-paper'
+
+interface ListEditorScreenProps {
+  list: EditorList
+  currentUserId: string
+  role: EditorRole
+  occasion: OccasionTypeSummaryParsed | null
+}
+
+export function ListEditorScreen({
+  list,
+  currentUserId,
+  role,
+  occasion,
+}: ListEditorScreenProps): React.JSX.Element {
+  const [mode, setMode] = useState<EditorMode>(EditorModes.EDIT)
+  const [isAddGiftOpen, setIsAddGiftOpen] = useState(false)
+  const itemsQuery = usePublicList(list.slug)
+  const openAddGift = (): void => {
+    setIsAddGiftOpen(true)
+  }
+  return (
+    <Tabs
+      value={mode}
+      onValueChange={(value) => {
+        setMode(value === EditorModes.GUEST_VIEW ? EditorModes.GUEST_VIEW : EditorModes.EDIT)
+      }}
+      className="flex min-w-0 flex-col gap-2 pt-2 lg:gap-4 lg:pt-7"
+    >
+      <EditorToolbar listTitle={list.title} />
+      <div className="grid min-w-0 gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
+        <div className="min-w-0">
+          <TabsContent value={EditorModes.EDIT} className="mt-0">
+            <EditView
+              list={list}
+              occasion={occasion}
+              role={role}
+              itemsQuery={itemsQuery}
+              onAddGift={openAddGift}
+            />
+          </TabsContent>
+          <TabsContent value={EditorModes.GUEST_VIEW} className="mt-0">
+            <GuestItems list={list} occasion={occasion} itemsQuery={itemsQuery} />
+          </TabsContent>
+        </div>
+        <SharePanelSlot
+          list={list}
+          currentUserId={currentUserId}
+          paper={getOccasionPaper(occasion?.slug ?? null)}
+        />
+      </div>
+      <AddGiftDialog open={isAddGiftOpen} onOpenChange={setIsAddGiftOpen} />
+    </Tabs>
+  )
+}
+
+interface GuestItemsProps {
+  list: EditorList
+  occasion: OccasionTypeSummaryParsed | null
+  itemsQuery: UseQueryResult<PublicList>
+}
+
+function GuestItems({ list, occasion, itemsQuery }: GuestItemsProps): React.JSX.Element {
+  if (itemsQuery.data !== undefined) {
+    return <GuestPreview list={list} occasion={occasion} items={itemsQuery.data.items} />
+  }
+  if (itemsQuery.isError) {
+    return (
+      <ListEditorLoadError
+        error={itemsQuery.error}
+        isRetrying={itemsQuery.isFetching}
+        onRetry={() => void itemsQuery.refetch()}
+      />
+    )
+  }
+  return <ItemsSkeleton />
+}

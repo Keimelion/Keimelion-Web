@@ -173,8 +173,17 @@ test.describe('desktop', () => {
     api.respond(LISTS_ROUTE, { status: HTTP_OK, body: TWO_LISTS_RESPONSE })
     await page.goto('/lists')
 
+    api.respond(`GET /v1/lists/${BIRTH_LIST_ID}`, { status: HTTP_OK, body: { list: BIRTH_LIST } })
+    api.respond(`GET /v1/public/lists/${BIRTH_LIST.slug}`, {
+      status: HTTP_OK,
+      body: {
+        list: { ...BIRTH_LIST, owner: { id: SAM_ID, username: 'Sam', avatar: null }, items: [] },
+      },
+    })
     await page.getByRole('link', { name: BIRTH_TITLE }).click()
     await expect(page).toHaveURL(`/lists/${BIRTH_LIST_ID}`)
+    await expect(page.getByRole('heading', { level: 1, name: BIRTH_TITLE })).toBeVisible()
+    await expect(page.getByText('you · editor')).toBeVisible()
   })
 
   test('a list just created unfolds, then the marker leaves the URL', async ({ page, api }) => {

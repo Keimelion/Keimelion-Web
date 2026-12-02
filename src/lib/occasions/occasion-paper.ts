@@ -82,3 +82,9 @@ export function getPersonPaper(personId: string, backgroundPaper: OccasionPaper)
   const contrastingPapers = OCCASION_PAPER_LIST.filter((paper) => paper !== backgroundPaper)
   return contrastingPapers[hashSeed(personId) % contrastingPapers.length] ?? FALLBACK_OCCASION_PAPER
 }
+
+export function getItemPaper(itemId: string): OccasionPaper {
+  return (
+    OCCASION_PAPER_LIST[hashSeed(itemId) % OCCASION_PAPER_LIST.length] ?? FALLBACK_OCCASION_PAPER
+  )
+}

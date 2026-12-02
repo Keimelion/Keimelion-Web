@@ -49,6 +49,7 @@ export function Thumb(props: ThumbProps): React.JSX.Element {
           src={props.src}
           alt={props.alt}
           fill
+          unoptimized
           sizes={`${String(sizeStyle.pixels)}px`}
           className="object-cover brightness-(--photo-brightness)"
         />
