@@ -169,6 +169,7 @@
   "dev.kit.choices.appearance": "Apparence",
   "dev.kit.overlays.responsive": "Panneau sur mobile, fenêtre sur ordinateur",
   "dev.kit.overlays.open_responsive": "Fenêtre adaptative",
+  "dev.kit.overlays.open_responsive_wide": "Fenêtre adaptative large",
   "dev.kit.overlays.responsive_title": "Inviter quelqu'un à modifier",
   "dev.kit.overlays.responsive_description": "Cette personne reçoit un e-mail avec un lien pour rejoindre la liste.",
   "dev.kit.overlays.responsive_body": "Un panneau du bas sous 1024 px, une fenêtre centrée au-dessus.",

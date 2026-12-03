@@ -2,7 +2,11 @@ import { act, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { OccasionTypeSummaryParsed } from '@keimelion/sdk/schemas'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { DEVICE_RESERVATIONS_KEY, parseDeviceReservations } from '@/lib/device-reservations'
+import {
+  DEVICE_RESERVATIONS_KEY,
+  parseDeviceReservations,
+  saveDeviceReservation,
+} from '@/lib/device-reservations'
 import { notifyStorageSubscribers } from '@/lib/subscribe-to-storage'
 import {
   buildCategory,
@@ -12,7 +16,7 @@ import {
   buildSource,
   WEDDING_TYPE_ID,
 } from '@/test/list-fixtures'
-import { renderWithIntl } from '@/test/test-utils'
+import { renderWithIntl, renderWithQueryClient } from '@/test/test-utils'
 import { GiftGrid } from './components/gift-grid'
 import { PublicListView } from './components/public-list-view'
 import type { GiftCardMode } from './gift-card-view'
@@ -32,15 +36,16 @@ vi.mock('motion/react', async (importOriginal) => {
   return mockMotionWithReducedMotionPreference(importOriginal)
 })
 
-const notifications = vi.hoisted(() => ({ notifyInfo: vi.fn() }))
-vi.mock('@/lib/notify', () => notifications)
+vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn() }) }))
 
 const ITEM_ID = '9a9a9a9a-9a9a-4a9a-8a9a-9a9a9a9a9a9a'
 const TEA_SET_ID = '10000000-0000-4000-8000-000000000001'
 const CASSEROLE_ID = '10000000-0000-4000-8000-000000000002'
 const LAMP_ID = '10000000-0000-4000-8000-000000000003'
 const RESERVATION_ID = '30000000-0000-4000-8000-000000000001'
+const OTHER_RESERVATION_ID = '30000000-0000-4000-8000-000000000002'
 const RESERVATION_TOKEN = 'rsv_token_123'
+const LIST_SLUG = 'lea-axel-wedding'
 const KITCHEN = buildCategory('40000000-0000-4000-8000-000000000001', 'Kitchen')
 const HOME = buildCategory('40000000-0000-4000-8000-000000000002', 'Home')
 const TODAY = new Date(2026, 10, 27)
@@ -76,7 +81,8 @@ const LAMP = buildListItem({
 })
 const LIVE_MODE: GiftCardMode = {
   kind: 'live',
-  deviceReservations: new Map(),
+  reservedByMeIds: new Set(),
+  justReservedIds: new Set(),
   onReserve: vi.fn(),
 }
 
@@ -85,7 +91,9 @@ function renderGrid(items: PublicListItem[], mode: GiftCardMode): void {
 }
 
 function renderPublicList(items: PublicListItem[]): void {
-  renderWithIntl(<PublicListView list={buildPublicList(items)} occasion={WEDDING} />)
+  renderWithQueryClient(
+    <PublicListView list={buildPublicList(items)} occasion={WEDDING} isSignedIn={false} />,
+  )
 }
 
 function giftCard(name: string): HTMLElement {
@@ -98,7 +106,6 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(TODAY)
   localStorage.clear()
-  notifications.notifyInfo.mockReset()
 })
 
 afterEach(() => {
@@ -211,14 +218,41 @@ describe('gift filters', () => {
   })
 })
 
-describe('parseDeviceReservations', () => {
-  it('keeps the valid reservations and ignores anything else', () => {
-    const valid = { reservationId: RESERVATION_ID, listItemId: TEA_SET_ID, token: 'abc' }
+describe('device reservations', () => {
+  it('keeps the valid reservations, keyed by reservation id, and ignores anything else', () => {
+    const valid = { listSlug: LIST_SLUG, listItemId: TEA_SET_ID, token: 'abc' }
 
-    expect(parseDeviceReservations(JSON.stringify([valid, { token: 'x' }, 42]))).toEqual([valid])
+    expect(
+      parseDeviceReservations(
+        JSON.stringify({ [RESERVATION_ID]: valid, other: { token: 'x' }, broken: 42 }),
+      ),
+    ).toEqual([{ reservationId: RESERVATION_ID, ...valid }])
     expect(parseDeviceReservations('not json')).toEqual([])
-    expect(parseDeviceReservations(JSON.stringify({ reservationId: RESERVATION_ID }))).toEqual([])
+    expect(parseDeviceReservations(JSON.stringify([valid]))).toEqual([])
     expect(parseDeviceReservations(null)).toEqual([])
+  })
+
+  it('adds a reservation next to the ones already kept on this device', () => {
+    const first = {
+      reservationId: RESERVATION_ID,
+      listSlug: LIST_SLUG,
+      listItemId: TEA_SET_ID,
+      token: 'a',
+    }
+    const second = {
+      reservationId: OTHER_RESERVATION_ID,
+      listSlug: LIST_SLUG,
+      listItemId: LAMP_ID,
+      token: 'b',
+    }
+
+    saveDeviceReservation(first)
+    saveDeviceReservation(second)
+
+    expect(parseDeviceReservations(localStorage.getItem(DEVICE_RESERVATIONS_KEY))).toEqual([
+      first,
+      second,
+    ])
   })
 })
 
@@ -260,23 +294,15 @@ describe('GiftCard', () => {
 
   it('hands the gift over when Reserve is pressed', async () => {
     const onReserve = vi.fn()
-    renderGrid([TEA_SET], { kind: 'live', deviceReservations: new Map(), onReserve })
+    renderGrid([TEA_SET], { ...LIVE_MODE, onReserve })
 
     await userEvent.click(screen.getByRole('button', { name: /^Reserve/ }))
 
     expect(onReserve).toHaveBeenCalledWith(TEA_SET)
   })
 
-  it('tells this device it reserved the gift', () => {
-    const deviceReservation = {
-      reservationId: RESERVATION_ID,
-      listItemId: CASSEROLE_ID,
-      token: RESERVATION_TOKEN,
-    }
-    renderGrid([CASSEROLE], {
-      ...LIVE_MODE,
-      deviceReservations: new Map([[CASSEROLE_ID, deviceReservation]]),
-    })
+  it('tells the visitor they reserved the gift', () => {
+    renderGrid([CASSEROLE], { ...LIVE_MODE, reservedByMeIds: new Set([CASSEROLE_ID]) })
 
     const card = giftCard('Cast-iron casserole, 24 cm')
     expect(within(card).getByText('You reserved this')).toBeInTheDocument()
@@ -340,17 +366,6 @@ describe('PublicListView', () => {
     ).toHaveLength(3)
   })
 
-  it('announces that reserving opens soon until the reserve flow ships', async () => {
-    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime.bind(vi) })
-    renderPublicList([TEA_SET])
-
-    await user.click(screen.getByRole('button', { name: /^Reserve/ }))
-
-    expect(notifications.notifyInfo).toHaveBeenCalledWith({
-      title: 'Reserving opens very soon. Thank you for your patience!',
-    })
-  })
-
   it('reads the reservations this device holds', async () => {
     renderPublicList([TEA_SET, CASSEROLE])
     expect(screen.queryByText('You reserved this')).not.toBeInTheDocument()
@@ -358,9 +373,13 @@ describe('PublicListView', () => {
     act(() => {
       localStorage.setItem(
         DEVICE_RESERVATIONS_KEY,
-        JSON.stringify([
-          { reservationId: RESERVATION_ID, listItemId: CASSEROLE_ID, token: RESERVATION_TOKEN },
-        ]),
+        JSON.stringify({
+          [RESERVATION_ID]: {
+            listSlug: LIST_SLUG,
+            listItemId: CASSEROLE_ID,
+            token: RESERVATION_TOKEN,
+          },
+        }),
       )
       notifyStorageSubscribers()
     })

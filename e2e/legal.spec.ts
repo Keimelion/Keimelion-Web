@@ -19,6 +19,7 @@ const STRICTLY_NECESSARY_STORAGE_KEYS = [
   'keimelion_account_banned',
   'keimelion.locale',
   'theme',
+  'keimelion_reservations',
   'keimelion_pending_invite',
   'keimelion_extension_tip_seen',
   'keimelion_extension_tile_dismissed',

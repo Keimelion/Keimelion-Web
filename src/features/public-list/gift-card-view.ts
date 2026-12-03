@@ -4,7 +4,6 @@ import {
   isItemReserved,
 } from '@/features/public-list/public-list'
 import type { PublicListItem } from '@/features/public-list/public-list'
-import type { DeviceReservation } from '@/lib/device-reservations'
 
 interface GiftCardPreviewMode {
   kind: 'preview'
@@ -12,7 +11,8 @@ interface GiftCardPreviewMode {
 
 interface GiftCardLiveMode {
   kind: 'live'
-  deviceReservations: ReadonlyMap<string, DeviceReservation>
+  reservedByMeIds: ReadonlySet<string>
+  justReservedIds: ReadonlySet<string>
   onReserve: (listItem: PublicListItem) => void
 }
 
@@ -33,17 +33,30 @@ export type GiftStatus = (typeof GiftStatuses)[keyof typeof GiftStatuses]
 
 export interface GiftView extends GiftViewBase {
   status: GiftStatus
+  isJustReserved: boolean
 }
 
 export function resolveGiftView(listItem: PublicListItem, mode: GiftCardMode): GiftView {
   if (mode.kind === 'preview') {
-    return { status: GiftStatuses.AVAILABLE, remaining: listItem.quantityDesired, shopUrl: null }
+    return {
+      status: GiftStatuses.AVAILABLE,
+      remaining: listItem.quantityDesired,
+      shopUrl: null,
+      isJustReserved: false,
+    }
   }
   const base: GiftViewBase = {
     remaining: getRemainingQuantity(listItem),
     shopUrl: getShopUrl(listItem),
   }
-  if (mode.deviceReservations.has(listItem.id)) return { ...base, status: GiftStatuses.YOURS }
-  if (isItemReserved(listItem)) return { ...base, status: GiftStatuses.RESERVED }
-  return { ...base, status: GiftStatuses.AVAILABLE }
+  if (mode.reservedByMeIds.has(listItem.id)) {
+    return {
+      ...base,
+      status: GiftStatuses.YOURS,
+      isJustReserved: mode.justReservedIds.has(listItem.id),
+    }
+  }
+  if (isItemReserved(listItem))
+    return { ...base, status: GiftStatuses.RESERVED, isJustReserved: false }
+  return { ...base, status: GiftStatuses.AVAILABLE, isJustReserved: false }
 }

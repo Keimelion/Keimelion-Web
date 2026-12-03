@@ -36,7 +36,7 @@ for (const colorScheme of COLOR_SCHEMES) {
 
     test('the responsive dialog and the confirm dialog pass axe', async ({ page }) => {
       await page.goto(KIT_PATH)
-      await page.getByRole('button', { name: 'Responsive dialog' }).click()
+      await page.getByRole('button', { name: 'Responsive dialog', exact: true }).click()
       await expect(page.getByRole('dialog', { name: 'Invite an editor' })).toBeVisible()
       await expectNoAccessibilityViolations(page)
       await page.keyboard.press('Escape')

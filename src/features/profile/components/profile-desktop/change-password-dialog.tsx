@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { ResponsiveDialog } from '@/components/shared/responsive-dialog'
+import { ResponsiveDialog, ResponsiveDialogSizes } from '@/components/shared/responsive-dialog'
 import { Button } from '@/components/ui/button'
 import { ChangePasswordForm } from '@/features/profile/components/change-password-form'
 import { useTranslate } from '@/lib/i18n/use-translate'
@@ -29,6 +29,7 @@ export function ChangePasswordDialog({ email }: ChangePasswordDialogProps): Reac
         onOpenChange={setIsOpen}
         title={t('profile.password.title')}
         description={null}
+        size={ResponsiveDialogSizes.DEFAULT}
         footer={null}
       >
         <ChangePasswordForm

@@ -86,9 +86,13 @@ for (const colorScheme of COLOR_SCHEMES) {
           },
           {
             key: DEVICE_RESERVATIONS_KEY,
-            value: JSON.stringify([
-              { reservationId: RESERVATION_ID, listItemId: CASSEROLE_ID, token: RESERVATION_TOKEN },
-            ]),
+            value: JSON.stringify({
+              [RESERVATION_ID]: {
+                listSlug: WEDDING_SLUG,
+                listItemId: CASSEROLE_ID,
+                token: RESERVATION_TOKEN,
+              },
+            }),
           },
         )
         await page.goto(WEDDING_PATH)
@@ -156,16 +160,6 @@ test('shop links go through the click route and the affiliate note links to the 
     'href',
     '/legal/affiliate-links',
   )
-})
-
-test('Reserve hands over to the reserve flow', async ({ page }) => {
-  await page.goto(WEDDING_PATH)
-
-  await page.getByRole('button', { name: /^Reserve Stoneware/ }).click()
-
-  await expect(
-    page.getByText('Reserving opens very soon. Thank you for your patience!'),
-  ).toBeVisible()
 })
 
 test('a failing API shows the error state with a retry', async ({ page, consoleErrors }) => {

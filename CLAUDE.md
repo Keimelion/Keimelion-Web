@@ -164,6 +164,7 @@ The API builds the account email links from `WebAppPaths` in `Keimelion-API/src/
 | `/auth/verify-email` | Email verification link |
 | `/auth/reset-password` | Password reset link |
 | `/invites/accept` | List invitation link |
+| `/r/<reservationId>` | Manage (view, cancel) a guest reservation: reservation emails and the confirmation of the reserve sheet |
 
 They are declared in `AppPaths` (`src/lib/app-paths.ts`). Renaming one is a cross-repo change: API first, then here.
 

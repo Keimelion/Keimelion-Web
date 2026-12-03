@@ -169,6 +169,7 @@
   "dev.kit.choices.appearance": "Appearance",
   "dev.kit.overlays.responsive": "Sheet on mobile, dialog on desktop",
   "dev.kit.overlays.open_responsive": "Responsive dialog",
+  "dev.kit.overlays.open_responsive_wide": "Wide responsive dialog",
   "dev.kit.overlays.responsive_title": "Invite an editor",
   "dev.kit.overlays.responsive_description": "They get an email with a link to join the list.",
   "dev.kit.overlays.responsive_body": "A bottom sheet below 1024 px, a centred dialog above.",

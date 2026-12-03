@@ -1,5 +1,8 @@
 'use client'
 
+import { motion } from 'motion/react'
+import { WrappedGiftModes } from '@/components/shared/wrapped-gift'
+import type { WrappedGiftMode } from '@/components/shared/wrapped-gift'
 import { Button } from '@/components/ui/button'
 import { GiftMeta } from '@/features/public-list/components/gift-meta'
 import { GiftThumb } from '@/features/public-list/components/gift-thumb'
@@ -9,7 +12,22 @@ import type { GiftCardMode, GiftView } from '@/features/public-list/gift-card-vi
 import type { PublicListItem } from '@/features/public-list/public-list'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import type { OccasionPaper } from '@/lib/occasions/occasion-paper'
+import { MotionDurations, MotionEasings } from '@/lib/motion'
+import type { MotionPreset } from '@/lib/motion'
 import { cn } from '@/lib/utils'
+
+const JUST_RESERVED_TEXT_DELAY_S = 0.9
+const JUST_RESERVED_TEXT_RISE_PX = 6
+
+const JUST_RESERVED_ARRIVAL: MotionPreset = {
+  initial: { opacity: 0, y: JUST_RESERVED_TEXT_RISE_PX },
+  animate: { opacity: 1, y: 0 },
+  transition: {
+    duration: MotionDurations.M,
+    delay: JUST_RESERVED_TEXT_DELAY_S,
+    ease: MotionEasings.STANDARD,
+  },
+}
 
 interface GiftCardProps {
   listItem: PublicListItem
@@ -29,7 +47,7 @@ export function GiftCard({ listItem, paper, mode }: GiftCardProps): React.JSX.El
       <GiftThumb
         listItem={listItem}
         paper={paper}
-        isWrapped={view.status !== GiftStatuses.AVAILABLE}
+        wrapMode={resolveWrapMode(view)}
         className="lg:col-span-2 lg:mb-1.5"
       />
       <div className="flex min-w-0 flex-1 flex-col gap-0.5 lg:contents">
@@ -40,6 +58,11 @@ export function GiftCard({ listItem, paper, mode }: GiftCardProps): React.JSX.El
       </div>
     </li>
   )
+}
+
+function resolveWrapMode(view: GiftView): WrappedGiftMode | null {
+  if (view.status === GiftStatuses.AVAILABLE) return null
+  return view.isJustReserved ? WrappedGiftModes.WRAP : WrappedGiftModes.STATIC
 }
 
 interface GiftDetailsProps {
@@ -95,9 +118,12 @@ function GiftAction({ listItem, view, mode }: GiftActionProps): React.JSX.Elemen
       )
     case GiftStatuses.YOURS:
       return (
-        <p className="font-hand text-xl leading-5 font-semibold text-hand">
+        <motion.p
+          className="font-hand text-xl leading-5 font-semibold text-hand"
+          {...(view.isJustReserved ? JUST_RESERVED_ARRIVAL : {})}
+        >
           {t('public_list.item.you_reserved')}
-        </p>
+        </motion.p>
       )
     case GiftStatuses.AVAILABLE:
       return (

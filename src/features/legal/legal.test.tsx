@@ -81,6 +81,7 @@ describe('legal content', () => {
       'keimelion_locale',
       'keimelion.locale',
       '`theme`',
+      'keimelion_reservations',
       'keimelion_pending_invite',
       'keimelion_extension_tip_seen',
       'keimelion_extension_tile_dismissed',
