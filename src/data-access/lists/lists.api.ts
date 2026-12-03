@@ -1,5 +1,8 @@
 import type {
   ListDetailParsed,
+  ListItemDetailParsed,
+  ListsAddProductRequestInput,
+  ListsAddProductRequestParsed,
   ListsCreateRequestInput,
   ListsListQueryInput,
   ListsListResponseParsed,
@@ -33,4 +36,40 @@ export async function updateList({ listId, changes }: UpdateListInput): Promise<
 
 export async function deleteList(listId: string): Promise<void> {
   await apiClient.lists.delete(listId)
+}
+
+const IMAGE_FIELD = 'image'
+
+export async function previewItemFromUrl(
+  listId: string,
+  sourceUrl: string,
+): Promise<ListsAddProductRequestParsed> {
+  const { draft } = await apiClient.lists.previewItemFromUrl(listId, { sourceUrl })
+  return draft
+}
+
+export interface AddListItemInput {
+  listId: string
+  product: ListsAddProductRequestInput
+  image: File | null
+}
+
+export async function addListItem({
+  listId,
+  product,
+  image,
+}: AddListItemInput): Promise<ListItemDetailParsed> {
+  const body = image === null ? product : buildAddProductFormData(product, image)
+  const { listItem } = await apiClient.lists.addItem(listId, body)
+  return listItem
+}
+
+function buildAddProductFormData(product: ListsAddProductRequestInput, image: File): FormData {
+  const formData = new FormData()
+  Object.entries(product).forEach(([field, value]) => {
+    if (value === undefined || value === null) return
+    formData.set(field, typeof value === 'string' ? value : JSON.stringify(value))
+  })
+  formData.set(IMAGE_FIELD, image)
+  return formData
 }

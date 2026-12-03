@@ -8,3 +8,11 @@ export async function updateListItemSortOrder(
   const { listItem } = await apiClient.listItems.update(listItemId, { sortOrder })
   return listItem
 }
+
+export async function updateListItemQuantity(
+  listItemId: string,
+  quantityDesired: number,
+): Promise<ListItemDetailParsed> {
+  const { listItem } = await apiClient.listItems.update(listItemId, { quantityDesired })
+  return listItem
+}

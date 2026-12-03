@@ -1,3 +1,4 @@
+import addGift from './en/add-gift.json'
 import auth from './en/auth.json'
 import common from './en/common.json'
 import dev from './en/dev.json'
@@ -16,6 +17,7 @@ export const enMessages = {
   ...home,
   ...auth,
   ...lists,
+  ...addGift,
   ...publicList,
   ...reserve,
   ...profile,

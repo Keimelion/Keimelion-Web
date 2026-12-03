@@ -4,7 +4,10 @@ import type { OccasionTypeSummaryParsed } from '@keimelion/sdk/schemas'
 import type { UseQueryResult } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Tabs, TabsContent } from '@/components/ui/tabs'
-import { AddGiftDialog } from '@/features/list-editor/components/add-gift-dialog'
+import { AddGiftIntents } from '@/features/add-gift/add-gift'
+import type { AddGiftIntent } from '@/features/add-gift/add-gift'
+import { AddGiftDialog } from '@/features/add-gift/components/add-gift-dialog'
+import { usePasteAnywhere } from '@/features/add-gift/hooks/use-paste-anywhere'
 import { EditListDialog } from '@/features/list-editor/components/edit-list-dialog'
 import { EditView } from '@/features/list-editor/components/edit-view'
 import { EditorToolbar } from '@/features/list-editor/components/editor-toolbar'
@@ -17,6 +20,7 @@ import type { EditorList, EditorMode, EditorRole } from '@/features/list-editor/
 import { usePublicList } from '@/features/public-list/hooks/use-public-list'
 import type { PublicList } from '@/features/public-list/public-list'
 import { getOccasionPaper } from '@/lib/occasions/occasion-paper'
+import { useIsDesktopViewport } from '@/lib/use-is-desktop-viewport'
 
 interface ListEditorScreenProps {
   list: EditorList
@@ -34,13 +38,17 @@ export function ListEditorScreen({
   isJustCreated,
 }: ListEditorScreenProps): React.JSX.Element {
   const [mode, setMode] = useState<EditorMode>(EditorModes.EDIT)
-  const [isAddGiftOpen, setIsAddGiftOpen] = useState(false)
+  const [addGiftIntent, setAddGiftIntent] = useState<AddGiftIntent | null>(null)
   const [isEditOpen, setIsEditOpen] = useState(false)
   const [isUnfolding, setIsUnfolding] = useState(isJustCreated)
   const itemsQuery = usePublicList(list.slug)
-  const openAddGift = (): void => {
-    setIsAddGiftOpen(true)
-  }
+  const isDesktop = useIsDesktopViewport()
+  usePasteAnywhere(
+    isDesktop && mode === EditorModes.EDIT && addGiftIntent === null && !isEditOpen,
+    (sourceUrl) => {
+      setAddGiftIntent({ type: AddGiftIntents.LINK, sourceUrl })
+    },
+  )
   return (
     <Tabs
       value={mode}
@@ -65,7 +73,7 @@ export function ListEditorScreen({
               role={role}
               itemsQuery={itemsQuery}
               isUnfolding={isUnfolding}
-              onAddGift={openAddGift}
+              onAddGift={setAddGiftIntent}
             />
           </TabsContent>
           <TabsContent value={EditorModes.GUEST_VIEW} className="mt-0">
@@ -78,7 +86,15 @@ export function ListEditorScreen({
           paper={getOccasionPaper(occasion?.slug ?? null)}
         />
       </div>
-      <AddGiftDialog open={isAddGiftOpen} onOpenChange={setIsAddGiftOpen} />
+      {addGiftIntent === null ? null : (
+        <AddGiftDialog
+          list={list}
+          intent={addGiftIntent}
+          onClose={() => {
+            setAddGiftIntent(null)
+          }}
+        />
+      )}
       {isEditOpen ? (
         <EditListDialog
           list={list}

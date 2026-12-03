@@ -1,4 +1,5 @@
 import type { MessageId } from './en'
+import addGift from './fr/add-gift.json'
 import auth from './fr/auth.json'
 import common from './fr/common.json'
 import dev from './fr/dev.json'
@@ -17,6 +18,7 @@ export const frMessages = {
   ...home,
   ...auth,
   ...lists,
+  ...addGift,
   ...publicList,
   ...reserve,
   ...profile,

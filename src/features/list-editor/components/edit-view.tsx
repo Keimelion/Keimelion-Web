@@ -5,6 +5,8 @@ import type { UseQueryResult } from '@tanstack/react-query'
 import { useState } from 'react'
 import { PlusIcon } from '@/components/icons'
 import { Button } from '@/components/ui/button'
+import { DEFAULT_ADD_GIFT_INTENT } from '@/features/add-gift/add-gift'
+import type { AddGiftIntent } from '@/features/add-gift/add-gift'
 import { AddGiftFab } from '@/features/list-editor/components/add-gift-fab'
 import { EditorEmptyState } from '@/features/list-editor/components/editor-empty-state'
 import { EditorHeader } from '@/features/list-editor/components/editor-header'
@@ -31,7 +33,7 @@ interface EditViewProps {
   role: EditorRole
   itemsQuery: UseQueryResult<PublicList>
   isUnfolding: boolean
-  onAddGift: () => void
+  onAddGift: (intent: AddGiftIntent) => void
 }
 
 export function EditView({
@@ -59,7 +61,7 @@ export function EditView({
 interface EditItemsProps {
   list: EditorList
   itemsQuery: UseQueryResult<PublicList>
-  onAddGift: () => void
+  onAddGift: (intent: AddGiftIntent) => void
 }
 
 function EditItems({ list, itemsQuery, onAddGift }: EditItemsProps): React.JSX.Element {
@@ -81,7 +83,7 @@ function EditItems({ list, itemsQuery, onAddGift }: EditItemsProps): React.JSX.E
 interface LoadedItemsProps {
   list: EditorList
   items: readonly PublicListItem[]
-  onAddGift: () => void
+  onAddGift: (intent: AddGiftIntent) => void
 }
 
 function LoadedItems({ list, items, onAddGift }: LoadedItemsProps): React.JSX.Element {
@@ -123,7 +125,7 @@ interface ItemsToolbarProps {
   hasItems: boolean
   isGivenShown: boolean
   onGivenShownChange: (isGivenShown: boolean) => void
-  onAddGift: () => void
+  onAddGift: (intent: AddGiftIntent) => void
 }
 
 function ItemsToolbar({
@@ -140,7 +142,12 @@ function ItemsToolbar({
         !hasItems && 'hidden lg:flex',
       )}
     >
-      <Button className="hidden lg:inline-flex" onClick={onAddGift}>
+      <Button
+        className="hidden lg:inline-flex"
+        onClick={() => {
+          onAddGift(DEFAULT_ADD_GIFT_INTENT)
+        }}
+      >
         <PlusIcon />
         {t('lists.editor.add_gift')}
       </Button>
@@ -157,7 +164,7 @@ function ItemsToolbar({
 interface EmptyItemsProps {
   listTitle: string
   isDesktop: boolean
-  onAddGift: () => void
+  onAddGift: (intent: AddGiftIntent) => void
 }
 
 function EmptyItems({ listTitle, isDesktop, onAddGift }: EmptyItemsProps): React.JSX.Element {

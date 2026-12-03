@@ -42,8 +42,6 @@
   "lists.editor.show_given_note": "never who, promise",
   "lists.editor.add_gift": "Add a gift",
   "lists.editor.paste_hint": "or paste a product link anywhere on the page",
-  "lists.editor.add_gift_soon": "Very soon, you'll add a gift right from here: paste a product link or fill it in by hand.",
-  "lists.editor.add_gift_ideas": "Looking for ideas? Browse gifts",
   "lists.editor.items_label": "Gifts on this list",
   "lists.editor.item_shops": "{count, plural, one {# shop} other {# shops}}",
   "lists.editor.given": "given",

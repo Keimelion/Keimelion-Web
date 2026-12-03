@@ -87,6 +87,18 @@ export async function OccasionSection(): Promise<React.JSX.Element> {
             alt={t('dev.kit.occasions.photo_alt')}
           />
         </span>
+        <Thumb
+          kind="drawing"
+          size={ThumbSizes.PREVIEW}
+          paper={OccasionPapers.SKY}
+          icon={HeadphonesIcon}
+        />
+        <Thumb
+          kind="photo"
+          size={ThumbSizes.PREVIEW}
+          src={KIT_PHOTO_SOURCE}
+          alt={t('dev.kit.occasions.photo_alt')}
+        />
       </KitSpecimen>
     </KitSection>
   )

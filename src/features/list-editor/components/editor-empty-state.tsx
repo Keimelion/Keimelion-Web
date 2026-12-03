@@ -4,12 +4,14 @@ import { motion } from 'motion/react'
 import Link from 'next/link'
 import { GiftIcon, LinkIcon, EditIcon } from '@/components/icons'
 import { Button } from '@/components/ui/button'
+import { BY_HAND_ADD_GIFT_INTENT, DEFAULT_ADD_GIFT_INTENT } from '@/features/add-gift/add-gift'
+import type { AddGiftIntent } from '@/features/add-gift/add-gift'
 import { AppPaths } from '@/lib/app-paths'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { bob, land } from '@/lib/motion'
 
 interface EditorEmptyStateProps {
-  onAddGift: () => void
+  onAddGift: (intent: AddGiftIntent) => void
 }
 
 export function EditorEmptyState({ onAddGift }: EditorEmptyStateProps): React.JSX.Element {
@@ -21,11 +23,22 @@ export function EditorEmptyState({ onAddGift }: EditorEmptyStateProps): React.JS
       <p className="text-[15px] leading-[22px] text-muted-foreground">
         {t('lists.editor.empty_description')}
       </p>
-      <Button className="w-full" onClick={onAddGift}>
+      <Button
+        className="w-full"
+        onClick={() => {
+          onAddGift(DEFAULT_ADD_GIFT_INTENT)
+        }}
+      >
         <LinkIcon />
         {t('lists.editor.empty_paste_link')}
       </Button>
-      <Button variant="ghost" className="w-full" onClick={onAddGift}>
+      <Button
+        variant="ghost"
+        className="w-full"
+        onClick={() => {
+          onAddGift(BY_HAND_ADD_GIFT_INTENT)
+        }}
+      >
         <EditIcon />
         {t('lists.editor.empty_by_hand')}
       </Button>
