@@ -27,6 +27,8 @@ export const CURRENT_USER_RESPONSE: UsersGetProfileResponseInput = {
     cgvAcceptedAt: FIXTURE_TIMESTAMP,
     isMarketingOptedIn: false,
     defaultCurrency: 'EUR',
+    emailPreferences: { news: false, giftReserved: true },
+    locale: 'en' as const,
     emailVerifiedAt: FIXTURE_TIMESTAMP,
     emailVerificationDeadlineAt: null,
     lastActiveAt: null,

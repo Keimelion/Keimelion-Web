@@ -124,6 +124,8 @@ const LEA: UserDetailParsed = {
   cgvAcceptedAt: FIXTURE_DATE,
   isMarketingOptedIn: false,
   defaultCurrency: 'EUR',
+  emailPreferences: { news: false, giftReserved: true },
+  locale: 'en' as const,
   emailVerifiedAt: FIXTURE_DATE,
   emailVerificationDeadlineAt: null,
   lastActiveAt: null,

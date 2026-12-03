@@ -49,6 +49,7 @@ const LIST: ListFixture = {
   slug: SLUG,
   description: null,
   listStatus: 'active',
+  visibility: 'public',
   occasionTypeId: OCCASION_TYPES_RESPONSE.find(({ slug }) => slug === 'wedding')?.id ?? null,
   eventDate: calendarDateIn(WEDDING_IN_DAYS),
   owner: member(CURRENT_USER_ID, 'Léa'),

@@ -62,6 +62,8 @@ const TEST_USER = {
   cgvAcceptedAt: null,
   isMarketingOptedIn: false,
   defaultCurrency: 'EUR' as const,
+  emailPreferences: { news: false, giftReserved: true },
+  locale: 'en' as const,
   emailVerifiedAt: null,
   emailVerificationDeadlineAt: null,
   lastActiveAt: null,

@@ -34,6 +34,8 @@ const UNVERIFIED_USER: UserDetailInput = {
   cgvAcceptedAt: '2026-11-01T00:00:00.000Z',
   isMarketingOptedIn: false,
   defaultCurrency: 'EUR',
+  emailPreferences: { news: false, giftReserved: true },
+  locale: 'en' as const,
   emailVerifiedAt: null,
   emailVerificationDeadlineAt: '2026-11-08T00:00:00.000Z',
   lastActiveAt: null,

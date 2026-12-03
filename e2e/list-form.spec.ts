@@ -37,6 +37,7 @@ const LIST: ListFixture = {
   slug: SLUG,
   description: null,
   listStatus: 'active',
+  visibility: 'private',
   occasionTypeId: BIRTHDAY_TYPE_ID,
   eventDate: null,
   owner: { id: CURRENT_USER_ID, email: 'lea@example.com', username: 'Léa', avatar: null },
