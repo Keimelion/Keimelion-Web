@@ -8,23 +8,31 @@ import { GiftGrid } from '@/features/public-list/components/gift-grid'
 import { PublicListHeader } from '@/features/public-list/components/public-list-header'
 import { useDeviceReservations } from '@/features/public-list/hooks/use-device-reservations'
 import { useGiftFilter } from '@/features/public-list/hooks/use-gift-filter'
+import { useReservingGift } from '@/features/public-list/hooks/use-reserving-gift'
+import { GiftFilters } from '@/features/public-list/public-list-filters'
+import { ReserveSheet } from '@/features/reserve/components/reserve-sheet'
 import type { GiftCardMode } from '@/features/public-list/gift-card-view'
 import { countReservedItems } from '@/features/public-list/public-list'
 import type { PublicList } from '@/features/public-list/public-list'
 import { useTranslate } from '@/lib/i18n/use-translate'
-import { notifyInfo } from '@/lib/notify'
-import { translate } from '@/lib/i18n/translate'
 import { getOccasionPaper } from '@/lib/occasions/occasion-paper'
 import type { OccasionPaper } from '@/lib/occasions/occasion-paper'
 
 interface PublicListViewProps {
   list: PublicList
   occasion: OccasionTypeSummaryParsed | null
+  isSignedIn: boolean
 }
 
-export function PublicListView({ list, occasion }: PublicListViewProps): React.JSX.Element {
+export function PublicListView({
+  list,
+  occasion,
+  isSignedIn,
+}: PublicListViewProps): React.JSX.Element {
   const giftFilter = useGiftFilter(list.items)
   const deviceReservations = useDeviceReservations()
+  const reserving = useReservingGift(list.items)
+  const paper = getOccasionPaper(occasion?.slug ?? null)
   const filterChips =
     list.items.length === 0 ? null : (
       <GiftFilterChips
@@ -49,17 +57,34 @@ export function PublicListView({ list, occasion }: PublicListViewProps): React.J
       {filterChips === null ? null : <div className="lg:hidden">{filterChips}</div>}
       <PublicGifts
         list={list}
-        paper={getOccasionPaper(occasion?.slug ?? null)}
+        paper={paper}
         visibleItems={giftFilter.visibleItems}
-        mode={{ kind: 'live', deviceReservations, onReserve: announceReservingSoon }}
+        mode={{
+          kind: 'live',
+          deviceReservations,
+          justReservedIds: reserving.justReservedIds,
+          onReserve: reserving.open,
+        }}
         onShowAll={giftFilter.showAll}
       />
+      {reserving.listItem === null ? null : (
+        <ReserveSheet
+          key={reserving.sheetKey}
+          list={list}
+          listItem={reserving.listItem}
+          paper={paper}
+          isSignedIn={isSignedIn}
+          open={reserving.isOpen}
+          onOpenChange={reserving.setIsOpen}
+          onReserved={reserving.markReserved}
+          onShowAvailable={() => {
+            reserving.setIsOpen(false)
+            giftFilter.selectFilter(GiftFilters.AVAILABLE)
+          }}
+        />
+      )}
     </div>
   )
-}
-
-function announceReservingSoon(): void {
-  notifyInfo({ title: translate('public_list.reserve.coming_soon') })
 }
 
 interface PublicGiftsProps {

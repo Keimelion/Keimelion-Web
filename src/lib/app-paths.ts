@@ -1,3 +1,5 @@
+import { buildLinkTokenFragment } from '@/lib/url-fragment'
+
 export const AppPaths = {
   HOME: '/',
   BROWSE: '/browse',
@@ -25,6 +27,7 @@ export const AppPaths = {
   COOKIES: '/legal/cookies',
   ACCEPT_LIST_INVITE: '/invites/accept',
   PUBLIC_LIST: '/l',
+  MANAGE_RESERVATION: '/r',
   EXTENSION: '/extension',
   DEV_TOKENS: '/dev/tokens',
 } as const
@@ -48,6 +51,10 @@ export function buildCreatedListPath(listId: string): string {
 
 export function buildPublicListPath(slug: string): string {
   return `${AppPaths.PUBLIC_LIST}/${encodeURIComponent(slug)}`
+}
+
+export function buildManageReservationPath(reservationId: string, token: string): string {
+  return `${AppPaths.MANAGE_RESERVATION}/${encodeURIComponent(reservationId)}${buildLinkTokenFragment(token)}`
 }
 
 export function isPathWithin(pathname: string, prefix: string): boolean {

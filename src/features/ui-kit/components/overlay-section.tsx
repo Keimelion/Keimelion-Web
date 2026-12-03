@@ -4,7 +4,8 @@ import { useEffect, useState } from 'react'
 import { BottomSheet } from '@/components/shared/bottom-sheet'
 import { ConfirmDialog, ConfirmTones } from '@/components/shared/confirm-dialog'
 import { FormDialog } from '@/components/shared/form-dialog'
-import { ResponsiveDialog } from '@/components/shared/responsive-dialog'
+import { ResponsiveDialog, ResponsiveDialogSizes } from '@/components/shared/responsive-dialog'
+import type { ResponsiveDialogSize } from '@/components/shared/responsive-dialog'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -118,26 +119,37 @@ export function OverlaySection(): React.JSX.Element {
 
 function ResponsiveDialogDemo(): React.JSX.Element {
   const t = useTranslate()
-  const [isOpen, setIsOpen] = useState(false)
+  const [openSize, setOpenSize] = useState<ResponsiveDialogSize | null>(null)
   return (
     <>
       <Button
         variant="ghost"
         onClick={() => {
-          setIsOpen(true)
+          setOpenSize(ResponsiveDialogSizes.DEFAULT)
         }}
       >
         {t('dev.kit.overlays.open_responsive')}
       </Button>
+      <Button
+        variant="ghost"
+        onClick={() => {
+          setOpenSize(ResponsiveDialogSizes.WIDE)
+        }}
+      >
+        {t('dev.kit.overlays.open_responsive_wide')}
+      </Button>
       <ResponsiveDialog
-        open={isOpen}
-        onOpenChange={setIsOpen}
+        open={openSize !== null}
+        onOpenChange={() => {
+          setOpenSize(null)
+        }}
+        size={openSize ?? ResponsiveDialogSizes.DEFAULT}
         title={t('dev.kit.overlays.responsive_title')}
         description={t('dev.kit.overlays.responsive_description')}
         footer={
           <Button
             onClick={() => {
-              setIsOpen(false)
+              setOpenSize(null)
             }}
           >
             {t('dev.kit.overlays.sheet_action')}

@@ -8,7 +8,7 @@ import { scrim, sheetUp } from '@/lib/motion'
 interface BottomSheetProps {
   open: boolean
   onOpenChange: (open: boolean) => void
-  title: string
+  title: React.ReactNode
   description: string | null
   children: React.ReactNode
 }

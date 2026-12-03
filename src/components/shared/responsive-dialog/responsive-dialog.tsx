@@ -10,13 +10,23 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { useIsDesktopViewport } from '@/lib/use-is-desktop-viewport'
+import { cn } from '@/lib/utils'
+
+export const ResponsiveDialogSizes = {
+  DEFAULT: 'default',
+  WIDE: 'wide',
+} as const
+
+export type ResponsiveDialogSize =
+  (typeof ResponsiveDialogSizes)[keyof typeof ResponsiveDialogSizes]
 
 interface ResponsiveDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
-  title: string
+  title: React.ReactNode
   description: string | null
   footer: React.ReactNode
+  size?: ResponsiveDialogSize
   children: React.ReactNode
 }
 
@@ -26,6 +36,7 @@ export function ResponsiveDialog({
   title,
   description,
   footer,
+  size = ResponsiveDialogSizes.DEFAULT,
   children,
 }: ResponsiveDialogProps): React.JSX.Element {
   const isDesktop = useIsDesktopViewport()
@@ -40,7 +51,10 @@ export function ResponsiveDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className="max-h-[calc(100dvh-2rem)]"
+        className={cn(
+          'max-h-[calc(100dvh-2rem)]',
+          size === ResponsiveDialogSizes.WIDE && 'max-w-3xl',
+        )}
         {...(description === null ? { 'aria-describedby': undefined } : {})}
       >
         <DialogHeader>

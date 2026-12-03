@@ -10,6 +10,7 @@ import lists from './fr/lists.json'
 import profile from './fr/profile.json'
 import publicList from './fr/public-list.json'
 import query from './fr/query.json'
+import reserve from './fr/reserve.json'
 
 export const frMessages = {
   ...common,
@@ -17,6 +18,7 @@ export const frMessages = {
   ...auth,
   ...lists,
   ...publicList,
+  ...reserve,
   ...profile,
   ...invites,
   ...legal,

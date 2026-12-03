@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { renderWithIntl } from '@/test/test-utils'
 import { mockDesktopViewport } from '@/test/viewport-mock'
-import { ResponsiveDialog } from './responsive-dialog'
+import { ResponsiveDialog, ResponsiveDialogSizes } from './responsive-dialog'
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -46,5 +46,23 @@ describe('ResponsiveDialog', () => {
     await user.click(screen.getByRole('button', { name: 'Close' }))
 
     expect(onOpenChange).toHaveBeenCalledWith(false)
+  })
+
+  it('widens the desktop dialog for two-column content', () => {
+    mockDesktopViewport(true)
+    renderWithIntl(
+      <ResponsiveDialog
+        open
+        onOpenChange={vi.fn()}
+        title="Reserve this gift"
+        description={null}
+        footer={null}
+        size={ResponsiveDialogSizes.WIDE}
+      >
+        <p>Body</p>
+      </ResponsiveDialog>,
+    )
+
+    expect(screen.getByRole('dialog', { name: 'Reserve this gift' })).toHaveClass('max-w-3xl')
   })
 })

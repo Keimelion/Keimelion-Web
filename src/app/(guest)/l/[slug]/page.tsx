@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
+import { hasServerSession } from '@/data-access/_shared/auth-storage/server-session'
 import { AffiliateNote } from '@/features/public-list/components/affiliate-note'
 import { PublicListView } from '@/features/public-list/components/public-list-view'
 import { loadPublicListPage } from '@/features/public-list/load-public-list-page'
@@ -38,11 +39,11 @@ export default async function PublicListPage({
   params,
 }: PublicListPageProps): Promise<React.JSX.Element> {
   const { slug } = await params
-  const page = await loadPublicListPage(slug)
+  const [page, isSignedIn] = await Promise.all([loadPublicListPage(slug), hasServerSession()])
   if (page === null) notFound()
   return (
     <>
-      <PublicListView list={page.list} occasion={page.occasion} />
+      <PublicListView list={page.list} occasion={page.occasion} isSignedIn={isSignedIn} />
       {hasShopLinks(page.list.items) ? <AffiliateNote /> : null}
     </>
   )
