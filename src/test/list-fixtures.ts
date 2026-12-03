@@ -24,6 +24,7 @@ export function buildEditorList(overrides: Partial<ListDetailParsed> = {}): List
     slug: WEDDING_SLUG,
     description: null,
     listStatus: 'active',
+    visibility: 'private',
     occasionTypeId: WEDDING_TYPE_ID,
     eventDate: '2027-06-14',
     owner: buildPerson(LEA_ID, 'Léa'),

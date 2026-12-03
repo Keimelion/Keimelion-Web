@@ -14,6 +14,7 @@ import {
   saveSession,
   saveStoredUser,
 } from '@/data-access/_shared/auth-storage'
+import type { StoredUser } from '@/data-access/_shared/auth-storage'
 import type { UserDetailParsed } from '@keimelion/sdk/schemas'
 import { dismissGraceBanner, isGraceBannerDismissed } from '@/lib/grace-banner-dismissal'
 import { subscribeToStorage } from '@/lib/subscribe-to-storage'
@@ -46,12 +47,26 @@ const OWNER_USER: UserDetailParsed = {
   cgvAcceptedAt: null,
   isMarketingOptedIn: false,
   defaultCurrency: 'EUR' as const,
+  emailPreferences: { news: false, giftReserved: true },
+  locale: 'en' as const,
   emailVerifiedAt: null,
   emailVerificationDeadlineAt: new Date('2024-01-08T00:00:00.000Z'),
   lastActiveAt: null,
   createdAt: new Date('2024-01-01T00:00:00.000Z'),
   updatedAt: new Date('2024-01-01T00:00:00.000Z'),
 }
+
+function toStoredUser(user: UserDetailParsed): StoredUser {
+  return {
+    id: user.id,
+    email: user.email,
+    username: user.username,
+    role: user.role,
+    emailVerificationDeadlineAt: user.emailVerificationDeadlineAt,
+  }
+}
+
+const STORED_OWNER_USER = toStoredUser(OWNER_USER)
 
 beforeEach(() => {
   localStorage.clear()
@@ -81,7 +96,7 @@ describe('saveSession / clearSession', () => {
     saveSession('tok-abc', 'refresh-abc', OWNER_USER)
     expect(getAccessToken()).toBe('tok-abc')
     expect(getRefreshToken()).toBe('refresh-abc')
-    expect(getStoredUser()).toEqual(OWNER_USER)
+    expect(getStoredUser()).toEqual(STORED_OWNER_USER)
     expect(readSessionCookie()).toBe('user')
   })
 
@@ -113,7 +128,7 @@ describe('saveStoredUser', () => {
     const verifiedUser = { ...OWNER_USER, emailVerificationDeadlineAt: null }
     saveSession('access', 'refresh', OWNER_USER)
     saveStoredUser(verifiedUser)
-    expect(getStoredUser()).toEqual(verifiedUser)
+    expect(getStoredUser()).toEqual(toStoredUser(verifiedUser))
     expect(getAccessToken()).toBe('access')
     expect(getRefreshToken()).toBe('refresh')
     expect(readSessionCookie()).toBe('user')
@@ -154,7 +169,7 @@ describe('rotateTokens', () => {
     rotateTokens('new-access', 'new-refresh')
     expect(getAccessToken()).toBe('new-access')
     expect(getRefreshToken()).toBe('new-refresh')
-    expect(getStoredUser()).toEqual(OWNER_USER)
+    expect(getStoredUser()).toEqual(STORED_OWNER_USER)
     expect(readSessionCookie()).toBe('user')
   })
 })
@@ -186,7 +201,7 @@ describe('getSessionState', () => {
     expect(getSessionState()).toBe(SessionStates.EMAIL_NOT_VERIFIED)
     expect(getAccessToken()).toBeNull()
     expect(getRefreshToken()).toBe('refresh')
-    expect(getStoredUser()).toEqual(OWNER_USER)
+    expect(getStoredUser()).toEqual(STORED_OWNER_USER)
     expect(readSessionCookie()).toBe('user')
   })
 
@@ -226,6 +241,15 @@ describe('getSessionState', () => {
 describe('getStoredUser', () => {
   it('returns null when no user is stored', () => {
     expect(getStoredUser()).toBeNull()
+  })
+
+  it('still reads a user stored before the SDK added fields to it', () => {
+    const legacyUser: Record<string, unknown> = { ...OWNER_USER }
+    delete legacyUser.emailPreferences
+    delete legacyUser.locale
+    saveSession('tok', 'refresh-tok', OWNER_USER)
+    localStorage.setItem(STORED_USER_KEY, JSON.stringify(legacyUser))
+    expect(getStoredUser()).toEqual(STORED_OWNER_USER)
   })
 
   it.each([

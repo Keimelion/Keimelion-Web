@@ -27,6 +27,8 @@ const USER_RESPONSE = {
     cgvAcceptedAt: null,
     isMarketingOptedIn: false,
     defaultCurrency: 'EUR',
+    emailPreferences: { news: false, giftReserved: true },
+    locale: 'en' as const,
     emailVerifiedAt: null,
     emailVerificationDeadlineAt: null,
     lastActiveAt: null,
@@ -40,6 +42,8 @@ const OWNER_USER: UserDetailParsed = {
   authProvider: 'email',
   role: 'user',
   defaultCurrency: 'EUR',
+  emailPreferences: { news: false, giftReserved: true },
+  locale: 'en' as const,
   createdAt: new Date(USER_RESPONSE.user.createdAt),
   updatedAt: new Date(USER_RESPONSE.user.updatedAt),
 }

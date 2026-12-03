@@ -1,6 +1,7 @@
 import { UserRoles } from '@keimelion/sdk/enums'
 import { userDetailSchema } from '@keimelion/sdk/schemas'
 import type { UserDetailParsed } from '@keimelion/sdk/schemas'
+import type { z } from 'zod'
 import { resetGraceBannerDismissal } from '@/lib/grace-banner-dismissal'
 import { notifyStorageSubscribers } from '@/lib/subscribe-to-storage'
 
@@ -24,9 +25,19 @@ export type SessionState = (typeof SessionStates)[keyof typeof SessionStates]
 
 const KNOWN_ROLES: readonly string[] = Object.values(UserRoles)
 
+const storedUserSchema = userDetailSchema.pick({
+  id: true,
+  email: true,
+  username: true,
+  role: true,
+  emailVerificationDeadlineAt: true,
+})
+
+export type StoredUser = z.output<typeof storedUserSchema>
+
 interface ParsedUserCache {
   raw: string
-  user: UserDetailParsed
+  user: StoredUser
 }
 
 let parsedUserCache: ParsedUserCache | null = null
@@ -85,13 +96,13 @@ export function markAccountBanned(): void {
   localStorage.setItem(ACCOUNT_BANNED_KEY, FLAG_SET_VALUE)
 }
 
-export function getStoredUser(): UserDetailParsed | null {
+export function getStoredUser(): StoredUser | null {
   const raw = localStorage.getItem(STORED_USER_KEY)
   if (!raw) return null
   if (parsedUserCache?.raw === raw) return parsedUserCache.user
 
   try {
-    const parsed = userDetailSchema.safeParse(JSON.parse(raw))
+    const parsed = storedUserSchema.safeParse(JSON.parse(raw))
     if (!parsed.success) return null
     parsedUserCache = { raw, user: parsed.data }
     return parsed.data

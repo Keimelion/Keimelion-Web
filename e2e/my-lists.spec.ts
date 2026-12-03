@@ -47,6 +47,7 @@ const WEDDING_LIST: ListFixture = {
   slug: 'lea-axel-wedding',
   description: null,
   listStatus: 'active',
+  visibility: 'private',
   occasionTypeId: occasionTypeId('wedding'),
   eventDate: calendarDateIn(WEDDING_IN_DAYS),
   owner: member(CURRENT_USER_ID, 'Léa'),

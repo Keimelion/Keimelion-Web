@@ -42,8 +42,6 @@
   "lists.editor.show_given_note": "jamais par qui, promis",
   "lists.editor.add_gift": "Ajouter un cadeau",
   "lists.editor.paste_hint": "ou collez un lien produit n'importe où sur la page",
-  "lists.editor.add_gift_soon": "Très bientôt, vous ajouterez un cadeau directement d'ici : en collant un lien produit ou en le remplissant à la main.",
-  "lists.editor.add_gift_ideas": "En panne d'idées ? Parcourez les cadeaux",
   "lists.editor.items_label": "Les cadeaux de cette liste",
   "lists.editor.item_shops": "{count, plural, one {# boutique} other {# boutiques}}",
   "lists.editor.given": "offert",

@@ -33,6 +33,8 @@ const GRACE_USER: UserDetailInput = {
   cgvAcceptedAt: '2026-11-01T00:00:00.000Z',
   isMarketingOptedIn: false,
   defaultCurrency: 'EUR',
+  emailPreferences: { news: false, giftReserved: true },
+  locale: 'en' as const,
   emailVerifiedAt: null,
   emailVerificationDeadlineAt: new Date(
     Date.now() + (GRACE_DAYS_LEFT - 0.5) * MS_PER_DAY,
