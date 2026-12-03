@@ -1,4 +1,5 @@
 import { screen, within } from '@testing-library/react'
+import type { RenderResult } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { ApiError, ClientErrorCode } from '@keimelion/sdk/client'
 import { ErrorCode, HttpStatus } from '@keimelion/sdk/enums'
@@ -6,6 +7,7 @@ import type {
   OccasionTypeSummaryParsed,
   ReservationsCreateRequestInput,
   ReservationsCreateResponseParsed,
+  UsersListReservationsResponseParsed,
 } from '@keimelion/sdk/schemas'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { PublicListView } from '@/features/public-list/components/public-list-view'
@@ -36,10 +38,18 @@ const reservationsApi = vi.hoisted(() => ({
 }))
 vi.mock('@/data-access/reservations/reservations.api', () => reservationsApi)
 
+const usersApi = vi.hoisted(() => ({
+  fetchMyReservations: vi.fn<() => Promise<UsersListReservationsResponseParsed>>(),
+}))
+vi.mock('@/data-access/users/users.api', () => usersApi)
+
 const TEA_SET_ID = '10000000-0000-4000-8000-000000000001'
 const LAMP_ID = '10000000-0000-4000-8000-000000000003'
 const RESERVATION_ID = '30000000-0000-4000-8000-000000000001'
 const RESERVATION_TOKEN = 'rsv_token_123'
+const LIST_ID = '40000000-0000-4000-8000-000000000001'
+const ACCESS_TOKEN_KEY = 'keimelion_access_token'
+const REFRESH_TOKEN_KEY = 'keimelion_refresh_token'
 const WEDDING: OccasionTypeSummaryParsed = {
   id: WEDDING_TYPE_ID,
   slug: 'wedding',
@@ -96,10 +106,35 @@ function apiError(status: number, code: ApiError['code'], issuePath: string | nu
   })
 }
 
-function renderList(items: PublicListItem[], isSignedIn: boolean): void {
-  renderWithQueryClient(
-    <PublicListView list={buildPublicList(items)} occasion={WEDDING} isSignedIn={isSignedIn} />,
-  )
+function myReservations(listItems: PublicListItem[]): UsersListReservationsResponseParsed {
+  return {
+    items: listItems.map((listItem) => ({
+      reservation: { id: RESERVATION_ID, quantityBooked: 1, createdAt: new Date() },
+      listItem: {
+        id: listItem.id,
+        name: listItem.item.name,
+        quantityDesired: listItem.quantityDesired,
+        imageId: null,
+        image: null,
+      },
+      list: { id: LIST_ID, slug: WEDDING_SLUG, title: 'Wedding', ownerDisplayName: null },
+    })),
+    pagination: { page: 1, limit: 100, total: listItems.length, totalPages: 1 },
+  }
+}
+
+function signIn(): void {
+  localStorage.setItem(ACCESS_TOKEN_KEY, 'access')
+  localStorage.setItem(REFRESH_TOKEN_KEY, 'refresh')
+}
+
+function listView(items: PublicListItem[], isSignedIn: boolean): React.JSX.Element {
+  return <PublicListView list={buildPublicList(items)} occasion={WEDDING} isSignedIn={isSignedIn} />
+}
+
+function renderList(items: PublicListItem[], isSignedIn: boolean): RenderResult {
+  if (isSignedIn) signIn()
+  return renderWithQueryClient(listView(items, isSignedIn))
 }
 
 function sheet(): HTMLElement {
@@ -116,6 +151,8 @@ beforeEach(() => {
   mockDesktopViewport(false)
   router.refresh.mockReset()
   reservationsApi.createReservation.mockReset()
+  usersApi.fetchMyReservations.mockReset()
+  usersApi.fetchMyReservations.mockResolvedValue(myReservations([]))
 })
 
 afterEach(() => {
@@ -306,6 +343,100 @@ describe('reserve sheet', () => {
       'href',
       `/auth/login?next=%2Fl%2F${WEDDING_SLUG}`,
     )
+  })
+
+  it('remembers on reload that the signed-in user reserved a gift', async () => {
+    usersApi.fetchMyReservations.mockResolvedValue(myReservations([TEA_SET]))
+    renderList([TEA_SET, LAMP], true)
+
+    expect(await screen.findByText('You reserved this')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^Reserve\s*Brass/ })).toBeInTheDocument()
+  })
+
+  it('falls back to the guest path when the signed-in session is gone from this device', async () => {
+    const user = userEvent.setup()
+    renderWithQueryClient(listView([TEA_SET], true))
+
+    await user.click(screen.getByRole('button', { name: /^Reserve\s*Stoneware/ }))
+
+    expect(within(sheet()).getByRole('button', { name: 'Continue as a guest' })).toBeInTheDocument()
+    expect(usersApi.fetchMyReservations).not.toHaveBeenCalled()
+  })
+
+  it('asks a signed-in user to log in again when the API takes them for a guest', async () => {
+    const user = userEvent.setup()
+    reservationsApi.createReservation.mockRejectedValue(
+      apiError(HttpStatus.BAD_REQUEST, ErrorCode.RESERVATION_REQUIRES_RESERVER_NAME, null),
+    )
+    renderList([TEA_SET], true)
+
+    await user.click(screen.getByRole('button', { name: /^Reserve\s*Stoneware/ }))
+    await user.click(within(sheet()).getByRole('button', { name: 'Reserve this gift' }))
+
+    const alert = await within(sheet()).findByRole('alert')
+    expect(alert).toHaveTextContent('Your session has expired. Log in again to reserve this gift.')
+    expect(within(alert).getByRole('link', { name: 'Log in again' })).toHaveAttribute(
+      'href',
+      `/auth/login?next=%2Fl%2F${WEDDING_SLUG}`,
+    )
+  })
+
+  it('lowers the quantity to what is left once the list is refreshed', async () => {
+    const user = userEvent.setup()
+    reservationsApi.createReservation.mockRejectedValueOnce(
+      apiError(HttpStatus.UNPROCESSABLE_ENTITY, ErrorCode.UNPROCESSABLE_ENTITY, 'quantityBooked'),
+    )
+    const { rerender } = renderList([LAMP], true)
+
+    await user.click(screen.getByRole('button', { name: /^Reserve\s*Brass/ }))
+    const stepper = within(sheet()).getByRole('spinbutton', { name: 'How many are you offering?' })
+    await user.clear(stepper)
+    await user.type(stepper, '4')
+    await user.click(within(sheet()).getByRole('button', { name: 'Reserve this gift' }))
+    expect(await within(sheet()).findByRole('alert')).toHaveTextContent(/more than what's left/)
+
+    rerender(listView([{ ...LAMP, quantityReservedTotal: 5 }], true))
+    await user.click(within(sheet()).getByRole('button', { name: 'Reserve this gift' }))
+
+    expect(reservationsApi.createReservation).toHaveBeenLastCalledWith(
+      expect.objectContaining({ quantityBooked: 1 }),
+    )
+  })
+
+  it('keeps the sheet open to explain that the gift was removed from the list', async () => {
+    const user = userEvent.setup()
+    reservationsApi.createReservation.mockRejectedValue(
+      apiError(HttpStatus.NOT_FOUND, ErrorCode.NOT_FOUND, null),
+    )
+    const { rerender } = renderList([TEA_SET], true)
+
+    await user.click(screen.getByRole('button', { name: /^Reserve\s*Stoneware/ }))
+    await user.click(within(sheet()).getByRole('button', { name: 'Reserve this gift' }))
+    expect(await within(sheet()).findByRole('alert')).toBeInTheDocument()
+    rerender(listView([], true))
+
+    expect(within(sheet()).getByRole('alert')).toHaveTextContent(
+      'This gift is no longer on the list.',
+    )
+  })
+
+  it('still marks the first gift as reserved when another one is opened meanwhile', async () => {
+    const user = userEvent.setup()
+    const reservation = Promise.withResolvers<ReservationsCreateResponseParsed>()
+    reservationsApi.createReservation.mockReturnValue(reservation.promise)
+    renderList([TEA_SET, LAMP], true)
+
+    await user.click(screen.getByRole('button', { name: /^Reserve\s*Stoneware/ }))
+    await user.click(within(sheet()).getByRole('button', { name: 'Reserve this gift' }))
+    await user.keyboard('{Escape}')
+    await user.click(await screen.findByRole('button', { name: /^Reserve\s*Brass/ }))
+    usersApi.fetchMyReservations.mockResolvedValue(myReservations([TEA_SET]))
+    reservation.resolve(
+      successResponse({ listItem: TEA_SET, quantityBooked: 1, reserverName: null, token: null }),
+    )
+    await user.keyboard('{Escape}')
+
+    expect(await screen.findByText('You reserved this')).toBeInTheDocument()
   })
 })
 

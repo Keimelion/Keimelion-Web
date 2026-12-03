@@ -8,6 +8,7 @@ import type {
 import { getRemainingQuantity } from '@/features/public-list/public-list'
 import type { PublicListItem } from '@/features/public-list/public-list'
 import { useReserveGift } from '@/features/reserve/hooks/use-reserve-gift'
+import type { ReserveGiftMutation } from '@/features/reserve/hooks/use-reserve-gift'
 import { buildManageReservationUrl } from '@/features/reserve/manage-reservation-url'
 import { ReserveErrorKinds, resolveReserveError } from '@/features/reserve/reserve-errors'
 import type { ReserveError } from '@/features/reserve/reserve-errors'
@@ -47,34 +48,38 @@ export interface ReserveFlow {
 }
 
 export function useReserveFlow({ listSlug, listItem, onReserved }: ReserveFlowInput): ReserveFlow {
-  const [step, setStep] = useState<ReserveStep>(ReserveSteps.CHOOSE)
-  const [quantity, setQuantity] = useState(MIN_QUANTITY)
-  const [confirmation, setConfirmation] = useState<ReserveConfirmation | null>(null)
-  const reserveMutation = useReserveGift(listSlug)
-  const reserve: ReserveFlow['reserve'] = (guest, onFailure) => {
-    reserveMutation.mutate(buildReservationRequest({ listItem, quantity, guest }), {
-      onSuccess: (response) => {
-        setConfirmation(toConfirmation(response))
-        setStep(ReserveSteps.DONE)
-        onReserved(listItem.id)
-      },
-      onError: (error) => {
-        const reserveError = resolveReserveError(error)
-        if (reserveError.kind === ReserveErrorKinds.CONFLICT) setStep(ReserveSteps.CONFLICT)
-        onFailure(reserveError)
-      },
-    })
-  }
+  const [selectedStep, goTo] = useState<ReserveStep>(ReserveSteps.CHOOSE)
+  const [requestedQuantity, setQuantity] = useState(MIN_QUANTITY)
+  const reserveMutation = useReserveGift({ listSlug, onReserved })
+  const maxQuantity = Math.max(MIN_QUANTITY, getRemainingQuantity(listItem))
+  const quantity = Math.min(requestedQuantity, maxQuantity)
   return {
-    step,
-    goTo: setStep,
+    step: resolveStep(selectedStep, reserveMutation),
+    goTo,
     quantity,
-    maxQuantity: Math.max(MIN_QUANTITY, getRemainingQuantity(listItem)),
+    maxQuantity,
     setQuantity,
-    confirmation,
+    confirmation: reserveMutation.data === undefined ? null : toConfirmation(reserveMutation.data),
     isPending: reserveMutation.isPending,
-    reserve,
+    reserve: (guest, onFailure) => {
+      reserveMutation.mutate(buildReservationRequest({ listItem, quantity, guest }), {
+        onError: (error) => {
+          onFailure(resolveReserveError(error))
+        },
+      })
+    },
   }
+}
+
+function resolveStep(
+  selectedStep: ReserveStep,
+  { isSuccess, error }: ReserveGiftMutation,
+): ReserveStep {
+  if (isSuccess) return ReserveSteps.DONE
+  if (error !== null && resolveReserveError(error).kind === ReserveErrorKinds.CONFLICT) {
+    return ReserveSteps.CONFLICT
+  }
+  return selectedStep
 }
 
 interface ReservationRequestInput {

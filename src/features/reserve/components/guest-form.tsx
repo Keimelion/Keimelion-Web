@@ -62,7 +62,7 @@ export function GuestForm({
         }}
       >
         <GuestFormFields control={form.control} ownerName={ownerName} isDisabled={isPending} />
-        <ReserveRootError message={form.formState.errors.root?.server?.message} />
+        <ReserveRootError message={form.formState.errors.root?.server?.message ?? null} />
         <Button type="submit" className="mt-1 w-full" isLoading={isPending}>
           {t('reserve.sheet.submit')}
         </Button>

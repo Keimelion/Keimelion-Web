@@ -4,14 +4,14 @@ import { useSyncExternalStore } from 'react'
 import { getStoredUser } from '@/data-access/_shared/auth-storage'
 import { subscribeToStorage } from '@/lib/subscribe-to-storage'
 
-export function useSignedInFirstName(): string | null {
-  return useSyncExternalStore(subscribeToStorage, readStoredFirstName, readServerFirstName)
+export function useSignedInUsername(): string | null {
+  return useSyncExternalStore(subscribeToStorage, readStoredUsername, readServerUsername)
 }
 
-function readStoredFirstName(): string | null {
+function readStoredUsername(): string | null {
   return getStoredUser()?.username ?? null
 }
 
-function readServerFirstName(): null {
+function readServerUsername(): null {
   return null
 }

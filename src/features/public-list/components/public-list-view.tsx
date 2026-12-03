@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button'
 import { GiftFilterChips } from '@/features/public-list/components/gift-filter-chips'
 import { GiftGrid } from '@/features/public-list/components/gift-grid'
 import { PublicListHeader } from '@/features/public-list/components/public-list-header'
-import { useDeviceReservations } from '@/features/public-list/hooks/use-device-reservations'
+import { useReservedByMeIds } from '@/features/public-list/hooks/use-reserved-by-me-ids'
 import { useGiftFilter } from '@/features/public-list/hooks/use-gift-filter'
 import { useReservingGift } from '@/features/public-list/hooks/use-reserving-gift'
 import { GiftFilters } from '@/features/public-list/public-list-filters'
@@ -30,7 +30,7 @@ export function PublicListView({
   isSignedIn,
 }: PublicListViewProps): React.JSX.Element {
   const giftFilter = useGiftFilter(list.items)
-  const deviceReservations = useDeviceReservations()
+  const reservedByMeIds = useReservedByMeIds(list.slug, isSignedIn)
   const reserving = useReservingGift(list.items)
   const paper = getOccasionPaper(occasion?.slug ?? null)
   const filterChips =
@@ -61,7 +61,7 @@ export function PublicListView({
         visibleItems={giftFilter.visibleItems}
         mode={{
           kind: 'live',
-          deviceReservations,
+          reservedByMeIds,
           justReservedIds: reserving.justReservedIds,
           onReserve: reserving.open,
         }}

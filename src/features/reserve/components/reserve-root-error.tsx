@@ -1,9 +1,9 @@
 interface ReserveRootErrorProps {
-  message: string | undefined
+  message: React.ReactNode
 }
 
 export function ReserveRootError({ message }: ReserveRootErrorProps): React.JSX.Element | null {
-  if (message === undefined) return null
+  if (message === null) return null
   return (
     <p role="alert" className="text-small font-medium text-danger">
       {message}

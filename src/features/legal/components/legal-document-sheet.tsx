@@ -1,6 +1,6 @@
 'use client'
 
-import { ResponsiveDialog } from '@/components/shared/responsive-dialog'
+import { ResponsiveDialog, ResponsiveDialogSizes } from '@/components/shared/responsive-dialog'
 import { Button } from '@/components/ui/button'
 import { LEGAL_PAGE_DETAILS } from '@/features/legal/legal-pages'
 import type { LegalPage } from '@/features/legal/legal-pages'
@@ -29,6 +29,7 @@ export function LegalDocumentSheet({
       }}
       title={legalDocument === null ? '' : t(LEGAL_PAGE_DETAILS[legalDocument.page].titleId)}
       description={null}
+      size={ResponsiveDialogSizes.DEFAULT}
       footer={
         <Button variant="ghost" onClick={onClose}>
           {t('common.dialog.close')}

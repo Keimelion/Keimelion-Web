@@ -41,5 +41,6 @@
   "reserve.errors.too_many_attempts": "Trop d'essais. Réessayez dans une minute.",
   "reserve.errors.unreachable": "Impossible de joindre Keimêlion. Vérifiez votre connexion et réessayez.",
   "reserve.errors.signed_in_elsewhere": "Vous êtes connecté sur cet appareil. Rechargez la page pour réserver avec votre compte.",
+  "reserve.errors.session_expired": "Votre session a expiré. <login>Reconnectez-vous</login> pour réserver ce cadeau.",
   "reserve.errors.unexpected": "Un problème est survenu. Réessayez."
 }

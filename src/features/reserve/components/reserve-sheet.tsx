@@ -1,10 +1,13 @@
 'use client'
 
 import { ResponsiveDialog, ResponsiveDialogSizes } from '@/components/shared/responsive-dialog'
+import type { ResponsiveDialogSize } from '@/components/shared/responsive-dialog'
 import { ReserveSheetBody } from '@/features/reserve/components/reserve-sheet-body'
 import { ReservedConfirmationTitle } from '@/features/reserve/components/reserved-confirmation-title'
+import { useHasActiveSession } from '@/features/reserve/hooks/use-has-active-session'
 import { useReserveFlow } from '@/features/reserve/hooks/use-reserve-flow'
-import { useSignedInFirstName } from '@/features/reserve/hooks/use-signed-in-first-name'
+import type { ReserveFlow, ReserveStep } from '@/features/reserve/hooks/use-reserve-flow'
+import { useSignedInUsername } from '@/features/reserve/hooks/use-signed-in-username'
 import { ReserveViews, resolveReserveView } from '@/features/reserve/reserve-views'
 import type { ReserveView } from '@/features/reserve/reserve-views'
 import type { PublicList, PublicListItem } from '@/features/public-list/public-list'
@@ -24,46 +27,18 @@ interface ReserveSheetProps {
   onShowAvailable: () => void
 }
 
-export function ReserveSheet({
-  list,
-  listItem,
-  paper,
-  isSignedIn,
-  open,
-  onOpenChange,
-  onReserved,
-  onShowAvailable,
-}: ReserveSheetProps): React.JSX.Element {
-  const t = useTranslate()
-  const signedInFirstName = useSignedInFirstName()
+export function ReserveSheet(props: ReserveSheetProps): React.JSX.Element {
+  const { list, listItem, open, onOpenChange, onReserved, onShowAvailable } = props
   const flow = useReserveFlow({ listSlug: list.slug, listItem, onReserved })
-  const view = resolveReserveView({
-    step: flow.step,
-    isSignedIn,
-    isDesktop: useIsDesktopViewport(),
-  })
-  const title =
-    view === ReserveViews.DONE ? (
-      <ReservedConfirmationTitle
-        listItem={listItem}
-        paper={paper}
-        reserverName={flow.confirmation?.reserverName ?? signedInFirstName}
-      />
-    ) : (
-      t(VIEW_TITLE_IDS[view])
-    )
+  const view = useReserveView(flow.step, props.isSignedIn)
   return (
     <ResponsiveDialog
       open={open}
       onOpenChange={onOpenChange}
-      title={title}
+      title={<ReserveSheetTitle view={view} flow={flow} listItem={listItem} paper={props.paper} />}
       description={null}
       footer={null}
-      size={
-        view === ReserveViews.GUEST_DESKTOP
-          ? ResponsiveDialogSizes.WIDE
-          : ResponsiveDialogSizes.DEFAULT
-      }
+      size={resolveDialogSize(view)}
     >
       <ReserveSheetBody
         view={view}
@@ -76,6 +51,42 @@ export function ReserveSheet({
         onShowAvailable={onShowAvailable}
       />
     </ResponsiveDialog>
+  )
+}
+
+function useReserveView(step: ReserveStep, isSignedIn: boolean): ReserveView {
+  const hasActiveSession = useHasActiveSession()
+  const isDesktop = useIsDesktopViewport()
+  return resolveReserveView({ step, isSignedIn: isSignedIn && hasActiveSession, isDesktop })
+}
+
+function resolveDialogSize(view: ReserveView): ResponsiveDialogSize {
+  if (view === ReserveViews.GUEST_DESKTOP) return ResponsiveDialogSizes.WIDE
+  return ResponsiveDialogSizes.DEFAULT
+}
+
+interface ReserveSheetTitleProps {
+  view: ReserveView
+  flow: ReserveFlow
+  listItem: PublicListItem
+  paper: OccasionPaper
+}
+
+function ReserveSheetTitle({
+  view,
+  flow,
+  listItem,
+  paper,
+}: ReserveSheetTitleProps): React.JSX.Element {
+  const t = useTranslate()
+  const signedInUsername = useSignedInUsername()
+  if (view !== ReserveViews.DONE) return <>{t(VIEW_TITLE_IDS[view])}</>
+  return (
+    <ReservedConfirmationTitle
+      listItem={listItem}
+      paper={paper}
+      reserverName={flow.confirmation?.reserverName ?? signedInUsername}
+    />
   )
 }
 

@@ -32,35 +32,46 @@ interface ReserveSheetBodyProps {
 }
 
 export function ReserveSheetBody(props: ReserveSheetBodyProps): React.JSX.Element {
-  const { view, flow, list, listItem, onClose, onShowAvailable } = props
-  const ownerName = list.owner?.username ?? null
+  const { view, flow, list } = props
   switch (view) {
     case ReserveViews.CHOICE:
       return <ChoiceView {...props} />
     case ReserveViews.GUEST_MOBILE:
-      return <GuestMobileView flow={flow} ownerName={ownerName} />
+      return <GuestMobileView flow={flow} ownerName={list.owner?.username ?? null} />
     case ReserveViews.GUEST_DESKTOP:
       return <GuestDesktopView {...props} />
     case ReserveViews.SIGNED_IN:
-      return (
-        <GiftIntro {...props}>
-          <SignedInReserve isPending={flow.isPending} onReserve={flow.reserve} />
-        </GiftIntro>
-      )
+      return <SignedInView {...props} />
     case ReserveViews.DONE:
-      return (
-        <ReservedConfirmation
-          listItem={listItem}
-          ownerName={ownerName}
-          manageUrl={flow.confirmation?.manageUrl ?? null}
-          onBackToList={onClose}
-        />
-      )
+      return <DoneView {...props} />
     case ReserveViews.CONFLICT:
-      return <ConflictView onShowAvailable={onShowAvailable} />
+      return <ConflictView onShowAvailable={props.onShowAvailable} />
     default:
       return view satisfies never
   }
+}
+
+function SignedInView(props: ReserveSheetBodyProps): React.JSX.Element {
+  return (
+    <GiftIntro {...props}>
+      <SignedInReserve
+        listSlug={props.list.slug}
+        isPending={props.flow.isPending}
+        onReserve={props.flow.reserve}
+      />
+    </GiftIntro>
+  )
+}
+
+function DoneView({ flow, list, listItem, onClose }: ReserveSheetBodyProps): React.JSX.Element {
+  return (
+    <ReservedConfirmation
+      listItem={listItem}
+      ownerName={list.owner?.username ?? null}
+      manageUrl={flow.confirmation?.manageUrl ?? null}
+      onBackToList={onClose}
+    />
+  )
 }
 
 interface GuestMobileViewProps {

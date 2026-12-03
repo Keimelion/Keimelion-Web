@@ -16,6 +16,7 @@ function renderDialog(onOpenChange = vi.fn()): ReturnType<typeof vi.fn> {
       onOpenChange={onOpenChange}
       title="Invite an editor"
       description="They get an email."
+      size={ResponsiveDialogSizes.DEFAULT}
       footer={<button type="button">Send</button>}
     >
       <p>Body</p>

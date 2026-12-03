@@ -81,7 +81,7 @@ const LAMP = buildListItem({
 })
 const LIVE_MODE: GiftCardMode = {
   kind: 'live',
-  deviceReservations: new Map(),
+  reservedByMeIds: new Set(),
   justReservedIds: new Set(),
   onReserve: vi.fn(),
 }
@@ -301,17 +301,8 @@ describe('GiftCard', () => {
     expect(onReserve).toHaveBeenCalledWith(TEA_SET)
   })
 
-  it('tells this device it reserved the gift', () => {
-    const deviceReservation = {
-      reservationId: RESERVATION_ID,
-      listSlug: LIST_SLUG,
-      listItemId: CASSEROLE_ID,
-      token: RESERVATION_TOKEN,
-    }
-    renderGrid([CASSEROLE], {
-      ...LIVE_MODE,
-      deviceReservations: new Map([[CASSEROLE_ID, deviceReservation]]),
-    })
+  it('tells the visitor they reserved the gift', () => {
+    renderGrid([CASSEROLE], { ...LIVE_MODE, reservedByMeIds: new Set([CASSEROLE_ID]) })
 
     const card = giftCard('Cast-iron casserole, 24 cm')
     expect(within(card).getByText('You reserved this')).toBeInTheDocument()

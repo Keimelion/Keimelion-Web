@@ -26,7 +26,7 @@ interface ResponsiveDialogProps {
   title: React.ReactNode
   description: string | null
   footer: React.ReactNode
-  size?: ResponsiveDialogSize
+  size: ResponsiveDialogSize
   children: React.ReactNode
 }
 
@@ -36,7 +36,7 @@ export function ResponsiveDialog({
   title,
   description,
   footer,
-  size = ResponsiveDialogSizes.DEFAULT,
+  size,
   children,
 }: ResponsiveDialogProps): React.JSX.Element {
   const isDesktop = useIsDesktopViewport()

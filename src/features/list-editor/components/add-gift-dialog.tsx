@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { ResponsiveDialog } from '@/components/shared/responsive-dialog'
+import { ResponsiveDialog, ResponsiveDialogSizes } from '@/components/shared/responsive-dialog'
 import { Button } from '@/components/ui/button'
 import { AppPaths } from '@/lib/app-paths'
 import { useTranslate } from '@/lib/i18n/use-translate'
@@ -19,6 +19,7 @@ export function AddGiftDialog({ open, onOpenChange }: AddGiftDialogProps): React
       onOpenChange={onOpenChange}
       title={t('lists.editor.add_gift')}
       description={t('lists.editor.add_gift_soon')}
+      size={ResponsiveDialogSizes.DEFAULT}
       footer={
         <Button
           variant="ghost"
