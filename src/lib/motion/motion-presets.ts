@@ -19,6 +19,8 @@ const UNFOLD_SCALE_Y = 0.6
 const SEQ_STEP_S = 0.12
 const WIGGLE_DEGREES = 10
 const WIGGLE_ORIGIN_Y = 0.6
+const SHAKE_PX = 6
+const SHAKE_SETTLE_PX = 3
 const BOB_PX = -6
 const BOB_PERIOD_S = 3
 const ROW_EXIT_DURATION_S = 0.25
@@ -101,6 +103,11 @@ export const wiggle: MotionPreset = {
     rotate: [0, -WIGGLE_DEGREES, WIGGLE_DEGREES, -WIGGLE_DEGREES, WIGGLE_DEGREES, 0],
   },
   transition: { duration: MotionDurations.GIFT, ease: 'easeInOut' },
+}
+
+export const shake: MotionPreset = {
+  animate: { x: [0, -SHAKE_PX, SHAKE_PX, -SHAKE_SETTLE_PX, SHAKE_SETTLE_PX, 0] },
+  transition: { duration: MotionDurations.L, ease: MotionEasings.STANDARD },
 }
 
 export const rowExit: MotionPreset = {

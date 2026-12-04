@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
-import { PlaceholderPage } from '@/components/shared/placeholder-page'
+import { PrivacyScreen } from '@/features/privacy/components/privacy-screen'
+import { ProfileSubpage } from '@/features/profile/components/profile-subpage'
 import { getServerTranslate } from '@/lib/i18n/server-translate'
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -7,11 +8,11 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t('profile.sections.privacy') }
 }
 
-export default function PrivacyPage(): React.JSX.Element {
+export default async function PrivacyPage(): Promise<React.JSX.Element> {
+  const t = await getServerTranslate()
   return (
-    <PlaceholderPage
-      titleId="profile.sections.privacy"
-      descriptionId="common.placeholder.coming_soon"
-    />
+    <ProfileSubpage title={t('profile.sections.privacy')}>
+      <PrivacyScreen />
+    </ProfileSubpage>
   )
 }

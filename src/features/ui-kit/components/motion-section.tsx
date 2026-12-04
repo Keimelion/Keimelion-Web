@@ -15,6 +15,7 @@ import {
   press,
   scrim,
   seq,
+  shake,
   sheetUp,
   toastIn,
   unfold,
@@ -111,6 +112,14 @@ export function MotionSection(): React.JSX.Element {
         <MotionCard name="wiggle" descriptionId="dev.kit.motion.wiggle">
           <motion.span className="inline-flex text-brand" {...wiggle}>
             <BowIcon className="size-12" />
+          </motion.span>
+        </MotionCard>
+        <MotionCard name="shake" descriptionId="dev.kit.motion.shake">
+          <motion.span
+            className="inline-flex min-h-12 items-center rounded-pill bg-danger px-[22px] font-bold text-on-danger shadow-[inset_0_-3px_0_var(--danger-deep)]"
+            {...shake}
+          >
+            {t('dev.kit.motion.delete_everything')}
           </motion.span>
         </MotionCard>
         <MotionCard name="bob" descriptionId="dev.kit.motion.bob">

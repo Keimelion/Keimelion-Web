@@ -51,12 +51,8 @@
   "profile.invitations.kicker": "you're wanted!",
   "profile.invitations.description": "When someone invites you to edit their list, you get an email. Open its link to join the list.",
   "profile.privacy.download_title": "Download my data",
-  "profile.privacy.download_description": "Profile, lists, notes and reservations. Link by email within the hour.",
-  "profile.privacy.download_action": "Request my data",
   "profile.privacy.legal_title": "Legal",
   "profile.privacy.legal_summary": "Terms, privacy, cookies",
   "profile.privacy.feedback_summary": "An idea, a bug, anything",
-  "profile.privacy.delete_title": "Delete my account",
-  "profile.privacy.delete_description": "Everything goes, including your lists, even shared ones.",
-  "profile.privacy.delete_action": "Delete my account…"
+  "profile.privacy.delete_title": "Delete my account"
 }

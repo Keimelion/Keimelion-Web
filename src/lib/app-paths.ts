@@ -18,6 +18,7 @@ export const AppPaths = {
   PROFILE_RESERVATIONS: '/profile/reservations',
   PROFILE_INVITATIONS: '/profile/invitations',
   PROFILE_PRIVACY: '/profile/privacy',
+  GOODBYE: '/goodbye',
   FEEDBACK: '/feedback',
   LEGAL: '/legal',
   LEGAL_NOTICE: '/legal/notice',
