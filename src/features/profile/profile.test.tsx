@@ -2,6 +2,7 @@ import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { ApiError } from '@keimelion/sdk/client'
 import type {
+  EmailPreferencesParsed,
   LoginRequestInput,
   LoginResponseParsed,
   UserDetailParsed,
@@ -61,13 +62,17 @@ const LEA: UserDetailParsed = {
   cgvAcceptedAt: CREATED_AT,
   isMarketingOptedIn: false,
   defaultCurrency: 'EUR',
-  emailPreferences: { news: false, giftReserved: true },
+  emailPreferences: { news: false, giftReserved: false },
   locale: 'en' as const,
   emailVerifiedAt: CREATED_AT,
   emailVerificationDeadlineAt: null,
   lastActiveAt: null,
   createdAt: CREATED_AT,
   updatedAt: CREATED_AT,
+}
+
+function withEmailPreferences(changes: Partial<EmailPreferencesParsed>): UserDetailParsed {
+  return { ...LEA, emailPreferences: { ...LEA.emailPreferences, ...changes } }
 }
 
 function reservationsPage(total: number): UsersListReservationsResponseParsed {
@@ -114,7 +119,9 @@ describe('ProfileScreen on mobile', () => {
     const account = screen.getByRole('region', { name: 'Account' })
     expect(within(account).getByRole('link', { name: /Password/ })).toBeInTheDocument()
     expect(within(account).getByRole('button', { name: /Appearance\s*System/ })).toBeInTheDocument()
-    expect(within(account).getByRole('link', { name: /Emails\s*News off/ })).toBeInTheDocument()
+    expect(
+      within(account).getByRole('link', { name: /Emails\s*News off · Gift reserved off/ }),
+    ).toBeInTheDocument()
     const privacy = screen.getByRole('region', { name: 'Privacy' })
     expect(within(privacy).getByRole('link', { name: 'Delete my account' })).toHaveAttribute(
       'href',
@@ -125,6 +132,18 @@ describe('ProfileScreen on mobile', () => {
       AppPaths.LEGAL,
     )
     expect(within(privacy).getByRole('link', { name: /Send feedback/ })).toBeInTheDocument()
+  })
+
+  it('sums up both email preferences on the Emails row', async () => {
+    usersApi.fetchCurrentUser.mockResolvedValue({
+      ...LEA,
+      emailPreferences: { news: true, giftReserved: false },
+    })
+    renderWithQueryClient(<ProfileScreen />)
+
+    expect(
+      await screen.findByRole('link', { name: /Emails\s*News on · Gift reserved off/ }),
+    ).toBeInTheDocument()
   })
 
   it('hides the password entry for an account without a password', async () => {
@@ -225,7 +244,7 @@ describe('Email preferences', () => {
     const toggle = await screen.findByRole('switch', { name: 'News & ideas by email' })
     await user.click(toggle)
 
-    expect(usersApi.updateCurrentUser).toHaveBeenCalledWith({ isMarketingOptedIn: true })
+    expect(usersApi.updateCurrentUser).toHaveBeenCalledWith({ emailPreferences: { news: true } })
     await waitFor(() => {
       expect(toggle).not.toBeChecked()
     })
@@ -247,7 +266,7 @@ describe('Email preferences', () => {
     const toggle = await screen.findByRole('switch', { name: 'News & ideas by email' })
     await user.click(toggle)
     expect(toggle).toBeChecked()
-    confirmSave({ ...LEA, isMarketingOptedIn: true })
+    confirmSave(withEmailPreferences({ news: true }))
 
     await waitFor(() => {
       expect(usersApi.updateCurrentUser).toHaveBeenCalledTimes(1)
@@ -274,17 +293,84 @@ describe('Email preferences', () => {
     })
     const [confirmTurnOn, confirmTurnOff] = pendingSaves
     await act(async () => {
-      confirmTurnOn?.({ ...LEA, isMarketingOptedIn: true })
+      confirmTurnOn?.(withEmailPreferences({ news: true }))
       await new Promise((resolve) => {
         setTimeout(resolve, SETTLE_DELAY_MS)
       })
     })
 
     expect(toggle).not.toBeChecked()
-    confirmTurnOff?.({ ...LEA, isMarketingOptedIn: false })
+    confirmTurnOff?.(withEmailPreferences({ news: false }))
     await waitFor(() => {
       expect(toggle).not.toBeChecked()
     })
+  })
+})
+
+describe('Gift reserved email preference', () => {
+  beforeEach(() => {
+    mockDesktopViewport(true)
+  })
+
+  it('shows both preferences off by default next to the required account emails', async () => {
+    renderWithQueryClient(<ProfileScreen />)
+
+    expect(await screen.findByRole('switch', { name: 'News & ideas by email' })).not.toBeChecked()
+    expect(
+      screen.getByRole('switch', { name: 'A gift was reserved on my lists' }),
+    ).not.toBeChecked()
+    expect(screen.getByText('required')).toBeInTheDocument()
+  })
+
+  it('saves the gift reserved preference on its own', async () => {
+    usersApi.updateCurrentUser.mockResolvedValue(withEmailPreferences({ giftReserved: true }))
+    const user = userEvent.setup()
+    renderWithQueryClient(<ProfileScreen />)
+
+    const toggle = await screen.findByRole('switch', { name: 'A gift was reserved on my lists' })
+    await user.click(toggle)
+
+    expect(toggle).toBeChecked()
+    expect(usersApi.updateCurrentUser).toHaveBeenCalledWith({
+      emailPreferences: { giftReserved: true },
+    })
+    expect(screen.getByRole('switch', { name: 'News & ideas by email' })).not.toBeChecked()
+  })
+
+  it('rolls back only the failed preference while the other one is saving', async () => {
+    let confirmNews: (user: UserDetailParsed) => void = () => undefined
+    let failGiftReserved: (error: Error) => void = () => undefined
+    usersApi.updateCurrentUser.mockImplementation(
+      ({ emailPreferences }) =>
+        new Promise((resolve, reject) => {
+          if (emailPreferences?.news === undefined) {
+            failGiftReserved = reject
+            return
+          }
+          confirmNews = resolve
+        }),
+    )
+    const user = userEvent.setup()
+    renderWithQueryClient(<ProfileScreen />)
+
+    const news = await screen.findByRole('switch', { name: 'News & ideas by email' })
+    const giftReserved = screen.getByRole('switch', { name: 'A gift was reserved on my lists' })
+    await user.click(news)
+    await user.click(giftReserved)
+    await act(async () => {
+      failGiftReserved(apiError(500, 'INTERNAL_ERROR'))
+      await new Promise((resolve) => {
+        setTimeout(resolve, SETTLE_DELAY_MS)
+      })
+    })
+
+    expect(giftReserved).not.toBeChecked()
+    expect(news).toBeChecked()
+    confirmNews(withEmailPreferences({ news: true }))
+    await waitFor(() => {
+      expect(news).toBeChecked()
+    })
+    expect(notify.notifyError).toHaveBeenCalledOnce()
   })
 })
 
@@ -331,7 +417,8 @@ describe('PersonalInfoForm', () => {
     expect(screen.getByRole('status')).toBeEmptyDOMElement()
   })
 
-  it('switches the language on the device without calling the API', async () => {
+  it('saves the language on the account and applies it on the device', async () => {
+    usersApi.updateCurrentUser.mockResolvedValue({ ...LEA, locale: 'fr' })
     const user = userEvent.setup()
     renderForm()
 
@@ -340,13 +427,29 @@ describe('PersonalInfoForm', () => {
     await user.click(screen.getByRole('button', { name: 'Save changes' }))
 
     expect(await screen.findByRole('status')).toHaveTextContent('Saved')
+    expect(usersApi.updateCurrentUser).toHaveBeenCalledWith({ locale: 'fr' })
     expect(useLocaleStore.getState().locale).toBe('fr')
     expect(router.refresh).toHaveBeenCalled()
-    expect(usersApi.updateCurrentUser).not.toHaveBeenCalled()
   })
 
-  it('follows a language switched elsewhere and keeps it when saving the first name', async () => {
-    usersApi.updateCurrentUser.mockResolvedValue({ ...LEA, username: 'Lea_M' })
+  it('keeps the device language when the account cannot save it', async () => {
+    usersApi.updateCurrentUser.mockRejectedValue(apiError(500, 'INTERNAL_ERROR'))
+    const user = userEvent.setup()
+    renderForm()
+
+    await user.click(screen.getByRole('combobox', { name: 'Language' }))
+    await user.click(await screen.findByRole('option', { name: 'Français' }))
+    await user.click(screen.getByRole('button', { name: 'Save changes' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Something went wrong on our side. Please try again.',
+    )
+    expect(useLocaleStore.getState().locale).toBe('en')
+    expect(router.refresh).not.toHaveBeenCalled()
+  })
+
+  it('follows a language switched elsewhere and stores it with the first name', async () => {
+    usersApi.updateCurrentUser.mockResolvedValue({ ...LEA, username: 'Lea_M', locale: 'fr' })
     const user = userEvent.setup()
     renderWithQueryClient(
       <I18nProvider requestLocale="en">
@@ -364,6 +467,7 @@ describe('PersonalInfoForm', () => {
     await user.click(screen.getByRole('button', { name: 'Enregistrer' }))
 
     expect(await screen.findByRole('status')).toHaveTextContent("C'est enregistré")
+    expect(usersApi.updateCurrentUser).toHaveBeenCalledWith({ username: 'Lea_M', locale: 'fr' })
     expect(useLocaleStore.getState().locale).toBe('fr')
   })
 

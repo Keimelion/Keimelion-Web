@@ -25,6 +25,13 @@ import { useTranslate } from '@/lib/i18n/use-translate'
 import { AppearanceSheet } from './appearance-sheet'
 import { ProfileHeader } from './profile-header'
 
+const SwitchStates = {
+  ON: 'on',
+  OFF: 'off',
+} as const
+
+type SwitchState = (typeof SwitchStates)[keyof typeof SwitchStates]
+
 interface ProfileMobileProps {
   user: UserDetailParsed
 }
@@ -100,9 +107,10 @@ function AccountGroup({ user }: AccountGroupProps): React.JSX.Element {
         href={AppPaths.PROFILE_EMAILS}
         icon={MailIcon}
         label={t('profile.sections.emails')}
-        detail={
-          user.isMarketingOptedIn ? t('profile.emails.summary_on') : t('profile.emails.summary_off')
-        }
+        detail={t('profile.emails.summary', {
+          news: toSwitchState(user.emailPreferences.news),
+          giftReserved: toSwitchState(user.emailPreferences.giftReserved),
+        })}
         trailing={null}
         isDanger={false}
       />
@@ -149,4 +157,8 @@ function PrivacyGroup(): React.JSX.Element {
       />
     </RowGroup>
   )
+}
+
+function toSwitchState(isEnabled: boolean): SwitchState {
+  return isEnabled ? SwitchStates.ON : SwitchStates.OFF
 }

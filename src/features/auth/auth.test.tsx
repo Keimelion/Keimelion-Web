@@ -5,6 +5,7 @@ import { ApiError } from '@keimelion/sdk/client'
 import { ErrorCode } from '@keimelion/sdk/enums'
 import type { UserDetailParsed } from '@keimelion/sdk/schemas'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { useLocaleStore } from '@/lib/i18n/locale-store'
 import { savePendingInviteToken } from '@/lib/pending-invite'
 import { renderWithQueryClient } from '@/test/test-utils'
 import { mockDesktopViewport } from '@/test/viewport-mock'
@@ -60,7 +61,7 @@ const NEUTRAL_RESEND_MESSAGE = "If your account isn't verified yet, a new link h
 const MS_PER_SECOND = 1000
 const RESET_TOKEN = 'a'.repeat(64)
 const WRAP_TIMEOUT_MS = 3000
-const SIGNED_IN_USER = { id: 'user-1', email: STORED_EMAIL, role: 'user' }
+const SIGNED_IN_USER = { id: 'user-1', email: STORED_EMAIL, role: 'user', locale: 'en' }
 const MS_PER_DAY = 24 * 60 * 60 * 1000
 
 function apiError(status: number, code: string): ApiError {
@@ -109,6 +110,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers()
+  useLocaleStore.setState({ locale: 'en' })
 })
 
 describe('parseResetToken', () => {
@@ -724,6 +726,23 @@ describe('LoginScreen', () => {
     expect(authApi.login).toHaveBeenCalledWith({ email: STORED_EMAIL, password: 'secret-password' })
     expect(authStorage.saveSession).toHaveBeenCalledWith('access', 'refresh', SIGNED_IN_USER)
     expect(router.refresh).toHaveBeenCalledOnce()
+  })
+
+  it('applies the account language on the device', async () => {
+    authApi.login.mockResolvedValue({
+      accessToken: 'access',
+      refreshToken: 'refresh',
+      user: { ...SIGNED_IN_USER, locale: 'fr' },
+    })
+    renderLogin()
+
+    await submitLogin(STORED_EMAIL, 'secret-password')
+
+    await waitFor(() => {
+      expect(router.refresh).toHaveBeenCalledOnce()
+    })
+    expect(useLocaleStore.getState().locale).toBe('fr')
+    expect(document.cookie).toContain('keimelion_locale=fr')
   })
 
   it('shows wrong credentials under the password field', async () => {
