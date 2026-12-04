@@ -31,27 +31,9 @@ export function ListFormFields({
   isOwner,
   isDisabled,
 }: ListFormFieldsProps): React.JSX.Element {
-  const t = useTranslate()
   return (
     <div className="flex flex-col gap-3.5">
-      <FormField
-        control={control}
-        name="title"
-        render={({ field }) => (
-          <FormItem>
-            <FormLabel required>{t('lists.form.title_label')}</FormLabel>
-            <FormControl>
-              <Input
-                placeholder={t('lists.form.title_placeholder')}
-                autoComplete="off"
-                disabled={isDisabled}
-                {...field}
-              />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        )}
-      />
+      <ListTitleField control={control} isDisabled={isDisabled} />
       {isOwner ? <OccasionField control={control} isDisabled={isDisabled} /> : null}
       <div className={cn('grid gap-3.5', isOwner && 'lg:grid-cols-2 lg:gap-3')}>
         {isOwner ? <EventDateField control={control} isDisabled={isDisabled} /> : null}
@@ -65,6 +47,30 @@ export function ListFormFields({
 interface FieldProps {
   control: Control<ListFormInput>
   isDisabled: boolean
+}
+
+export function ListTitleField({ control, isDisabled }: FieldProps): React.JSX.Element {
+  const t = useTranslate()
+  return (
+    <FormField
+      control={control}
+      name="title"
+      render={({ field }) => (
+        <FormItem>
+          <FormLabel required>{t('lists.form.title_label')}</FormLabel>
+          <FormControl>
+            <Input
+              placeholder={t('lists.form.title_placeholder')}
+              autoComplete="off"
+              disabled={isDisabled}
+              {...field}
+            />
+          </FormControl>
+          <FormMessage />
+        </FormItem>
+      )}
+    />
+  )
 }
 
 function EventDateField({ control, isDisabled }: FieldProps): React.JSX.Element {

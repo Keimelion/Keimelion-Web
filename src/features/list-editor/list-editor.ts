@@ -17,7 +17,9 @@ export const EditorModes = {
 
 export type EditorMode = (typeof EditorModes)[keyof typeof EditorModes]
 
-export function getEditorRole(list: EditorList, currentUserId: string): EditorRole | null {
+type ListMembership = Pick<EditorList, 'owner' | 'collaborators'>
+
+export function getEditorRole(list: ListMembership, currentUserId: string): EditorRole | null {
   if (list.owner?.id === currentUserId) return EditorRoles.OWNER
   const isAcceptedEditor = list.collaborators.some(
     ({ user, role, status }) =>

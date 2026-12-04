@@ -2,6 +2,8 @@ import { ItemStatuses } from '@keimelion/sdk/enums'
 import type { PublicListDetailParsed } from '@keimelion/sdk/schemas'
 import { buildItemSourceClickUrl } from '@/data-access/item-sources/item-sources.api'
 import type { MessageId } from '@/lib/i18n/messages'
+import { getCheapestSourcePrice } from '@/lib/item-price'
+import type { ItemPrice } from '@/lib/item-price'
 import { OccasionSlugs } from '@/lib/occasions/occasion-paper'
 
 export type PublicList = PublicListDetailParsed
@@ -10,20 +12,8 @@ export type PublicListItem = PublicList['items'][number]
 
 type ItemSource = PublicListItem['item']['sources'][number]
 
-export interface ItemPrice {
-  amount: number
-  currency: string
-}
-
 export function getCheapestPrice(listItem: PublicListItem): ItemPrice | null {
-  return listItem.item.sources.reduce<ItemPrice | null>((cheapest, source) => {
-    if (source.price === null) return cheapest
-    const amount = Number(source.price)
-    if (!Number.isFinite(amount)) return cheapest
-    if (cheapest === null) return { amount, currency: source.currency }
-    if (source.currency !== cheapest.currency || cheapest.amount <= amount) return cheapest
-    return { amount, currency: source.currency }
-  }, null)
+  return getCheapestSourcePrice(listItem.item.sources)
 }
 
 export function isItemReserved(listItem: PublicListItem): boolean {

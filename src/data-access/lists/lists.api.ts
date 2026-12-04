@@ -1,5 +1,6 @@
 import type {
   ListDetailParsed,
+  ListsAddItemByIdRequestInput,
   ListItemDetailParsed,
   ListsAddProductRequestInput,
   ListsAddProductRequestParsed,
@@ -61,6 +62,19 @@ export async function addListItem({
 }: AddListItemInput): Promise<ListItemDetailParsed> {
   const body = image === null ? product : buildAddProductFormData(product, image)
   const { listItem } = await apiClient.lists.addItem(listId, body)
+  return listItem
+}
+
+export interface AddCatalogItemInput {
+  listId: string
+  item: ListsAddItemByIdRequestInput
+}
+
+export async function addCatalogItemToList({
+  listId,
+  item,
+}: AddCatalogItemInput): Promise<ListItemDetailParsed> {
+  const { listItem } = await apiClient.lists.addItem(listId, item)
   return listItem
 }
 

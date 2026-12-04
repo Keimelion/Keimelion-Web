@@ -39,7 +39,20 @@ export const LOGIN_RETURN_PARAM = 'next'
 
 export const CREATED_LIST_PARAM = 'created'
 
+export const NEW_LIST_OCCASION_PARAM = 'occasion'
+
+export const BROWSE_ADD_ITEM_PARAM = 'add'
+
+export const BROWSE_QUERY_PARAM = 'q'
+
+export const BROWSE_CATEGORY_PARAM = 'category'
+
 export const FEEDBACK_BUG_PATH = `${AppPaths.FEEDBACK}?type=bug`
+
+export function buildFeedbackIdeaPath(searchQuery: string): string {
+  const query = new URLSearchParams({ type: 'idea', query: searchQuery })
+  return `${AppPaths.FEEDBACK}?${query.toString()}`
+}
 
 export function buildListPath(listId: string): string {
   return `${AppPaths.LISTS}/${encodeURIComponent(listId)}`
@@ -48,6 +61,16 @@ export function buildListPath(listId: string): string {
 export function buildCreatedListPath(listId: string): string {
   const query = new URLSearchParams({ [CREATED_LIST_PARAM]: listId })
   return `${buildListPath(listId)}?${query.toString()}`
+}
+
+export function buildNewListPath(occasionTypeId: string): string {
+  const query = new URLSearchParams({ [NEW_LIST_OCCASION_PARAM]: occasionTypeId })
+  return `${AppPaths.NEW_LIST}?${query.toString()}`
+}
+
+export function buildBrowseAddItemPath(itemId: string): string {
+  const query = new URLSearchParams({ [BROWSE_ADD_ITEM_PARAM]: itemId })
+  return `${AppPaths.BROWSE}?${query.toString()}`
 }
 
 export function buildPublicListPath(slug: string): string {

@@ -71,8 +71,9 @@ test.describe('desktop', () => {
     await page.goto('/')
 
     expect(await mainNavigationLinks(page)).toEqual(['Browse'])
-    await expect(page.getByRole('link', { name: 'Log in' })).toBeVisible()
-    await expect(page.getByRole('link', { name: 'Create my list' })).toBeVisible()
+    const header = page.getByRole('banner')
+    await expect(header.getByRole('link', { name: 'Log in' })).toBeVisible()
+    await expect(header.getByRole('link', { name: 'Create my list' })).toBeVisible()
   })
 
   test('a signed-in user gets My lists underlined, New list and the account menu', async ({

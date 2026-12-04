@@ -1,5 +1,6 @@
 import addGift from './en/add-gift.json'
 import auth from './en/auth.json'
+import browse from './en/browse.json'
 import common from './en/common.json'
 import dev from './en/dev.json'
 import errorMessages from './en/error.json'
@@ -16,6 +17,7 @@ import reserve from './en/reserve.json'
 export const enMessages = {
   ...common,
   ...home,
+  ...browse,
   ...auth,
   ...lists,
   ...addGift,

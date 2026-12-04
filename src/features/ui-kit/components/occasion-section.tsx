@@ -99,6 +99,30 @@ export async function OccasionSection(): Promise<React.JSX.Element> {
           src={KIT_PHOTO_SOURCE}
           alt={t('dev.kit.occasions.photo_alt')}
         />
+        <span className="w-full max-w-48">
+          <Thumb
+            kind="drawing"
+            size={ThumbSizes.PRODUCT}
+            paper={OccasionPapers.MUSTARD}
+            icon={CasseroleIcon}
+          />
+        </span>
+        <span className="w-full max-w-48">
+          <Thumb
+            kind="photo"
+            size={ThumbSizes.PRODUCT}
+            src={KIT_PHOTO_SOURCE}
+            alt={t('dev.kit.occasions.photo_alt')}
+          />
+        </span>
+        <span className="w-full max-w-80 lg:w-auto">
+          <Thumb
+            kind="drawing"
+            size={ThumbSizes.PRODUCT_DETAIL}
+            paper={OccasionPapers.SKY}
+            icon={HeadphonesIcon}
+          />
+        </span>
       </KitSpecimen>
     </KitSection>
   )

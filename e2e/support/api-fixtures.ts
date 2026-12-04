@@ -1,4 +1,6 @@
 import type {
+  CategoriesListResponseInput,
+  ItemsListResponseInput,
   ListsListResponseInput,
   OccasionTypesListResponseInput,
   UsersGetProfileResponseInput,
@@ -9,6 +11,8 @@ export const CURRENT_USER_ROUTE = 'GET /v1/users/me'
 export const MY_RESERVATIONS_ROUTE = 'GET /v1/users/me/reservations'
 export const LISTS_ROUTE = 'GET /v1/lists'
 const OCCASION_TYPES_ROUTE = 'GET /v1/occasion-types'
+export const CATALOG_ROUTE = 'GET /v1/items'
+export const CATEGORIES_ROUTE = 'GET /v1/categories'
 
 export const CURRENT_USER_ID = '6f1c2a4e-0b7d-4c35-9e21-3a8f5d6b7c90'
 
@@ -60,9 +64,118 @@ const NO_RESERVATIONS_RESPONSE: UsersListReservationsResponseInput = {
   pagination: { page: 1, limit: 1, total: 0, totalPages: 0 },
 }
 
+type CatalogItemFixture = ItemsListResponseInput['items'][number]
+type CategoryFixture = CatalogItemFixture['categories'][number]
+
+const TECH_CATEGORY: CategoryFixture = {
+  id: '40000000-0000-4000-8000-000000000011',
+  parentId: null,
+  name: 'Tech',
+  slug: 'tech',
+  depth: 0,
+}
+
+const HOME_CATEGORY: CategoryFixture = {
+  id: '40000000-0000-4000-8000-000000000012',
+  parentId: null,
+  name: 'Home',
+  slug: 'home',
+  depth: 0,
+}
+
+export const OUTDOORS_CATEGORY: CategoryFixture = {
+  id: '40000000-0000-4000-8000-000000000013',
+  parentId: null,
+  name: 'Outdoors',
+  slug: 'outdoors',
+  depth: 0,
+}
+
+export const CATEGORIES_RESPONSE: CategoriesListResponseInput = {
+  categories: [TECH_CATEGORY, HOME_CATEGORY, OUTDOORS_CATEGORY].map((category) => ({
+    ...category,
+    children: [],
+  })),
+}
+
+export const HEADPHONES_ITEM_ID = '7a7a7a7a-7a7a-4a7a-8a7a-7a7a7a7a7a7a'
+
+export const HEADPHONES_ITEM: CatalogItemFixture = {
+  id: HEADPHONES_ITEM_ID,
+  name: 'Wireless headphones',
+  description: 'Over-ear, 30 hours of battery, folds flat.',
+  gtin: null,
+  imageId: null,
+  image: null,
+  createdByUserId: null,
+  createdAt: FIXTURE_TIMESTAMP,
+  updatedAt: FIXTURE_TIMESTAMP,
+  sources: [
+    {
+      id: '1a1a1a1a-1a1a-4a1a-8a1a-1a1a1a1a1a11',
+      itemId: HEADPHONES_ITEM_ID,
+      shopId: '1a1a1a1a-1a1a-4a1a-8a1a-1a1a1a1a1a10',
+      shop: {
+        id: '1a1a1a1a-1a1a-4a1a-8a1a-1a1a1a1a1a10',
+        slug: 'sonora-audio',
+        name: 'Sonora Audio',
+        domain: 'sonora-audio.example',
+        logoUrl: null,
+        isAffiliated: false,
+      },
+      sourceUrl: 'https://sonora-audio.example/headphones',
+      price: '149.00',
+      currency: 'EUR',
+      createdAt: FIXTURE_TIMESTAMP,
+      updatedAt: FIXTURE_TIMESTAMP,
+    },
+  ],
+  categories: [TECH_CATEGORY],
+  tags: [{ id: '2c2c2c2c-2c2c-4c2c-8c2c-2c2c2c2c2c2c', name: 'music', slug: 'music' }],
+}
+
+const CANDLES_ITEM: CatalogItemFixture = {
+  ...HEADPHONES_ITEM,
+  id: '8b8b8b8b-8b8b-4b8b-8b8b-8b8b8b8b8b8b',
+  name: 'Beeswax candles, set of 3',
+  description: null,
+  sources: [],
+  categories: [HOME_CATEGORY],
+  tags: [],
+}
+
+const CATALOG_ITEMS: readonly CatalogItemFixture[] = [HEADPHONES_ITEM, CANDLES_ITEM]
+
+function catalogResponse(items: CatalogItemFixture[]): ItemsListResponseInput {
+  return {
+    items,
+    pagination: { page: 1, limit: 12, total: items.length, totalPages: items.length === 0 ? 0 : 1 },
+  }
+}
+
+export const CATALOG_RESPONSE: ItemsListResponseInput = catalogResponse([...CATALOG_ITEMS])
+
+function searchCatalog(url: URL): ItemsListResponseInput {
+  const query = url.searchParams.get('query')?.trim().toLowerCase() ?? ''
+  const category = url.searchParams.get('category')?.toLowerCase() ?? null
+  return catalogResponse(
+    CATALOG_ITEMS.filter(
+      (item) =>
+        item.name.toLowerCase().includes(query) &&
+        (category === null ||
+          item.categories.some(({ id, slug }) => id === category || slug === category)),
+    ),
+  )
+}
+
 export const DEFAULT_API_RESPONSES: ReadonlyMap<string, unknown> = new Map<string, unknown>([
   [CURRENT_USER_ROUTE, CURRENT_USER_RESPONSE],
   [MY_RESERVATIONS_ROUTE, NO_RESERVATIONS_RESPONSE],
   [LISTS_ROUTE, NO_LISTS_RESPONSE],
   [OCCASION_TYPES_ROUTE, OCCASION_TYPES_RESPONSE],
+  [CATEGORIES_ROUTE, CATEGORIES_RESPONSE],
+])
+
+export const DYNAMIC_API_RESPONSES: ReadonlyMap<string, (url: URL) => unknown> = new Map([
+  [CATALOG_ROUTE, searchCatalog],
 ])

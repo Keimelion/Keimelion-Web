@@ -5,7 +5,7 @@ const SESSION_COOKIE_NAME = 'keimelion_web_session'
 const SIGNED_IN_ROLE = 'user'
 
 const PAGES = [
-  { path: '/', heading: 'Wishlists made together' },
+  { path: '/', heading: /The list\s*you keep\./ },
   { path: '/auth/login', heading: 'Log in' },
   { path: '/auth/signup', heading: 'Create your account' },
   { path: '/auth/forgot-password', heading: 'Forgot your password?' },
@@ -84,7 +84,7 @@ test('the locale picker switches client and server copy to French and keeps it',
   await page.getByRole('menuitem', { name: 'Français' }).click()
 
   await expect(
-    page.getByRole('heading', { level: 1, name: "Des listes d'envies à plusieurs" }),
+    page.getByRole('heading', { level: 1, name: /La liste\s*qu'on garde/ }),
   ).toBeVisible()
   await expect(page.getByRole('button', { name: 'Choisir la langue' })).toBeVisible()
   await expect(page.locator('html')).toHaveAttribute('lang', 'fr')
@@ -101,7 +101,7 @@ test.describe('first visit from a French browser', () => {
     await page.goto('/')
 
     await expect(
-      page.getByRole('heading', { level: 1, name: "Des listes d'envies à plusieurs" }),
+      page.getByRole('heading', { level: 1, name: /La liste\s*qu'on garde/ }),
     ).toBeVisible()
     await expect(page.getByRole('button', { name: 'Choisir la langue' })).toBeVisible()
     await expect(page.locator('html')).toHaveAttribute('lang', 'fr')

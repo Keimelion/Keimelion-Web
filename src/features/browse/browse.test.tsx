@@ -1,0 +1,650 @@
+import { screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { ApiError, ClientErrorCode } from '@keimelion/sdk/client'
+import type {
+  CategoryTreeNodeParsed,
+  ItemsListQueryInput,
+  ItemsListResponseParsed,
+  ListDetailParsed,
+  ListItemDetailParsed,
+  ListsCreateRequestInput,
+  ListsListQueryInput,
+  ListsListResponseParsed,
+  OccasionTypesListResponseParsed,
+  UserDetailParsed,
+} from '@keimelion/sdk/schemas'
+import { MAX_ITEM_SEARCH_QUERY_LENGTH } from '@keimelion/sdk/schemas'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { AddCatalogItemInput } from '@/data-access/lists/lists.api'
+import type { NotifyInput } from '@/lib/notify'
+import type { MyList } from '@/features/lists/my-lists'
+import { readLastUsedListId, rememberLastUsedList } from '@/features/lists/last-used-list'
+import {
+  buildEditorList,
+  buildPerson,
+  FIXTURE_DATE,
+  LEA_ID,
+  WEDDING_LIST_ID,
+  WEDDING_TYPE_ID,
+} from '@/test/list-fixtures'
+import { renderWithQueryClient } from '@/test/test-utils'
+import { mockDesktopViewport } from '@/test/viewport-mock'
+import { buildBrowseSearch, listShopOffers, resolvePreselectedListId } from './browse'
+import type { CatalogItem } from './browse'
+import {
+  parseAddItemIdParam,
+  parseCategoryParam,
+  parseSearchQueryParam,
+} from './browse.input-schemas'
+import { BrowseCatalog } from './components/browse-catalog'
+import { SEARCH_DEBOUNCE_MS } from './components/browse-search-field'
+
+vi.mock('motion/react', async (importOriginal) => {
+  const { mockMotionWithReducedMotionPreference } = await import('@/test/reduced-motion-mock')
+  return mockMotionWithReducedMotionPreference(importOriginal)
+})
+
+const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }))
+const navigation = vi.hoisted(() => ({ search: '' }))
+const session = vi.hoisted(() => ({ state: 'none' }))
+const notify = vi.hoisted(() => ({
+  notifySuccess: vi.fn<(input: NotifyInput) => void>(),
+  notifyError: vi.fn<(input: NotifyInput) => void>(),
+}))
+const itemsApi = vi.hoisted(() => ({
+  fetchCatalogItems: vi.fn<(query: ItemsListQueryInput) => Promise<ItemsListResponseParsed>>(),
+  fetchCatalogItem: vi.fn<(itemId: string) => Promise<CatalogItem>>(),
+}))
+const listsApi = vi.hoisted(() => ({
+  fetchLists: vi.fn<(query: ListsListQueryInput) => Promise<ListsListResponseParsed>>(),
+  createList: vi.fn<(input: ListsCreateRequestInput) => Promise<ListDetailParsed>>(),
+  addCatalogItemToList: vi.fn<(input: AddCatalogItemInput) => Promise<ListItemDetailParsed>>(),
+}))
+const occasionTypesApi = vi.hoisted(() => ({
+  fetchOccasionTypes: vi.fn<() => Promise<OccasionTypesListResponseParsed>>(),
+}))
+const categoriesApi = vi.hoisted(() => ({
+  fetchCategories: vi.fn<() => Promise<CategoryTreeNodeParsed[]>>(),
+}))
+const usersApi = vi.hoisted(() => ({ fetchCurrentUser: vi.fn<() => Promise<UserDetailParsed>>() }))
+
+vi.mock('next/navigation', () => ({
+  useRouter: () => router,
+  usePathname: () => '/browse',
+  useSearchParams: () => new URLSearchParams(navigation.search),
+}))
+vi.mock('@/features/auth/hooks/use-session-state', () => ({
+  useSessionState: () => session.state,
+}))
+vi.mock('@/lib/notify', () => notify)
+vi.mock('@/data-access/items/items.api', () => itemsApi)
+vi.mock('@/data-access/lists/lists.api', () => listsApi)
+vi.mock('@/data-access/occasion-types/occasion-types.api', () => occasionTypesApi)
+vi.mock('@/data-access/users/users.api', () => usersApi)
+vi.mock('@/data-access/categories/categories.api', () => categoriesApi)
+
+const HEADPHONES_ID = '7a7a7a7a-7a7a-4a7a-8a7a-7a7a7a7a7a7a'
+const CANDLES_ID = '8b8b8b8b-8b8b-4b8b-8b8b-8b8b8b8b8b8b'
+const PARTY_LIST_ID = 'e5e5e5e5-e5e5-4e5e-8e5e-e5e5e5e5e5e5'
+const SHARED_LIST_ID = 'f6f6f6f6-f6f6-4f6f-8f6f-f6f6f6f6f6f6'
+const VIEWED_LIST_ID = 'a4a4a4a4-a4a4-4a4a-8a4a-a4a4a4a4a4a4'
+const NEW_LIST_ID = 'b3b3b3b3-b3b3-4b3b-8b3b-b3b3b3b3b3b3'
+const SAM_ID = '0d9e8f7a-6b5c-4d3e-8f2a-1b0c9d8e7f6a'
+const HEADPHONES_NAME = 'Wireless headphones'
+
+function buildSource(
+  id: string,
+  shopName: string | null,
+  price: string | null,
+): CatalogItem['sources'][number] {
+  return {
+    id,
+    itemId: HEADPHONES_ID,
+    shopId: shopName === null ? null : `${id.slice(0, -1)}0`,
+    shop:
+      shopName === null
+        ? null
+        : {
+            id: `${id.slice(0, -1)}0`,
+            slug: shopName.toLowerCase(),
+            name: shopName,
+            domain: null,
+            logoUrl: null,
+            isAffiliated: false,
+          },
+    sourceUrl: 'https://www.sonora-audio.example/headphones',
+    price,
+    currency: 'EUR',
+    createdAt: FIXTURE_DATE,
+    updatedAt: FIXTURE_DATE,
+  }
+}
+
+const HEADPHONES: CatalogItem = {
+  id: HEADPHONES_ID,
+  name: HEADPHONES_NAME,
+  description: 'Over-ear, 30 hours of battery, folds flat.',
+  gtin: null,
+  imageId: null,
+  image: null,
+  createdByUserId: null,
+  createdAt: FIXTURE_DATE,
+  updatedAt: FIXTURE_DATE,
+  sources: [
+    buildSource('1a1a1a1a-1a1a-4a1a-8a1a-1a1a1a1a1a11', 'Sonora Audio', '149.00'),
+    buildSource('1a1a1a1a-1a1a-4a1a-8a1a-1a1a1a1a1a12', 'Hi-Fi Corner', '155.00'),
+  ],
+  categories: [],
+  tags: [{ id: '2c2c2c2c-2c2c-4c2c-8c2c-2c2c2c2c2c2c', name: 'music', slug: 'music' }],
+}
+
+const CANDLES: CatalogItem = {
+  ...HEADPHONES,
+  id: CANDLES_ID,
+  name: 'Beeswax candles, set of 3',
+  description: null,
+  sources: [],
+  tags: [],
+}
+
+const LEA: UserDetailParsed = {
+  id: LEA_ID,
+  email: 'lea@example.com',
+  username: 'Léa',
+  authProvider: 'email',
+  role: 'user',
+  avatarImageId: null,
+  avatar: null,
+  isCgvAccepted: true,
+  cgvAcceptedAt: FIXTURE_DATE,
+  isMarketingOptedIn: false,
+  defaultCurrency: 'EUR',
+  emailPreferences: { news: false, giftReserved: true },
+  locale: 'en' as const,
+  emailVerifiedAt: FIXTURE_DATE,
+  emailVerificationDeadlineAt: null,
+  lastActiveAt: null,
+  createdAt: FIXTURE_DATE,
+  updatedAt: FIXTURE_DATE,
+}
+
+const WEDDING_LIST: MyList = buildEditorList()
+const PARTY_LIST: MyList = buildEditorList({
+  id: PARTY_LIST_ID,
+  title: 'Ben turns 6',
+  slug: 'ben-turns-6',
+})
+function membership(role: 'editor' | 'viewer'): MyList['collaborators'][number] {
+  return {
+    inviteId: null,
+    user: buildPerson(LEA_ID, 'Léa'),
+    invitedEmail: null,
+    status: 'accepted',
+    role,
+  }
+}
+
+const SHARED_LIST: MyList = buildEditorList({
+  id: SHARED_LIST_ID,
+  title: 'Baby Nour',
+  slug: 'baby-nour',
+  owner: buildPerson(SAM_ID, 'Sam'),
+  collaborators: [membership('editor')],
+})
+const VIEWED_LIST: MyList = buildEditorList({
+  id: VIEWED_LIST_ID,
+  title: "Sam's housewarming",
+  slug: 'sams-housewarming',
+  owner: buildPerson(SAM_ID, 'Sam'),
+  collaborators: [membership('viewer')],
+})
+
+const KITCHEN_CATEGORY: CategoryTreeNodeParsed = {
+  id: '40000000-0000-4000-8000-000000000001',
+  parentId: null,
+  name: 'Kitchen',
+  slug: 'kitchen',
+  depth: 0,
+  children: [
+    {
+      id: '40000000-0000-4000-8000-000000000002',
+      parentId: '40000000-0000-4000-8000-000000000001',
+      name: 'Cookware',
+      slug: 'cookware',
+      depth: 1,
+      children: [],
+    },
+  ],
+}
+const OUTDOORS_CATEGORY: CategoryTreeNodeParsed = {
+  id: '40000000-0000-4000-8000-000000000003',
+  parentId: null,
+  name: 'Outdoors',
+  slug: 'outdoors',
+  depth: 0,
+  children: [],
+}
+
+function renderBrowse(): void {
+  renderWithQueryClient(<BrowseCatalog heading={<h1>Browse</h1>} />)
+}
+
+function catalogPage(items: CatalogItem[], totalPages = 1): ItemsListResponseParsed {
+  return { items, pagination: { page: 1, limit: 12, total: items.length, totalPages } }
+}
+
+function listsPage(items: MyList[]): ListsListResponseParsed {
+  return { items, pagination: { page: 1, limit: 20, total: items.length, totalPages: 1 } }
+}
+
+function addedListItem(): ListItemDetailParsed {
+  return {} as ListItemDetailParsed
+}
+
+beforeEach(() => {
+  mockDesktopViewport(false)
+  navigation.search = ''
+  session.state = 'none'
+  localStorage.clear()
+  itemsApi.fetchCatalogItems.mockResolvedValue(catalogPage([HEADPHONES, CANDLES]))
+  itemsApi.fetchCatalogItem.mockResolvedValue(HEADPHONES)
+  listsApi.fetchLists.mockResolvedValue(
+    listsPage([VIEWED_LIST, WEDDING_LIST, PARTY_LIST, SHARED_LIST]),
+  )
+  listsApi.addCatalogItemToList.mockResolvedValue(addedListItem())
+  occasionTypesApi.fetchOccasionTypes.mockResolvedValue([
+    { id: WEDDING_TYPE_ID, slug: 'wedding', label: 'Wedding', emoji: null },
+  ])
+  usersApi.fetchCurrentUser.mockResolvedValue(LEA)
+  categoriesApi.fetchCategories.mockResolvedValue([KITCHEN_CATEGORY, OUTDOORS_CATEGORY])
+})
+
+afterEach(() => {
+  vi.clearAllMocks()
+  vi.unstubAllGlobals()
+})
+
+describe('BrowseCatalog', () => {
+  it('shows a loading skeleton, then product cards with price and shop count', async () => {
+    renderBrowse()
+    expect(screen.getByText('Loading gifts…')).toBeInTheDocument()
+    const grid = await screen.findByRole('list', { name: 'Gifts' })
+    expect(within(grid).getByRole('button', { name: HEADPHONES_NAME })).toBeInTheDocument()
+    expect(within(grid).getByText('from €149 · 2 shops')).toBeInTheDocument()
+  })
+
+  it('shows the error state with a retry when the catalog fails to load', async () => {
+    itemsApi.fetchCatalogItems.mockRejectedValueOnce(
+      new ApiError({
+        status: 0,
+        code: ClientErrorCode.NETWORK_ERROR,
+        message: 'down',
+        metadata: {},
+      }),
+    )
+    renderBrowse()
+    expect(await screen.findByText("The shelves didn't load")).toBeInTheDocument()
+    expect(screen.getByText('Check your connection and try again.')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }))
+    expect(await screen.findByRole('list', { name: 'Gifts' })).toBeInTheDocument()
+  })
+
+  it('shows an empty state when the catalog has no gift', async () => {
+    itemsApi.fetchCatalogItems.mockResolvedValue(catalogPage([]))
+    renderBrowse()
+    expect(await screen.findByText('The shelves are still empty')).toBeInTheDocument()
+  })
+
+  it('loads the next page on Show more', async () => {
+    itemsApi.fetchCatalogItems
+      .mockResolvedValueOnce(catalogPage([HEADPHONES], 2))
+      .mockResolvedValueOnce({
+        ...catalogPage([CANDLES], 2),
+        pagination: { page: 2, limit: 12, total: 2, totalPages: 2 },
+      })
+    renderBrowse()
+    await userEvent.click(await screen.findByRole('button', { name: 'Show more gifts' }))
+    expect(await screen.findByRole('button', { name: CANDLES.name })).toBeInTheDocument()
+    expect(itemsApi.fetchCatalogItems).toHaveBeenLastCalledWith({ page: 2, limit: 12 })
+  })
+
+  it('opens a product pop-in with the description and every shop with its price', async () => {
+    renderBrowse()
+    await userEvent.click(await screen.findByRole('button', { name: HEADPHONES_NAME }))
+    const dialog = await screen.findByRole('dialog', { name: HEADPHONES_NAME })
+    expect(within(dialog).getByText(HEADPHONES.description ?? '')).toBeInTheDocument()
+    expect(within(dialog).getByText('Sonora Audio')).toBeInTheDocument()
+    expect(within(dialog).getByText('€155')).toBeInTheDocument()
+    expect(within(dialog).getByText('music')).toBeInTheDocument()
+  })
+
+  it('opens the sign-up gate for a logged-out visitor, returning to the add afterwards', async () => {
+    renderBrowse()
+    await userEvent.click(
+      await screen.findByRole('button', { name: `Add ${HEADPHONES_NAME} to a list` }),
+    )
+    const dialog = await screen.findByRole('dialog')
+    const returnPath = encodeURIComponent(`/browse?add=${HEADPHONES_ID}`)
+    expect(within(dialog).getByRole('link', { name: 'Sign up with email' })).toHaveAttribute(
+      'href',
+      `/auth/signup?next=${returnPath}`,
+    )
+    expect(within(dialog).getByRole('link', { name: 'I already have an account' })).toHaveAttribute(
+      'href',
+      `/auth/login?next=${returnPath}`,
+    )
+  })
+})
+
+describe('Browse filters', () => {
+  it('debounces the search, then puts it in the URL', async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime.bind(vi) })
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    renderBrowse()
+    await user.type(screen.getByRole('searchbox', { name: 'Search the catalog' }), '  yak ')
+    expect(router.replace).not.toHaveBeenCalled()
+    vi.advanceTimersByTime(SEARCH_DEBOUNCE_MS)
+    await waitFor(() => {
+      expect(router.replace).toHaveBeenCalledWith('/browse?q=yak', { scroll: false })
+    })
+    expect(router.replace).toHaveBeenCalledTimes(1)
+    vi.useRealTimers()
+  })
+
+  it('searches the catalog with the query and the category from the URL', async () => {
+    navigation.search = 'q=headphones&category=Kitchen'
+    renderBrowse()
+    expect(await screen.findByRole('button', { name: HEADPHONES_NAME })).toBeInTheDocument()
+    expect(itemsApi.fetchCatalogItems).toHaveBeenCalledWith({
+      page: 1,
+      limit: 12,
+      query: 'headphones',
+      category: 'kitchen',
+    })
+    expect(screen.getByRole('searchbox', { name: 'Search the catalog' })).toHaveValue('headphones')
+  })
+
+  it('shows the top-level categories as chips and filters on the chosen one', async () => {
+    navigation.search = 'q=lamp'
+    renderBrowse()
+    const chips = await screen.findByRole('radiogroup', { name: 'Category' })
+    expect(within(chips).getByRole('radio', { name: 'All' })).toBeChecked()
+    expect(within(chips).queryByRole('radio', { name: 'Cookware' })).not.toBeInTheDocument()
+    await userEvent.click(within(chips).getByRole('radio', { name: 'Outdoors' }))
+    expect(router.replace).toHaveBeenCalledWith('/browse?q=lamp&category=outdoors', {
+      scroll: false,
+    })
+  })
+
+  it('offers to tell us what was missing when a search finds nothing', async () => {
+    navigation.search = 'q=purple+yak'
+    itemsApi.fetchCatalogItems.mockResolvedValue(catalogPage([]))
+    renderBrowse()
+    expect(await screen.findByText('No “purple yak” in the catalog… yet')).toBeInTheDocument()
+    expect(
+      screen.getByRole('link', { name: "Can't find it? Tell us what you were looking for" }),
+    ).toHaveAttribute('href', '/feedback?type=idea&query=purple+yak')
+    await userEvent.click(screen.getByRole('button', { name: 'Clear search' }))
+    expect(router.replace).toHaveBeenCalledWith('/browse', { scroll: false })
+  })
+
+  it('lets the user leave an empty category', async () => {
+    navigation.search = 'category=outdoors'
+    itemsApi.fetchCatalogItems.mockResolvedValue(catalogPage([]))
+    renderBrowse()
+    expect(await screen.findByText('Nothing in this category yet')).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /Tell us/ })).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'See every category' }))
+    expect(router.replace).toHaveBeenCalledWith('/browse', { scroll: false })
+  })
+
+  it('keeps searching when the categories fail to load', async () => {
+    categoriesApi.fetchCategories.mockRejectedValue(new Error('down'))
+    renderBrowse()
+    expect(await screen.findByRole('list', { name: 'Gifts' })).toBeInTheDocument()
+    await waitFor(() => {
+      expect(screen.queryByRole('radiogroup', { name: 'Category' })).not.toBeInTheDocument()
+    })
+    expect(screen.getByRole('searchbox', { name: 'Search the catalog' })).toBeInTheDocument()
+  })
+})
+
+describe('List picker', () => {
+  beforeEach(() => {
+    session.state = 'active'
+  })
+
+  async function openPicker(): Promise<HTMLElement> {
+    renderBrowse()
+    await userEvent.click(
+      await screen.findByRole('button', { name: `Add ${HEADPHONES_NAME} to a list` }),
+    )
+    return screen.findByRole('dialog')
+  }
+
+  it('preselects the last used list, lets the user change it and set the quantity', async () => {
+    rememberLastUsedList(LEA_ID, PARTY_LIST_ID)
+    const dialog = await openPicker()
+    const partyList = await within(dialog).findByRole('radio', { name: /Ben turns 6/ })
+    expect(partyList).toBeChecked()
+    expect(partyList).toHaveTextContent('last used')
+    expect(within(dialog).getByRole('radio', { name: /Baby Nour/ })).toHaveTextContent(
+      'shared with you',
+    )
+    await userEvent.click(within(dialog).getByRole('radio', { name: /Léa & Axel's wedding/ }))
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Increase' }))
+    await userEvent.click(
+      within(dialog).getByRole('button', { name: "Add to Léa & Axel's wedding" }),
+    )
+    await waitFor(() => {
+      expect(listsApi.addCatalogItemToList).toHaveBeenCalledWith({
+        listId: WEDDING_LIST_ID,
+        item: { itemId: HEADPHONES_ID, quantityDesired: 2 },
+      })
+    })
+    expect(notify.notifySuccess).toHaveBeenCalledWith(
+      expect.objectContaining({ title: "Added to Léa & Axel's wedding" }),
+    )
+    expect(readLastUsedListId(LEA_ID)).toBe(WEDDING_LIST_ID)
+  })
+
+  it('offers a link to the list in the success toast', async () => {
+    const dialog = await openPicker()
+    await userEvent.click(await within(dialog).findByRole('button', { name: /^Add to / }))
+    await waitFor(() => {
+      expect(notify.notifySuccess).toHaveBeenCalled()
+    })
+    const [toast] = notify.notifySuccess.mock.calls[0] ?? []
+    toast?.action?.onClick()
+    expect(router.push).toHaveBeenCalledWith(`/lists/${WEDDING_LIST_ID}`)
+  })
+
+  it('explains when the gift is already on the chosen list', async () => {
+    listsApi.addCatalogItemToList.mockRejectedValueOnce(
+      new ApiError({
+        status: 409,
+        code: 'LIST_ITEM_ALREADY_EXISTS',
+        message: 'exists',
+        metadata: {},
+      }),
+    )
+    const dialog = await openPicker()
+    await userEvent.click(await within(dialog).findByRole('button', { name: /^Add to / }))
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent(
+      'This gift is already on that list.',
+    )
+  })
+
+  it('leaves out the lists the user can only view', async () => {
+    const dialog = await openPicker()
+    expect(await within(dialog).findByRole('radio', { name: /Léa & Axel's wedding/ })).toBeChecked()
+    expect(within(dialog).queryByRole('radio', { name: /housewarming/ })).not.toBeInTheDocument()
+  })
+
+  it('asks a user whose email is not confirmed to confirm it instead of signing up', async () => {
+    session.state = 'email_not_verified'
+    const dialog = await openPicker()
+    expect(within(dialog).getByText('Confirm your email first')).toBeInTheDocument()
+    expect(
+      within(dialog).queryByRole('link', { name: 'Sign up with email' }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('goes back to the lists with the new one selected when adding to it fails', async () => {
+    listsApi.createList.mockResolvedValue(
+      buildEditorList({
+        id: NEW_LIST_ID,
+        title: 'My partyList wishes',
+        slug: 'my-partyList-wishes',
+      }),
+    )
+    listsApi.addCatalogItemToList.mockRejectedValueOnce(
+      new ApiError({
+        status: 0,
+        code: ClientErrorCode.NETWORK_ERROR,
+        message: 'offline',
+        metadata: {},
+      }),
+    )
+    const dialog = await openPicker()
+    await userEvent.click(await within(dialog).findByRole('button', { name: 'New list' }))
+    listsApi.fetchLists.mockResolvedValue(
+      listsPage([
+        WEDDING_LIST,
+        buildEditorList({
+          id: NEW_LIST_ID,
+          title: 'My partyList wishes',
+          slug: 'my-partyList-wishes',
+        }),
+      ]),
+    )
+    await userEvent.type(
+      within(dialog).getByRole('textbox', { name: /Name/ }),
+      'My partyList wishes',
+    )
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Create & add' }))
+    const newList = await within(dialog).findByRole('radio', { name: /My partyList wishes/ })
+    expect(newList).toBeChecked()
+    expect(within(dialog).getByRole('alert')).toBeInTheDocument()
+    await userEvent.click(
+      within(dialog).getByRole('button', { name: 'Add to My partyList wishes' }),
+    )
+    await waitFor(() => {
+      expect(notify.notifySuccess).toHaveBeenCalled()
+    })
+  })
+
+  it('asks to create a list first when the user has none, then creates it and adds the gift', async () => {
+    listsApi.fetchLists.mockResolvedValue(listsPage([]))
+    listsApi.createList.mockResolvedValue(
+      buildEditorList({
+        id: PARTY_LIST_ID,
+        title: 'My partyList wishes',
+        slug: 'my-partyList-wishes',
+      }),
+    )
+    const dialog = await openPicker()
+    expect(
+      await within(dialog).findByRole('heading', { name: 'Create a list first' }),
+    ).toBeInTheDocument()
+    await userEvent.type(
+      within(dialog).getByRole('textbox', { name: /Name/ }),
+      'My partyList wishes',
+    )
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Create & add' }))
+    await waitFor(() => {
+      expect(listsApi.addCatalogItemToList).toHaveBeenCalledWith({
+        listId: PARTY_LIST_ID,
+        item: { itemId: HEADPHONES_ID, quantityDesired: 1 },
+      })
+    })
+    expect(listsApi.createList.mock.calls[0]?.[0]).toMatchObject({ title: 'My partyList wishes' })
+  })
+
+  it('reopens on the picker after sign-up when the page carries the item to add', async () => {
+    navigation.search = `add=${HEADPHONES_ID}`
+    renderBrowse()
+    const dialog = await screen.findByRole('dialog')
+    expect(await within(dialog).findByRole('radio', { name: /Léa & Axel's wedding/ })).toBeChecked()
+    expect(itemsApi.fetchCatalogItem).toHaveBeenCalledWith(HEADPHONES_ID)
+    expect(router.replace).toHaveBeenCalledWith('/browse', { scroll: false })
+  })
+
+  it('tells the user when the gift to resume is no longer in the catalog', async () => {
+    navigation.search = `add=${HEADPHONES_ID}`
+    itemsApi.fetchCatalogItem.mockRejectedValue(
+      new ApiError({ status: 404, code: 'NOT_FOUND', message: 'gone', metadata: {} }),
+    )
+    renderBrowse()
+    await waitFor(() => {
+      expect(notify.notifyError).toHaveBeenCalledWith({
+        title: "We couldn't bring your gift back",
+        description: 'This gift is no longer in the catalog.',
+      })
+    })
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+})
+
+describe('browse helpers', () => {
+  it('trims the search query and caps it at the API limit', () => {
+    expect(parseSearchQueryParam('  yak  ')).toBe('yak')
+    expect(parseSearchQueryParam(null)).toBe('')
+    expect(parseSearchQueryParam('a'.repeat(MAX_ITEM_SEARCH_QUERY_LENGTH + 1))).toHaveLength(
+      MAX_ITEM_SEARCH_QUERY_LENGTH,
+    )
+  })
+
+  it('accepts only a slug as the category', () => {
+    expect(parseCategoryParam(' Kitchen ')).toBe('kitchen')
+    expect(parseCategoryParam('first-home')).toBe('first-home')
+    expect(parseCategoryParam('<script>')).toBeNull()
+    expect(parseCategoryParam(null)).toBeNull()
+  })
+
+  it('keeps unrelated params when it writes the filters to the URL', () => {
+    const current = new URLSearchParams('add=x&q=old&category=kitchen')
+    expect(buildBrowseSearch(current, { query: 'new', categorySlug: null })).toBe('add=x&q=new')
+  })
+
+  it('accepts only a uuid as the item to add', () => {
+    expect(parseAddItemIdParam(HEADPHONES_ID)).toBe(HEADPHONES_ID)
+    expect(parseAddItemIdParam('https://evil.example')).toBeNull()
+    expect(parseAddItemIdParam(null)).toBeNull()
+  })
+
+  it('falls back to the first list when the last used one is gone', () => {
+    expect(resolvePreselectedListId([WEDDING_LIST, PARTY_LIST], PARTY_LIST_ID)).toBe(PARTY_LIST_ID)
+    expect(resolvePreselectedListId([WEDDING_LIST], PARTY_LIST_ID)).toBe(WEDDING_LIST_ID)
+    expect(resolvePreselectedListId([], null)).toBeNull()
+  })
+
+  it('names a shop from its source host when it has no shop record', () => {
+    const [offer] = listShopOffers({
+      ...HEADPHONES,
+      sources: [buildSource('3d3d3d3d-3d3d-4d3d-8d3d-3d3d3d3d3d3d', null, null)],
+    })
+    expect(offer).toMatchObject({ shopName: 'sonora-audio.example', price: null })
+  })
+
+  it('strips www only at the start of a source host', () => {
+    const [offer] = listShopOffers({
+      ...HEADPHONES,
+      sources: [
+        {
+          ...buildSource('3d3d3d3d-3d3d-4d3d-8d3d-3d3d3d3d3d3d', null, null),
+          sourceUrl: 'https://shop.awww.example/candles',
+        },
+      ],
+    })
+    expect(offer?.shopName).toBe('shop.awww.example')
+  })
+
+  it('keeps the last used list per user', () => {
+    rememberLastUsedList(LEA_ID, WEDDING_LIST_ID)
+    expect(readLastUsedListId(LEA_ID)).toBe(WEDDING_LIST_ID)
+    expect(readLastUsedListId(SAM_ID)).toBeNull()
+    localStorage.setItem(`keimelion_last_used_list:${SAM_ID}`, 'not-a-uuid')
+    expect(readLastUsedListId(SAM_ID)).toBeNull()
+  })
+})

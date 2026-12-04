@@ -1,0 +1,57 @@
+'use client'
+
+import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+import { useCallback, useEffect, useMemo, useRef } from 'react'
+import { appendSearch, buildBrowseSearch } from '@/features/browse/browse'
+import type { BrowseFilters } from '@/features/browse/browse'
+import { parseCategoryParam, parseSearchQueryParam } from '@/features/browse/browse.input-schemas'
+import { BROWSE_CATEGORY_PARAM, BROWSE_QUERY_PARAM } from '@/lib/app-paths'
+
+export interface BrowseFiltersState {
+  filters: BrowseFilters
+  setQuery: (query: string) => void
+  setCategorySlug: (categorySlug: string | null) => void
+  clearQuery: () => void
+}
+
+export function useBrowseFilters(): BrowseFiltersState {
+  const router = useRouter()
+  const pathname = usePathname()
+  const searchParams = useSearchParams()
+  const query = parseSearchQueryParam(searchParams.get(BROWSE_QUERY_PARAM))
+  const categorySlug = parseCategoryParam(searchParams.get(BROWSE_CATEGORY_PARAM))
+  const filters = useMemo(() => ({ query, categorySlug }), [query, categorySlug])
+  const latestFiltersRef = useRef<BrowseFilters>(filters)
+
+  useEffect(() => {
+    latestFiltersRef.current = filters
+  }, [filters])
+
+  const applyFilters = useCallback(
+    (changes: Partial<BrowseFilters>): void => {
+      const nextFilters = { ...latestFiltersRef.current, ...changes }
+      latestFiltersRef.current = nextFilters
+      const search = buildBrowseSearch(new URLSearchParams(searchParams), nextFilters)
+      router.replace(appendSearch(pathname, search), { scroll: false })
+    },
+    [router, pathname, searchParams],
+  )
+
+  const setQuery = useCallback(
+    (nextQuery: string): void => {
+      applyFilters({ query: parseSearchQueryParam(nextQuery) })
+    },
+    [applyFilters],
+  )
+  const setCategorySlug = useCallback(
+    (nextCategorySlug: string | null): void => {
+      applyFilters({ categorySlug: nextCategorySlug })
+    },
+    [applyFilters],
+  )
+  const clearQuery = useCallback((): void => {
+    applyFilters({ query: '' })
+  }, [applyFilters])
+
+  return { filters, setQuery, setCategorySlug, clearQuery }
+}
