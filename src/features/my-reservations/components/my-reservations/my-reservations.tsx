@@ -1,0 +1,108 @@
+'use client'
+
+import { LockIcon } from '@/components/icons'
+import { AnimatedList, AnimatedListItem } from '@/components/shared/animated-list'
+import { Callout, CalloutTones } from '@/components/shared/callout'
+import { ErrorState } from '@/components/shared/error-state'
+import { Button } from '@/components/ui/button'
+import { useCancelMyReservation } from '@/features/my-reservations/hooks/use-cancel-my-reservation'
+import { useMyReservations } from '@/features/my-reservations/hooks/use-my-reservations'
+import {
+  MyReservationsLayouts,
+  groupReservationsByList,
+} from '@/features/my-reservations/my-reservations'
+import type { MyReservationsLayout } from '@/features/my-reservations/my-reservations'
+import { isConnectionError } from '@/lib/api-errors'
+import { useTranslate } from '@/lib/i18n/use-translate'
+import { useTranslateRich } from '@/lib/i18n/use-translate-rich'
+import { useCurrentTime } from '@/lib/use-current-time'
+import { cn } from '@/lib/utils'
+import { MyReservationsSkeleton } from './my-reservations-skeleton'
+import { ReservationsEmpty } from './reservations-empty'
+import { ReservedListGroup } from './reserved-list-group'
+
+const RELATIVE_TIME_TICK_MS = 60 * 1000
+
+interface MyReservationsProps {
+  layout: MyReservationsLayout
+}
+
+export function MyReservations({ layout }: MyReservationsProps): React.JSX.Element {
+  const t = useTranslate()
+  const reservationsQuery = useMyReservations()
+  const { cancel, cancellingIds } = useCancelMyReservation()
+  const now = useCurrentTime(RELATIVE_TIME_TICK_MS)
+  const pages = reservationsQuery.data?.pages
+  if (pages === undefined) {
+    if (reservationsQuery.isError) {
+      return (
+        <ErrorState
+          title={t('my_reservations.error.title')}
+          description={
+            isConnectionError(reservationsQuery.error)
+              ? t('my_reservations.error.connection')
+              : t('my_reservations.error.description')
+          }
+          isRetrying={reservationsQuery.isFetching}
+          onRetry={() => void reservationsQuery.refetch()}
+        />
+      )
+    }
+    return <MyReservationsSkeleton layout={layout} loadingLabel={t('my_reservations.loading')} />
+  }
+  const reservations = pages
+    .flatMap(({ items }) => items)
+    .filter(({ reservation }) => !cancellingIds.has(reservation.id))
+  if (reservations.length === 0 && !reservationsQuery.hasNextPage) return <ReservationsEmpty />
+  const isSection = layout === MyReservationsLayouts.SECTION
+  return (
+    <div className="flex flex-col gap-4">
+      <AnimatedList
+        label={t('profile.sections.reservations')}
+        className={cn('gap-4', isSection && 'grid grid-cols-2 items-start gap-[18px]')}
+      >
+        {groupReservationsByList(reservations).map((group) => (
+          <AnimatedListItem key={group.list.id}>
+            <ReservedListGroup group={group} now={now} layout={layout} onCancel={cancel} />
+          </AnimatedListItem>
+        ))}
+      </AnimatedList>
+      {reservationsQuery.hasNextPage ? (
+        <div className="flex flex-col items-center gap-2">
+          <Button
+            variant="ghost"
+            size="sm"
+            isLoading={reservationsQuery.isFetchingNextPage}
+            onClick={() => void reservationsQuery.fetchNextPage()}
+          >
+            {t('my_reservations.show_more')}
+          </Button>
+          {reservationsQuery.isFetchNextPageError && !reservationsQuery.isFetchingNextPage ? (
+            <p role="alert" className="text-small text-danger">
+              {t('my_reservations.show_more_error')}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+      {isSection ? null : <PrivacyNote />}
+    </div>
+  )
+}
+
+function PrivacyNote(): React.JSX.Element {
+  const translateRich = useTranslateRich()
+  return (
+    <Callout
+      tone={CalloutTones.INFO}
+      title={null}
+      kicker={null}
+      icon={LockIcon}
+      action={null}
+      onDismiss={null}
+    >
+      {translateRich('my_reservations.privacy_note', {
+        b: (chunks) => <b>{chunks}</b>,
+      })}
+    </Callout>
+  )
+}

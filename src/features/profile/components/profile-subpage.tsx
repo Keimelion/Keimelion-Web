@@ -5,11 +5,13 @@ import { getServerTranslate } from '@/lib/i18n/server-translate'
 
 interface ProfileSubpageProps {
   title: string
+  kicker: string | null
   children: React.ReactNode
 }
 
 export async function ProfileSubpage({
   title,
+  kicker,
   children,
 }: ProfileSubpageProps): Promise<React.JSX.Element> {
   const t = await getServerTranslate()
@@ -22,7 +24,12 @@ export async function ProfileSubpage({
         <ChevronLeftIcon className="size-[22px]" />
         {t('profile.title')}
       </Link>
-      <h1 className="text-[30px] leading-[34px]">{title}</h1>
+      <div className="flex flex-col">
+        {kicker === null ? null : (
+          <p className="font-hand text-[24px] leading-6 font-semibold text-hand">{kicker}</p>
+        )}
+        <h1 className="text-[30px] leading-[34px]">{title}</h1>
+      </div>
       {children}
     </section>
   )

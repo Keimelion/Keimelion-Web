@@ -1,0 +1,196 @@
+import type { BrowserContext, Request } from '@playwright/test'
+import type {
+  UserReservationSummaryInput,
+  UsersListReservationsResponseInput,
+} from '@keimelion/sdk/schemas'
+import { MY_RESERVATIONS_ROUTE } from './support/api-fixtures'
+import {
+  EMPTY_LIST_RESPONSE,
+  EMPTY_LIST_SLUG,
+  LAMP_ID,
+  TEA_SET_ID,
+  TEA_SET_SHOP_SOURCE_ID,
+  WEDDING_LIST_RESPONSE,
+  WEDDING_SLUG,
+  WEDDING_TITLE,
+} from './support/public-list-fixtures'
+import { expect, expectNoAccessibilityViolations, test } from './support/test'
+
+const SESSION_COOKIE_NAME = 'keimelion_web_session'
+const MOBILE_VIEWPORT = { width: 390, height: 844 }
+const DESKTOP_VIEWPORT = { width: 1440, height: 900 }
+const COLOR_SCHEMES = ['light', 'dark'] as const
+const HTTP_OK = 200
+const HTTP_NO_CONTENT = 204
+const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3000'
+const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1000
+const UNDO_WINDOW_WITH_MARGIN_MS = 8000
+const TEA_SET_RESERVATION_ID = '60000000-0000-4000-8000-000000000011'
+const LAMP_RESERVATION_ID = '60000000-0000-4000-8000-000000000012'
+const FLAT_RESERVATION_ID = '60000000-0000-4000-8000-000000000013'
+const FLAT_ITEM_ID = '10000000-0000-4000-8000-000000000099'
+const CANCEL_TEA_SET_ROUTE = `DELETE /v1/reservations/${TEA_SET_RESERVATION_ID}`
+const TEA_SET_NAME = 'Stoneware tea set for six'
+const FLAT_TITLE = EMPTY_LIST_RESPONSE.list.title
+
+function reservation(
+  reservationId: string,
+  listItemId: string,
+  name: string,
+  list: UserReservationSummaryInput['list'],
+): UserReservationSummaryInput {
+  return {
+    reservation: {
+      id: reservationId,
+      quantityBooked: 1,
+      createdAt: new Date(Date.now() - 2 * MILLISECONDS_PER_DAY).toISOString(),
+    },
+    listItem: { id: listItemId, name, quantityDesired: 1, imageId: null, image: null },
+    list,
+  }
+}
+
+const WEDDING_LIST = {
+  id: WEDDING_LIST_RESPONSE.list.id,
+  slug: WEDDING_SLUG,
+  title: WEDDING_TITLE,
+  ownerDisplayName: 'Léa',
+}
+
+const FLAT_LIST = {
+  id: '50000000-0000-4000-8000-000000000002',
+  slug: EMPTY_LIST_SLUG,
+  title: FLAT_TITLE,
+  ownerDisplayName: null,
+}
+
+function reservationsResponse(
+  items: UserReservationSummaryInput[],
+): UsersListReservationsResponseInput {
+  return { items, pagination: { page: 1, limit: 20, total: items.length, totalPages: 1 } }
+}
+
+const THREE_RESERVATIONS = reservationsResponse([
+  reservation(TEA_SET_RESERVATION_ID, TEA_SET_ID, TEA_SET_NAME, WEDDING_LIST),
+  reservation(FLAT_RESERVATION_ID, FLAT_ITEM_ID, 'Linen tea towels', FLAT_LIST),
+  reservation(LAMP_RESERVATION_ID, LAMP_ID, 'Brass bedside lamp', WEDDING_LIST),
+])
+
+const TWO_RESERVATIONS_LEFT = reservationsResponse(
+  THREE_RESERVATIONS.items.filter(({ reservation: { id } }) => id !== TEA_SET_RESERVATION_ID),
+)
+
+async function signIn(context: BrowserContext, baseURL: string | undefined): Promise<void> {
+  await context.addCookies([{ name: SESSION_COOKIE_NAME, value: 'user', url: baseURL ?? '' }])
+}
+
+function isTeaSetCancel(request: Request): boolean {
+  return (
+    request.method() === 'DELETE' &&
+    request.url() === `${API_URL}/v1/reservations/${TEA_SET_RESERVATION_ID}`
+  )
+}
+
+test.beforeEach(async ({ context, baseURL, api }) => {
+  await signIn(context, baseURL)
+  api.respond(`GET /v1/public/lists/${WEDDING_SLUG}`, {
+    status: HTTP_OK,
+    body: WEDDING_LIST_RESPONSE,
+  })
+  api.respond(`GET /v1/public/lists/${EMPTY_LIST_SLUG}`, {
+    status: HTTP_OK,
+    body: EMPTY_LIST_RESPONSE,
+  })
+})
+
+for (const colorScheme of COLOR_SCHEMES) {
+  test.describe(`my reservations in the ${colorScheme} theme`, () => {
+    test.use({ colorScheme })
+
+    test('the mobile screen groups the gifts by list and cancels with an undo', async ({
+      page,
+      api,
+    }) => {
+      await page.setViewportSize(MOBILE_VIEWPORT)
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      api.respond(MY_RESERVATIONS_ROUTE, { status: HTTP_OK, body: THREE_RESERVATIONS })
+      await page.goto('/profile/reservations')
+
+      await expect(page.getByRole('main').getByRole('link', { name: 'Profile' })).toHaveAttribute(
+        'href',
+        '/profile',
+      )
+      await expect(page.getByRole('heading', { level: 1, name: 'My reservations' })).toBeVisible()
+      const wedding = page.getByRole('region', { name: WEDDING_TITLE })
+      await expect(wedding.getByRole('listitem')).toHaveCount(2)
+      await expect(page.getByRole('region', { name: FLAT_TITLE })).toBeVisible()
+      await expect(page.getByRole('link', { name: TEA_SET_NAME, exact: true })).toHaveAttribute(
+        'href',
+        `/r/${TEA_SET_RESERVATION_ID}`,
+      )
+      await expect(page.getByText('€64 · reserved 2 days ago')).toBeVisible()
+      await expect(
+        page.getByRole('link', { name: `Shop ${TEA_SET_NAME}, opens in a new tab` }),
+      ).toHaveAttribute('href', `${API_URL}/v1/public/item-sources/${TEA_SET_SHOP_SOURCE_ID}/click`)
+      await expectNoAccessibilityViolations(page)
+
+      const cancelTeaSet = page.getByRole('button', {
+        name: `Cancel the reservation of ${TEA_SET_NAME}`,
+      })
+      const cancelRequests: Request[] = []
+      page.on('request', (request) => {
+        if (isTeaSetCancel(request)) cancelRequests.push(request)
+      })
+      await cancelTeaSet.click()
+      await expect(page.getByRole('link', { name: TEA_SET_NAME, exact: true })).toHaveCount(0)
+      await page.getByRole('button', { name: 'Undo' }).click()
+      await expect(page.getByRole('link', { name: TEA_SET_NAME, exact: true })).toBeVisible()
+
+      api.respond(CANCEL_TEA_SET_ROUTE, { status: HTTP_NO_CONTENT, body: undefined })
+      api.respond(MY_RESERVATIONS_ROUTE, { status: HTTP_OK, body: TWO_RESERVATIONS_LEFT })
+      await cancelTeaSet.click()
+      await expect(page.getByText(`Reservation cancelled: ${TEA_SET_NAME}`).last()).toBeVisible()
+      await expect
+        .poll(() => cancelRequests.length, { timeout: UNDO_WINDOW_WITH_MARGIN_MS })
+        .toBe(1)
+      await expect(page.getByRole('link', { name: TEA_SET_NAME, exact: true })).toHaveCount(0)
+      await expect(page.getByRole('link', { name: 'Brass bedside lamp' })).toBeVisible()
+      expect(cancelRequests).toHaveLength(1)
+    })
+
+    test('the desktop profile shows the reservations section in two columns', async ({
+      page,
+      api,
+    }) => {
+      await page.setViewportSize(DESKTOP_VIEWPORT)
+      api.respond(MY_RESERVATIONS_ROUTE, { status: HTTP_OK, body: THREE_RESERVATIONS })
+      await page.goto('/profile')
+
+      const section = page.locator('#reservations')
+      await expect(
+        section.getByRole('heading', { level: 2, name: 'My reservations' }),
+      ).toBeVisible()
+      const wedding = section.getByRole('region', { name: WEDDING_TITLE })
+      const flat = section.getByRole('region', { name: FLAT_TITLE })
+      await expect(wedding.getByRole('heading', { level: 3 })).toBeVisible()
+      await expect(flat).toBeVisible()
+      const weddingBox = await wedding.boundingBox()
+      const flatBox = await flat.boundingBox()
+      expect(flatBox?.x ?? 0).toBeGreaterThan((weddingBox?.x ?? 0) + (weddingBox?.width ?? 0))
+      await expectNoAccessibilityViolations(page)
+    })
+
+    test('the empty screen shows the polka-dot gift', async ({ page }) => {
+      await page.setViewportSize(MOBILE_VIEWPORT)
+      await page.goto('/profile/reservations')
+
+      await expect(page.getByRole('heading', { name: 'No gift reserved yet' })).toBeVisible()
+      await expect(
+        page.getByText(
+          "When you reserve a gift on someone's list while logged in, it shows up here.",
+        ),
+      ).toBeVisible()
+      await expectNoAccessibilityViolations(page)
+    })
+  })
+}

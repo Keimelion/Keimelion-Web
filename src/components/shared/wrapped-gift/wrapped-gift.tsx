@@ -1,6 +1,6 @@
 'use client'
 
-import { motion } from 'motion/react'
+import { motion, PresenceContext } from 'motion/react'
 import { useEffect, useId } from 'react'
 import { BowGlyph } from '@/components/icons'
 import { TyingBowGlyph } from '@/components/shared/tying-bow'
@@ -61,14 +61,16 @@ export function WrappedGift({
     >
       {children}
       {isUnwrapped ? null : (
-        <GiftWrapping
-          key={String(isAnimated)}
-          paper={paper}
-          pattern={pattern}
-          timeline={isAnimated ? resolveTimeline(mode) : NO_MOTION}
-          onDone={isAnimated ? onDone : null}
-          isBowLast={mode === WrappedGiftModes.WRAP}
-        />
+        <PresenceContext value={null}>
+          <GiftWrapping
+            key={String(isAnimated)}
+            paper={paper}
+            pattern={pattern}
+            timeline={isAnimated ? resolveTimeline(mode) : NO_MOTION}
+            onDone={isAnimated ? onDone : null}
+            isBowLast={mode === WrappedGiftModes.WRAP}
+          />
+        </PresenceContext>
       )}
     </span>
   )

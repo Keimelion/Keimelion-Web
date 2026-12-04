@@ -9,6 +9,7 @@ import invites from './en/invites.json'
 import legal from './en/legal.json'
 import lists from './en/lists.json'
 import manageReservation from './en/manage-reservation.json'
+import myReservations from './en/my-reservations.json'
 import privacy from './en/privacy.json'
 import profile from './en/profile.json'
 import publicList from './en/public-list.json'
@@ -25,6 +26,7 @@ export const enMessages = {
   ...publicList,
   ...reserve,
   ...manageReservation,
+  ...myReservations,
   ...profile,
   ...privacy,
   ...invites,

@@ -11,7 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function PrivacyPage(): Promise<React.JSX.Element> {
   const t = await getServerTranslate()
   return (
-    <ProfileSubpage title={t('profile.sections.privacy')}>
+    <ProfileSubpage title={t('profile.sections.privacy')} kicker={null}>
       <PrivacyScreen />
     </ProfileSubpage>
   )

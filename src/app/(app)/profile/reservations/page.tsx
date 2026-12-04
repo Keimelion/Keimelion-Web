@@ -1,5 +1,7 @@
 import type { Metadata } from 'next'
-import { PlaceholderPage } from '@/components/shared/placeholder-page'
+import { MyReservations } from '@/features/my-reservations/components/my-reservations'
+import { MyReservationsLayouts } from '@/features/my-reservations/my-reservations'
+import { ProfileSubpage } from '@/features/profile/components/profile-subpage'
 import { getServerTranslate } from '@/lib/i18n/server-translate'
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -7,11 +9,14 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t('profile.sections.reservations') }
 }
 
-export default function ReservationsPage(): React.JSX.Element {
+export default async function ReservationsPage(): Promise<React.JSX.Element> {
+  const t = await getServerTranslate()
   return (
-    <PlaceholderPage
-      titleId="profile.sections.reservations"
-      descriptionId="common.placeholder.coming_soon"
-    />
+    <ProfileSubpage
+      title={t('profile.sections.reservations')}
+      kicker={t('profile.reservations.kicker')}
+    >
+      <MyReservations layout={MyReservationsLayouts.SCREEN} />
+    </ProfileSubpage>
   )
 }

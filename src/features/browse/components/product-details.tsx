@@ -8,11 +8,10 @@ import { getCatalogItemPrice, listShopOffers } from '@/features/browse/browse'
 import type { CatalogItem, ShopOffer } from '@/features/browse/browse'
 import { useFormatPrice } from '@/lib/i18n/use-format-price'
 import { useTranslate } from '@/lib/i18n/use-translate'
+import { NEW_TAB_TARGET, SHOP_LINK_REL } from '@/lib/shop-link'
 import { cn } from '@/lib/utils'
 import { CatalogThumb } from './catalog-thumb'
 
-const SHOP_LINK_REL = 'sponsored noopener noreferrer'
-const NEW_TAB_TARGET = '_blank'
 const OFFER_ROW_CLASS_NAME =
   'flex min-h-11 items-center justify-between gap-3 py-2.5 shadow-[inset_0_-1px_0_var(--rule)]'
 

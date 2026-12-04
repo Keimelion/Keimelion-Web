@@ -5,9 +5,8 @@ import { getCheapestPrice, getShopUrl } from '@/features/public-list/public-list
 import type { PublicListItem } from '@/features/public-list/public-list'
 import { useFormatPrice } from '@/lib/i18n/use-format-price'
 import { useTranslate } from '@/lib/i18n/use-translate'
+import { NEW_TAB_TARGET, SHOP_LINK_REL } from '@/lib/shop-link'
 
-const SHOP_LINK_REL = 'sponsored noopener noreferrer'
-const NEW_TAB_TARGET = '_blank'
 
 interface ShopButtonProps {
   listItem: PublicListItem

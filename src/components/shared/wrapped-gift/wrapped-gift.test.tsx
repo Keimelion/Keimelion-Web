@@ -1,4 +1,5 @@
 import { render, screen, waitFor } from '@testing-library/react'
+import { AnimatePresence, motion } from 'motion/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { OccasionPapers } from '@/lib/occasions/occasion-paper'
 import { reducedMotionPreference } from '@/test/reduced-motion-mock'
@@ -55,6 +56,27 @@ describe('WrappedGift', () => {
       )
     },
   )
+
+  it('plays a mode change even inside a list that skips its first animations', async () => {
+    const onDone = vi.fn()
+    const renderInList = (mode: WrappedGiftMode): React.JSX.Element => (
+      <AnimatePresence initial={false}>
+        <motion.div key="gift">
+          <WrappedGift paper={OccasionPapers.SKY} mode={mode} onDone={onDone} />
+        </motion.div>
+      </AnimatePresence>
+    )
+    const { rerender } = render(renderInList(WrappedGiftModes.STATIC))
+
+    rerender(renderInList(WrappedGiftModes.UNWRAP))
+
+    await waitFor(
+      () => {
+        expect(onDone).toHaveBeenCalledTimes(1)
+      },
+      { timeout: ANIMATION_TIMEOUT_MS },
+    )
+  })
 
   it('jumps to the wrapped end state when motion is reduced', () => {
     reducedMotionPreference.isReduced = true

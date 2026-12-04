@@ -218,7 +218,8 @@ describe('ProfileScreen on desktop', () => {
       '#appearance',
     )
     expect(document.getElementById('appearance')).toHaveAccessibleName('Appearance')
-    expect(await screen.findByText("You're offering 3 gifts.")).toBeVisible()
+    expect(document.getElementById('reservations')).toHaveAccessibleName('My reservations')
+    expect(await screen.findByRole('button', { name: 'Show more reservations' })).toBeVisible()
     expect(screen.getByRole('button', { name: 'Change password' })).toBeInTheDocument()
     expect(screen.getByText('required')).toBeInTheDocument()
   })
