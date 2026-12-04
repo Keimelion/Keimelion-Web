@@ -3,20 +3,25 @@
 import { useId } from 'react'
 import { Card } from '@/components/ui/card'
 import { ListMembers } from '@/features/list-editor/components/list-members'
-import type { EditorList } from '@/features/list-editor/list-editor'
+import type { EditorList, EditorRole } from '@/features/list-editor/list-editor'
+import { ShareLinkCard } from '@/features/share/components/share-link-card'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import type { OccasionPaper } from '@/lib/occasions/occasion-paper'
 
 interface SharePanelSlotProps {
   list: EditorList
+  role: EditorRole
   currentUserId: string
   paper: OccasionPaper
+  onOpenQrCode: () => void
 }
 
 export function SharePanelSlot({
   list,
+  role,
   currentUserId,
   paper,
+  onOpenQrCode,
 }: SharePanelSlotProps): React.JSX.Element {
   const t = useTranslate()
   const titleId = useId()
@@ -26,6 +31,13 @@ export function SharePanelSlot({
         <h2 id={titleId} className="text-[22px] leading-7">
           {t('lists.editor.share_title')}
         </h2>
+        <ShareLinkCard
+          list={list}
+          role={role}
+          paper={paper}
+          hasNativeShare={false}
+          onOpenQrCode={onOpenQrCode}
+        />
         <ListMembers list={list} currentUserId={currentUserId} paper={paper} />
       </Card>
     </aside>

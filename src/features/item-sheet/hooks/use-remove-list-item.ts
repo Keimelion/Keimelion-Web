@@ -9,8 +9,9 @@ import {
   ItemRemovalUndoneError,
   resolveItemErrorId,
 } from '@/features/item-sheet/item-sheet'
-import { buildPublicListQueryKey } from '@/features/public-list/hooks/use-public-list'
-import type { PublicList, PublicListItem } from '@/features/public-list/public-list'
+import type { EditorItems } from '@/features/list-editor/list-editor'
+import { buildListItemsQueryKey } from '@/features/lists/lists-query-keys'
+import type { PublicListItem } from '@/features/public-list/public-list'
 import { isSessionEnded } from '@/lib/api-errors'
 import { translate } from '@/lib/i18n/translate'
 import { notifyError } from '@/lib/notify'
@@ -18,16 +19,16 @@ import { notifyWithUndo } from '@/lib/notify-with-undo'
 
 const REMOVE_LIST_ITEM_MUTATION_KEY = 'remove-list-item'
 
-export function useRemoveListItem(listSlug: string): (listItem: PublicListItem) => void {
+export function useRemoveListItem(listId: string): (listItem: PublicListItem) => void {
   const queryClient = useQueryClient()
-  const queryKey = buildPublicListQueryKey(listSlug)
-  const mutationKey = buildRemoveMutationKey(listSlug)
+  const queryKey = buildListItemsQueryKey(listId)
+  const mutationKey = buildRemoveMutationKey(listId)
 
   const dropFromList = async (listItemId: string): Promise<void> => {
-    queryClient.setQueryData<PublicList>(queryKey, (list) =>
-      list === undefined
-        ? list
-        : { ...list, items: list.items.filter(({ id }) => id !== listItemId) },
+    queryClient.setQueryData<EditorItems>(queryKey, (listItems) =>
+      listItems === undefined
+        ? listItems
+        : { ...listItems, items: listItems.items.filter(({ id }) => id !== listItemId) },
     )
     await queryClient.invalidateQueries({ queryKey })
   }
@@ -65,23 +66,23 @@ export function useRemoveListItem(listSlug: string): (listItem: PublicListItem) 
 }
 
 export function useVisibleListItems(
-  listSlug: string,
+  listId: string,
   items: readonly PublicListItem[] | undefined,
 ): readonly PublicListItem[] | undefined {
-  const removingIds = useRemovingListItemIds(listSlug)
+  const removingIds = useRemovingListItemIds(listId)
   return useMemo(() => items?.filter(({ id }) => !removingIds.has(id)), [items, removingIds])
 }
 
-function useRemovingListItemIds(listSlug: string): ReadonlySet<string> {
+function useRemovingListItemIds(listId: string): ReadonlySet<string> {
   const removingIdList = useMutationState({
-    filters: { mutationKey: buildRemoveMutationKey(listSlug), status: 'pending' },
+    filters: { mutationKey: buildRemoveMutationKey(listId), status: 'pending' },
     select: readListItemId,
   })
   return useMemo(() => new Set(removingIdList), [removingIdList])
 }
 
-function buildRemoveMutationKey(listSlug: string): readonly string[] {
-  return [REMOVE_LIST_ITEM_MUTATION_KEY, listSlug]
+function buildRemoveMutationKey(listId: string): readonly string[] {
+  return [REMOVE_LIST_ITEM_MUTATION_KEY, listId]
 }
 
 function waitForUndoWindow(listItem: PublicListItem): Promise<void> {

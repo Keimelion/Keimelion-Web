@@ -6,7 +6,9 @@ import type {
   ListsAddProductRequestParsed,
   ListsCreateRequestInput,
   ListsListQueryInput,
+  ListsGetItemsResponseParsed,
   ListsListResponseParsed,
+  ListsSetVisibilityRequestInput,
   ListsUpdateRequestInput,
 } from '@keimelion/sdk/schemas'
 import { apiClient } from '@/data-access/_shared/client'
@@ -17,6 +19,23 @@ export async function fetchLists(query: ListsListQueryInput): Promise<ListsListR
 
 export async function fetchList(listId: string): Promise<ListDetailParsed> {
   const { list } = await apiClient.lists.get(listId)
+  return list
+}
+
+export async function fetchListItems(listId: string): Promise<ListsGetItemsResponseParsed> {
+  return apiClient.lists.getItems(listId)
+}
+
+export interface SetListVisibilityInput {
+  listId: string
+  visibility: ListsSetVisibilityRequestInput['visibility']
+}
+
+export async function setListVisibility({
+  listId,
+  visibility,
+}: SetListVisibilityInput): Promise<ListDetailParsed> {
+  const { list } = await apiClient.lists.setVisibility(listId, { visibility })
   return list
 }
 

@@ -6,8 +6,9 @@ import type { ListItemDetailParsed } from '@keimelion/sdk/schemas'
 import { updateListItem } from '@/data-access/list-items/list-items.api'
 import { applyListItemChanges, resolveItemErrorId } from '@/features/item-sheet/item-sheet'
 import type { ListItemChanges } from '@/features/item-sheet/item-sheet'
-import { buildPublicListQueryKey } from '@/features/public-list/hooks/use-public-list'
-import type { PublicList, PublicListItem } from '@/features/public-list/public-list'
+import type { EditorItems } from '@/features/list-editor/list-editor'
+import { buildListItemsQueryKey } from '@/features/lists/lists-query-keys'
+import type { PublicListItem } from '@/features/public-list/public-list'
 import { isSessionEnded } from '@/lib/api-errors'
 import { translate } from '@/lib/i18n/translate'
 import { notifyError } from '@/lib/notify'
@@ -25,12 +26,12 @@ interface ListItemUpdateContext {
 }
 
 export function useUpdateListItem(
-  listSlug: string,
+  listId: string,
   onUpdated: ((listItem: PublicListItem) => void) | null = null,
 ): UseMutationResult<ListItemDetailParsed, Error, ListItemUpdate, ListItemUpdateContext> {
   const queryClient = useQueryClient()
-  const queryKey = buildPublicListQueryKey(listSlug)
-  const mutationKey = [UPDATE_LIST_ITEM_MUTATION_KEY, listSlug]
+  const queryKey = buildListItemsQueryKey(listId)
+  const mutationKey = [UPDATE_LIST_ITEM_MUTATION_KEY, listId]
   const isLastUpdate = (): boolean =>
     queryClient.isMutating({ mutationKey }) <= SETTLING_MUTATION_COUNT
   return useMutation({
@@ -41,9 +42,9 @@ export function useUpdateListItem(
       await queryClient.cancelQueries({ queryKey })
       const previousListItem =
         queryClient
-          .getQueryData<PublicList>(queryKey)
+          .getQueryData<EditorItems>(queryKey)
           ?.items.find(({ id }) => id === listItem.id) ?? null
-      queryClient.setQueryData<PublicList>(queryKey, (currentList) =>
+      queryClient.setQueryData<EditorItems>(queryKey, (currentList) =>
         replaceListItem(currentList, listItem.id, (currentListItem) =>
           applyListItemChanges(currentListItem, changes),
         ),
@@ -56,7 +57,7 @@ export function useUpdateListItem(
     onError: (error, { listItem }, context) => {
       const previousListItem = context?.previousListItem ?? null
       if (isLastUpdate() && previousListItem !== null) {
-        queryClient.setQueryData<PublicList>(queryKey, (currentList) =>
+        queryClient.setQueryData<EditorItems>(queryKey, (currentList) =>
           replaceListItem(currentList, previousListItem.id, () => previousListItem),
         )
       }
@@ -74,14 +75,14 @@ export function useUpdateListItem(
 }
 
 function replaceListItem(
-  list: PublicList | undefined,
+  listItems: EditorItems | undefined,
   listItemId: string,
   buildListItem: (currentListItem: PublicListItem) => PublicListItem,
-): PublicList | undefined {
-  if (list === undefined) return list
+): EditorItems | undefined {
+  if (listItems === undefined) return listItems
   return {
-    ...list,
-    items: list.items.map((listItem) =>
+    ...listItems,
+    items: listItems.items.map((listItem) =>
       listItem.id === listItemId ? buildListItem(listItem) : listItem,
     ),
   }

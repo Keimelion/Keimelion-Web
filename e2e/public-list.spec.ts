@@ -101,7 +101,10 @@ for (const colorScheme of COLOR_SCHEMES) {
         await expectNoAccessibilityViolations(page)
       })
 
-      test(`an unknown list shows the lost parcel at ${size}`, async ({ page, consoleErrors }) => {
+      test(`an unknown or private list shows the lost parcel at ${size}`, async ({
+        page,
+        consoleErrors,
+      }) => {
         await page.setViewportSize(viewport)
         const response = await page.goto('/l/no-such-list')
 
@@ -109,6 +112,8 @@ for (const colorScheme of COLOR_SCHEMES) {
         await expect(
           page.getByRole('heading', { level: 1, name: "This page doesn't exist" }),
         ).toBeVisible()
+        await expect(page.getByRole('banner')).toHaveCount(1)
+        await expect(page.getByRole('navigation', { name: /main/i })).toHaveCount(0)
         await expectNoAccessibilityViolations(page)
         expect(consoleErrors).toEqual([DOCUMENT_NOT_FOUND_ERROR])
         consoleErrors.length = 0

@@ -6,7 +6,7 @@ import type {
   ListDetailParsed,
   ListItemDetailParsed,
   OccasionTypesListResponseParsed,
-  PublicListDetailParsed,
+  ListsGetItemsResponseParsed,
   UserDetailParsed,
 } from '@keimelion/sdk/schemas'
 import { IntlProvider } from 'react-intl'
@@ -17,17 +17,18 @@ import {
   buildEditorList,
   buildListItem,
   buildPerson,
-  buildPublicList,
+  buildEditorItems,
   buildSource,
   FIXTURE_DATE,
   LEA_ID,
   WEDDING_LIST_ID,
-  WEDDING_SLUG,
   WEDDING_TYPE_ID,
 } from '@/test/list-fixtures'
 import { reducedMotionPreference } from '@/test/reduced-motion-mock'
 import { createTestQueryClient } from '@/test/test-utils'
 import { mockDesktopViewport } from '@/test/viewport-mock'
+import { buildListItemsQueryKey } from '@/features/lists/lists-query-keys'
+import type { EditorItems } from '@/features/list-editor/list-editor'
 import { ListEditor } from './components/list-editor'
 import { getGivenProgress } from './given-progress'
 import { EXTENSION_TIP_VISIBLE_MS } from './hooks/use-extension-tip'
@@ -49,10 +50,8 @@ vi.mock('motion/react', async (importOriginal) => {
 
 const listsApi = vi.hoisted(() => ({
   fetchList: vi.fn<(listId: string) => Promise<ListDetailParsed>>(),
+  fetchListItems: vi.fn<(listId: string) => Promise<ListsGetItemsResponseParsed>>(),
   updateList: vi.fn<(input: { listId: string }) => Promise<ListDetailParsed>>(),
-}))
-const publicListsApi = vi.hoisted(() => ({
-  fetchPublicList: vi.fn<(slug: string) => Promise<PublicListDetailParsed>>(),
 }))
 const listItemsApi = vi.hoisted(() => ({
   updateListItemSortOrder:
@@ -73,7 +72,6 @@ vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(navigation.search),
 }))
 vi.mock('@/data-access/lists/lists.api', () => listsApi)
-vi.mock('@/data-access/public-lists/public-lists.api', () => publicListsApi)
 vi.mock('@/data-access/list-items/list-items.api', () => listItemsApi)
 vi.mock('@/data-access/users/users.api', () => usersApi)
 vi.mock('@/data-access/occasion-types/occasion-types.api', () => occasionTypesApi)
@@ -164,7 +162,7 @@ beforeEach(() => {
   reducedMotionPreference.isReduced = true
   localStorage.clear()
   listsApi.fetchList.mockResolvedValue(buildEditorList())
-  publicListsApi.fetchPublicList.mockResolvedValue(buildPublicList([CASSEROLE, PLATES, MONSTERA]))
+  listsApi.fetchListItems.mockResolvedValue(buildEditorItems([CASSEROLE, PLATES, MONSTERA]))
   usersApi.fetchCurrentUser.mockResolvedValue(LEA)
   occasionTypesApi.fetchOccasionTypes.mockResolvedValue([
     { id: WEDDING_TYPE_ID, slug: 'wedding', label: 'Wedding', emoji: null },
@@ -506,7 +504,7 @@ describe('ListEditor', () => {
   })
 
   it('invites the first wish on an empty list', async () => {
-    publicListsApi.fetchPublicList.mockResolvedValue(buildPublicList([]))
+    listsApi.fetchListItems.mockResolvedValue(buildEditorItems([]))
     renderEditor()
 
     expect(
@@ -524,7 +522,7 @@ describe('ListEditor', () => {
   it('promotes the extension on an empty list on desktop until it is dismissed', async () => {
     const user = userEvent.setup()
     mockDesktopViewport(true)
-    publicListsApi.fetchPublicList.mockResolvedValue(buildPublicList([]))
+    listsApi.fetchListItems.mockResolvedValue(buildEditorItems([]))
     renderEditor()
 
     expect(
@@ -552,8 +550,8 @@ describe('ListEditor', () => {
 
     act(() => {
       queryClient.setQueryData(
-        ['public-lists', WEDDING_SLUG],
-        buildPublicList([CASSEROLE, PLATES, MONSTERA, TRIP]),
+        buildListItemsQueryKey(WEDDING_LIST_ID),
+        buildEditorItems([CASSEROLE, PLATES, MONSTERA, TRIP]),
       )
     })
 
@@ -578,8 +576,8 @@ describe('ListEditor', () => {
 
     act(() => {
       queryClient.setQueryData(
-        ['public-lists', WEDDING_SLUG],
-        buildPublicList([CASSEROLE, PLATES, MONSTERA, TRIP]),
+        buildListItemsQueryKey(WEDDING_LIST_ID),
+        buildEditorItems([CASSEROLE, PLATES, MONSTERA, TRIP]),
       )
     })
 
@@ -632,7 +630,7 @@ describe('ListEditor', () => {
   })
 
   it('keeps the header when only the items fail to load', async () => {
-    publicListsApi.fetchPublicList.mockRejectedValueOnce(
+    listsApi.fetchListItems.mockRejectedValueOnce(
       new ApiError({ status: 500, code: 'INTERNAL_ERROR', message: 'boom', metadata: {} }),
     )
     renderEditor()
@@ -654,10 +652,10 @@ describe('useReorderItems', () => {
       defaultOptions: { queries: { retry: false, gcTime: Infinity }, mutations: { retry: false } },
     })
     queryClient.setQueryData(
-      ['public-lists', WEDDING_SLUG],
-      buildPublicList([CASSEROLE, PLATES, MONSTERA]),
+      buildListItemsQueryKey(WEDDING_LIST_ID),
+      buildEditorItems([CASSEROLE, PLATES, MONSTERA]),
     )
-    const { result } = renderHook(() => useReorderItems(WEDDING_SLUG), {
+    const { result } = renderHook(() => useReorderItems(WEDDING_LIST_ID), {
       wrapper: ({ children }: { children: React.ReactNode }) => (
         <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
       ),
@@ -668,7 +666,7 @@ describe('useReorderItems', () => {
   function cachedOrder(queryClient: QueryClient): string[] {
     return (
       queryClient
-        .getQueryData<PublicListDetailParsed>(['public-lists', WEDDING_SLUG])
+        .getQueryData<EditorItems>(buildListItemsQueryKey(WEDDING_LIST_ID))
         ?.items.map(({ id }) => id) ?? []
     )
   }
@@ -693,7 +691,7 @@ describe('useReorderItems', () => {
 
   it('puts the previous order back and says so when saving fails', async () => {
     listItemsApi.updateListItemSortOrder.mockRejectedValue(new Error('boom'))
-    publicListsApi.fetchPublicList.mockResolvedValue(buildPublicList([CASSEROLE, PLATES, MONSTERA]))
+    listsApi.fetchListItems.mockResolvedValue(buildEditorItems([CASSEROLE, PLATES, MONSTERA]))
     const { queryClient, reorder } = renderReorder()
 
     act(() => {

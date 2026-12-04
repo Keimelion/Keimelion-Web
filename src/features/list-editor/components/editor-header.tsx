@@ -13,6 +13,7 @@ import { countEditors } from '@/features/list-editor/list-members'
 import { ListKicker } from '@/features/lists/components/list-kicker'
 import { edgeRun, shapePop, titleFadeIn, whenUnfolding } from '@/features/lists/list-unfold-motion'
 import { getListPeople } from '@/features/lists/my-lists'
+import { VisibilityTag } from '@/features/share/components/visibility-tag'
 import { fromCalendarDate } from '@/lib/calendar-date'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { unfold, useShouldReduceMotion } from '@/lib/motion'
@@ -142,16 +143,19 @@ function EditorPeople({ list, paper, itemCount }: EditorPeopleProps): React.JSX.
   const people = getListPeople(list, paper)
   return (
     <div className="mt-1 flex min-w-0 items-center gap-2">
-      <AvatarStack
-        people={people}
-        maxVisible={MAX_VISIBLE_PEOPLE}
-        label={t('lists.editor.people')}
-      />
-      {itemCount === null ? null : (
-        <p className="min-w-0 text-[13px] font-semibold">
-          {t('lists.editor.summary', { editors: countEditors(list), items: itemCount })}
-        </p>
-      )}
+      <div className="flex min-w-0 flex-1 items-center gap-2">
+        <AvatarStack
+          people={people}
+          maxVisible={MAX_VISIBLE_PEOPLE}
+          label={t('lists.editor.people')}
+        />
+        {itemCount === null ? null : (
+          <p className="min-w-0 text-[13px] font-semibold">
+            {t('lists.editor.summary', { editors: countEditors(list), items: itemCount })}
+          </p>
+        )}
+      </div>
+      <VisibilityTag visibility={list.visibility} />
     </div>
   )
 }

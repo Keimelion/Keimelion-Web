@@ -228,6 +228,8 @@
   "dev.kit.navigation.delete": "Delete",
   "dev.kit.navigation.send_feedback": "Send feedback",
   "dev.kit.navigation.copy_field": "Copy field",
+  "dev.kit.navigation.copy_field_asks_first": "Copy field, short link, asks first",
+  "dev.kit.navigation.copy_field_asked": "Asked first, then copied",
   "dev.kit.navigation.share_link": "Share link",
   "dev.kit.navigation.rows": "Row group (profile, legal index)",
   "dev.kit.navigation.rows_group": "Account",

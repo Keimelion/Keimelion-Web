@@ -1,5 +1,9 @@
 import type { BrowserContext, Page } from '@playwright/test'
-import type { ApiErrorBodyInput, ListsListResponseInput } from '@keimelion/sdk/schemas'
+import type {
+  ApiErrorBodyInput,
+  ListsGetItemsResponseInput,
+  ListsListResponseInput,
+} from '@keimelion/sdk/schemas'
 import { CURRENT_USER_ID, LISTS_ROUTE, OCCASION_TYPES_RESPONSE } from './support/api-fixtures'
 import { expect, expectNoAccessibilityViolations, test } from './support/test'
 
@@ -175,11 +179,9 @@ test.describe('desktop', () => {
     await page.goto('/lists')
 
     api.respond(`GET /v1/lists/${BIRTH_LIST_ID}`, { status: HTTP_OK, body: { list: BIRTH_LIST } })
-    api.respond(`GET /v1/public/lists/${BIRTH_LIST.slug}`, {
+    api.respond(`GET /v1/lists/${BIRTH_LIST_ID}/items`, {
       status: HTTP_OK,
-      body: {
-        list: { ...BIRTH_LIST, owner: { id: SAM_ID, username: 'Sam', avatar: null }, items: [] },
-      },
+      body: { items: [] } satisfies ListsGetItemsResponseInput,
     })
     await page.getByRole('link', { name: BIRTH_TITLE }).click()
     await expect(page).toHaveURL(`/lists/${BIRTH_LIST_ID}`)

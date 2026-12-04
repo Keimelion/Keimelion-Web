@@ -4,8 +4,9 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { updateListItemSortOrder } from '@/data-access/list-items/list-items.api'
 import { applySortOrderUpdates, computeSortOrderUpdates } from '@/features/list-editor/item-order'
 import type { SortOrderUpdate } from '@/features/list-editor/item-order'
-import { buildPublicListQueryKey } from '@/features/public-list/hooks/use-public-list'
-import type { PublicList, PublicListItem } from '@/features/public-list/public-list'
+import type { EditorItems } from '@/features/list-editor/list-editor'
+import { buildListItemsQueryKey } from '@/features/lists/lists-query-keys'
+import type { PublicListItem } from '@/features/public-list/public-list'
 import { translate } from '@/lib/i18n/translate'
 import { notifyError } from '@/lib/notify'
 
@@ -19,26 +20,26 @@ interface ReorderVariables {
 }
 
 interface ReorderContext {
-  previousList: PublicList | undefined
+  previousList: EditorItems | undefined
 }
 
 interface ItemsReordering {
   reorderItems: (orderedItems: readonly PublicListItem[], movedItemId: string) => void
 }
 
-export function useReorderItems(slug: string): ItemsReordering {
+export function useReorderItems(listId: string): ItemsReordering {
   const queryClient = useQueryClient()
-  const queryKey = buildPublicListQueryKey(slug)
-  const mutationKey = [REORDER_MUTATION_KEY, slug]
+  const queryKey = buildListItemsQueryKey(listId)
+  const mutationKey = [REORDER_MUTATION_KEY, listId]
   const mutation = useMutation<unknown, Error, ReorderVariables, ReorderContext>({
     mutationKey,
-    scope: { id: `${REORDER_MUTATION_KEY}:${slug}` },
+    scope: { id: `${REORDER_MUTATION_KEY}:${listId}` },
     mutationFn: ({ updates }) => saveSortOrders(updates),
     meta: { silent: true },
     onMutate: async ({ orderedItems, updates }) => {
       await queryClient.cancelQueries({ queryKey })
-      const previousList = queryClient.getQueryData<PublicList>(queryKey)
-      queryClient.setQueryData<PublicList>(queryKey, (currentList) =>
+      const previousList = queryClient.getQueryData<EditorItems>(queryKey)
+      queryClient.setQueryData<EditorItems>(queryKey, (currentList) =>
         currentList === undefined
           ? currentList
           : { ...currentList, items: applySortOrderUpdates(orderedItems, updates) },

@@ -16,11 +16,17 @@ import { GuestPreview } from '@/features/list-editor/components/guest-preview'
 import { ItemsSkeleton } from '@/features/list-editor/components/items-skeleton'
 import { ListEditorLoadError } from '@/features/list-editor/components/list-editor-load-error'
 import { SharePanelSlot } from '@/features/list-editor/components/share-panel-slot'
+import { useListItems } from '@/features/list-editor/hooks/use-list-items'
 import { EditorModes } from '@/features/list-editor/list-editor'
 import { useRememberLastUsedList } from '@/features/lists/hooks/use-remember-last-used-list'
-import type { EditorList, EditorMode, EditorRole } from '@/features/list-editor/list-editor'
-import { usePublicList } from '@/features/public-list/hooks/use-public-list'
-import type { PublicList } from '@/features/public-list/public-list'
+import { ShareDialogHost, ShareDialogs } from '@/features/share/components/share-dialog-host'
+import type { ShareDialog } from '@/features/share/components/share-dialog-host'
+import type {
+  EditorItems,
+  EditorList,
+  EditorMode,
+  EditorRole,
+} from '@/features/list-editor/list-editor'
 import { getOccasionPaper } from '@/lib/occasions/occasion-paper'
 import { useIsDesktopViewport } from '@/lib/use-is-desktop-viewport'
 
@@ -43,11 +49,16 @@ export function ListEditorScreen({
   const [addGiftIntent, setAddGiftIntent] = useState<AddGiftIntent | null>(null)
   const [isEditOpen, setIsEditOpen] = useState(false)
   const [isUnfolding, setIsUnfolding] = useState(isJustCreated)
-  const itemsQuery = usePublicList(list.slug)
+  const [shareDialog, setShareDialog] = useState<ShareDialog | null>(null)
+  const itemsQuery = useListItems(list.id)
   const isDesktop = useIsDesktopViewport()
   useRememberLastUsedList(currentUserId, list.id)
   usePasteAnywhere(
-    isDesktop && mode === EditorModes.EDIT && addGiftIntent === null && !isEditOpen,
+    isDesktop &&
+      mode === EditorModes.EDIT &&
+      addGiftIntent === null &&
+      !isEditOpen &&
+      shareDialog === null,
     (sourceUrl) => {
       setAddGiftIntent({ type: AddGiftIntents.LINK, sourceUrl })
     },
@@ -65,6 +76,9 @@ export function ListEditorScreen({
         listTitle={list.title}
         onEditDetails={() => {
           setIsEditOpen(true)
+        }}
+        onShare={() => {
+          setShareDialog(ShareDialogs.LINK)
         }}
       />
       <div className="grid min-w-0 gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
@@ -85,8 +99,12 @@ export function ListEditorScreen({
         </div>
         <SharePanelSlot
           list={list}
+          role={role}
           currentUserId={currentUserId}
           paper={getOccasionPaper(occasion?.slug ?? null)}
+          onOpenQrCode={() => {
+            setShareDialog(ShareDialogs.QR_CODE)
+          }}
         />
       </div>
       {addGiftIntent === null ? null : (
@@ -98,6 +116,16 @@ export function ListEditorScreen({
           }}
         />
       )}
+      <ShareDialogHost
+        openDialog={shareDialog}
+        list={list}
+        role={role}
+        occasionSlug={occasion?.slug ?? null}
+        onOpenDialog={setShareDialog}
+        onClose={() => {
+          setShareDialog(null)
+        }}
+      />
       {isEditOpen ? (
         <EditListDialog
           list={list}
@@ -114,11 +142,11 @@ export function ListEditorScreen({
 interface GuestItemsProps {
   list: EditorList
   occasion: OccasionTypeSummaryParsed | null
-  itemsQuery: UseQueryResult<PublicList>
+  itemsQuery: UseQueryResult<EditorItems>
 }
 
 function GuestItems({ list, occasion, itemsQuery }: GuestItemsProps): React.JSX.Element {
-  const items = useVisibleListItems(list.slug, itemsQuery.data?.items)
+  const items = useVisibleListItems(list.id, itemsQuery.data?.items)
   if (items !== undefined) {
     return <GuestPreview list={list} occasion={occasion} items={items} />
   }

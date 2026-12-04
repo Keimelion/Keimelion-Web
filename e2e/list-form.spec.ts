@@ -3,7 +3,7 @@ import type {
   ApiErrorBodyInput,
   ListsCreateResponseInput,
   ListsGetResponseInput,
-  PublicListsGetResponseInput,
+  ListsGetItemsResponseInput,
 } from '@keimelion/sdk/schemas'
 import { CURRENT_USER_ID, OCCASION_TYPES_RESPONSE } from './support/api-fixtures'
 import type { MockApi } from './support/mock-api'
@@ -27,7 +27,7 @@ const LIST_ROUTE = `GET /v1/lists/${LIST_ID}`
 const CREATE_ROUTE = 'POST /v1/lists'
 const UPDATE_ROUTE = `PATCH /v1/lists/${LIST_ID}`
 const DELETE_ROUTE = `DELETE /v1/lists/${LIST_ID}`
-const ITEMS_ROUTE = `GET /v1/public/lists/${SLUG}`
+const ITEMS_ROUTE = `GET /v1/lists/${LIST_ID}/items`
 
 const BIRTHDAY_TYPE_ID = OCCASION_TYPES_RESPONSE.find(({ slug }) => slug === 'birthday')?.id ?? null
 
@@ -47,22 +47,7 @@ const LIST: ListFixture = {
   updatedAt: FIXTURE_TIMESTAMP,
 }
 
-const EMPTY_PUBLIC_LIST: PublicListsGetResponseInput = {
-  list: {
-    id: LIST_ID,
-    title: TITLE,
-    slug: SLUG,
-    description: null,
-    listStatus: 'active',
-    occasionTypeId: BIRTHDAY_TYPE_ID,
-    eventDate: null,
-    owner: { id: CURRENT_USER_ID, username: 'Léa', avatar: null },
-    tags: [],
-    items: [],
-    createdAt: FIXTURE_TIMESTAMP,
-    updatedAt: FIXTURE_TIMESTAMP,
-  },
-}
+const NO_ITEMS: ListsGetItemsResponseInput = { items: [] }
 
 const TITLE_REJECTED_BODY: ApiErrorBodyInput = {
   message: 'Validation failed',
@@ -76,7 +61,7 @@ async function signIn(context: BrowserContext, baseURL: string | undefined): Pro
 
 function respondWithEditor(api: MockApi, list: ListFixture): void {
   api.respond(LIST_ROUTE, { status: HTTP_OK, body: { list } satisfies ListsGetResponseInput })
-  api.respond(ITEMS_ROUTE, { status: HTTP_OK, body: EMPTY_PUBLIC_LIST })
+  api.respond(ITEMS_ROUTE, { status: HTTP_OK, body: NO_ITEMS })
 }
 
 function listForm(page: Page, name: string): ReturnType<Page['getByRole']> {

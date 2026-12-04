@@ -27,10 +27,17 @@ const ANNOUNCEMENT_IDS: Readonly<Record<CopyState, MessageId | null>> = {
 
 interface CopyFieldProps {
   value: string
+  displayValue: string | null
   label: string
+  onCopyRequest: ((copy: () => void) => void) | null
 }
 
-export function CopyField({ value, label }: CopyFieldProps): React.JSX.Element {
+export function CopyField({
+  value,
+  displayValue,
+  label,
+  onCopyRequest,
+}: CopyFieldProps): React.JSX.Element {
   const t = useTranslate()
   const inputRef = useRef<HTMLInputElement>(null)
   const [copyState, setCopyState] = useState<CopyState>(CopyStates.IDLE)
@@ -54,7 +61,7 @@ export function CopyField({ value, label }: CopyFieldProps): React.JSX.Element {
       <input
         ref={inputRef}
         readOnly
-        value={value}
+        value={displayValue ?? value}
         aria-label={label}
         onFocus={(event) => {
           event.currentTarget.select()
@@ -68,7 +75,14 @@ export function CopyField({ value, label }: CopyFieldProps): React.JSX.Element {
           isCopied && 'bg-success text-on-success shadow-none hover:bg-success',
         )}
         onClick={() => {
-          void copyValue()
+          const copy = (): void => {
+            void copyValue()
+          }
+          if (onCopyRequest === null) {
+            copy()
+            return
+          }
+          onCopyRequest(copy)
         }}
       >
         {isCopied ? <CheckIcon /> : <CopyIcon />}

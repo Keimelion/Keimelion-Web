@@ -25,10 +25,10 @@ import { ShowGivenToggle } from '@/features/list-editor/components/show-given-to
 import { useArrivedItemIds } from '@/features/list-editor/hooks/use-arrived-item-ids'
 import { useExtensionTip } from '@/features/list-editor/hooks/use-extension-tip'
 import { useReorderItems } from '@/features/list-editor/hooks/use-reorder-items'
-import type { EditorList, EditorRole } from '@/features/list-editor/list-editor'
+import type { EditorItems, EditorList, EditorRole } from '@/features/list-editor/list-editor'
 import { useExtensionTileDismissal } from '@/features/lists/hooks/use-extension-tile-dismissal'
 import { isAddedByHand } from '@/features/public-list/public-list'
-import type { PublicList, PublicListItem } from '@/features/public-list/public-list'
+import type { PublicListItem } from '@/features/public-list/public-list'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { useIsDesktopViewport } from '@/lib/use-is-desktop-viewport'
 import { cn } from '@/lib/utils'
@@ -37,7 +37,7 @@ interface EditViewProps {
   list: EditorList
   occasion: OccasionTypeSummaryParsed | null
   role: EditorRole
-  itemsQuery: UseQueryResult<PublicList>
+  itemsQuery: UseQueryResult<EditorItems>
   isUnfolding: boolean
   onAddGift: (intent: AddGiftIntent) => void
 }
@@ -50,7 +50,7 @@ export function EditView({
   isUnfolding,
   onAddGift,
 }: EditViewProps): React.JSX.Element {
-  const items = useVisibleListItems(list.slug, itemsQuery.data?.items)
+  const items = useVisibleListItems(list.id, itemsQuery.data?.items)
   return (
     <div className="flex min-w-0 flex-col gap-3 lg:gap-4">
       <EditorHeader
@@ -68,7 +68,7 @@ export function EditView({
 interface EditItemsProps {
   list: EditorList
   items: readonly PublicListItem[] | undefined
-  itemsQuery: UseQueryResult<PublicList>
+  itemsQuery: UseQueryResult<EditorItems>
   onAddGift: (intent: AddGiftIntent) => void
 }
 
@@ -141,9 +141,9 @@ function EditableItems({
   isGivenShown,
   arrivedItemIds,
 }: EditableItemsProps): React.JSX.Element {
-  const { reorderItems } = useReorderItems(list.slug)
+  const { reorderItems } = useReorderItems(list.id)
   const sheets = useItemSheets(items)
-  const removeListItem = useRemoveListItem(list.slug)
+  const removeListItem = useRemoveListItem(list.id)
   return (
     <>
       <ItemsList
@@ -160,7 +160,7 @@ function EditableItems({
       />
       <ItemSheetHost
         openSheet={sheets.openSheet}
-        listSlug={list.slug}
+        listId={list.id}
         onClose={sheets.close}
         onRemove={(listItem) => {
           sheets.close()
