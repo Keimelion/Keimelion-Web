@@ -11,7 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function PersonalInfoPage(): Promise<React.JSX.Element> {
   const t = await getServerTranslate()
   return (
-    <ProfileSubpage title={t('profile.sections.personal_info')}>
+    <ProfileSubpage title={t('profile.sections.personal_info')} kicker={null}>
       <PersonalInfoScreen />
     </ProfileSubpage>
   )

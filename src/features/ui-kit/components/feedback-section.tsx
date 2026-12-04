@@ -3,6 +3,7 @@
 import { useCallback, useState } from 'react'
 import { Confetti } from '@/components/shared/confetti'
 import { EmptyState } from '@/components/shared/empty-state'
+import { WrappedGift, WrappedGiftModes } from '@/components/shared/wrapped-gift'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useTranslate } from '@/lib/i18n/use-translate'
@@ -42,6 +43,23 @@ export function FeedbackSection(): React.JSX.Element {
             />
           </ReplayStage>
         </KitSpecimen>
+        <KitSpecimen label={t('dev.kit.feedback.empty_art')} className="rounded-card bg-raised p-3">
+          <ReplayStage animationName={t('dev.kit.feedback.empty_art')} onReplay={null}>
+            <EmptyState
+              art={
+                <WrappedGift
+                  paper={OccasionPapers.MUSTARD}
+                  mode={WrappedGiftModes.STATIC}
+                  onDone={ignoreDone}
+                  className="h-[88px] w-[100px]"
+                />
+              }
+              title={t('dev.kit.feedback.empty_art_title')}
+              description={t('dev.kit.feedback.empty_art_description')}
+              action={null}
+            />
+          </ReplayStage>
+        </KitSpecimen>
         <KitSpecimen label={t('dev.kit.feedback.confetti')} className="flex-col items-stretch">
           <ReplayStage
             animationName={t('dev.kit.feedback.confetti')}
@@ -58,4 +76,8 @@ export function FeedbackSection(): React.JSX.Element {
       </div>
     </KitSection>
   )
+}
+
+function ignoreDone(): void {
+  return undefined
 }

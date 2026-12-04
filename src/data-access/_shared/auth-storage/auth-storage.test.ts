@@ -39,6 +39,8 @@ const OWNER_USER: UserDetailParsed = {
   id: 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',
   email: 'owner@example.com',
   username: 'owner',
+  firstName: null,
+  lastName: null,
   authProvider: 'email' as const,
   role: 'user' as const,
   avatarImageId: null,

@@ -19,6 +19,7 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? ''
 const REQUEST_TIMEOUT_MS = 2 * 60 * 1000
 const EMAIL_VERIFICATION_RECHECK_MS = 5 * 60 * 1000
 const ACCEPT_LANGUAGE_HEADER = 'Accept-Language'
+const DELETE_METHOD = 'DELETE'
 const NO_REFRESH_TOKEN_CODE = 'NO_REFRESH_TOKEN'
 const REFRESH_FAILED_CODE = 'REFRESH_FAILED'
 const EMAIL_NOT_VERIFIED_MESSAGE = 'Email address has not been verified'
@@ -44,7 +45,13 @@ export function refreshAccessToken(): Promise<string> {
 function fetchWithAppLocale(url: string, init: RequestInit): Promise<Response> {
   const headers = new Headers(init.headers)
   headers.set(ACCEPT_LANGUAGE_HEADER, useLocaleStore.getState().locale)
-  return globalThis.fetch(url, { ...init, headers })
+  return globalThis.fetch(url, { ...init, headers, keepalive: isBodylessDelete(init) })
+}
+
+function isBodylessDelete(init: RequestInit): boolean {
+  return (
+    init.method?.toUpperCase() === DELETE_METHOD && (init.body === undefined || init.body === null)
+  )
 }
 
 async function renewSession(): Promise<boolean> {

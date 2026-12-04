@@ -23,6 +23,8 @@ export const CURRENT_USER_RESPONSE: UsersGetProfileResponseInput = {
     id: CURRENT_USER_ID,
     email: 'lea@example.com',
     username: 'Léa',
+    firstName: null,
+    lastName: null,
     authProvider: 'email',
     role: 'user',
     avatarImageId: null,

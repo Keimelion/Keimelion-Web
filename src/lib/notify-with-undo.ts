@@ -3,6 +3,7 @@ import { toast } from 'sonner'
 import { translate } from '@/lib/i18n/translate'
 
 const DEFAULT_UNDO_DELAY_MS = 5000
+const PAGE_HIDE_EVENT = 'pagehide'
 
 type ToastLifetimeStyle = CSSProperties & Record<'--toast-lifetime', string>
 
@@ -25,10 +26,15 @@ export function notifyWithUndo({
   const settle = (outcome: () => void): void => {
     if (settlement.isSettled) return
     settlement.isSettled = true
+    window.removeEventListener(PAGE_HIDE_EVENT, commitOnPageHide)
     outcome()
   }
+  const commitOnPageHide = (): void => {
+    settle(onCommit)
+    toast.dismiss(toastId)
+  }
   const lifetimeStyle: ToastLifetimeStyle = { '--toast-lifetime': `${String(delayMs)}ms` }
-  toast(message, {
+  const toastId = toast(message, {
     duration: delayMs,
     style: lifetimeStyle,
     action: {
@@ -44,4 +50,5 @@ export function notifyWithUndo({
       settle(onCommit)
     },
   })
+  window.addEventListener(PAGE_HIDE_EVENT, commitOnPageHide)
 }

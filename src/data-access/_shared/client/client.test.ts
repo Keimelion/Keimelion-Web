@@ -19,6 +19,8 @@ const USER_RESPONSE = {
     id: '11111111-1111-4111-8111-111111111111',
     email: 'admin@keimelion.app',
     username: 'admin',
+    firstName: null,
+    lastName: null,
     authProvider: 'email',
     role: 'admin',
     avatarImageId: null,
@@ -121,6 +123,21 @@ describe('apiClient request headers', () => {
 
     expect(mock.history.get[0]?.headers['accept-language']).toBe('en')
     expect(mock.history.get[1]?.headers['accept-language']).toBe('fr')
+  })
+  it('keeps a DELETE alive past the page unload, so an undo window ending on close still commits', async () => {
+    mock.onDelete('/reservations/reservation-1').reply(204)
+
+    await apiClient.reservations.delete('reservation-1', {})
+
+    expect(mock.history.delete[0]?.keepalive).toBe(true)
+  })
+
+  it('does not keep other requests alive', async () => {
+    mock.onGet('/occasion-types').reply(200, [])
+
+    await apiClient.occasionTypes.list()
+
+    expect(mock.history.get[0]?.keepalive).toBe(false)
   })
 })
 

@@ -10,6 +10,7 @@ import invites from './fr/invites.json'
 import legal from './fr/legal.json'
 import lists from './fr/lists.json'
 import manageReservation from './fr/manage-reservation.json'
+import myReservations from './fr/my-reservations.json'
 import privacy from './fr/privacy.json'
 import profile from './fr/profile.json'
 import publicList from './fr/public-list.json'
@@ -26,6 +27,7 @@ export const frMessages = {
   ...publicList,
   ...reserve,
   ...manageReservation,
+  ...myReservations,
   ...profile,
   ...privacy,
   ...invites,

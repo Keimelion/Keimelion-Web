@@ -10,6 +10,7 @@ export interface ApiMockRequest {
   params: Record<string, string>
   data: BodyInit | null
   headers: Record<string, string>
+  keepalive: boolean
 }
 
 type MockReply = readonly [status: number, body?: unknown]
@@ -68,6 +69,7 @@ export function createApiMock(): ApiMock {
       params: Object.fromEntries(parsedUrl.searchParams.entries()),
       data: init.body ?? null,
       headers: Object.fromEntries(new Headers(init.headers).entries()),
+      keepalive: init.keepalive ?? false,
     }
     history[method].push(request)
     const route = routes.findLast(

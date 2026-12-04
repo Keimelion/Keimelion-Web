@@ -11,7 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function PasswordPage(): Promise<React.JSX.Element> {
   const t = await getServerTranslate()
   return (
-    <ProfileSubpage title={t('profile.password.title')}>
+    <ProfileSubpage title={t('profile.password.title')} kicker={null}>
       <ChangePasswordScreen />
     </ProfileSubpage>
   )
