@@ -1,11 +1,12 @@
 import { CasseroleIcon, DragHandleIcon, PlusIcon, TeacupIcon } from '@/components/icons'
 import { AvatarStack } from '@/components/shared/avatar-stack'
+import { ShopOfferList } from '@/components/shared/shop-offer-list'
 import { Thumb, ThumbSizes } from '@/components/shared/thumb'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { getServerTranslate } from '@/lib/i18n/server-translate'
 import { OccasionPapers } from '@/lib/occasions/occasion-paper'
-import { KIT_PEOPLE } from '../ui-kit'
+import { KIT_PEOPLE, KIT_SHOP_OFFERS } from '../ui-kit'
 import { KitSection } from './kit-section'
 import { KitSpecimen } from './kit-specimen'
 
@@ -75,6 +76,20 @@ export async function CardSection(): Promise<React.JSX.Element> {
             maxVisible={STACK_MAX_VISIBLE}
             label={t('dev.kit.cards.editors')}
           />
+        </KitSpecimen>
+        <KitSpecimen label={t('dev.kit.cards.shop_offers')}>
+          <div className="w-full">
+            <ShopOfferList
+              title={t('dev.kit.cards.where_to_buy')}
+              offers={KIT_SHOP_OFFERS.map(({ id, shopNameId, priceId, href }) => ({
+                id,
+                shopName: t(shopNameId),
+                priceLabel: priceId === null ? null : t(priceId),
+                href,
+                linkLabel: t('dev.kit.cards.offer_link'),
+              }))}
+            />
+          </div>
         </KitSpecimen>
       </div>
     </KitSection>

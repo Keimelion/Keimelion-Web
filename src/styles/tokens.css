@@ -17,6 +17,9 @@
   --danger-deep: #7d1c13;
   --warning: #8a5a00;
   --success: #13694d;
+  --danger-soft: #fbe9e6;
+  --warning-soft: #fbefd6;
+  --success-soft: #e3f3e9;
   --focus: #2b45b8;
 
   --on-brand: #fffaf0;
@@ -91,6 +94,9 @@
   --danger-deep: #d4604f;
   --warning: #e0a422;
   --success: #4fc79a;
+  --danger-soft: #3d2220;
+  --warning-soft: #3a2f17;
+  --success-soft: #1f3a30;
   --focus: #94a6ff;
 
   --on-brand: #1b1926;

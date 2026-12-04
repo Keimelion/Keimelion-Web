@@ -17,6 +17,7 @@ interface LinkTabProps {
 }
 
 export function LinkTab({ flow, target, onCancel }: LinkTabProps): React.JSX.Element {
+  const t = useTranslate()
   const { step } = flow
   const sourceUrl = getStepSourceUrl(step)
   return (
@@ -24,6 +25,7 @@ export function LinkTab({ flow, target, onCancel }: LinkTabProps): React.JSX.Ele
       <ProductUrlField
         key={sourceUrl}
         defaultUrl={sourceUrl}
+        submitLabel={t('add_gift.link.submit')}
         isBusy={step.type === AddGiftSteps.READING}
         className={cn(step.type === AddGiftSteps.PREVIEW && 'hidden lg:flex')}
         onSubmitUrl={flow.readLink}

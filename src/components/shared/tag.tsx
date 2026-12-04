@@ -3,6 +3,9 @@ import { cn } from '@/lib/utils'
 export const TagTones = {
   BRAND: 'brand',
   NEUTRAL: 'neutral',
+  SUCCESS: 'success',
+  WARNING: 'warning',
+  DANGER: 'danger',
 } as const
 
 export type TagTone = (typeof TagTones)[keyof typeof TagTones]
@@ -10,6 +13,9 @@ export type TagTone = (typeof TagTones)[keyof typeof TagTones]
 const TONE_CLASS_NAMES: Readonly<Record<TagTone, string>> = {
   [TagTones.BRAND]: 'bg-brand-soft text-on-brand-soft',
   [TagTones.NEUTRAL]: 'bg-sunken text-muted-foreground',
+  [TagTones.SUCCESS]: 'bg-success-soft text-success',
+  [TagTones.WARNING]: 'bg-warning-soft text-warning',
+  [TagTones.DANGER]: 'bg-danger-soft text-danger',
 }
 
 interface TagProps {

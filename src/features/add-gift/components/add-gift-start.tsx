@@ -19,7 +19,13 @@ export function AddGiftStart({ onReadLink, onFillByHand }: AddGiftStartProps): R
   return (
     <div className="flex min-w-0 flex-col gap-2.5">
       <ClipboardLinkCard onUseLink={onReadLink} />
-      <ProductUrlField defaultUrl="" isBusy={false} className="" onSubmitUrl={onReadLink} />
+      <ProductUrlField
+        defaultUrl=""
+        submitLabel={t('add_gift.link.submit')}
+        isBusy={false}
+        className=""
+        onSubmitUrl={onReadLink}
+      />
       <p className="my-1 flex items-center gap-2.5 text-small text-muted-foreground">
         <span aria-hidden="true" className="h-px flex-1 bg-rule" />
         {t('add_gift.choose.or')}

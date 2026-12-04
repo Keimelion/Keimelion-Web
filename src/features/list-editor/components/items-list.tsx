@@ -28,6 +28,8 @@ interface ItemsListProps {
   isGivenShown: boolean
   arrivedItemIds: ReadonlySet<string>
   onReorder: (orderedItems: readonly PublicListItem[], movedItemId: string) => void
+  onOpenItem: (listItemId: string) => void
+  onFixItem: (listItemId: string) => void
 }
 
 export function ItemsList({
@@ -35,6 +37,8 @@ export function ItemsList({
   isGivenShown,
   arrivedItemIds,
   onReorder,
+  onOpenItem,
+  onFixItem,
 }: ItemsListProps): React.JSX.Element {
   const t = useTranslate()
   const dndContextId = useId()
@@ -73,6 +77,12 @@ export function ItemsList({
               listItem={listItem}
               isGivenShown={isGivenShown}
               hasJustArrived={arrivedItemIds.has(listItem.id)}
+              onOpen={() => {
+                onOpenItem(listItem.id)
+              }}
+              onFix={() => {
+                onFixItem(listItem.id)
+              }}
             />
           ))}
         </ul>

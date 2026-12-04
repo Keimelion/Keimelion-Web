@@ -29,6 +29,8 @@
   "public_list.item.you_reserved": "You reserved this",
   "public_list.item.shop": "Shop",
   "public_list.item.opens_in_new_tab": "(opens in a new tab)",
+  "public_list.item.no_longer_sold": "No longer sold at {shop}",
+  "public_list.item.other_shops": "{count, plural, =0 {not sold anywhere else for now} one {still at # other shop} other {still at # other shops}}",
   "public_list.item.left": "{count} left",
   "public_list.item.given": "{given} of {wanted} given",
   "public_list.affiliate.note": "Some shop links are affiliate links: Keimêlion may earn a small commission, at no extra cost to you.",

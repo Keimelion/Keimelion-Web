@@ -6,6 +6,7 @@ import dev from './en/dev.json'
 import errorMessages from './en/error.json'
 import home from './en/home.json'
 import invites from './en/invites.json'
+import itemSheet from './en/item-sheet.json'
 import legal from './en/legal.json'
 import lists from './en/lists.json'
 import manageReservation from './en/manage-reservation.json'
@@ -23,6 +24,7 @@ export const enMessages = {
   ...auth,
   ...lists,
   ...addGift,
+  ...itemSheet,
   ...publicList,
   ...reserve,
   ...manageReservation,

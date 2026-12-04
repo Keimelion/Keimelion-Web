@@ -8,6 +8,7 @@ import { AddGiftIntents } from '@/features/add-gift/add-gift'
 import type { AddGiftIntent } from '@/features/add-gift/add-gift'
 import { AddGiftDialog } from '@/features/add-gift/components/add-gift-dialog'
 import { usePasteAnywhere } from '@/features/add-gift/hooks/use-paste-anywhere'
+import { useVisibleListItems } from '@/features/item-sheet/hooks/use-remove-list-item'
 import { EditListDialog } from '@/features/list-editor/components/edit-list-dialog'
 import { EditView } from '@/features/list-editor/components/edit-view'
 import { EditorToolbar } from '@/features/list-editor/components/editor-toolbar'
@@ -117,8 +118,9 @@ interface GuestItemsProps {
 }
 
 function GuestItems({ list, occasion, itemsQuery }: GuestItemsProps): React.JSX.Element {
-  if (itemsQuery.data !== undefined) {
-    return <GuestPreview list={list} occasion={occasion} items={itemsQuery.data.items} />
+  const items = useVisibleListItems(list.slug, itemsQuery.data?.items)
+  if (items !== undefined) {
+    return <GuestPreview list={list} occasion={occasion} items={items} />
   }
   if (itemsQuery.isError) {
     return (

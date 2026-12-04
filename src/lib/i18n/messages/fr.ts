@@ -7,6 +7,7 @@ import dev from './fr/dev.json'
 import errorMessages from './fr/error.json'
 import home from './fr/home.json'
 import invites from './fr/invites.json'
+import itemSheet from './fr/item-sheet.json'
 import legal from './fr/legal.json'
 import lists from './fr/lists.json'
 import manageReservation from './fr/manage-reservation.json'
@@ -24,6 +25,7 @@ export const frMessages = {
   ...auth,
   ...lists,
   ...addGift,
+  ...itemSheet,
   ...publicList,
   ...reserve,
   ...manageReservation,

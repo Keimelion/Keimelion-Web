@@ -7,6 +7,12 @@ import { PlusIcon } from '@/components/icons'
 import { Button } from '@/components/ui/button'
 import { DEFAULT_ADD_GIFT_INTENT } from '@/features/add-gift/add-gift'
 import type { AddGiftIntent } from '@/features/add-gift/add-gift'
+import { ItemSheetHost } from '@/features/item-sheet/components/item-sheet-host'
+import { ItemSheetKinds, useItemSheets } from '@/features/item-sheet/hooks/use-item-sheets'
+import {
+  useRemoveListItem,
+  useVisibleListItems,
+} from '@/features/item-sheet/hooks/use-remove-list-item'
 import { AddGiftFab } from '@/features/list-editor/components/add-gift-fab'
 import { EditorEmptyState } from '@/features/list-editor/components/editor-empty-state'
 import { EditorHeader } from '@/features/list-editor/components/editor-header'
@@ -44,29 +50,31 @@ export function EditView({
   isUnfolding,
   onAddGift,
 }: EditViewProps): React.JSX.Element {
+  const items = useVisibleListItems(list.slug, itemsQuery.data?.items)
   return (
     <div className="flex min-w-0 flex-col gap-3 lg:gap-4">
       <EditorHeader
         list={list}
         occasion={occasion}
         role={role}
-        itemCount={itemsQuery.data?.items.length ?? null}
+        itemCount={items?.length ?? null}
         isUnfolding={isUnfolding}
       />
-      <EditItems list={list} itemsQuery={itemsQuery} onAddGift={onAddGift} />
+      <EditItems list={list} items={items} itemsQuery={itemsQuery} onAddGift={onAddGift} />
     </div>
   )
 }
 
 interface EditItemsProps {
   list: EditorList
+  items: readonly PublicListItem[] | undefined
   itemsQuery: UseQueryResult<PublicList>
   onAddGift: (intent: AddGiftIntent) => void
 }
 
-function EditItems({ list, itemsQuery, onAddGift }: EditItemsProps): React.JSX.Element {
-  if (itemsQuery.data !== undefined) {
-    return <LoadedItems list={list} items={itemsQuery.data.items} onAddGift={onAddGift} />
+function EditItems({ list, items, itemsQuery, onAddGift }: EditItemsProps): React.JSX.Element {
+  if (items !== undefined) {
+    return <LoadedItems list={list} items={items} onAddGift={onAddGift} />
   }
   if (itemsQuery.isError) {
     return (
@@ -89,7 +97,6 @@ interface LoadedItemsProps {
 function LoadedItems({ list, items, onAddGift }: LoadedItemsProps): React.JSX.Element {
   const isDesktop = useIsDesktopViewport()
   const [isGivenShown, setIsGivenShown] = useState(false)
-  const { reorderItems } = useReorderItems(list.slug)
   const arrivedItemIds = useArrivedItemIds(items)
   const hasArrivedByHand = items.some(
     (listItem) => arrivedItemIds.has(listItem.id) && isAddedByHand(listItem),
@@ -107,16 +114,59 @@ function LoadedItems({ list, items, onAddGift }: LoadedItemsProps): React.JSX.El
         <EmptyItems listTitle={list.title} isDesktop={isDesktop} onAddGift={onAddGift} />
       ) : (
         <>
-          <ItemsList
+          <EditableItems
+            list={list}
             items={items}
             isGivenShown={isGivenShown}
             arrivedItemIds={arrivedItemIds}
-            onReorder={reorderItems}
           />
           <AddGiftFab onAddGift={onAddGift} />
         </>
       )}
       <ExtensionTip isOpen={extensionTip.isOpen} onClose={extensionTip.close} />
+    </>
+  )
+}
+
+interface EditableItemsProps {
+  list: EditorList
+  items: readonly PublicListItem[]
+  isGivenShown: boolean
+  arrivedItemIds: ReadonlySet<string>
+}
+
+function EditableItems({
+  list,
+  items,
+  isGivenShown,
+  arrivedItemIds,
+}: EditableItemsProps): React.JSX.Element {
+  const { reorderItems } = useReorderItems(list.slug)
+  const sheets = useItemSheets(items)
+  const removeListItem = useRemoveListItem(list.slug)
+  return (
+    <>
+      <ItemsList
+        items={items}
+        isGivenShown={isGivenShown}
+        arrivedItemIds={arrivedItemIds}
+        onReorder={reorderItems}
+        onOpenItem={(listItemId) => {
+          sheets.open(ItemSheetKinds.EDIT, listItemId)
+        }}
+        onFixItem={(listItemId) => {
+          sheets.open(ItemSheetKinds.FIX, listItemId)
+        }}
+      />
+      <ItemSheetHost
+        openSheet={sheets.openSheet}
+        listSlug={list.slug}
+        onClose={sheets.close}
+        onRemove={(listItem) => {
+          sheets.close()
+          removeListItem(listItem)
+        }}
+      />
     </>
   )
 }

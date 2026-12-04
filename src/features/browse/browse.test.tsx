@@ -622,23 +622,19 @@ describe('browse helpers', () => {
   })
 
   it('names a shop from its source host when it has no shop record', () => {
-    const [offer] = listShopOffers({
-      ...HEADPHONES,
-      sources: [buildSource('3d3d3d3d-3d3d-4d3d-8d3d-3d3d3d3d3d3d', null, null)],
-    })
+    const [offer] = listShopOffers([
+      buildSource('3d3d3d3d-3d3d-4d3d-8d3d-3d3d3d3d3d3d', null, null),
+    ])
     expect(offer).toMatchObject({ shopName: 'sonora-audio.example', price: null })
   })
 
   it('strips www only at the start of a source host', () => {
-    const [offer] = listShopOffers({
-      ...HEADPHONES,
-      sources: [
-        {
-          ...buildSource('3d3d3d3d-3d3d-4d3d-8d3d-3d3d3d3d3d3d', null, null),
-          sourceUrl: 'https://shop.awww.example/candles',
-        },
-      ],
-    })
+    const [offer] = listShopOffers([
+      {
+        ...buildSource('3d3d3d3d-3d3d-4d3d-8d3d-3d3d3d3d3d3d', null, null),
+        sourceUrl: 'https://shop.awww.example/candles',
+      },
+    ])
     expect(offer?.shopName).toBe('shop.awww.example')
   })
 

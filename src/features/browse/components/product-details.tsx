@@ -1,6 +1,7 @@
 'use client'
 
-import { ChevronRightIcon, PlusIcon } from '@/components/icons'
+import { PlusIcon } from '@/components/icons'
+import { ShopOfferList } from '@/components/shared/shop-offer-list'
 import { Tag, TagTones } from '@/components/shared/tag'
 import { ThumbSizes } from '@/components/shared/thumb'
 import { Button } from '@/components/ui/button'
@@ -8,12 +9,7 @@ import { getCatalogItemPrice, listShopOffers } from '@/features/browse/browse'
 import type { CatalogItem, ShopOffer } from '@/features/browse/browse'
 import { useFormatPrice } from '@/lib/i18n/use-format-price'
 import { useTranslate } from '@/lib/i18n/use-translate'
-import { NEW_TAB_TARGET, SHOP_LINK_REL } from '@/lib/shop-link'
-import { cn } from '@/lib/utils'
 import { CatalogThumb } from './catalog-thumb'
-
-const OFFER_ROW_CLASS_NAME =
-  'flex min-h-11 items-center justify-between gap-3 py-2.5 shadow-[inset_0_-1px_0_var(--rule)]'
 
 interface ProductDetailsProps {
   item: CatalogItem
@@ -47,7 +43,7 @@ export function ProductDetails({ item, onAdd }: ProductDetailsProps): React.JSX.
             {item.description}
           </p>
         )}
-        <ShopOffers offers={listShopOffers(item)} itemName={item.name} />
+        <ShopOffers offers={listShopOffers(item.sources)} itemName={item.name} />
         <Button className="mt-2 w-full lg:mt-auto" onClick={onAdd}>
           <PlusIcon className="size-[18px]" />
           {t('browse.details.add')}
@@ -62,58 +58,20 @@ interface ShopOffersProps {
   itemName: string
 }
 
-function ShopOffers({ offers, itemName }: ShopOffersProps): React.JSX.Element | null {
-  const t = useTranslate()
-  if (offers.length === 0) return null
-  return (
-    <section className="flex flex-col">
-      <h3 className="font-mono text-label tracking-normal text-muted-foreground uppercase">
-        {t('browse.details.where_to_buy')}
-      </h3>
-      <ul>
-        {offers.map((offer) => (
-          <ShopOfferRow key={offer.id} offer={offer} itemName={itemName} />
-        ))}
-      </ul>
-    </section>
-  )
-}
-
-interface ShopOfferRowProps {
-  offer: ShopOffer
-  itemName: string
-}
-
-function ShopOfferRow({ offer, itemName }: ShopOfferRowProps): React.JSX.Element {
+function ShopOffers({ offers, itemName }: ShopOffersProps): React.JSX.Element {
   const t = useTranslate()
   const formatPrice = useFormatPrice()
-  const shopName = offer.shopName ?? t('browse.details.shop_unknown')
-  const priceLabel =
-    offer.price === null ? null : formatPrice(offer.price.amount, offer.price.currency)
-  const content = (
-    <>
-      <span className="min-w-0 truncate text-sm font-semibold">{shopName}</span>
-      <span className="flex shrink-0 items-center gap-2">
-        {priceLabel === null ? null : <span className="font-mono text-sm">{priceLabel}</span>}
-        {offer.url === null ? null : <ChevronRightIcon className="size-4" />}
-      </span>
-    </>
-  )
-  if (offer.url === null) return <li className={OFFER_ROW_CLASS_NAME}>{content}</li>
   return (
-    <li>
-      <a
-        href={offer.url}
-        target={NEW_TAB_TARGET}
-        rel={SHOP_LINK_REL}
-        className={cn(
-          OFFER_ROW_CLASS_NAME,
-          'outline-none hover:text-brand focus-visible:outline-2 focus-visible:outline-focus',
-        )}
-      >
-        {content}
-        <span className="sr-only">{t('browse.details.offer_link', { name: itemName })}</span>
-      </a>
-    </li>
+    <ShopOfferList
+      title={t('browse.details.where_to_buy')}
+      offers={offers.map((offer) => ({
+        id: offer.id,
+        shopName: offer.shopName ?? t('browse.details.shop_unknown'),
+        priceLabel:
+          offer.price === null ? null : formatPrice(offer.price.amount, offer.price.currency),
+        href: offer.url,
+        linkLabel: t('browse.details.offer_link', { name: itemName }),
+      }))}
+    />
   )
 }
