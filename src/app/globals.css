@@ -53,6 +53,9 @@
   --color-danger-deep: var(--danger-deep);
   --color-warning: var(--warning);
   --color-success: var(--success);
+  --color-danger-soft: var(--danger-soft);
+  --color-warning-soft: var(--warning-soft);
+  --color-success-soft: var(--success-soft);
   --color-focus: var(--focus);
   --color-on-brand: var(--on-brand);
   --color-on-danger: var(--on-danger);

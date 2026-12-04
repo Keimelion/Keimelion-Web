@@ -73,6 +73,11 @@ export function buildBrowseAddItemPath(itemId: string): string {
   return `${AppPaths.BROWSE}?${query.toString()}`
 }
 
+export function buildBrowseSearchPath(searchQuery: string): string {
+  const query = new URLSearchParams({ [BROWSE_QUERY_PARAM]: searchQuery })
+  return `${AppPaths.BROWSE}?${query.toString()}`
+}
+
 export function buildPublicListPath(slug: string): string {
   return `${AppPaths.PUBLIC_LIST}/${encodeURIComponent(slug)}`
 }

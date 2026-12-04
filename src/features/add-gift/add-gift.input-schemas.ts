@@ -58,7 +58,7 @@ const priceSchema = z
     error: () => translate('add_gift.form.price_invalid'),
   })
 
-const linkSchema = z
+export const optionalProductUrlSchema = z
   .string()
   .trim()
   .refine((value) => value === '' || parseProductUrl(value) !== null, {
@@ -71,17 +71,26 @@ const photoSchema = z
   .max(MAX_PHOTO_BYTES, { error: () => translate('add_gift.photo.too_large') })
   .nullable()
 
+export const giftNameSchema = z
+  .string()
+  .trim()
+  .min(1, { error: () => translate('add_gift.form.name_required') })
+  .max(MAX_ITEM_NAME_LENGTH, {
+    error: () => translate('add_gift.form.name_too_long', { max: MAX_ITEM_NAME_LENGTH }),
+  })
+
+export const creatorNoteSchema = z
+  .string()
+  .trim()
+  .max(MAX_CREATOR_NOTE_LENGTH, {
+    error: () => translate('add_gift.form.note_too_long', { max: MAX_CREATOR_NOTE_LENGTH }),
+  })
+
 export const giftFormInputSchema = z.object({
-  name: z
-    .string()
-    .trim()
-    .min(1, { error: () => translate('add_gift.form.name_required') })
-    .max(MAX_ITEM_NAME_LENGTH, {
-      error: () => translate('add_gift.form.name_too_long', { max: MAX_ITEM_NAME_LENGTH }),
-    }),
+  name: giftNameSchema,
   price: priceSchema,
   currency: z.enum(SupportedCurrencies),
-  sourceUrl: linkSchema,
+  sourceUrl: optionalProductUrlSchema,
   imageUrl: z.string().nullable(),
   photo: photoSchema,
   gtin: z.string().nullable(),
@@ -97,12 +106,7 @@ export const giftFormInputSchema = z.object({
       error: () =>
         translate('add_gift.details.description_too_long', { max: MAX_ITEM_DESCRIPTION_LENGTH }),
     }),
-  creatorNote: z
-    .string()
-    .trim()
-    .max(MAX_CREATOR_NOTE_LENGTH, {
-      error: () => translate('add_gift.form.note_too_long', { max: MAX_CREATOR_NOTE_LENGTH }),
-    }),
+  creatorNote: creatorNoteSchema,
 })
 
 export type GiftFormValues = z.input<typeof giftFormInputSchema>

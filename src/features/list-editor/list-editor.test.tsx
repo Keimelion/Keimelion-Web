@@ -154,7 +154,7 @@ function itemsList(): HTMLElement {
 function itemNames(): string[] {
   return within(itemsList())
     .getAllByRole('listitem')
-    .map((row) => within(row).getByText(/./, { selector: 'p.font-bold' }).textContent)
+    .map((row) => within(row).getByText(/./, { selector: 'p.font-bold > button' }).textContent)
 }
 
 beforeEach(() => {

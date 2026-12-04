@@ -253,6 +253,31 @@ for (const colorScheme of COLOR_SCHEMES) {
         await expectNoAccessibilityViolations(page)
       })
 
+      test(`a tapped gift opens its sheet at ${size}`, async ({ page, api }) => {
+        await page.setViewportSize(viewport)
+        respondWithList(api, ITEMS)
+        await page.goto(`/lists/${LIST_ID}`)
+
+        await itemsList(page)
+          .getByRole('button', { name: 'Cast-iron casserole, 24 cm', exact: true })
+          .click()
+        const sheet = page.getByRole('dialog', { name: 'Cast-iron casserole, 24 cm' })
+        await expect(sheet.getByRole('textbox', { name: /Name/ })).toHaveValue(
+          'Cast-iron casserole, 24 cm',
+        )
+        await expect(sheet.getByRole('spinbutton', { name: 'Quantity wanted' })).toHaveValue('1')
+        await expect(sheet.getByRole('textbox', { name: /Note for your guests/ })).toHaveValue(
+          'the red one!',
+        )
+        await expect(sheet.getByRole('heading', { name: 'Where to buy' })).toBeVisible()
+        await expect(sheet.getByText('€89')).toBeVisible()
+        await expectNoAccessibilityViolations(page)
+
+        await sheet.getByRole('button', { name: /More details/ }).click()
+        await expect(sheet.getByRole('textbox', { name: /Your link/ })).toBeVisible()
+        await expectNoAccessibilityViolations(page)
+      })
+
       test(`an empty list invites the first wish at ${size}`, async ({ page, api }) => {
         await page.setViewportSize(viewport)
         respondWithList(api, [])
@@ -332,3 +357,93 @@ test('a gift moves with the keyboard and its new place is saved', async ({ page,
     .toBe(true)
   await expect(itemsList(page).getByRole('listitem').nth(1)).toContainText('Monstera deliciosa')
 })
+
+test('an edited gift is saved and shows its new note at once', async ({ page, api }) => {
+  await page.setViewportSize(MOBILE_VIEWPORT)
+  respondWithList(api, ITEMS)
+  api.respond(`PATCH /v1/list-items/${MONSTERA_ID}`, {
+    status: HTTP_OK,
+    body: { listItem: savedListItem(MONSTERA_ID, 'for the living room') },
+  })
+  await page.goto(`/lists/${LIST_ID}`)
+
+  await itemsList(page).getByRole('button', { name: 'Monstera deliciosa', exact: true }).click()
+  const sheet = page.getByRole('dialog', { name: 'Monstera deliciosa' })
+  await sheet.getByRole('textbox', { name: /Note for your guests/ }).fill('for the living room')
+  const saved = page.waitForRequest(
+    (request) =>
+      request.method() === 'PATCH' && request.url().endsWith(`/v1/list-items/${MONSTERA_ID}`),
+  )
+  respondWithList(
+    api,
+    ITEMS.map((listItem) =>
+      listItem.id === MONSTERA_ID ? { ...listItem, creatorNote: 'for the living room' } : listItem,
+    ),
+  )
+  await sheet.getByRole('button', { name: 'Save' }).click()
+
+  expect((await saved).postDataJSON()).toEqual({
+    customName: null,
+    quantityDesired: 1,
+    creatorNote: 'for the living room',
+    customUrl: null,
+  })
+  await expect(sheet).toBeHidden()
+  await expect(itemsList(page).getByText('for the living room')).toBeVisible()
+})
+
+test('a removed gift comes back on Undo, and is deleted once the undo window is over', async ({
+  page,
+  api,
+}) => {
+  await page.setViewportSize(DESKTOP_VIEWPORT)
+  respondWithList(api, ITEMS)
+  api.respond(`DELETE /v1/list-items/${MONSTERA_ID}`, {
+    status: HTTP_OK,
+    body: { message: 'Item removed from list' },
+  })
+  await page.goto(`/lists/${LIST_ID}`)
+
+  const monstera = itemsList(page).getByRole('button', { name: 'Monstera deliciosa', exact: true })
+  await monstera.click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Remove' }).click()
+  await expect(monstera).toBeHidden()
+  await expect(page.getByText('Monstera deliciosa removed from the list')).toBeVisible()
+  await page.getByRole('button', { name: 'Undo' }).click()
+  await expect(monstera).toBeVisible()
+  expect(api.handledRequests).not.toContain(`DELETE /v1/list-items/${MONSTERA_ID}`)
+
+  await monstera.click()
+  const deleted = page.waitForRequest(
+    (request) =>
+      request.method() === 'DELETE' && request.url().endsWith(`/v1/list-items/${MONSTERA_ID}`),
+  )
+  respondWithList(
+    api,
+    ITEMS.filter(({ id }) => id !== MONSTERA_ID),
+  )
+  await page.getByRole('dialog').getByRole('button', { name: 'Remove' }).click()
+  await expect(monstera).toBeHidden()
+  await deleted
+  await expect(page.getByText('2 editors · 2 items')).toBeVisible()
+})
+
+function savedListItem(
+  listItemId: string,
+  creatorNote: string,
+): ListItemsUpdateResponseInput['listItem'] {
+  return {
+    id: listItemId,
+    listId: LIST_ID,
+    itemId: listItemId,
+    quantityDesired: 1,
+    quantityReservedTotal: 0,
+    itemStatus: 'available',
+    sortOrder: SORT_ORDER_STEP * 3,
+    creatorNote,
+    customName: null,
+    customUrl: null,
+    createdAt: FIXTURE_TIMESTAMP,
+    updatedAt: FIXTURE_TIMESTAMP,
+  }
+}

@@ -26,6 +26,7 @@ const PLAIN_TEXT_TYPE = 'text/plain'
 
 interface ProductUrlFieldProps {
   defaultUrl: string
+  submitLabel: string
   isBusy: boolean
   className: string
   onSubmitUrl: (url: string) => void
@@ -33,6 +34,7 @@ interface ProductUrlFieldProps {
 
 export function ProductUrlField({
   defaultUrl,
+  submitLabel,
   isBusy,
   className,
   onSubmitUrl,
@@ -89,7 +91,7 @@ export function ProductUrlField({
           )}
         />
         <Button type="submit" variant="ghost" disabled={isBusy} className="lg:min-h-13">
-          {t('add_gift.link.submit')}
+          {submitLabel}
         </Button>
       </form>
     </Form>

@@ -5,6 +5,10 @@ import { CSS } from '@dnd-kit/utilities'
 import { motion } from 'motion/react'
 import { DragHandleIcon } from '@/components/icons'
 import { ThumbSizes } from '@/components/shared/thumb'
+import { Button } from '@/components/ui/button'
+import { ItemChangeBadge } from '@/features/item-sheet/components/item-change-badge'
+import { findItemChange, ItemChangeKinds, needsFixing } from '@/features/item-sheet/item-changes'
+import type { ItemChange } from '@/features/item-sheet/item-changes'
 import { GivenBadge } from '@/features/list-editor/components/given-badge'
 import { getGivenProgress, isSingleGift } from '@/features/list-editor/given-progress'
 import type { GivenProgress } from '@/features/list-editor/given-progress'
@@ -20,12 +24,16 @@ interface ItemRowProps {
   listItem: PublicListItem
   isGivenShown: boolean
   hasJustArrived: boolean
+  onOpen: () => void
+  onFix: () => void
 }
 
 export function ItemRow({
   listItem,
   isGivenShown,
   hasJustArrived,
+  onOpen,
+  onFix,
 }: ItemRowProps): React.JSX.Element {
   const t = useTranslate()
   const sortable = useSortable({ id: listItem.id })
@@ -49,7 +57,12 @@ export function ItemRow({
             />
           ) : null}
         </span>
-        <ItemDetails listItem={listItem} givenProgress={givenProgress} />
+        <ItemDetails
+          listItem={listItem}
+          givenProgress={givenProgress}
+          onOpen={onOpen}
+          onFix={onFix}
+        />
         <ItemColumns listItem={listItem} givenProgress={givenProgress} />
         <button
           ref={sortable.setActivatorNodeRef}
@@ -57,7 +70,7 @@ export function ItemRow({
           {...sortable.attributes}
           {...sortable.listeners}
           aria-label={t('lists.editor.reorder_handle', { name: listItem.name })}
-          className="touch-target inline-flex size-7 shrink-0 cursor-grab touch-none items-center justify-center self-center rounded-lg text-muted-foreground outline-none hover:bg-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:cursor-grabbing lg:order-1"
+          className="touch-target relative z-10 inline-flex size-7 shrink-0 cursor-grab touch-none items-center justify-center self-center rounded-lg text-muted-foreground outline-none hover:bg-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:cursor-grabbing lg:order-1"
         >
           <DragHandleIcon className="size-5" />
         </button>
@@ -104,12 +117,34 @@ interface ItemInfoProps {
   givenProgress: GivenProgress | null
 }
 
-function ItemDetails({ listItem, givenProgress }: ItemInfoProps): React.JSX.Element {
+interface ItemDetailsProps extends ItemInfoProps {
+  onOpen: () => void
+  onFix: () => void
+}
+
+function ItemDetails({
+  listItem,
+  givenProgress,
+  onOpen,
+  onFix,
+}: ItemDetailsProps): React.JSX.Element {
   const t = useTranslate()
+  const change = findItemChange(listItem)
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-0.5 lg:order-3">
-      <p className="truncate text-[15px] leading-[19px] font-bold lg:text-base">{listItem.name}</p>
+      <p className="text-[15px] leading-[19px] font-bold lg:text-base">
+        <button
+          type="button"
+          onClick={onOpen}
+          className="block w-full cursor-pointer truncate text-left outline-none after:absolute after:inset-0 after:rounded-[inherit] focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-focus"
+        >
+          {listItem.name}
+        </button>
+      </p>
       <ItemMeta listItem={listItem} />
+      {change === null ? null : (
+        <ItemChangeRow change={change} itemName={listItem.name} onFix={onFix} />
+      )}
       {listItem.creatorNote === null ? null : (
         <p className="font-hand text-[19px] leading-[18px] font-semibold text-hand wrap-anywhere lg:text-xl lg:leading-5">
           {listItem.creatorNote}
@@ -181,5 +216,30 @@ function ItemColumns({ listItem, givenProgress }: ItemInfoProps): React.JSX.Elem
         )}
       </span>
     </>
+  )
+}
+
+interface ItemChangeRowProps {
+  change: ItemChange
+  itemName: string
+  onFix: () => void
+}
+
+function ItemChangeRow({ change, itemName, onFix }: ItemChangeRowProps): React.JSX.Element {
+  const t = useTranslate()
+  return (
+    <span className="mt-1 flex flex-wrap items-center gap-2">
+      <ItemChangeBadge change={change} />
+      {needsFixing(change) ? (
+        <Button variant="light" size="sm" onClick={onFix} className="relative z-10">
+          {t(
+            change.kind === ItemChangeKinds.BROKEN_LINK
+              ? 'item_sheet.changes.fix'
+              : 'item_sheet.changes.replace',
+          )}
+          <span className="sr-only"> {itemName}</span>
+        </Button>
+      ) : null}
+    </span>
   )
 }

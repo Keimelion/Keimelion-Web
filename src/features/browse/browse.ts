@@ -18,6 +18,8 @@ export type CatalogItem = ItemsListResponseParsed['items'][number]
 
 type CatalogItemSource = CatalogItem['sources'][number]
 
+type OfferSource = Pick<CatalogItemSource, 'id' | 'shop' | 'sourceUrl' | 'price' | 'currency'>
+
 export interface ShopOffer {
   id: string
   shopName: string | null
@@ -53,11 +55,11 @@ export function countCatalogItemShops(item: CatalogItem): number {
   return item.sources.length
 }
 
-export function listShopOffers(item: CatalogItem): ShopOffer[] {
-  return item.sources.map(toShopOffer)
+export function listShopOffers(sources: readonly OfferSource[]): ShopOffer[] {
+  return sources.map(toShopOffer)
 }
 
-function toShopOffer(source: CatalogItemSource): ShopOffer {
+function toShopOffer(source: OfferSource): ShopOffer {
   return {
     id: source.id,
     shopName: source.shop?.name ?? readSourceHost(source.sourceUrl),

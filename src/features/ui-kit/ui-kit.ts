@@ -116,6 +116,31 @@ export const KIT_PEOPLE: readonly AvatarPerson[] = [
   { id: 'jo', name: 'Jo', paper: OccasionPapers.LILAC },
 ]
 
+interface KitShopOffer {
+  id: string
+  shopNameId: MessageId
+  priceId: MessageId | null
+  href: string | null
+}
+
+const KIT_SHOP_HREF = '#where-to-buy'
+
+export const KIT_SHOP_OFFERS: readonly KitShopOffer[] = [
+  {
+    id: 'atelier',
+    shopNameId: 'dev.kit.cards.shop_atelier',
+    priceId: 'dev.kit.cards.price_89',
+    href: KIT_SHOP_HREF,
+  },
+  {
+    id: 'fonte',
+    shopNameId: 'dev.kit.cards.shop_fonte',
+    priceId: 'dev.kit.cards.price_92',
+    href: KIT_SHOP_HREF,
+  },
+  { id: 'market', shopNameId: 'dev.kit.cards.shop_market', priceId: null, href: null },
+]
+
 export const KIT_PHOTO_SOURCE = `data:image/svg+xml,${encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 90"><rect width="90" height="90" fill="rgb(214 196 164)"/><circle cx="45" cy="48" r="24" fill="rgb(163 38 26)"/><rect x="18" y="40" width="54" height="8" rx="4" fill="rgb(28 26 51)"/></svg>',
 )}`

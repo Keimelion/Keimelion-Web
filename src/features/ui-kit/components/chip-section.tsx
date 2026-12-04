@@ -67,6 +67,11 @@ export function ChipSection(): React.JSX.Element {
           {t('dev.kit.cards.long_name')}
         </Tag>
       </KitSpecimen>
+      <KitSpecimen label={t('dev.kit.chips.status_tags')}>
+        <Tag tone={TagTones.SUCCESS}>{t('dev.kit.chips.price_dropped')}</Tag>
+        <Tag tone={TagTones.WARNING}>{t('dev.kit.chips.price_up')}</Tag>
+        <Tag tone={TagTones.DANGER}>{t('dev.kit.chips.link_broken')}</Tag>
+      </KitSpecimen>
     </KitSection>
   )
 }
