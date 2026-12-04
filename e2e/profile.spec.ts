@@ -25,8 +25,23 @@ const THREE_RESERVATIONS_RESPONSE: UsersListReservationsResponseInput = {
   pagination: { page: 1, limit: 1, total: 3, totalPages: 3 },
 }
 
-const OPTED_IN_RESPONSE: UsersUpdateProfileResponseInput = {
-  user: { ...CURRENT_USER_RESPONSE.user, isMarketingOptedIn: true },
+const NEWS_ON_RESPONSE: UsersUpdateProfileResponseInput = {
+  user: {
+    ...CURRENT_USER_RESPONSE.user,
+    isMarketingOptedIn: true,
+    emailPreferences: { news: true, giftReserved: false },
+  },
+}
+
+const GIFT_RESERVED_ON_RESPONSE: UsersUpdateProfileResponseInput = {
+  user: {
+    ...CURRENT_USER_RESPONSE.user,
+    emailPreferences: { news: false, giftReserved: true },
+  },
+}
+
+const FRENCH_ACCOUNT_RESPONSE: UsersUpdateProfileResponseInput = {
+  user: { ...CURRENT_USER_RESPONSE.user, locale: 'fr' },
 }
 
 const SERVER_ERROR_BODY: ApiErrorBodyInput = {
@@ -62,7 +77,9 @@ for (const colorScheme of COLOR_SCHEMES) {
 
       await expect(page.getByRole('heading', { level: 1, name: 'Léa' })).toBeVisible()
       await expect(page.getByText('3 gifts reserved')).toBeVisible()
-      await expect(page.getByRole('link', { name: /Emails\s*News off/ })).toBeVisible()
+      await expect(
+        page.getByRole('link', { name: /Emails\s*News off · Gift reserved off/ }),
+      ).toBeVisible()
       await expect(page.getByRole('link', { name: 'Delete my account' })).toBeVisible()
       await expectNoAccessibilityViolations(page)
 
@@ -131,10 +148,25 @@ test.describe('desktop', () => {
   })
 
   test('the news emails switch saves at once', async ({ page, api }) => {
-    api.respond(UPDATE_PROFILE_ROUTE, { status: HTTP_OK, body: OPTED_IN_RESPONSE })
+    api.respond(UPDATE_PROFILE_ROUTE, { status: HTTP_OK, body: NEWS_ON_RESPONSE })
     await page.goto('/profile#emails')
 
     const toggle = page.getByRole('switch', { name: 'News & ideas by email' })
+    await toggle.click()
+    await expect(toggle).toBeChecked()
+    expect(api.handledRequests).toContain(UPDATE_PROFILE_ROUTE)
+  })
+
+  test('the gift reserved emails switch is off by default and saves at once', async ({
+    page,
+    api,
+  }) => {
+    api.respond(UPDATE_PROFILE_ROUTE, { status: HTTP_OK, body: GIFT_RESERVED_ON_RESPONSE })
+    await page.goto('/profile#emails')
+
+    const toggle = page.getByRole('switch', { name: 'A gift was reserved on my lists' })
+    await expect(toggle).not.toBeChecked()
+    await expect(page.getByText('required')).toBeVisible()
     await toggle.click()
     await expect(toggle).toBeChecked()
     expect(api.handledRequests).toContain(UPDATE_PROFILE_ROUTE)
@@ -154,6 +186,23 @@ test.describe('desktop', () => {
     await expect(toggle).not.toBeChecked()
     expectOnlyFailedResourceErrors(consoleErrors)
   })
+})
+
+test('saving another language stores it on the account and switches the app', async ({
+  page,
+  api,
+}) => {
+  await page.setViewportSize(MOBILE_VIEWPORT)
+  api.respond(UPDATE_PROFILE_ROUTE, { status: HTTP_OK, body: FRENCH_ACCOUNT_RESPONSE })
+  await page.goto('/profile/info')
+
+  await page.getByRole('combobox', { name: 'Language' }).click()
+  await page.getByRole('option', { name: 'Français' }).click()
+  await page.getByRole('button', { name: 'Save changes' }).click()
+
+  await expect(page.getByRole('combobox', { name: 'Langue' })).toHaveText('Français')
+  await expect(page.locator('html')).toHaveAttribute('lang', 'fr')
+  expect(api.handledRequests).toContain(UPDATE_PROFILE_ROUTE)
 })
 
 test('a failed load shows the error state, then Try again loads the profile', async ({

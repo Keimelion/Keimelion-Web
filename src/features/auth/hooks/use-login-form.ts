@@ -18,6 +18,7 @@ import type { LoginInput } from '@/features/auth/auth.input-schemas'
 import { useLogin } from '@/features/auth/hooks/use-login'
 import { rememberPendingVerificationEmail } from '@/features/auth/hooks/use-pending-verification-email'
 import { AppPaths } from '@/lib/app-paths'
+import { useLocaleStore } from '@/lib/i18n/locale-store'
 import { translate } from '@/lib/i18n/translate'
 
 const LOGIN_FIELDS = ['email', 'password'] as const
@@ -34,6 +35,7 @@ export function useLoginForm(returnPath: string): LoginForm {
   const router = useRouter()
   const queryClient = useQueryClient()
   const loginMutation = useLogin()
+  const setLocale = useLocaleStore((state) => state.setLocale)
   const form = useForm<LoginInput>({
     resolver: zodResolver(loginInputSchema),
     mode: 'onTouched',
@@ -41,7 +43,8 @@ export function useLoginForm(returnPath: string): LoginForm {
   })
   const submit = (values: LoginInput): void => {
     loginMutation.mutate(values, {
-      onSuccess: () => {
+      onSuccess: (user) => {
+        setLocale(user.locale)
         queryClient.clear()
         router.replace(returnPath)
         router.refresh()

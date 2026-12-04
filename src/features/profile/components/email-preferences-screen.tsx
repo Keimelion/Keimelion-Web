@@ -13,7 +13,7 @@ export function EmailPreferencesScreen(): React.JSX.Element {
       skeleton={
         <div role="status">
           <span className="sr-only">{t('profile.loading')}</span>
-          <Skeleton className="h-36 rounded-card" />
+          <Skeleton className="h-52 rounded-card" />
         </div>
       }
     >

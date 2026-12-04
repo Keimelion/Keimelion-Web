@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import type { UseFormReturn } from 'react-hook-form'
-import type { UserDetailParsed } from '@keimelion/sdk/schemas'
+import type { UserDetailParsed, UsersUpdateProfileRequestInput } from '@keimelion/sdk/schemas'
 import {
   AUTH_FORM_ROOT_ERROR,
   findRejectedField,
@@ -51,24 +51,32 @@ export function usePersonalInfoForm(user: UserDetailParsed): PersonalInfoForm {
   }
   const submit = (values: PersonalInfoInput): void => {
     setIsSaved(false)
-    if (values.username === user.username) {
+    const changes = collectProfileChanges(user, values)
+    if (Object.keys(changes).length === 0) {
       markSaved(values)
       return
     }
-    update.mutate(
-      { username: values.username },
-      {
-        onSuccess: () => {
-          markSaved(values)
-        },
-        onError: (error) => {
-          const { field, message } = resolvePersonalInfoError(error)
-          form.setError(field, { message }, { shouldFocus: true })
-        },
+    update.mutate(changes, {
+      onSuccess: () => {
+        markSaved(values)
       },
-    )
+      onError: (error) => {
+        const { field, message } = resolvePersonalInfoError(error)
+        form.setError(field, { message }, { shouldFocus: true })
+      },
+    })
   }
   return { form, submit, isPending: update.isPending, isDirty, isSaved: isSaved && !isDirty }
+}
+
+function collectProfileChanges(
+  user: UserDetailParsed,
+  values: PersonalInfoInput,
+): UsersUpdateProfileRequestInput {
+  return {
+    ...(values.username === user.username ? {} : { username: values.username }),
+    ...(values.locale === user.locale ? {} : { locale: values.locale }),
+  }
 }
 
 function useActiveLocaleSync(form: UseFormReturn<PersonalInfoInput>, activeLocale: Locale): void {

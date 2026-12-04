@@ -133,6 +133,21 @@ test('logging in returns to the page the user asked for', async ({ page, api }) 
   await expect(page.getByRole('heading', { level: 1, name: 'My lists' })).toBeVisible()
 })
 
+test('logging in applies the language stored on the account', async ({ page, api, context }) => {
+  api.respond(LOGIN_ROUTE, {
+    status: HTTP_OK,
+    body: { ...LOGIN_RESPONSE, user: { ...USER, locale: 'fr' } },
+  })
+  await page.goto('/auth/login?next=%2Flists')
+
+  await logIn(page, 'lea@example.com')
+
+  await expect(page.getByRole('heading', { level: 1, name: 'Mes listes' })).toBeVisible()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'fr')
+  const cookies = await context.cookies()
+  expect(cookies).toContainEqual(expect.objectContaining({ name: 'keimelion_locale', value: 'fr' }))
+})
+
 test('wrong credentials show inline under the password', async ({ page, api, consoleErrors }) => {
   api.respond(LOGIN_ROUTE, { status: HTTP_UNAUTHORIZED, body: errorBody('UNAUTHORIZED') })
   await page.goto('/auth/login')
