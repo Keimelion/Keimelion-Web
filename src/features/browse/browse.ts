@@ -1,10 +1,15 @@
 import { ErrorCode } from '@keimelion/sdk/enums'
-import type { ItemsListResponseParsed } from '@keimelion/sdk/schemas'
+import type {
+  CategoryTreeNodeParsed,
+  ItemsListQueryInput,
+  ItemsListResponseParsed,
+} from '@keimelion/sdk/schemas'
 import { buildItemSourceClickUrl } from '@/data-access/item-sources/item-sources.api'
 import { resolveRequestErrorId } from '@/features/auth/auth-form-errors'
 import { getEditorRole } from '@/features/list-editor/list-editor'
 import type { MyList } from '@/features/lists/my-lists'
 import { hasErrorCode, isConnectionError } from '@/lib/api-errors'
+import { BROWSE_CATEGORY_PARAM, BROWSE_QUERY_PARAM } from '@/lib/app-paths'
 import type { MessageId } from '@/lib/i18n/messages'
 import { getCheapestSourcePrice } from '@/lib/item-price'
 import type { ItemPrice } from '@/lib/item-price'
@@ -20,7 +25,21 @@ export interface ShopOffer {
   url: string | null
 }
 
+export interface BrowseFilters {
+  query: string
+  categorySlug: string | null
+}
+
+export const NO_BROWSE_FILTERS: BrowseFilters = { query: '', categorySlug: null }
+
+export interface CategoryChoice {
+  slug: string
+  name: string
+}
+
 const WWW_PREFIX = 'www.'
+
+const TOP_LEVEL_CATEGORY_DEPTH = 0
 
 export const MIN_QUANTITY_DESIRED = 1
 
@@ -77,4 +96,48 @@ export function resolvePreselectedListId(
 ): string | null {
   const lastUsedList = lists.find(({ id }) => id === lastUsedListId)
   return lastUsedList?.id ?? lists[0]?.id ?? null
+}
+
+export function buildCatalogListQuery(
+  filters: BrowseFilters,
+  page: number,
+  limit: number,
+): ItemsListQueryInput {
+  return {
+    page,
+    limit,
+    ...(filters.query === '' ? {} : { query: filters.query }),
+    ...(filters.categorySlug === null ? {} : { category: filters.categorySlug }),
+  }
+}
+
+export function hasActiveFilters(filters: BrowseFilters): boolean {
+  return filters.query !== '' || filters.categorySlug !== null
+}
+
+export function buildBrowseSearch(current: URLSearchParams, filters: BrowseFilters): string {
+  const next = new URLSearchParams(current)
+  setOrDeleteParam(next, BROWSE_QUERY_PARAM, filters.query === '' ? null : filters.query)
+  setOrDeleteParam(next, BROWSE_CATEGORY_PARAM, filters.categorySlug)
+  return next.toString()
+}
+
+export function listTopLevelCategories(
+  categories: readonly CategoryTreeNodeParsed[],
+): CategoryChoice[] {
+  return categories
+    .filter((category) => category.depth === TOP_LEVEL_CATEGORY_DEPTH)
+    .map(({ slug, name }) => ({ slug, name }))
+}
+
+export function appendSearch(pathname: string, search: string): string {
+  return search === '' ? pathname : `${pathname}?${search}`
+}
+
+function setOrDeleteParam(params: URLSearchParams, name: string, value: string | null): void {
+  if (value === null) {
+    params.delete(name)
+    return
+  }
+  params.set(name, value)
 }

@@ -13,6 +13,7 @@ import {
   HEADPHONES_ITEM_ID,
   LISTS_ROUTE,
   OCCASION_TYPES_RESPONSE,
+  OUTDOORS_CATEGORY,
 } from './support/api-fixtures'
 import { expect, expectNoAccessibilityViolations, test } from './support/test'
 
@@ -32,6 +33,7 @@ const BIRTHDAY_LIST_ID = 'e5e5e5e5-e5e5-4e5e-8e5e-e5e5e5e5e5e5'
 const WEDDING_TITLE = "Léa & Axel's wedding"
 const BIRTHDAY_TITLE = 'Ben turns 6'
 const HEADPHONES_NAME = HEADPHONES_ITEM.name
+const CANDLES_NAME = 'Beeswax candles, set of 3'
 const ADD_ITEM_ROUTE = `POST /v1/lists/${WEDDING_LIST_ID}/items`
 
 const SERVER_ERROR_BODY: ApiErrorBodyInput = {
@@ -147,6 +149,43 @@ for (const colorScheme of COLOR_SCHEMES) {
         await expectNoAccessibilityViolations(page)
       })
 
+      test(`browse narrows the gifts by search and category at ${size}`, async ({ page }) => {
+        await page.setViewportSize(viewport)
+        await page.goto('/browse')
+
+        await page.getByRole('searchbox', { name: 'Search the catalog' }).fill('candles')
+        await expect(page).toHaveURL('/browse?q=candles')
+        await expect(page.getByRole('button', { name: CANDLES_NAME, exact: true })).toBeVisible()
+        await expect(page.getByRole('button', { name: HEADPHONES_NAME, exact: true })).toBeHidden()
+
+        await page.getByRole('searchbox', { name: 'Search the catalog' }).fill('')
+        await page.getByRole('radio', { name: 'Tech' }).click()
+        await expect(page).toHaveURL('/browse?category=tech')
+        await expect(page.getByRole('button', { name: HEADPHONES_NAME, exact: true })).toBeVisible()
+        await expect(page.getByRole('button', { name: CANDLES_NAME, exact: true })).toBeHidden()
+        await expectNoAccessibilityViolations(page)
+      })
+
+      test(`a search with no result asks what the visitor was looking for at ${size}`, async ({
+        page,
+      }) => {
+        await page.setViewportSize(viewport)
+        await page.goto('/browse?q=purple%20yak')
+
+        await expect(
+          page.getByRole('heading', { name: 'No “purple yak” in the catalog… yet' }),
+        ).toBeVisible()
+        await expect(
+          page.getByRole('link', { name: "Can't find it? Tell us what you were looking for" }),
+        ).toHaveAttribute('href', '/feedback?type=idea&query=purple+yak')
+        await expectNoAccessibilityViolations(page)
+
+        await page.getByRole('button', { name: 'Clear search' }).click()
+        await expect(page).toHaveURL('/browse')
+        await expect(page.getByRole('searchbox', { name: 'Search the catalog' })).toHaveValue('')
+        await expect(page.getByRole('button', { name: HEADPHONES_NAME, exact: true })).toBeVisible()
+      })
+
       test(`a signed-in user adds a gift to the last used list at ${size}`, async ({
         page,
         context,
@@ -253,6 +292,16 @@ test('a user without a list creates one inline, then the gift is added', async (
   await dialog.getByRole('textbox', { name: /Name/ }).fill(WEDDING_TITLE)
   await dialog.getByRole('button', { name: 'Create & add' }).click()
   await expect(page.getByText(`Added to ${WEDDING_TITLE}`)).toBeVisible()
+})
+
+test('an empty category offers the way back to every category', async ({ page }) => {
+  await page.goto(`/browse?category=${OUTDOORS_CATEGORY.slug}`)
+
+  await expect(page.getByRole('heading', { name: 'Nothing in this category yet' })).toBeVisible()
+  await expect(page.getByRole('radio', { name: OUTDOORS_CATEGORY.name })).toBeChecked()
+  await page.getByRole('button', { name: 'See every category' }).click()
+  await expect(page).toHaveURL('/browse')
+  await expect(page.getByRole('radio', { name: 'All' })).toBeChecked()
 })
 
 test('a failed catalog shows the error state, then Try again loads the gifts', async ({

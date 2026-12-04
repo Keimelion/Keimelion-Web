@@ -2,6 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { ApiError, ClientErrorCode } from '@keimelion/sdk/client'
 import type {
+  CategoryTreeNodeParsed,
   ItemsListQueryInput,
   ItemsListResponseParsed,
   ListDetailParsed,
@@ -12,6 +13,7 @@ import type {
   OccasionTypesListResponseParsed,
   UserDetailParsed,
 } from '@keimelion/sdk/schemas'
+import { MAX_ITEM_SEARCH_QUERY_LENGTH } from '@keimelion/sdk/schemas'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { AddCatalogItemInput } from '@/data-access/lists/lists.api'
 import type { NotifyInput } from '@/lib/notify'
@@ -27,10 +29,15 @@ import {
 } from '@/test/list-fixtures'
 import { renderWithQueryClient } from '@/test/test-utils'
 import { mockDesktopViewport } from '@/test/viewport-mock'
-import { listShopOffers, resolvePreselectedListId } from './browse'
+import { buildBrowseSearch, listShopOffers, resolvePreselectedListId } from './browse'
 import type { CatalogItem } from './browse'
-import { parseAddItemIdParam } from './browse.input-schemas'
+import {
+  parseAddItemIdParam,
+  parseCategoryParam,
+  parseSearchQueryParam,
+} from './browse.input-schemas'
 import { BrowseCatalog } from './components/browse-catalog'
+import { SEARCH_DEBOUNCE_MS } from './components/browse-search-field'
 
 vi.mock('motion/react', async (importOriginal) => {
   const { mockMotionWithReducedMotionPreference } = await import('@/test/reduced-motion-mock')
@@ -56,6 +63,9 @@ const listsApi = vi.hoisted(() => ({
 const occasionTypesApi = vi.hoisted(() => ({
   fetchOccasionTypes: vi.fn<() => Promise<OccasionTypesListResponseParsed>>(),
 }))
+const categoriesApi = vi.hoisted(() => ({
+  fetchCategories: vi.fn<() => Promise<CategoryTreeNodeParsed[]>>(),
+}))
 const usersApi = vi.hoisted(() => ({ fetchCurrentUser: vi.fn<() => Promise<UserDetailParsed>>() }))
 
 vi.mock('next/navigation', () => ({
@@ -71,6 +81,7 @@ vi.mock('@/data-access/items/items.api', () => itemsApi)
 vi.mock('@/data-access/lists/lists.api', () => listsApi)
 vi.mock('@/data-access/occasion-types/occasion-types.api', () => occasionTypesApi)
 vi.mock('@/data-access/users/users.api', () => usersApi)
+vi.mock('@/data-access/categories/categories.api', () => categoriesApi)
 
 const HEADPHONES_ID = '7a7a7a7a-7a7a-4a7a-8a7a-7a7a7a7a7a7a'
 const CANDLES_ID = '8b8b8b8b-8b8b-4b8b-8b8b-8b8b8b8b8b8b'
@@ -188,6 +199,36 @@ const VIEWED_LIST: MyList = buildEditorList({
   collaborators: [membership('viewer')],
 })
 
+const KITCHEN_CATEGORY: CategoryTreeNodeParsed = {
+  id: '40000000-0000-4000-8000-000000000001',
+  parentId: null,
+  name: 'Kitchen',
+  slug: 'kitchen',
+  depth: 0,
+  children: [
+    {
+      id: '40000000-0000-4000-8000-000000000002',
+      parentId: '40000000-0000-4000-8000-000000000001',
+      name: 'Cookware',
+      slug: 'cookware',
+      depth: 1,
+      children: [],
+    },
+  ],
+}
+const OUTDOORS_CATEGORY: CategoryTreeNodeParsed = {
+  id: '40000000-0000-4000-8000-000000000003',
+  parentId: null,
+  name: 'Outdoors',
+  slug: 'outdoors',
+  depth: 0,
+  children: [],
+}
+
+function renderBrowse(): void {
+  renderWithQueryClient(<BrowseCatalog heading={<h1>Browse</h1>} />)
+}
+
 function catalogPage(items: CatalogItem[], totalPages = 1): ItemsListResponseParsed {
   return { items, pagination: { page: 1, limit: 12, total: items.length, totalPages } }
 }
@@ -215,6 +256,7 @@ beforeEach(() => {
     { id: WEDDING_TYPE_ID, slug: 'wedding', label: 'Wedding', emoji: null },
   ])
   usersApi.fetchCurrentUser.mockResolvedValue(LEA)
+  categoriesApi.fetchCategories.mockResolvedValue([KITCHEN_CATEGORY, OUTDOORS_CATEGORY])
 })
 
 afterEach(() => {
@@ -224,8 +266,8 @@ afterEach(() => {
 
 describe('BrowseCatalog', () => {
   it('shows a loading skeleton, then product cards with price and shop count', async () => {
-    renderWithQueryClient(<BrowseCatalog />)
-    expect(screen.getByRole('status')).toHaveTextContent('Loading gifts…')
+    renderBrowse()
+    expect(screen.getByText('Loading gifts…')).toBeInTheDocument()
     const grid = await screen.findByRole('list', { name: 'Gifts' })
     expect(within(grid).getByRole('button', { name: HEADPHONES_NAME })).toBeInTheDocument()
     expect(within(grid).getByText('from €149 · 2 shops')).toBeInTheDocument()
@@ -240,7 +282,7 @@ describe('BrowseCatalog', () => {
         metadata: {},
       }),
     )
-    renderWithQueryClient(<BrowseCatalog />)
+    renderBrowse()
     expect(await screen.findByText("The shelves didn't load")).toBeInTheDocument()
     expect(screen.getByText('Check your connection and try again.')).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }))
@@ -249,7 +291,7 @@ describe('BrowseCatalog', () => {
 
   it('shows an empty state when the catalog has no gift', async () => {
     itemsApi.fetchCatalogItems.mockResolvedValue(catalogPage([]))
-    renderWithQueryClient(<BrowseCatalog />)
+    renderBrowse()
     expect(await screen.findByText('The shelves are still empty')).toBeInTheDocument()
   })
 
@@ -260,14 +302,14 @@ describe('BrowseCatalog', () => {
         ...catalogPage([CANDLES], 2),
         pagination: { page: 2, limit: 12, total: 2, totalPages: 2 },
       })
-    renderWithQueryClient(<BrowseCatalog />)
+    renderBrowse()
     await userEvent.click(await screen.findByRole('button', { name: 'Show more gifts' }))
     expect(await screen.findByRole('button', { name: CANDLES.name })).toBeInTheDocument()
     expect(itemsApi.fetchCatalogItems).toHaveBeenLastCalledWith({ page: 2, limit: 12 })
   })
 
   it('opens a product pop-in with the description and every shop with its price', async () => {
-    renderWithQueryClient(<BrowseCatalog />)
+    renderBrowse()
     await userEvent.click(await screen.findByRole('button', { name: HEADPHONES_NAME }))
     const dialog = await screen.findByRole('dialog', { name: HEADPHONES_NAME })
     expect(within(dialog).getByText(HEADPHONES.description ?? '')).toBeInTheDocument()
@@ -277,7 +319,7 @@ describe('BrowseCatalog', () => {
   })
 
   it('opens the sign-up gate for a logged-out visitor, returning to the add afterwards', async () => {
-    renderWithQueryClient(<BrowseCatalog />)
+    renderBrowse()
     await userEvent.click(
       await screen.findByRole('button', { name: `Add ${HEADPHONES_NAME} to a list` }),
     )
@@ -294,13 +336,86 @@ describe('BrowseCatalog', () => {
   })
 })
 
+describe('Browse filters', () => {
+  it('debounces the search, then puts it in the URL', async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime.bind(vi) })
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    renderBrowse()
+    await user.type(screen.getByRole('searchbox', { name: 'Search the catalog' }), '  yak ')
+    expect(router.replace).not.toHaveBeenCalled()
+    vi.advanceTimersByTime(SEARCH_DEBOUNCE_MS)
+    await waitFor(() => {
+      expect(router.replace).toHaveBeenCalledWith('/browse?q=yak', { scroll: false })
+    })
+    expect(router.replace).toHaveBeenCalledTimes(1)
+    vi.useRealTimers()
+  })
+
+  it('searches the catalog with the query and the category from the URL', async () => {
+    navigation.search = 'q=headphones&category=Kitchen'
+    renderBrowse()
+    expect(await screen.findByRole('button', { name: HEADPHONES_NAME })).toBeInTheDocument()
+    expect(itemsApi.fetchCatalogItems).toHaveBeenCalledWith({
+      page: 1,
+      limit: 12,
+      query: 'headphones',
+      category: 'kitchen',
+    })
+    expect(screen.getByRole('searchbox', { name: 'Search the catalog' })).toHaveValue('headphones')
+  })
+
+  it('shows the top-level categories as chips and filters on the chosen one', async () => {
+    navigation.search = 'q=lamp'
+    renderBrowse()
+    const chips = await screen.findByRole('radiogroup', { name: 'Category' })
+    expect(within(chips).getByRole('radio', { name: 'All' })).toBeChecked()
+    expect(within(chips).queryByRole('radio', { name: 'Cookware' })).not.toBeInTheDocument()
+    await userEvent.click(within(chips).getByRole('radio', { name: 'Outdoors' }))
+    expect(router.replace).toHaveBeenCalledWith('/browse?q=lamp&category=outdoors', {
+      scroll: false,
+    })
+  })
+
+  it('offers to tell us what was missing when a search finds nothing', async () => {
+    navigation.search = 'q=purple+yak'
+    itemsApi.fetchCatalogItems.mockResolvedValue(catalogPage([]))
+    renderBrowse()
+    expect(await screen.findByText('No “purple yak” in the catalog… yet')).toBeInTheDocument()
+    expect(
+      screen.getByRole('link', { name: "Can't find it? Tell us what you were looking for" }),
+    ).toHaveAttribute('href', '/feedback?type=idea&query=purple+yak')
+    await userEvent.click(screen.getByRole('button', { name: 'Clear search' }))
+    expect(router.replace).toHaveBeenCalledWith('/browse', { scroll: false })
+  })
+
+  it('lets the user leave an empty category', async () => {
+    navigation.search = 'category=outdoors'
+    itemsApi.fetchCatalogItems.mockResolvedValue(catalogPage([]))
+    renderBrowse()
+    expect(await screen.findByText('Nothing in this category yet')).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /Tell us/ })).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'See every category' }))
+    expect(router.replace).toHaveBeenCalledWith('/browse', { scroll: false })
+  })
+
+  it('keeps searching when the categories fail to load', async () => {
+    categoriesApi.fetchCategories.mockRejectedValue(new Error('down'))
+    renderBrowse()
+    expect(await screen.findByRole('list', { name: 'Gifts' })).toBeInTheDocument()
+    await waitFor(() => {
+      expect(screen.queryByRole('radiogroup', { name: 'Category' })).not.toBeInTheDocument()
+    })
+    expect(screen.getByRole('searchbox', { name: 'Search the catalog' })).toBeInTheDocument()
+  })
+})
+
 describe('List picker', () => {
   beforeEach(() => {
     session.state = 'active'
   })
 
   async function openPicker(): Promise<HTMLElement> {
-    renderWithQueryClient(<BrowseCatalog />)
+    renderBrowse()
     await userEvent.click(
       await screen.findByRole('button', { name: `Add ${HEADPHONES_NAME} to a list` }),
     )
@@ -442,7 +557,7 @@ describe('List picker', () => {
 
   it('reopens on the picker after sign-up when the page carries the item to add', async () => {
     navigation.search = `add=${HEADPHONES_ID}`
-    renderWithQueryClient(<BrowseCatalog />)
+    renderBrowse()
     const dialog = await screen.findByRole('dialog')
     expect(await within(dialog).findByRole('radio', { name: /Léa & Axel's wedding/ })).toBeChecked()
     expect(itemsApi.fetchCatalogItem).toHaveBeenCalledWith(HEADPHONES_ID)
@@ -454,7 +569,7 @@ describe('List picker', () => {
     itemsApi.fetchCatalogItem.mockRejectedValue(
       new ApiError({ status: 404, code: 'NOT_FOUND', message: 'gone', metadata: {} }),
     )
-    renderWithQueryClient(<BrowseCatalog />)
+    renderBrowse()
     await waitFor(() => {
       expect(notify.notifyError).toHaveBeenCalledWith({
         title: "We couldn't bring your gift back",
@@ -466,6 +581,26 @@ describe('List picker', () => {
 })
 
 describe('browse helpers', () => {
+  it('trims the search query and caps it at the API limit', () => {
+    expect(parseSearchQueryParam('  yak  ')).toBe('yak')
+    expect(parseSearchQueryParam(null)).toBe('')
+    expect(parseSearchQueryParam('a'.repeat(MAX_ITEM_SEARCH_QUERY_LENGTH + 1))).toHaveLength(
+      MAX_ITEM_SEARCH_QUERY_LENGTH,
+    )
+  })
+
+  it('accepts only a slug as the category', () => {
+    expect(parseCategoryParam(' Kitchen ')).toBe('kitchen')
+    expect(parseCategoryParam('first-home')).toBe('first-home')
+    expect(parseCategoryParam('<script>')).toBeNull()
+    expect(parseCategoryParam(null)).toBeNull()
+  })
+
+  it('keeps unrelated params when it writes the filters to the URL', () => {
+    const current = new URLSearchParams('add=x&q=old&category=kitchen')
+    expect(buildBrowseSearch(current, { query: 'new', categorySlug: null })).toBe('add=x&q=new')
+  })
+
   it('accepts only a uuid as the item to add', () => {
     expect(parseAddItemIdParam(HEADPHONES_ID)).toBe(HEADPHONES_ID)
     expect(parseAddItemIdParam('https://evil.example')).toBeNull()

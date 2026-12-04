@@ -1,5 +1,5 @@
 import type { Page, Route } from '@playwright/test'
-import { DEFAULT_API_RESPONSES } from './api-fixtures'
+import { DEFAULT_API_RESPONSES, DYNAMIC_API_RESPONSES } from './api-fixtures'
 
 const API_VERSION_PREFIX = '/v1/'
 const HEALTH_PATH = '/health'
@@ -41,7 +41,8 @@ export async function mockApi(page: Page): Promise<MockApi> {
       return
     }
 
-    const routeKey = `${method} ${new URL(request.url()).pathname}`
+    const url = new URL(request.url())
+    const routeKey = `${method} ${url.pathname}`
     const testResponse = testResponses.get(routeKey)
     if (testResponse !== undefined) {
       handledRequests.push(routeKey)
@@ -53,7 +54,7 @@ export async function mockApi(page: Page): Promise<MockApi> {
       return
     }
 
-    const body = DEFAULT_API_RESPONSES.get(routeKey)
+    const body = DYNAMIC_API_RESPONSES.get(routeKey)?.(url) ?? DEFAULT_API_RESPONSES.get(routeKey)
     if (body === undefined) {
       unhandledRequests.push(routeKey)
       await route.fulfill({

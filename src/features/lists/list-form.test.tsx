@@ -58,10 +58,7 @@ function renderCreateForm(occasionTypeId: string | null = null): {
   const onCreated = vi.fn()
   const onClose = vi.fn()
   renderWithQueryClient(
-    <ListForm
-      mode={{ type: ListFormModes.CREATE, occasionTypeId, onCreated }}
-      onClose={onClose}
-    />,
+    <ListForm mode={{ type: ListFormModes.CREATE, occasionTypeId, onCreated }} onClose={onClose} />,
   )
   return { onCreated, onClose }
 }

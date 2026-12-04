@@ -10,6 +10,7 @@ import { ProductSheet } from '@/features/browse/components/product-sheet'
 import { useCatalogItems } from '@/features/browse/hooks/use-catalog-items'
 import { useProductSheet } from '@/features/browse/hooks/use-product-sheet'
 import type { ProductSheetState } from '@/features/browse/hooks/use-product-sheet'
+import { NO_BROWSE_FILTERS } from '@/features/browse/browse'
 import type { CatalogItem } from '@/features/browse/browse'
 import { isConnectionError } from '@/lib/api-errors'
 import { AppPaths } from '@/lib/app-paths'
@@ -21,7 +22,7 @@ const POPULAR_GIFT_COUNT = 4
 export function PopularGifts(): React.JSX.Element | null {
   const t = useTranslate()
   const titleId = useId()
-  const catalogQuery = useCatalogItems()
+  const catalogQuery = useCatalogItems(NO_BROWSE_FILTERS)
   const sheet = useProductSheet()
   const items = catalogQuery.data?.pages[0]?.items.slice(0, POPULAR_GIFT_COUNT)
   if (items?.length === 0) return null

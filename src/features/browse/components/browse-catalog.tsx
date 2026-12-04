@@ -3,6 +3,9 @@
 import { EmptyState } from '@/components/shared/empty-state'
 import { ErrorState } from '@/components/shared/error-state'
 import { Button } from '@/components/ui/button'
+import { hasActiveFilters } from '@/features/browse/browse'
+import type { BrowseFilters } from '@/features/browse/browse'
+import { useBrowseFilters } from '@/features/browse/hooks/use-browse-filters'
 import { useCatalogItems } from '@/features/browse/hooks/use-catalog-items'
 import { useProductSheet } from '@/features/browse/hooks/use-product-sheet'
 import type { ProductSheetState } from '@/features/browse/hooks/use-product-sheet'
@@ -10,6 +13,9 @@ import { useResumeAdd } from '@/features/browse/hooks/use-resume-add'
 import { isConnectionError } from '@/lib/api-errors'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { OccasionPapers } from '@/lib/occasions/occasion-paper'
+import { BrowseSearchField } from './browse-search-field'
+import { CatalogNoResults } from './catalog-no-results'
+import { CategoryFilter } from './category-filter'
 import { ProductCard } from './product-card'
 import { ProductGrid } from './product-grid'
 import { ProductGridSkeleton } from './product-grid-skeleton'
@@ -17,24 +23,55 @@ import { ProductSheet } from './product-sheet'
 
 const SKELETON_CARD_COUNT = 6
 
-export function BrowseCatalog(): React.JSX.Element {
+interface BrowseCatalogProps {
+  heading: React.ReactNode
+}
+
+export function BrowseCatalog({ heading }: BrowseCatalogProps): React.JSX.Element {
   const sheet = useProductSheet()
+  const { filters, setQuery, setCategorySlug, clearQuery } = useBrowseFilters()
   useResumeAdd(sheet)
   return (
-    <>
-      <CatalogResults sheet={sheet} />
+    <div className="grid gap-4 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-x-9 lg:gap-y-5">
+      <div className="lg:col-start-2 lg:row-start-1">{heading}</div>
+      <div className="flex min-w-0 flex-col gap-3 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:gap-5 lg:self-start">
+        <BrowseSearchField query={filters.query} onQueryChange={setQuery} />
+        <CategoryFilter
+          categorySlug={filters.categorySlug}
+          onCategorySlugChange={setCategorySlug}
+        />
+      </div>
+      <div className="min-w-0 lg:col-start-2">
+        <CatalogResults
+          sheet={sheet}
+          filters={filters}
+          onClearFilters={
+            filters.query === ''
+              ? () => {
+                  setCategorySlug(null)
+                }
+              : clearQuery
+          }
+        />
+      </div>
       <ProductSheet sheet={sheet} />
-    </>
+    </div>
   )
 }
 
 interface CatalogResultsProps {
   sheet: ProductSheetState
+  filters: BrowseFilters
+  onClearFilters: () => void
 }
 
-function CatalogResults({ sheet }: CatalogResultsProps): React.JSX.Element {
+function CatalogResults({
+  sheet,
+  filters,
+  onClearFilters,
+}: CatalogResultsProps): React.JSX.Element {
   const t = useTranslate()
-  const catalogQuery = useCatalogItems()
+  const catalogQuery = useCatalogItems(filters)
   const pages = catalogQuery.data?.pages
   if (pages === undefined) {
     if (!catalogQuery.isError) {
@@ -59,6 +96,9 @@ function CatalogResults({ sheet }: CatalogResultsProps): React.JSX.Element {
     )
   }
   const items = pages.flatMap((page) => page.items)
+  if (items.length === 0 && hasActiveFilters(filters)) {
+    return <CatalogNoResults filters={filters} onClearFilters={onClearFilters} />
+  }
   if (items.length === 0) {
     return (
       <EmptyState

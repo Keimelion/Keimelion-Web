@@ -42,7 +42,16 @@ export const NEW_LIST_OCCASION_PARAM = 'occasion'
 
 export const BROWSE_ADD_ITEM_PARAM = 'add'
 
+export const BROWSE_QUERY_PARAM = 'q'
+
+export const BROWSE_CATEGORY_PARAM = 'category'
+
 export const FEEDBACK_BUG_PATH = `${AppPaths.FEEDBACK}?type=bug`
+
+export function buildFeedbackIdeaPath(searchQuery: string): string {
+  const query = new URLSearchParams({ type: 'idea', query: searchQuery })
+  return `${AppPaths.FEEDBACK}?${query.toString()}`
+}
 
 export function buildListPath(listId: string): string {
   return `${AppPaths.LISTS}/${encodeURIComponent(listId)}`
