@@ -1,7 +1,7 @@
 'use client'
 
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import { useCallback, useMemo } from 'react'
+import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { appendSearch, buildBrowseSearch } from '@/features/browse/browse'
 import type { BrowseFilters } from '@/features/browse/browse'
 import { parseCategoryParam, parseSearchQueryParam } from '@/features/browse/browse.input-schemas'
@@ -21,9 +21,16 @@ export function useBrowseFilters(): BrowseFiltersState {
   const query = parseSearchQueryParam(searchParams.get(BROWSE_QUERY_PARAM))
   const categorySlug = parseCategoryParam(searchParams.get(BROWSE_CATEGORY_PARAM))
   const filters = useMemo(() => ({ query, categorySlug }), [query, categorySlug])
+  const latestFiltersRef = useRef<BrowseFilters>(filters)
+
+  useEffect(() => {
+    latestFiltersRef.current = filters
+  }, [filters])
 
   const applyFilters = useCallback(
-    (nextFilters: BrowseFilters): void => {
+    (changes: Partial<BrowseFilters>): void => {
+      const nextFilters = { ...latestFiltersRef.current, ...changes }
+      latestFiltersRef.current = nextFilters
       const search = buildBrowseSearch(new URLSearchParams(searchParams), nextFilters)
       router.replace(appendSearch(pathname, search), { scroll: false })
     },
@@ -32,19 +39,19 @@ export function useBrowseFilters(): BrowseFiltersState {
 
   const setQuery = useCallback(
     (nextQuery: string): void => {
-      applyFilters({ ...filters, query: parseSearchQueryParam(nextQuery) })
+      applyFilters({ query: parseSearchQueryParam(nextQuery) })
     },
-    [applyFilters, filters],
+    [applyFilters],
   )
   const setCategorySlug = useCallback(
     (nextCategorySlug: string | null): void => {
-      applyFilters({ ...filters, categorySlug: nextCategorySlug })
+      applyFilters({ categorySlug: nextCategorySlug })
     },
-    [applyFilters, filters],
+    [applyFilters],
   )
   const clearQuery = useCallback((): void => {
-    applyFilters({ ...filters, query: '' })
-  }, [applyFilters, filters])
+    applyFilters({ query: '' })
+  }, [applyFilters])
 
   return { filters, setQuery, setCategorySlug, clearQuery }
 }
