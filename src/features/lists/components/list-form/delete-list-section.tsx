@@ -51,6 +51,7 @@ export function DeleteListSection({
         title={t('lists.form.delete_confirm_title', { title: listTitle })}
         description={t('lists.form.delete_confirm_description')}
         confirmLabel={t('lists.form.delete_confirm_action')}
+        cancelLabel={null}
         tone={ConfirmTones.DANGER}
         isPending={deleteList.isPending}
         onConfirm={confirmDeletion}

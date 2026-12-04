@@ -194,6 +194,7 @@ function ConfirmDialogDemo(): React.JSX.Element {
         title={t('dev.kit.overlays.confirm_title')}
         description={t('dev.kit.overlays.confirm_description')}
         confirmLabel={t('dev.kit.overlays.confirm_action')}
+        cancelLabel={null}
         tone={ConfirmTones.DANGER}
         isPending={isPending}
         onConfirm={() => {

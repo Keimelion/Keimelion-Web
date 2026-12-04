@@ -11,7 +11,7 @@ import { useHasActiveSession } from '@/features/reserve/hooks/use-has-active-ses
 const FIRST_PAGE = 1
 const NO_RESERVED_ITEM_IDS: readonly string[] = []
 
-const MY_RESERVATIONS_QUERY_KEY = [...CURRENT_USER_QUERY_KEY, 'reservations'] as const
+export const MY_RESERVATIONS_QUERY_KEY = [...CURRENT_USER_QUERY_KEY, 'reservations'] as const
 
 function buildMyReservedItemIdsQueryKey(listSlug: string): readonly string[] {
   return [...MY_RESERVATIONS_QUERY_KEY, 'list', listSlug]

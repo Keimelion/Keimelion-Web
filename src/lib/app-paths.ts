@@ -77,8 +77,12 @@ export function buildPublicListPath(slug: string): string {
   return `${AppPaths.PUBLIC_LIST}/${encodeURIComponent(slug)}`
 }
 
+export function buildReservationPath(reservationId: string): string {
+  return `${AppPaths.MANAGE_RESERVATION}/${encodeURIComponent(reservationId)}`
+}
+
 export function buildManageReservationPath(reservationId: string, token: string): string {
-  return `${AppPaths.MANAGE_RESERVATION}/${encodeURIComponent(reservationId)}${buildLinkTokenFragment(token)}`
+  return `${buildReservationPath(reservationId)}${buildLinkTokenFragment(token)}`
 }
 
 export function isPathWithin(pathname: string, prefix: string): boolean {

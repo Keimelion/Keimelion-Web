@@ -31,17 +31,38 @@ export function parseDeviceReservations(storedReservations: string | null): Devi
   })
 }
 
-export function saveDeviceReservation({ reservationId, ...reservation }: DeviceReservation): void {
-  const storedReservations = Object.fromEntries(
-    parseDeviceReservations(readStoredDeviceReservations()).map(
-      ({ reservationId: id, ...rest }) => [id, rest],
+export function findDeviceReservation(reservationId: string): DeviceReservation | null {
+  return (
+    parseDeviceReservations(readStoredDeviceReservations()).find(
+      (reservation) => reservation.reservationId === reservationId,
+    ) ?? null
+  )
+}
+
+export function saveDeviceReservation(reservation: DeviceReservation): void {
+  writeDeviceReservations([
+    ...parseDeviceReservations(readStoredDeviceReservations()).filter(
+      ({ reservationId }) => reservationId !== reservation.reservationId,
     ),
+    reservation,
+  ])
+}
+
+export function forgetDeviceReservation(reservationId: string): void {
+  const reservations = parseDeviceReservations(readStoredDeviceReservations())
+  const remaining = reservations.filter(
+    (reservation) => reservation.reservationId !== reservationId,
+  )
+  if (remaining.length === reservations.length) return
+  writeDeviceReservations(remaining)
+}
+
+function writeDeviceReservations(reservations: readonly DeviceReservation[]): void {
+  const storedReservations = Object.fromEntries(
+    reservations.map(({ reservationId, ...reservation }) => [reservationId, reservation]),
   )
   try {
-    localStorage.setItem(
-      DEVICE_RESERVATIONS_KEY,
-      JSON.stringify({ ...storedReservations, [reservationId]: reservation }),
-    )
+    localStorage.setItem(DEVICE_RESERVATIONS_KEY, JSON.stringify(storedReservations))
   } catch {
     return
   }
