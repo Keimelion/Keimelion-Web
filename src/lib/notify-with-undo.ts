@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react'
 import { toast } from 'sonner'
 import { translate } from '@/lib/i18n/translate'
 
-const DEFAULT_UNDO_DELAY_MS = 5000
+export const DEFAULT_UNDO_DELAY_MS = 5000
 const PAGE_HIDE_EVENT = 'pagehide'
 
 type ToastLifetimeStyle = CSSProperties & Record<'--toast-lifetime', string>

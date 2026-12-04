@@ -14,11 +14,20 @@ export const ItemChangeKinds = {
 
 type ItemChangeKind = (typeof ItemChangeKinds)[keyof typeof ItemChangeKinds]
 
-export interface ItemChange {
-  kind: ItemChangeKind
-  priceDelta: ItemPrice | null
+type PriceChangeKind = typeof ItemChangeKinds.PRICE_DROPPED | typeof ItemChangeKinds.PRICE_UP
+
+interface PriceChange {
+  kind: PriceChangeKind
+  priceDelta: ItemPrice
   unavailableSourceIds: readonly string[]
 }
+
+interface AvailabilityChange {
+  kind: Exclude<ItemChangeKind, PriceChangeKind>
+  unavailableSourceIds: readonly string[]
+}
+
+export type ItemChange = PriceChange | AvailabilityChange
 
 const NO_CHANGE = null
 

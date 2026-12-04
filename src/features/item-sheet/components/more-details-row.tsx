@@ -79,7 +79,11 @@ function ItemLabels({ listItem }: ItemLabelsProps): React.JSX.Element {
   )
 }
 
-function CatalogDetails({ listItem }: ItemLabelsProps): React.JSX.Element | null {
+interface CatalogDetailsProps {
+  listItem: PublicListItem
+}
+
+function CatalogDetails({ listItem }: CatalogDetailsProps): React.JSX.Element | null {
   const t = useTranslate()
   const { categories, tags, description } = listItem.item
   if (categories.length === 0 && tags.length === 0 && description === null) return null
