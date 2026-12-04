@@ -40,9 +40,20 @@ export async function expectNoAccessibilityViolations(
   page: Page,
   includedSelector: string | null = null,
 ): Promise<void> {
+  await waitForCssTransitionsToSettle(page)
   const builder = new AxeBuilder({ page }).withTags(WCAG_TAGS)
   const results = await (
     includedSelector === null ? builder : builder.include(includedSelector)
   ).analyze()
   expect(results.violations).toEqual([])
+}
+
+async function waitForCssTransitionsToSettle(page: Page): Promise<void> {
+  await page.waitForFunction(() =>
+    document
+      .getAnimations()
+      .every(
+        (animation) => !(animation instanceof CSSTransition) || animation.playState !== 'running',
+      ),
+  )
 }
