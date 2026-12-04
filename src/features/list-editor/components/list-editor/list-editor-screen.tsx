@@ -16,6 +16,7 @@ import { ItemsSkeleton } from '@/features/list-editor/components/items-skeleton'
 import { ListEditorLoadError } from '@/features/list-editor/components/list-editor-load-error'
 import { SharePanelSlot } from '@/features/list-editor/components/share-panel-slot'
 import { EditorModes } from '@/features/list-editor/list-editor'
+import { useRememberLastUsedList } from '@/features/lists/hooks/use-remember-last-used-list'
 import type { EditorList, EditorMode, EditorRole } from '@/features/list-editor/list-editor'
 import { usePublicList } from '@/features/public-list/hooks/use-public-list'
 import type { PublicList } from '@/features/public-list/public-list'
@@ -43,6 +44,7 @@ export function ListEditorScreen({
   const [isUnfolding, setIsUnfolding] = useState(isJustCreated)
   const itemsQuery = usePublicList(list.slug)
   const isDesktop = useIsDesktopViewport()
+  useRememberLastUsedList(currentUserId, list.id)
   usePasteAnywhere(
     isDesktop && mode === EditorModes.EDIT && addGiftIntent === null && !isEditOpen,
     (sourceUrl) => {

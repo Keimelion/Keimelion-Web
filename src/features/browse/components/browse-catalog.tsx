@@ -1,0 +1,105 @@
+'use client'
+
+import { EmptyState } from '@/components/shared/empty-state'
+import { ErrorState } from '@/components/shared/error-state'
+import { Button } from '@/components/ui/button'
+import { useCatalogItems } from '@/features/browse/hooks/use-catalog-items'
+import { useProductSheet } from '@/features/browse/hooks/use-product-sheet'
+import type { ProductSheetState } from '@/features/browse/hooks/use-product-sheet'
+import { useResumeAdd } from '@/features/browse/hooks/use-resume-add'
+import { isConnectionError } from '@/lib/api-errors'
+import { useTranslate } from '@/lib/i18n/use-translate'
+import { OccasionPapers } from '@/lib/occasions/occasion-paper'
+import { ProductCard } from './product-card'
+import { ProductGrid, ProductGridSkeleton } from './product-grid'
+import { ProductSheet } from './product-sheet'
+
+const SKELETON_CARD_COUNT = 6
+
+export function BrowseCatalog(): React.JSX.Element {
+  const sheet = useProductSheet()
+  useResumeAdd(sheet)
+  return (
+    <>
+      <CatalogResults sheet={sheet} />
+      <ProductSheet sheet={sheet} />
+    </>
+  )
+}
+
+interface CatalogResultsProps {
+  sheet: ProductSheetState
+}
+
+function CatalogResults({ sheet }: CatalogResultsProps): React.JSX.Element {
+  const t = useTranslate()
+  const catalogQuery = useCatalogItems()
+  const pages = catalogQuery.data?.pages
+  if (pages === undefined) {
+    if (!catalogQuery.isError) {
+      return (
+        <ProductGridSkeleton
+          loadingLabel={t('browse.catalog.loading')}
+          cardCount={SKELETON_CARD_COUNT}
+        />
+      )
+    }
+    return (
+      <ErrorState
+        title={t('browse.catalog.error_title')}
+        description={
+          isConnectionError(catalogQuery.error)
+            ? t('browse.catalog.error_connection')
+            : t('browse.catalog.error_server')
+        }
+        isRetrying={catalogQuery.isFetching}
+        onRetry={() => void catalogQuery.refetch()}
+      />
+    )
+  }
+  const items = pages.flatMap((page) => page.items)
+  if (items.length === 0) {
+    return (
+      <EmptyState
+        paper={OccasionPapers.SKY}
+        title={t('browse.catalog.empty_title')}
+        description={t('browse.catalog.empty_description')}
+        action={null}
+      />
+    )
+  }
+  return (
+    <div className="flex flex-col gap-6">
+      <ProductGrid label={t('browse.catalog.grid_label')}>
+        {items.map((item) => (
+          <ProductCard
+            key={item.id}
+            item={item}
+            onOpen={() => {
+              sheet.openDetails(item)
+            }}
+            onAdd={() => {
+              sheet.openAdd(item)
+            }}
+          />
+        ))}
+      </ProductGrid>
+      {catalogQuery.hasNextPage ? (
+        <div className="flex flex-col items-center gap-2">
+          <Button
+            variant="ghost"
+            isLoading={catalogQuery.isFetchingNextPage}
+            onClick={() => void catalogQuery.fetchNextPage()}
+          >
+            {t('browse.catalog.show_more')}
+          </Button>
+          {catalogQuery.isFetchNextPageError && !catalogQuery.isFetchingNextPage ? (
+            <p role="alert" className="text-small text-danger">
+              {t('browse.catalog.show_more_error')}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+    </div>
+  )
+}

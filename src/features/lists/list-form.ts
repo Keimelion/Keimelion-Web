@@ -23,6 +23,7 @@ export const ListFormModes = {
 
 interface CreateListFormMode {
   type: typeof ListFormModes.CREATE
+  occasionTypeId: string | null
   onCreated: (list: ListDetailParsed) => void
 }
 
@@ -57,7 +58,9 @@ const EMPTY_LIST_FORM: ListFormInput = {
 }
 
 export function buildListFormDefaults(mode: ListFormMode): ListFormInput {
-  if (mode.type === ListFormModes.CREATE) return EMPTY_LIST_FORM
+  if (mode.type === ListFormModes.CREATE) {
+    return { ...EMPTY_LIST_FORM, occasionTypeId: mode.occasionTypeId }
+  }
   const { list } = mode
   return {
     title: list.title,

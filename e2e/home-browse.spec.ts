@@ -1,0 +1,273 @@
+import type { BrowserContext, Page } from '@playwright/test'
+import type {
+  ApiErrorBodyInput,
+  ListsAddItemResponseInput,
+  ListsListResponseInput,
+} from '@keimelion/sdk/schemas'
+import {
+  CATALOG_RESPONSE,
+  CATALOG_ROUTE,
+  CURRENT_USER_ID,
+  CURRENT_USER_RESPONSE,
+  HEADPHONES_ITEM,
+  HEADPHONES_ITEM_ID,
+  LISTS_ROUTE,
+  OCCASION_TYPES_RESPONSE,
+} from './support/api-fixtures'
+import { expect, expectNoAccessibilityViolations, test } from './support/test'
+
+type ListFixture = ListsListResponseInput['items'][number]
+
+const SESSION_COOKIE_NAME = 'keimelion_web_session'
+const MOBILE_VIEWPORT = { width: 390, height: 844 }
+const DESKTOP_VIEWPORT = { width: 1440, height: 900 }
+const COLOR_SCHEMES = ['light', 'dark'] as const
+const HTTP_OK = 200
+const HTTP_CREATED = 201
+const HTTP_SERVER_ERROR = 500
+const FAILED_RESOURCE_ERROR = 'Failed to load resource: the server responded with a status of'
+const FIXTURE_TIMESTAMP = '2026-11-01T00:00:00.000Z'
+const WEDDING_LIST_ID = 'c3c3c3c3-c3c3-4c3c-8c3c-c3c3c3c3c3c3'
+const BIRTHDAY_LIST_ID = 'e5e5e5e5-e5e5-4e5e-8e5e-e5e5e5e5e5e5'
+const WEDDING_TITLE = "Léa & Axel's wedding"
+const BIRTHDAY_TITLE = 'Ben turns 6'
+const HEADPHONES_NAME = HEADPHONES_ITEM.name
+const ADD_ITEM_ROUTE = `POST /v1/lists/${WEDDING_LIST_ID}/items`
+
+const SERVER_ERROR_BODY: ApiErrorBodyInput = {
+  message: 'Internal error',
+  code: 'INTERNAL_ERROR',
+  metadata: {},
+}
+
+const WEDDING_LIST: ListFixture = {
+  id: WEDDING_LIST_ID,
+  title: WEDDING_TITLE,
+  slug: 'lea-axel-wedding',
+  description: null,
+  listStatus: 'active',
+  visibility: 'private',
+  occasionTypeId: OCCASION_TYPES_RESPONSE[0]?.id ?? null,
+  eventDate: null,
+  owner: { id: CURRENT_USER_ID, email: 'lea@example.com', username: 'Léa', avatar: null },
+  collaborators: [],
+  tags: [],
+  createdAt: FIXTURE_TIMESTAMP,
+  updatedAt: FIXTURE_TIMESTAMP,
+}
+
+const BIRTHDAY_LIST: ListFixture = {
+  ...WEDDING_LIST,
+  id: BIRTHDAY_LIST_ID,
+  title: BIRTHDAY_TITLE,
+  slug: 'ben-turns-6',
+  occasionTypeId: OCCASION_TYPES_RESPONSE[2]?.id ?? null,
+}
+
+const TWO_LISTS_RESPONSE: ListsListResponseInput = {
+  items: [WEDDING_LIST, BIRTHDAY_LIST],
+  pagination: { page: 1, limit: 20, total: 2, totalPages: 1 },
+}
+
+function addedTo(listId: string): ListsAddItemResponseInput {
+  return {
+    listItem: {
+      id: '9c9c9c9c-9c9c-4c9c-8c9c-9c9c9c9c9c9c',
+      listId,
+      itemId: HEADPHONES_ITEM_ID,
+      quantityDesired: 1,
+      quantityReservedTotal: 0,
+      itemStatus: 'available',
+      sortOrder: 1024,
+      creatorNote: null,
+      customName: null,
+      customUrl: null,
+      createdAt: FIXTURE_TIMESTAMP,
+      updatedAt: FIXTURE_TIMESTAMP,
+      item: {
+        id: HEADPHONES_ITEM_ID,
+        name: HEADPHONES_NAME,
+        description: HEADPHONES_ITEM.description,
+        gtin: null,
+        imageId: null,
+        image: null,
+        createdByUserId: null,
+        createdAt: FIXTURE_TIMESTAMP,
+        updatedAt: FIXTURE_TIMESTAMP,
+      },
+      source: null,
+    },
+  }
+}
+
+async function signIn(context: BrowserContext, baseURL: string | undefined): Promise<void> {
+  await context.addCookies([{ name: SESSION_COOKIE_NAME, value: 'user', url: baseURL ?? '' }])
+  await context.addInitScript((user) => {
+    localStorage.setItem('keimelion_access_token', 'e2e-access')
+    localStorage.setItem('keimelion_refresh_token', 'e2e-refresh')
+    localStorage.setItem('keimelion_user', JSON.stringify(user))
+  }, CURRENT_USER_RESPONSE.user)
+}
+
+function addButton(page: Page): ReturnType<Page['getByRole']> {
+  return page.getByRole('button', { name: `Add ${HEADPHONES_NAME} to a list` })
+}
+
+for (const colorScheme of COLOR_SCHEMES) {
+  test.describe(`${colorScheme} theme`, () => {
+    test.use({ colorScheme })
+
+    for (const viewport of [MOBILE_VIEWPORT, DESKTOP_VIEWPORT]) {
+      const size = `${String(viewport.width)} px`
+
+      test(`a visitor's home shows the hero, inspiration lists and popular gifts at ${size}`, async ({
+        page,
+      }) => {
+        await page.setViewportSize(viewport)
+        await page.goto('/')
+
+        await expect(page.getByRole('heading', { level: 1, name: /you keep/ })).toBeVisible()
+        await expect(page.getByRole('link', { name: 'Create my list' }).first()).toBeVisible()
+        await expect(page.getByRole('link', { name: 'A wedding to remember' })).toHaveAttribute(
+          'href',
+          /^\/auth\/signup\?next=%2Flists%2Fnew%3Foccasion%3D/,
+        )
+        await expect(page.getByRole('button', { name: HEADPHONES_NAME, exact: true })).toBeVisible()
+        await expectNoAccessibilityViolations(page)
+      })
+
+      test(`browse opens the product pop-in at ${size}`, async ({ page }) => {
+        await page.setViewportSize(viewport)
+        await page.goto('/browse')
+
+        await page.getByRole('button', { name: HEADPHONES_NAME, exact: true }).click()
+        const dialog = page.getByRole('dialog', { name: HEADPHONES_NAME })
+        await expect(dialog.getByText('Sonora Audio')).toBeVisible()
+        await expect(dialog.getByText('Over-ear, 30 hours of battery')).toBeVisible()
+        await expectNoAccessibilityViolations(page)
+      })
+
+      test(`a signed-in user adds a gift to the last used list at ${size}`, async ({
+        page,
+        context,
+        baseURL,
+        api,
+      }) => {
+        await signIn(context, baseURL)
+        await context.addInitScript(
+          ({ userId, listId }) => {
+            localStorage.setItem(`keimelion_last_used_list:${userId}`, listId)
+          },
+          { userId: CURRENT_USER_ID, listId: BIRTHDAY_LIST_ID },
+        )
+        await page.setViewportSize(viewport)
+        api.respond(LISTS_ROUTE, { status: HTTP_OK, body: TWO_LISTS_RESPONSE })
+        api.respond(`POST /v1/lists/${BIRTHDAY_LIST_ID}/items`, {
+          status: HTTP_CREATED,
+          body: addedTo(BIRTHDAY_LIST_ID),
+        })
+        await page.goto('/browse')
+
+        await addButton(page).click()
+        const dialog = page.getByRole('dialog')
+        await expect(dialog.getByRole('radio', { name: new RegExp(BIRTHDAY_TITLE) })).toBeChecked()
+        await expectNoAccessibilityViolations(page)
+      })
+    }
+  })
+}
+
+test('a signed-in home shows the lists and the way back to the last one', async ({
+  page,
+  context,
+  baseURL,
+  api,
+}) => {
+  await signIn(context, baseURL)
+  await context.addInitScript(
+    ({ userId, listId }) => {
+      localStorage.setItem(`keimelion_last_used_list:${userId}`, listId)
+    },
+    { userId: CURRENT_USER_ID, listId: WEDDING_LIST_ID },
+  )
+  api.respond(LISTS_ROUTE, { status: HTTP_OK, body: TWO_LISTS_RESPONSE })
+  await page.goto('/')
+
+  await expect(page.getByText('hi Léa!')).toBeVisible()
+  await expect(page.getByRole('link', { name: BIRTHDAY_TITLE })).toBeVisible()
+  await expect(page.getByRole('link', { name: /Pick up where you left off/ })).toHaveAttribute(
+    'href',
+    `/lists/${WEDDING_LIST_ID}`,
+  )
+  await expectNoAccessibilityViolations(page)
+})
+
+test('a visitor tapping Add meets the sign-up gate that returns to the add', async ({ page }) => {
+  await page.goto('/browse')
+
+  await addButton(page).click()
+  const returnPath = encodeURIComponent(`/browse?add=${HEADPHONES_ITEM_ID}`)
+  await expect(page.getByRole('link', { name: 'Sign up with email' })).toHaveAttribute(
+    'href',
+    `/auth/signup?next=${returnPath}`,
+  )
+})
+
+test('after sign-up the picker reopens and the add ends with a toast linking to the list', async ({
+  page,
+  context,
+  baseURL,
+  api,
+}) => {
+  await signIn(context, baseURL)
+  api.respond(LISTS_ROUTE, { status: HTTP_OK, body: TWO_LISTS_RESPONSE })
+  api.respond(`GET /v1/items/${HEADPHONES_ITEM_ID}`, {
+    status: HTTP_OK,
+    body: { item: HEADPHONES_ITEM },
+  })
+  api.respond(ADD_ITEM_ROUTE, { status: HTTP_CREATED, body: addedTo(WEDDING_LIST_ID) })
+  await page.goto(`/browse?add=${HEADPHONES_ITEM_ID}`)
+
+  const dialog = page.getByRole('dialog')
+  await expect(dialog.getByRole('radio', { name: new RegExp(WEDDING_TITLE) })).toBeChecked()
+  await expect(page).toHaveURL('/browse')
+  await dialog.getByRole('button', { name: `Add to ${WEDDING_TITLE}` }).click()
+  await expect(page.getByText(`Added to ${WEDDING_TITLE}`)).toBeVisible()
+  await expect(page.getByRole('button', { name: 'See the list' })).toBeVisible()
+})
+
+test('a user without a list creates one inline, then the gift is added', async ({
+  page,
+  context,
+  baseURL,
+  api,
+}) => {
+  await signIn(context, baseURL)
+  api.respond('POST /v1/lists', { status: HTTP_CREATED, body: { list: WEDDING_LIST } })
+  api.respond(ADD_ITEM_ROUTE, { status: HTTP_CREATED, body: addedTo(WEDDING_LIST_ID) })
+  await page.goto('/browse')
+
+  await addButton(page).click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog.getByRole('heading', { name: 'Create a list first' })).toBeVisible()
+  await dialog.getByRole('textbox', { name: /Name/ }).fill(WEDDING_TITLE)
+  await dialog.getByRole('button', { name: 'Create & add' }).click()
+  await expect(page.getByText(`Added to ${WEDDING_TITLE}`)).toBeVisible()
+})
+
+test('a failed catalog shows the error state, then Try again loads the gifts', async ({
+  page,
+  api,
+  consoleErrors,
+}) => {
+  api.respond(CATALOG_ROUTE, { status: HTTP_SERVER_ERROR, body: SERVER_ERROR_BODY })
+  await page.goto('/browse')
+
+  await expect(page.getByRole('heading', { name: "The shelves didn't load" })).toBeVisible()
+  await expectNoAccessibilityViolations(page)
+  api.respond(CATALOG_ROUTE, { status: HTTP_OK, body: CATALOG_RESPONSE })
+  await page.getByRole('button', { name: 'Try again' }).click()
+  await expect(page.getByRole('button', { name: HEADPHONES_NAME, exact: true })).toBeVisible()
+  expect(consoleErrors.every((message) => message.startsWith(FAILED_RESOURCE_ERROR))).toBe(true)
+  consoleErrors.length = 0
+})

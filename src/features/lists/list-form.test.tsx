@@ -51,14 +51,17 @@ function validationError(path: string): ApiError {
   })
 }
 
-function renderCreateForm(): {
+function renderCreateForm(occasionTypeId: string | null = null): {
   onCreated: ReturnType<typeof vi.fn>
   onClose: ReturnType<typeof vi.fn>
 } {
   const onCreated = vi.fn()
   const onClose = vi.fn()
   renderWithQueryClient(
-    <ListForm mode={{ type: ListFormModes.CREATE, onCreated }} onClose={onClose} />,
+    <ListForm
+      mode={{ type: ListFormModes.CREATE, occasionTypeId, onCreated }}
+      onClose={onClose}
+    />,
   )
   return { onCreated, onClose }
 }
@@ -93,6 +96,12 @@ afterEach(() => {
 })
 
 describe('ListForm in create mode', () => {
+  it('preselects the occasion of the inspiration list it was opened from', async () => {
+    renderCreateForm(WEDDING_TYPE_ID)
+
+    expect(await screen.findByRole('radio', { name: 'Wedding' })).toBeChecked()
+  })
+
   it('offers the occasions as tiles, a private list, and an optional date with its hint', async () => {
     renderCreateForm()
 

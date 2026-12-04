@@ -1,0 +1,103 @@
+'use client'
+
+import Link from 'next/link'
+import { useId } from 'react'
+import { ErrorState } from '@/components/shared/error-state'
+import { ProductCard } from '@/features/browse/components/product-card'
+import { ProductGrid, ProductGridSkeleton } from '@/features/browse/components/product-grid'
+import { ProductSheet } from '@/features/browse/components/product-sheet'
+import { useCatalogItems } from '@/features/browse/hooks/use-catalog-items'
+import { useProductSheet } from '@/features/browse/hooks/use-product-sheet'
+import type { ProductSheetState } from '@/features/browse/hooks/use-product-sheet'
+import type { CatalogItem } from '@/features/browse/browse'
+import { AppPaths } from '@/lib/app-paths'
+import { useTranslate } from '@/lib/i18n/use-translate'
+import { HomeSectionHeader } from './home-section-header'
+
+const POPULAR_GIFT_COUNT = 4
+
+export function PopularGifts(): React.JSX.Element | null {
+  const t = useTranslate()
+  const titleId = useId()
+  const catalogQuery = useCatalogItems()
+  const sheet = useProductSheet()
+  const items = catalogQuery.data?.pages[0]?.items.slice(0, POPULAR_GIFT_COUNT)
+  if (items?.length === 0) return null
+  return (
+    <section aria-labelledby={titleId} className="flex flex-col gap-2.5 lg:gap-3.5">
+      <HomeSectionHeader
+        titleId={titleId}
+        title={t('home.popular.title')}
+        kicker={null}
+        action={
+          <Link
+            href={AppPaths.BROWSE}
+            className="touch-target shrink-0 text-sm font-bold text-brand underline-offset-4 hover:underline lg:text-[15px]"
+          >
+            {t('home.popular.see_all')}
+          </Link>
+        }
+      />
+      <PopularGiftsBody
+        items={items ?? null}
+        isError={catalogQuery.isError}
+        isRetrying={catalogQuery.isFetching}
+        onRetry={() => void catalogQuery.refetch()}
+        sheet={sheet}
+      />
+      <ProductSheet sheet={sheet} />
+    </section>
+  )
+}
+
+interface PopularGiftsBodyProps {
+  items: readonly CatalogItem[] | null
+  isError: boolean
+  isRetrying: boolean
+  onRetry: () => void
+  sheet: ProductSheetState
+}
+
+function PopularGiftsBody({
+  items,
+  isError,
+  isRetrying,
+  onRetry,
+  sheet,
+}: PopularGiftsBodyProps): React.JSX.Element {
+  const t = useTranslate()
+  if (items === null && isError) {
+    return (
+      <ErrorState
+        title={t('browse.catalog.error_title')}
+        description={t('browse.catalog.error_connection')}
+        isRetrying={isRetrying}
+        onRetry={onRetry}
+      />
+    )
+  }
+  if (items === null) {
+    return (
+      <ProductGridSkeleton
+        loadingLabel={t('browse.catalog.loading')}
+        cardCount={POPULAR_GIFT_COUNT}
+      />
+    )
+  }
+  return (
+    <ProductGrid label={t('home.popular.title')}>
+      {items.map((item) => (
+        <ProductCard
+          key={item.id}
+          item={item}
+          onOpen={() => {
+            sheet.openDetails(item)
+          }}
+          onAdd={() => {
+            sheet.openAdd(item)
+          }}
+        />
+      ))}
+    </ProductGrid>
+  )
+}

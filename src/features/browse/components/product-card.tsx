@@ -1,0 +1,43 @@
+'use client'
+
+import { PlusIcon } from '@/components/icons'
+import { ThumbSizes } from '@/components/shared/thumb'
+import type { CatalogItem } from '@/features/browse/browse'
+import { useTranslate } from '@/lib/i18n/use-translate'
+import { CatalogItemMeta } from './catalog-item-meta'
+import { CatalogThumb } from './catalog-thumb'
+
+interface ProductCardProps {
+  item: CatalogItem
+  onOpen: () => void
+  onAdd: () => void
+}
+
+export function ProductCard({ item, onOpen, onAdd }: ProductCardProps): React.JSX.Element {
+  const t = useTranslate()
+  return (
+    <li className="relative flex min-w-0 flex-col gap-2 rounded-card bg-raised p-2 shadow-card">
+      <CatalogThumb item={item} size={ThumbSizes.PRODUCT} />
+      <div className="flex min-w-0 flex-col gap-0.5 px-1.5 pb-1.5">
+        <h3 className="font-sans text-sm leading-[18px] font-bold tracking-normal wrap-anywhere">
+          <button
+            type="button"
+            onClick={onOpen}
+            className="text-left outline-none after:absolute after:inset-0 after:rounded-card focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-focus"
+          >
+            {item.name}
+          </button>
+        </h3>
+        <CatalogItemMeta item={item} />
+      </div>
+      <button
+        type="button"
+        onClick={onAdd}
+        className="absolute top-[94px] right-4 z-10 inline-flex size-9 items-center justify-center rounded-pill bg-raised text-ink shadow-float transition-press outline-none hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:scale-95"
+      >
+        <PlusIcon className="size-[18px]" />
+        <span className="sr-only">{t('browse.card.add', { name: item.name })}</span>
+      </button>
+    </li>
+  )
+}

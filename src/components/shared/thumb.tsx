@@ -10,6 +10,8 @@ export const ThumbSizes = {
   LG: 'lg',
   CARD: 'card',
   PREVIEW: 'preview',
+  PRODUCT: 'product',
+  PRODUCT_DETAIL: 'product-detail',
 } as const
 
 export type ThumbSize = (typeof ThumbSizes)[keyof typeof ThumbSizes]
@@ -39,6 +41,16 @@ const THUMB_SIZE_STYLES: Readonly<Record<ThumbSize, ThumbSizeStyle>> = {
     box: THUMB_PREVIEW_BOX_CLASS_NAME,
     icon: 'size-14 lg:size-28',
     sizes: '(min-width: 1024px) 220px, 96px',
+  },
+  [ThumbSizes.PRODUCT]: {
+    box: 'h-[130px] w-full rounded-thumb',
+    icon: 'size-16',
+    sizes: '(min-width: 1024px) 320px, 50vw',
+  },
+  [ThumbSizes.PRODUCT_DETAIL]: {
+    box: 'h-[170px] w-full rounded-[20px] lg:h-[300px] lg:w-[300px] lg:rounded-card',
+    icon: 'size-24 lg:size-36',
+    sizes: '(min-width: 1024px) 300px, 100vw',
   },
 }
 

@@ -8,10 +8,18 @@ import {
 import { z } from 'zod'
 import { translate } from '@/lib/i18n/translate'
 
-const createdListIdSchema = z.guid()
+const guidParamSchema = z.guid()
 
 export function parseCreatedListId(value: string | null): string | null {
-  const parsed = createdListIdSchema.safeParse(value)
+  return parseGuidParam(value)
+}
+
+export function parseNewListOccasionTypeId(value: string | null): string | null {
+  return parseGuidParam(value)
+}
+
+function parseGuidParam(value: string | null): string | null {
+  const parsed = guidParamSchema.safeParse(value)
   return parsed.success ? parsed.data : null
 }
 
