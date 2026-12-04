@@ -410,6 +410,34 @@ describe('useUpdateListItem', () => {
       description: 'You can no longer edit this list.',
     })
   })
+
+  it('rolls back only the edited gift, keeping a gift removed meanwhile out of the list', async () => {
+    const queryClient = seededQueryClient([CASSEROLE, PLATES])
+    const save = deferred<ListItemDetailParsed>()
+    listItemsApi.updateListItem.mockReturnValue(save.promise)
+    publicListsApi.fetchPublicList.mockReturnValue(new Promise(() => undefined))
+    const { result } = renderHook(() => useUpdateListItem(WEDDING_SLUG), {
+      wrapper: wrapperFor(queryClient),
+    })
+
+    act(() => {
+      result.current.mutate({ listItem: CASSEROLE, changes: { customName: 'Red casserole' } })
+    })
+    await waitFor(() => {
+      expect(cachedItems(queryClient)?.[0]?.name).toBe('Red casserole')
+    })
+    queryClient.setQueryData<PublicList>(buildPublicListQueryKey(WEDDING_SLUG), (list) =>
+      list === undefined
+        ? list
+        : { ...list, items: list.items.filter(({ id }) => id !== PLATES_ID) },
+    )
+    save.reject(apiError(403, ErrorCode.FORBIDDEN))
+
+    await waitFor(() => {
+      expect(cachedItems(queryClient)?.[0]?.name).toBe('Cast-iron casserole, 24 cm')
+    })
+    expect(cachedItems(queryClient)?.map(({ id }) => id)).toEqual([CASSEROLE.id])
+  })
 })
 
 describe('useRemoveListItem', () => {
@@ -633,6 +661,26 @@ describe('ItemSheet in the editor', () => {
     expect(listItemsApi.updateListItem).not.toHaveBeenCalled()
   })
 
+  it('opens More details on a bad link, then lets the owner fold it back', async () => {
+    const user = userEvent.setup()
+    renderEditor()
+    const sheet = await openItemSheet('Stoneware dinner plates')
+    const moreDetails = within(sheet).getByRole('button', { name: /More details/ })
+
+    await user.click(moreDetails)
+    await user.type(within(sheet).getByRole('textbox', { name: /Your link/ }), 'not a link')
+    await user.click(moreDetails)
+    await user.click(within(sheet).getByRole('button', { name: 'Save' }))
+
+    expect(await within(sheet).findByRole('textbox', { name: /Your link/ })).toHaveAttribute(
+      'aria-invalid',
+      'true',
+    )
+    await user.click(moreDetails)
+    expect(moreDetails).toHaveAttribute('aria-expanded', 'false')
+    expect(within(sheet).queryByRole('textbox', { name: /Your link/ })).not.toBeInTheDocument()
+  })
+
   it('removes the gift at once with an Undo toast, from the sheet', async () => {
     const user = userEvent.setup()
     renderEditor()
@@ -690,7 +738,8 @@ describe('items that change', () => {
   it('fixes a broken link with a new link, the catalog first', async () => {
     const user = userEvent.setup()
     itemChanges.byItemId.set(CANDLES_ID, BROKEN_CANDLES)
-    listItemsApi.updateListItem.mockResolvedValue(savedListItem(CANDLES))
+    const save = deferred<ListItemDetailParsed>()
+    listItemsApi.updateListItem.mockReturnValue(save.promise)
     renderEditor()
 
     await user.click(await screen.findByRole('button', { name: /^Fix/ }))
@@ -713,6 +762,10 @@ describe('items that change', () => {
         customUrl: 'https://la-ruche.example/candles',
       })
     })
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    })
+    save.resolve(savedListItem(CANDLES))
     await waitFor(() => {
       expect(notifications.notifySuccess).toHaveBeenCalledWith({
         title: 'New link saved for Beeswax candles',
@@ -737,6 +790,21 @@ describe('items that change', () => {
 
   it('tells guests a shop no longer sells the gift, with the other shops', () => {
     itemChanges.byItemId.set(CANDLES_ID, BROKEN_CANDLES)
+    render(
+      <GiftCard listItem={CANDLES} paper={OccasionPapers.LILAC} mode={{ kind: 'preview' }} />,
+      { wrapper: wrapperFor(createTestQueryClient()) },
+    )
+
+    expect(
+      screen.getByText('No longer sold at Atelier Cire · still at 1 other shop'),
+    ).toBeInTheDocument()
+  })
+
+  it('counts only the shops still selling the gift, ignoring unknown sources', () => {
+    itemChanges.byItemId.set(CANDLES_ID, {
+      ...BROKEN_CANDLES,
+      unavailableSourceIds: [...BROKEN_CANDLES.unavailableSourceIds, 'unknown-source'],
+    })
     render(
       <GiftCard listItem={CANDLES} paper={OccasionPapers.LILAC} mode={{ kind: 'preview' }} />,
       { wrapper: wrapperFor(createTestQueryClient()) },

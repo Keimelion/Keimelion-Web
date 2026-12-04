@@ -18,9 +18,14 @@ interface MoreDetailsRowProps {
 export function MoreDetailsRow({ listItem, control }: MoreDetailsRowProps): React.JSX.Element {
   const t = useTranslate()
   const panelId = useId()
-  const [isOpen, setIsOpen] = useState(false)
+  const [isShown, setIsShown] = useState(false)
   const { errors } = useFormState({ control, name: 'customUrl' })
-  const isShown = isOpen || errors.customUrl !== undefined
+  const linkError = errors.customUrl
+  const [shownLinkError, setShownLinkError] = useState(linkError)
+  if (linkError !== shownLinkError) {
+    setShownLinkError(linkError)
+    if (linkError !== undefined) setIsShown(true)
+  }
   return (
     <section className="flex min-w-0 flex-col gap-3 rounded-field bg-sunken px-3.5 py-2.5">
       <button
@@ -28,7 +33,7 @@ export function MoreDetailsRow({ listItem, control }: MoreDetailsRowProps): Reac
         aria-expanded={isShown}
         aria-controls={panelId}
         onClick={() => {
-          setIsOpen(!isShown)
+          setIsShown(!isShown)
         }}
         className="flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-xl text-left outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
       >

@@ -10,16 +10,13 @@ export function useSaveNewLink(
   listSlug: string,
   onSaved: () => void,
 ): (url: string) => void {
-  const updateListItem = useUpdateListItem(listSlug)
+  const updateListItem = useUpdateListItem(listSlug, notifyLinkSaved)
   return (url) => {
     onSaved()
-    updateListItem.mutate(
-      { listItem, changes: { customUrl: url } },
-      {
-        onSuccess: () => {
-          notifySuccess({ title: translate('item_sheet.fix.link_saved', { name: listItem.name }) })
-        },
-      },
-    )
+    updateListItem.mutate({ listItem, changes: { customUrl: url } })
   }
+}
+
+function notifyLinkSaved(listItem: PublicListItem): void {
+  notifySuccess({ title: translate('item_sheet.fix.link_saved', { name: listItem.name }) })
 }

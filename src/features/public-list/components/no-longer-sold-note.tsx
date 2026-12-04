@@ -21,14 +21,14 @@ export function NoLongerSoldNote({
   const offers = listShopOffers(listItem.item.sources)
   const goneOffer = offers.find(({ id }) => change.unavailableSourceIds.includes(id))
   if (goneOffer === undefined) return null
-  const otherShopCount = offers.length - change.unavailableSourceIds.length
+  const otherShopCount = offers.filter(({ id }) => !change.unavailableSourceIds.includes(id)).length
   return (
     <p className={cn('text-xs font-semibold text-muted-foreground', className)}>
       {t('public_list.item.no_longer_sold', {
         shop: goneOffer.shopName ?? t('item_sheet.shop_unknown'),
       })}
       {t('common.separator')}
-      {t('public_list.item.other_shops', { count: Math.max(0, otherShopCount) })}
+      {t('public_list.item.other_shops', { count: otherShopCount })}
     </p>
   )
 }

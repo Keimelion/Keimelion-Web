@@ -21,11 +21,12 @@ interface ListItemUpdate {
 }
 
 interface ListItemUpdateContext {
-  previousList: PublicList | undefined
+  previousListItem: PublicListItem | null
 }
 
 export function useUpdateListItem(
   listSlug: string,
+  onUpdated: ((listItem: PublicListItem) => void) | null = null,
 ): UseMutationResult<ListItemDetailParsed, Error, ListItemUpdate, ListItemUpdateContext> {
   const queryClient = useQueryClient()
   const queryKey = buildPublicListQueryKey(listSlug)
@@ -38,15 +39,26 @@ export function useUpdateListItem(
     meta: { silent: true },
     onMutate: async ({ listItem, changes }) => {
       await queryClient.cancelQueries({ queryKey })
-      const previousList = queryClient.getQueryData<PublicList>(queryKey)
+      const previousListItem =
+        queryClient
+          .getQueryData<PublicList>(queryKey)
+          ?.items.find(({ id }) => id === listItem.id) ?? null
       queryClient.setQueryData<PublicList>(queryKey, (currentList) =>
-        replaceListItem(currentList, listItem.id, changes),
+        replaceListItem(currentList, listItem.id, (currentListItem) =>
+          applyListItemChanges(currentListItem, changes),
+        ),
       )
-      return { previousList }
+      return { previousListItem }
+    },
+    onSuccess: (_updatedListItem, { listItem }) => {
+      onUpdated?.(listItem)
     },
     onError: (error, { listItem }, context) => {
-      if (isLastUpdate() && context?.previousList !== undefined) {
-        queryClient.setQueryData(queryKey, context.previousList)
+      const previousListItem = context?.previousListItem ?? null
+      if (isLastUpdate() && previousListItem !== null) {
+        queryClient.setQueryData<PublicList>(queryKey, (currentList) =>
+          replaceListItem(currentList, previousListItem.id, () => previousListItem),
+        )
       }
       if (isSessionEnded(error)) return
       notifyError({
@@ -64,13 +76,13 @@ export function useUpdateListItem(
 function replaceListItem(
   list: PublicList | undefined,
   listItemId: string,
-  changes: ListItemChanges,
+  buildListItem: (currentListItem: PublicListItem) => PublicListItem,
 ): PublicList | undefined {
   if (list === undefined) return list
   return {
     ...list,
     items: list.items.map((listItem) =>
-      listItem.id === listItemId ? applyListItemChanges(listItem, changes) : listItem,
+      listItem.id === listItemId ? buildListItem(listItem) : listItem,
     ),
   }
 }

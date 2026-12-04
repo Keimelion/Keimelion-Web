@@ -24,7 +24,7 @@ const NO_CHANGE = null
 
 export function findItemChange(listItem: PublicListItem): ItemChange | null {
   if (!isFeatureEnabled(FeatureFlags.ITEM_CHANGES)) return NO_CHANGE
-  return detectItemChange(listItem)
+  return detectItemChangeAwaitingApiSignals(listItem)
 }
 
 export function getItemChangeTone(kind: ItemChangeKind): TagTone {
@@ -46,7 +46,6 @@ export function needsFixing(change: ItemChange): boolean {
   return getItemChangeTone(change.kind) === TagTones.DANGER
 }
 
-// TODO(KEI-207): read the price, stock and broken-link signals from the API once change detection ("alerte prix") ships; no API ticket is filed yet.
-function detectItemChange(_listItem: PublicListItem): ItemChange | null {
+function detectItemChangeAwaitingApiSignals(_listItem: PublicListItem): ItemChange | null {
   return NO_CHANGE
 }
