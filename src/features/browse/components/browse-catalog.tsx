@@ -11,7 +11,8 @@ import { isConnectionError } from '@/lib/api-errors'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { OccasionPapers } from '@/lib/occasions/occasion-paper'
 import { ProductCard } from './product-card'
-import { ProductGrid, ProductGridSkeleton } from './product-grid'
+import { ProductGrid } from './product-grid'
+import { ProductGridSkeleton } from './product-grid-skeleton'
 import { ProductSheet } from './product-sheet'
 
 const SKELETON_CARD_COUNT = 6

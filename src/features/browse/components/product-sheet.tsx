@@ -5,17 +5,20 @@ import { ResponsiveDialog, ResponsiveDialogSizes } from '@/components/shared/res
 import { ThumbSizes } from '@/components/shared/thumb'
 import { useCurrentUser } from '@/features/auth/hooks/use-current-user'
 import type { CatalogItem } from '@/features/browse/browse'
+import { AddAccesses, useAddAccess } from '@/features/browse/hooks/use-add-access'
+import type { AddAccess } from '@/features/browse/hooks/use-add-access'
 import type { AddToListTarget } from '@/features/browse/hooks/use-add-to-list'
 import { ProductSheetViews } from '@/features/browse/hooks/use-product-sheet'
 import type { ProductSheetState } from '@/features/browse/hooks/use-product-sheet'
-import { useHasActiveSession } from '@/features/reserve/hooks/use-has-active-session'
 import { buildListPath } from '@/lib/app-paths'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { translate } from '@/lib/i18n/translate'
 import { notifySuccess } from '@/lib/notify'
 import { CatalogThumb } from './catalog-thumb'
+import { ConfirmEmailCallout } from './confirm-email-callout'
 import { ListPicker } from './list-picker'
 import { PickerError } from './picker-error'
+import { PickerSkeleton } from './picker-skeleton'
 import { ProductDetails } from './product-details'
 import { SignupGate } from './signup-gate'
 
@@ -24,18 +27,19 @@ interface ProductSheetProps {
 }
 
 export function ProductSheet({ sheet }: ProductSheetProps): React.JSX.Element | null {
-  const hasActiveSession = useHasActiveSession()
+  const addAccess = useAddAccess()
   const { target } = sheet
   if (target === null) return null
   const { item, view } = target
   const isDetails = view === ProductSheetViews.DETAILS
+  const isGate = addAccess === AddAccesses.SIGNUP_GATE
   return (
     <ResponsiveDialog
       open
       onOpenChange={(open) => {
         if (!open) sheet.close()
       }}
-      title={<ProductSheetTitle item={item} isDetails={isDetails} isGate={!hasActiveSession} />}
+      title={<ProductSheetTitle item={item} isDetails={isDetails} isGate={isGate} />}
       description={null}
       footer={null}
       size={isDetails ? ResponsiveDialogSizes.WIDE : ResponsiveDialogSizes.DEFAULT}
@@ -47,11 +51,23 @@ export function ProductSheet({ sheet }: ProductSheetProps): React.JSX.Element | 
             sheet.openAdd(item)
           }}
         />
-      ) : null}
-      {!isDetails && !hasActiveSession ? <SignupGate itemId={item.id} /> : null}
-      {!isDetails && hasActiveSession ? <SignedInPicker item={item} onAdded={sheet.close} /> : null}
+      ) : (
+        <AddView item={item} addAccess={addAccess} onAdded={sheet.close} />
+      )}
     </ResponsiveDialog>
   )
+}
+
+interface AddViewProps {
+  item: CatalogItem
+  addAccess: AddAccess
+  onAdded: () => void
+}
+
+function AddView({ item, addAccess, onAdded }: AddViewProps): React.JSX.Element {
+  if (addAccess === AddAccesses.SIGNUP_GATE) return <SignupGate itemId={item.id} />
+  if (addAccess === AddAccesses.CONFIRM_EMAIL) return <ConfirmEmailCallout />
+  return <SignedInPicker item={item} onAdded={onAdded} />
 }
 
 interface ProductSheetTitleProps {
@@ -97,7 +113,11 @@ function SignedInPicker({ item, onAdded }: SignedInPickerProps): React.JSX.Eleme
   const router = useRouter()
   const userQuery = useCurrentUser()
   if (userQuery.data === undefined) {
-    return <PickerError message={userQuery.isError ? t('browse.picker.lists_error') : null} />
+    return userQuery.isError ? (
+      <PickerError message={t('browse.picker.lists_error')} />
+    ) : (
+      <PickerSkeleton />
+    )
   }
   const showAddedToast = (list: AddToListTarget): void => {
     onAdded()

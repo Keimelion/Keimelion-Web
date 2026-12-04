@@ -39,8 +39,11 @@ vi.mock('motion/react', async (importOriginal) => {
 
 const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }))
 const navigation = vi.hoisted(() => ({ search: '' }))
-const session = vi.hoisted(() => ({ isActive: false }))
-const notify = vi.hoisted(() => ({ notifySuccess: vi.fn<(input: NotifyInput) => void>() }))
+const session = vi.hoisted(() => ({ state: 'none' }))
+const notify = vi.hoisted(() => ({
+  notifySuccess: vi.fn<(input: NotifyInput) => void>(),
+  notifyError: vi.fn<(input: NotifyInput) => void>(),
+}))
 const itemsApi = vi.hoisted(() => ({
   fetchCatalogItems: vi.fn<(query: ItemsListQueryInput) => Promise<ItemsListResponseParsed>>(),
   fetchCatalogItem: vi.fn<(itemId: string) => Promise<CatalogItem>>(),
@@ -60,8 +63,8 @@ vi.mock('next/navigation', () => ({
   usePathname: () => '/browse',
   useSearchParams: () => new URLSearchParams(navigation.search),
 }))
-vi.mock('@/features/reserve/hooks/use-has-active-session', () => ({
-  useHasActiveSession: () => session.isActive,
+vi.mock('@/features/auth/hooks/use-session-state', () => ({
+  useSessionState: () => session.state,
 }))
 vi.mock('@/lib/notify', () => notify)
 vi.mock('@/data-access/items/items.api', () => itemsApi)
@@ -73,6 +76,8 @@ const HEADPHONES_ID = '7a7a7a7a-7a7a-4a7a-8a7a-7a7a7a7a7a7a'
 const CANDLES_ID = '8b8b8b8b-8b8b-4b8b-8b8b-8b8b8b8b8b8b'
 const BIRTHDAY_LIST_ID = 'e5e5e5e5-e5e5-4e5e-8e5e-e5e5e5e5e5e5'
 const SHARED_LIST_ID = 'f6f6f6f6-f6f6-4f6f-8f6f-f6f6f6f6f6f6'
+const VIEWED_LIST_ID = 'a4a4a4a4-a4a4-4a4a-8a4a-a4a4a4a4a4a4'
+const NEW_LIST_ID = 'b3b3b3b3-b3b3-4b3b-8b3b-b3b3b3b3b3b3'
 const SAM_ID = '0d9e8f7a-6b5c-4d3e-8f2a-1b0c9d8e7f6a'
 const HEADPHONES_NAME = 'Wireless headphones'
 
@@ -158,11 +163,29 @@ const BIRTHDAY_LIST: MyList = buildEditorList({
   title: 'Ben turns 6',
   slug: 'ben-turns-6',
 })
+function membership(role: 'editor' | 'viewer'): MyList['collaborators'][number] {
+  return {
+    inviteId: null,
+    user: buildPerson(LEA_ID, 'Léa'),
+    invitedEmail: null,
+    status: 'accepted',
+    role,
+  }
+}
+
 const SHARED_LIST: MyList = buildEditorList({
   id: SHARED_LIST_ID,
   title: 'Baby Nour',
   slug: 'baby-nour',
   owner: buildPerson(SAM_ID, 'Sam'),
+  collaborators: [membership('editor')],
+})
+const VIEWED_LIST: MyList = buildEditorList({
+  id: VIEWED_LIST_ID,
+  title: "Sam's housewarming",
+  slug: 'sams-housewarming',
+  owner: buildPerson(SAM_ID, 'Sam'),
+  collaborators: [membership('viewer')],
 })
 
 function catalogPage(items: CatalogItem[], totalPages = 1): ItemsListResponseParsed {
@@ -180,11 +203,13 @@ function addedListItem(): ListItemDetailParsed {
 beforeEach(() => {
   mockDesktopViewport(false)
   navigation.search = ''
-  session.isActive = false
+  session.state = 'none'
   localStorage.clear()
   itemsApi.fetchCatalogItems.mockResolvedValue(catalogPage([HEADPHONES, CANDLES]))
   itemsApi.fetchCatalogItem.mockResolvedValue(HEADPHONES)
-  listsApi.fetchLists.mockResolvedValue(listsPage([WEDDING_LIST, BIRTHDAY_LIST, SHARED_LIST]))
+  listsApi.fetchLists.mockResolvedValue(
+    listsPage([VIEWED_LIST, WEDDING_LIST, BIRTHDAY_LIST, SHARED_LIST]),
+  )
   listsApi.addCatalogItemToList.mockResolvedValue(addedListItem())
   occasionTypesApi.fetchOccasionTypes.mockResolvedValue([
     { id: WEDDING_TYPE_ID, slug: 'wedding', label: 'Wedding', emoji: null },
@@ -271,7 +296,7 @@ describe('BrowseCatalog', () => {
 
 describe('List picker', () => {
   beforeEach(() => {
-    session.isActive = true
+    session.state = 'active'
   })
 
   async function openPicker(): Promise<HTMLElement> {
@@ -335,6 +360,59 @@ describe('List picker', () => {
     )
   })
 
+  it('leaves out the lists the user can only view', async () => {
+    const dialog = await openPicker()
+    expect(await within(dialog).findByRole('radio', { name: /Léa & Axel's wedding/ })).toBeChecked()
+    expect(within(dialog).queryByRole('radio', { name: /housewarming/ })).not.toBeInTheDocument()
+  })
+
+  it('asks a user whose email is not confirmed to confirm it instead of signing up', async () => {
+    session.state = 'email_not_verified'
+    const dialog = await openPicker()
+    expect(within(dialog).getByText('Confirm your email first')).toBeInTheDocument()
+    expect(
+      within(dialog).queryByRole('link', { name: 'Sign up with email' }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('goes back to the lists with the new one selected when adding to it fails', async () => {
+    listsApi.createList.mockResolvedValue(
+      buildEditorList({ id: NEW_LIST_ID, title: 'My birthday wishes', slug: 'my-birthday-wishes' }),
+    )
+    listsApi.addCatalogItemToList.mockRejectedValueOnce(
+      new ApiError({
+        status: 0,
+        code: ClientErrorCode.NETWORK_ERROR,
+        message: 'offline',
+        metadata: {},
+      }),
+    )
+    const dialog = await openPicker()
+    await userEvent.click(await within(dialog).findByRole('button', { name: 'New list' }))
+    listsApi.fetchLists.mockResolvedValue(
+      listsPage([
+        WEDDING_LIST,
+        buildEditorList({
+          id: NEW_LIST_ID,
+          title: 'My birthday wishes',
+          slug: 'my-birthday-wishes',
+        }),
+      ]),
+    )
+    await userEvent.type(
+      within(dialog).getByRole('textbox', { name: /Name/ }),
+      'My birthday wishes',
+    )
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Create & add' }))
+    const newList = await within(dialog).findByRole('radio', { name: /My birthday wishes/ })
+    expect(newList).toBeChecked()
+    expect(within(dialog).getByRole('alert')).toBeInTheDocument()
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Add to My birthday wishes' }))
+    await waitFor(() => {
+      expect(notify.notifySuccess).toHaveBeenCalled()
+    })
+  })
+
   it('asks to create a list first when the user has none, then creates it and adds the gift', async () => {
     listsApi.fetchLists.mockResolvedValue(listsPage([]))
     listsApi.createList.mockResolvedValue(
@@ -370,6 +448,21 @@ describe('List picker', () => {
     expect(itemsApi.fetchCatalogItem).toHaveBeenCalledWith(HEADPHONES_ID)
     expect(router.replace).toHaveBeenCalledWith('/browse', { scroll: false })
   })
+
+  it('tells the user when the gift to resume is no longer in the catalog', async () => {
+    navigation.search = `add=${HEADPHONES_ID}`
+    itemsApi.fetchCatalogItem.mockRejectedValue(
+      new ApiError({ status: 404, code: 'NOT_FOUND', message: 'gone', metadata: {} }),
+    )
+    renderWithQueryClient(<BrowseCatalog />)
+    await waitFor(() => {
+      expect(notify.notifyError).toHaveBeenCalledWith({
+        title: "We couldn't bring your gift back",
+        description: 'This gift is no longer in the catalog.',
+      })
+    })
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
 })
 
 describe('browse helpers', () => {
@@ -393,6 +486,19 @@ describe('browse helpers', () => {
       sources: [buildSource('3d3d3d3d-3d3d-4d3d-8d3d-3d3d3d3d3d3d', null, null)],
     })
     expect(offer).toMatchObject({ shopName: 'sonora-audio.example', price: null })
+  })
+
+  it('strips www only at the start of a source host', () => {
+    const [offer] = listShopOffers({
+      ...HEADPHONES,
+      sources: [
+        {
+          ...buildSource('3d3d3d3d-3d3d-4d3d-8d3d-3d3d3d3d3d3d', null, null),
+          sourceUrl: 'https://shop.awww.example/candles',
+        },
+      ],
+    })
+    expect(offer?.shopName).toBe('shop.awww.example')
   })
 
   it('keeps the last used list per user', () => {

@@ -1,9 +1,12 @@
 'use client'
 
 import { useState } from 'react'
-import { Skeleton } from '@/components/ui/skeleton'
 import { Button } from '@/components/ui/button'
-import { resolveAddToListErrorId } from '@/features/browse/browse'
+import {
+  DEFAULT_QUANTITY_DESIRED,
+  filterAddableLists,
+  resolveAddToListErrorId,
+} from '@/features/browse/browse'
 import type { CatalogItem } from '@/features/browse/browse'
 import { useAddToList } from '@/features/browse/hooks/use-add-to-list'
 import type { AddToListTarget } from '@/features/browse/hooks/use-add-to-list'
@@ -13,8 +16,7 @@ import { useTranslate } from '@/lib/i18n/use-translate'
 import { ListChoice } from './list-choice'
 import { NewListInline } from './new-list-inline'
 import { PickerError } from './picker-error'
-
-const SKELETON_ROW_KEYS = ['first', 'second', 'third'] as const
+import { PickerSkeleton } from './picker-skeleton'
 
 interface ListPickerProps {
   item: CatalogItem
@@ -27,12 +29,27 @@ export function ListPicker({ item, userId, onAdded }: ListPickerProps): React.JS
   const listsQuery = useMyLists()
   const addToList = useAddToList(userId)
   const [isCreating, setIsCreating] = useState(false)
+  const [createdListId, setCreatedListId] = useState<string | null>(null)
   const add = (list: AddToListTarget, quantityDesired: number): void => {
     addToList.mutate(
       { list, itemId: item.id, quantityDesired },
       {
         onSuccess: () => {
           onAdded(list)
+        },
+      },
+    )
+  }
+  const addToCreatedList = (list: AddToListTarget): void => {
+    addToList.mutate(
+      { list, itemId: item.id, quantityDesired: DEFAULT_QUANTITY_DESIRED },
+      {
+        onSuccess: () => {
+          onAdded(list)
+        },
+        onError: () => {
+          setCreatedListId(list.id)
+          setIsCreating(false)
         },
       },
     )
@@ -45,12 +62,18 @@ export function ListPicker({ item, userId, onAdded }: ListPickerProps): React.JS
         onRetry={() => void listsQuery.refetch()}
       />
     ) : (
-      <PickerSkeleton loadingLabel={t('browse.picker.loading')} />
+      <PickerSkeleton />
     )
   }
-  const lists = collectVisibleLists(pages)
-  if (lists.length === 0 && listsQuery.hasNextPage) {
-    return <PickerSkeleton loadingLabel={t('browse.picker.loading')} />
+  const lists = filterAddableLists(collectVisibleLists(pages), userId)
+  const isWaitingForCreatedList =
+    createdListId !== null && !lists.some(({ id }) => id === createdListId)
+  if (lists.length === 0 && (listsQuery.hasNextPage || isWaitingForCreatedList)) {
+    return listsQuery.isFetching || listsQuery.hasNextPage ? (
+      <PickerSkeleton />
+    ) : (
+      <PickerLoadError isRetrying={false} onRetry={() => void listsQuery.refetch()} />
+    )
   }
   const errorMessage = addToList.isError ? t(resolveAddToListErrorId(addToList.error)) : null
   if (lists.length === 0 || isCreating) {
@@ -63,9 +86,7 @@ export function ListPicker({ item, userId, onAdded }: ListPickerProps): React.JS
           kicker={lists.length === 0 ? t('browse.picker.first_list_kicker') : null}
           submitLabel={t('browse.picker.create_and_add')}
           isAdding={addToList.isPending || addToList.isSuccess}
-          onCreated={(list) => {
-            add(list, 1)
-          }}
+          onCreated={addToCreatedList}
           onCancel={
             lists.length === 0
               ? null
@@ -82,6 +103,7 @@ export function ListPicker({ item, userId, onAdded }: ListPickerProps): React.JS
     <ListChoice
       lists={lists}
       userId={userId}
+      preferredListId={createdListId}
       isAdding={addToList.isPending || addToList.isSuccess}
       errorMessage={errorMessage}
       onNewList={() => {
@@ -107,21 +129,6 @@ function PickerLoadError({ isRetrying, onRetry }: PickerLoadErrorProps): React.J
       <Button variant="ghost" size="sm" isLoading={isRetrying} onClick={onRetry}>
         {t('common.error_state.try_again')}
       </Button>
-    </div>
-  )
-}
-
-interface PickerSkeletonProps {
-  loadingLabel: string
-}
-
-function PickerSkeleton({ loadingLabel }: PickerSkeletonProps): React.JSX.Element {
-  return (
-    <div role="status" className="flex flex-col gap-2">
-      <span className="sr-only">{loadingLabel}</span>
-      {SKELETON_ROW_KEYS.map((rowKey) => (
-        <Skeleton key={rowKey} className="h-16 w-full rounded-[18px]" />
-      ))}
     </div>
   )
 }

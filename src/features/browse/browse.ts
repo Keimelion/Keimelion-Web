@@ -2,8 +2,9 @@ import { ErrorCode } from '@keimelion/sdk/enums'
 import type { ItemsListResponseParsed } from '@keimelion/sdk/schemas'
 import { buildItemSourceClickUrl } from '@/data-access/item-sources/item-sources.api'
 import { resolveRequestErrorId } from '@/features/auth/auth-form-errors'
+import { getEditorRole } from '@/features/list-editor/list-editor'
 import type { MyList } from '@/features/lists/my-lists'
-import { hasErrorCode } from '@/lib/api-errors'
+import { hasErrorCode, isConnectionError } from '@/lib/api-errors'
 import type { MessageId } from '@/lib/i18n/messages'
 import { getCheapestSourcePrice } from '@/lib/item-price'
 import type { ItemPrice } from '@/lib/item-price'
@@ -20,6 +21,10 @@ export interface ShopOffer {
 }
 
 const WWW_PREFIX = 'www.'
+
+export const MIN_QUANTITY_DESIRED = 1
+
+export const DEFAULT_QUANTITY_DESIRED = MIN_QUANTITY_DESIRED
 
 export function getCatalogItemPrice(item: CatalogItem): ItemPrice | null {
   return getCheapestSourcePrice(item.sources)
@@ -44,7 +49,8 @@ function toShopOffer(source: CatalogItemSource): ShopOffer {
 
 function readSourceHost(sourceUrl: string | null): string | null {
   if (sourceUrl === null || !URL.canParse(sourceUrl)) return null
-  return new URL(sourceUrl).hostname.replace(WWW_PREFIX, '')
+  const { hostname } = new URL(sourceUrl)
+  return hostname.startsWith(WWW_PREFIX) ? hostname.slice(WWW_PREFIX.length) : hostname
 }
 
 export function resolveAddToListErrorId(error: unknown): MessageId {
@@ -52,6 +58,17 @@ export function resolveAddToListErrorId(error: unknown): MessageId {
   if (hasErrorCode(error, ErrorCode.FORBIDDEN)) return 'browse.picker.error_forbidden'
   if (hasErrorCode(error, ErrorCode.NOT_FOUND)) return 'browse.picker.error_not_found'
   return resolveRequestErrorId(error)
+}
+
+export function filterAddableLists(lists: readonly MyList[], currentUserId: string): MyList[] {
+  return lists.filter((list) => getEditorRole(list, currentUserId) !== null)
+}
+
+export function resolveResumeAddErrorId(error: unknown): MessageId {
+  if (hasErrorCode(error, ErrorCode.NOT_FOUND)) return 'browse.resume.error_not_found'
+  return isConnectionError(error)
+    ? 'browse.catalog.error_connection'
+    : 'browse.catalog.error_server'
 }
 
 export function resolvePreselectedListId(

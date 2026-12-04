@@ -7,7 +7,11 @@ import { OccasionIcon } from '@/components/shared/occasion-icon'
 import { Stepper } from '@/components/shared/stepper'
 import { Button } from '@/components/ui/button'
 import { RadioGroup, RadioGroupCard } from '@/components/ui/radio-group'
-import { resolvePreselectedListId } from '@/features/browse/browse'
+import {
+  DEFAULT_QUANTITY_DESIRED,
+  MIN_QUANTITY_DESIRED,
+  resolvePreselectedListId,
+} from '@/features/browse/browse'
 import type { AddToListTarget } from '@/features/browse/hooks/use-add-to-list'
 import { useLastUsedListId } from '@/features/lists/hooks/use-last-used-list-id'
 import { useOccasionTypes } from '@/features/lists/hooks/use-occasion-types'
@@ -18,11 +22,10 @@ import { OCCASION_SHAPE_BY_PAPER } from '@/lib/occasions/occasion-shape'
 import { cn } from '@/lib/utils'
 import { PickerError } from './picker-error'
 
-const MIN_QUANTITY_DESIRED = 1
-
 interface ListChoiceProps {
   lists: readonly MyList[]
   userId: string
+  preferredListId: string | null
   isAdding: boolean
   errorMessage: string | null
   onNewList: () => void
@@ -32,6 +35,7 @@ interface ListChoiceProps {
 export function ListChoice({
   lists,
   userId,
+  preferredListId,
   isAdding,
   errorMessage,
   onNewList,
@@ -41,11 +45,11 @@ export function ListChoice({
   const labelId = useId()
   const lastUsedListId = useLastUsedListId(userId)
   const [chosenListId, setChosenListId] = useState<string | null>(null)
-  const [quantity, setQuantity] = useState(MIN_QUANTITY_DESIRED)
-  const selectedList =
-    lists.find(
-      ({ id }) => id === (chosenListId ?? resolvePreselectedListId(lists, lastUsedListId)),
-    ) ?? null
+  const [quantity, setQuantity] = useState(DEFAULT_QUANTITY_DESIRED)
+  const defaultListId = lists.some(({ id }) => id === preferredListId)
+    ? preferredListId
+    : resolvePreselectedListId(lists, lastUsedListId)
+  const selectedList = lists.find(({ id }) => id === (chosenListId ?? defaultListId)) ?? null
   return (
     <div className="flex min-w-0 flex-col gap-3.5">
       <p id={labelId} className="sr-only">

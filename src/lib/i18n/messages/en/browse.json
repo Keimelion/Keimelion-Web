@@ -34,11 +34,16 @@
   "browse.picker.error_already": "This gift is already on that list.",
   "browse.picker.error_forbidden": "You can't add gifts to this list anymore.",
   "browse.picker.error_not_found": "This list or this gift no longer exists.",
+  "browse.picker.confirm_email_title": "Confirm your email first",
+  "browse.picker.confirm_email_description": "To add gifts to a list, your email address must be confirmed. Open the link we sent you, then add this gift again.",
+  "browse.picker.confirm_email_description_with_email": "To add gifts to a list, your email address must be confirmed. Open the link we sent to {email}, then add this gift again.",
   "browse.added.title": "Added to {title}",
   "browse.added.see_list": "See the list",
   "browse.gate.kicker": "good pick! we'll keep it for you",
   "browse.gate.title": "Create your free account to save it to a list",
   "browse.gate.sign_up": "Sign up with email",
   "browse.gate.log_in": "I already have an account",
-  "browse.gate.note": "After signing up you come straight back here."
+  "browse.gate.note": "After signing up you come straight back here.",
+  "browse.resume.error_title": "We couldn't bring your gift back",
+  "browse.resume.error_not_found": "This gift is no longer in the catalog."
 }

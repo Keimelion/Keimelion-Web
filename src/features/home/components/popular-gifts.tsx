@@ -4,12 +4,14 @@ import Link from 'next/link'
 import { useId } from 'react'
 import { ErrorState } from '@/components/shared/error-state'
 import { ProductCard } from '@/features/browse/components/product-card'
-import { ProductGrid, ProductGridSkeleton } from '@/features/browse/components/product-grid'
+import { ProductGrid } from '@/features/browse/components/product-grid'
+import { ProductGridSkeleton } from '@/features/browse/components/product-grid-skeleton'
 import { ProductSheet } from '@/features/browse/components/product-sheet'
 import { useCatalogItems } from '@/features/browse/hooks/use-catalog-items'
 import { useProductSheet } from '@/features/browse/hooks/use-product-sheet'
 import type { ProductSheetState } from '@/features/browse/hooks/use-product-sheet'
 import type { CatalogItem } from '@/features/browse/browse'
+import { isConnectionError } from '@/lib/api-errors'
 import { AppPaths } from '@/lib/app-paths'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { HomeSectionHeader } from './home-section-header'
@@ -40,7 +42,7 @@ export function PopularGifts(): React.JSX.Element | null {
       />
       <PopularGiftsBody
         items={items ?? null}
-        isError={catalogQuery.isError}
+        error={catalogQuery.error}
         isRetrying={catalogQuery.isFetching}
         onRetry={() => void catalogQuery.refetch()}
         sheet={sheet}
@@ -52,7 +54,7 @@ export function PopularGifts(): React.JSX.Element | null {
 
 interface PopularGiftsBodyProps {
   items: readonly CatalogItem[] | null
-  isError: boolean
+  error: Error | null
   isRetrying: boolean
   onRetry: () => void
   sheet: ProductSheetState
@@ -60,17 +62,21 @@ interface PopularGiftsBodyProps {
 
 function PopularGiftsBody({
   items,
-  isError,
+  error,
   isRetrying,
   onRetry,
   sheet,
 }: PopularGiftsBodyProps): React.JSX.Element {
   const t = useTranslate()
-  if (items === null && isError) {
+  if (items === null && error !== null) {
     return (
       <ErrorState
         title={t('browse.catalog.error_title')}
-        description={t('browse.catalog.error_connection')}
+        description={
+          isConnectionError(error)
+            ? t('browse.catalog.error_connection')
+            : t('browse.catalog.error_server')
+        }
         isRetrying={isRetrying}
         onRetry={onRetry}
       />
