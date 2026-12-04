@@ -20,7 +20,6 @@ import { notifySuccess } from '@/lib/notify'
 
 export interface GiftFormTarget {
   listId: string
-  listSlug: string
   onAdded: () => void
   onAlreadyInList: (match: AlreadyInListMatch) => void
 }
@@ -32,7 +31,7 @@ interface GiftFormState {
 }
 
 export function useGiftForm(mode: GiftFormMode, target: GiftFormTarget): GiftFormState {
-  const addGift = useAddGift(target)
+  const addGift = useAddGift(target.listId)
   const defaultCurrency = useCurrentUser().data?.defaultCurrency ?? SupportedCurrencies.EUR
   const form = useForm<GiftFormValues, unknown, GiftFormOutput>({
     resolver: zodResolver(giftFormInputSchema),

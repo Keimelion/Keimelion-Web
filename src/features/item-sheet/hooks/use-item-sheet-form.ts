@@ -23,10 +23,10 @@ interface ItemSheetFormState {
 
 export function useItemSheetForm(
   listItem: PublicListItem,
-  listSlug: string,
+  listId: string,
   onSaved: () => void,
 ): ItemSheetFormState {
-  const updateListItem = useUpdateListItem(listSlug)
+  const updateListItem = useUpdateListItem(listId)
   const form = useForm<ItemSheetValues, unknown, ItemSheetOutput>({
     resolver: zodResolver(itemSheetInputSchema),
     mode: 'onTouched',

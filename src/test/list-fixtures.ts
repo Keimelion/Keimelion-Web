@@ -1,4 +1,8 @@
-import type { ListDetailParsed, PublicListDetailParsed } from '@keimelion/sdk/schemas'
+import type {
+  ListDetailParsed,
+  ListsGetItemsResponseParsed,
+  PublicListDetailParsed,
+} from '@keimelion/sdk/schemas'
 
 type PublicListItemFixture = PublicListDetailParsed['items'][number]
 
@@ -124,4 +128,8 @@ export function buildPublicList(items: PublicListItemFixture[]): PublicListDetai
     createdAt: FIXTURE_DATE,
     updatedAt: FIXTURE_DATE,
   }
+}
+
+export function buildEditorItems(items: PublicListItemFixture[]): ListsGetItemsResponseParsed {
+  return { items: items.map((listItem) => ({ ...listItem, addedBy: null })) }
 }

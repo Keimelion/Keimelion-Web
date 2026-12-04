@@ -5,11 +5,10 @@ import type { UseMutationResult } from '@tanstack/react-query'
 import type { ListItemDetailParsed } from '@keimelion/sdk/schemas'
 import { addCatalogItemToList } from '@/data-access/lists/lists.api'
 import { rememberLastUsedList } from '@/features/lists/last-used-list'
-import { buildPublicListQueryKey } from '@/features/public-list/hooks/use-public-list'
+import { buildListItemsQueryKey } from '@/features/lists/lists-query-keys'
 
 export interface AddToListTarget {
   id: string
-  slug: string
   title: string
 }
 
@@ -29,7 +28,7 @@ export function useAddToList(
     meta: { silent: true },
     onSuccess: async (_listItem, { list }) => {
       rememberLastUsedList(userId, list.id)
-      await queryClient.invalidateQueries({ queryKey: buildPublicListQueryKey(list.slug) })
+      await queryClient.invalidateQueries({ queryKey: buildListItemsQueryKey(list.id) })
     },
   })
 }

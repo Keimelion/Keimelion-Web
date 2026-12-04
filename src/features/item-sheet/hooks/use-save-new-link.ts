@@ -7,10 +7,10 @@ import { notifySuccess } from '@/lib/notify'
 
 export function useSaveNewLink(
   listItem: PublicListItem,
-  listSlug: string,
+  listId: string,
   onSaved: () => void,
 ): (url: string) => void {
-  const updateListItem = useUpdateListItem(listSlug, notifyLinkSaved)
+  const updateListItem = useUpdateListItem(listId, notifyLinkSaved)
   return (url) => {
     onSaved()
     updateListItem.mutate({ listItem, changes: { customUrl: url } })

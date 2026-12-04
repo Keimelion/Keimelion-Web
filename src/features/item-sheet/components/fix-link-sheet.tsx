@@ -15,7 +15,7 @@ import { useTranslate } from '@/lib/i18n/use-translate'
 interface FixLinkSheetProps {
   listItem: PublicListItem
   change: ItemChange
-  listSlug: string
+  listId: string
   onClose: () => void
   onRemove: (listItem: PublicListItem) => void
 }
@@ -23,13 +23,13 @@ interface FixLinkSheetProps {
 export function FixLinkSheet({
   listItem,
   change,
-  listSlug,
+  listId,
   onClose,
   onRemove,
 }: FixLinkSheetProps): React.JSX.Element {
   const t = useTranslate()
   const [isPasting, setIsPasting] = useState(false)
-  const saveLink = useSaveNewLink(listItem, listSlug, onClose)
+  const saveLink = useSaveNewLink(listItem, listId, onClose)
   const isBrokenLink = change.kind === ItemChangeKinds.BROKEN_LINK
   return (
     <ResponsiveDialog

@@ -22,7 +22,12 @@ export function ManageLinkCard({ manageUrl }: ManageLinkCardProps): React.JSX.El
       <p className="mb-2 text-[13px] leading-[18px] text-muted-foreground">
         {t('reserve.done.manage_description')}
       </p>
-      <CopyField value={manageUrl} label={t('reserve.done.manage_label')} />
+      <CopyField
+        value={manageUrl}
+        displayValue={null}
+        label={t('reserve.done.manage_label')}
+        onCopyRequest={null}
+      />
     </section>
   )
 }

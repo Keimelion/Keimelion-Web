@@ -22,6 +22,7 @@ import { KitSection } from './kit-section'
 import { KitSpecimen } from './kit-specimen'
 
 const SHARE_LINK_SAMPLE = 'https://keimelion.example/l/lea-axel-2027'
+const SHORT_SHARE_LINK_SAMPLE = 'keimelion.example/l/lea-axel-2027'
 const SAMPLE_ROW_HREF = '#kit-spy-privacy'
 
 export function NavigationSection(): React.JSX.Element {
@@ -87,7 +88,23 @@ export function NavigationSection(): React.JSX.Element {
           />
         </KitSpecimen>
         <KitSpecimen label={t('dev.kit.navigation.copy_field')} className="w-full">
-          <CopyField value={SHARE_LINK_SAMPLE} label={t('dev.kit.navigation.share_link')} />
+          <CopyField
+            value={SHARE_LINK_SAMPLE}
+            displayValue={null}
+            label={t('dev.kit.navigation.share_link')}
+            onCopyRequest={null}
+          />
+        </KitSpecimen>
+        <KitSpecimen label={t('dev.kit.navigation.copy_field_asks_first')} className="w-full">
+          <CopyField
+            value={SHARE_LINK_SAMPLE}
+            displayValue={SHORT_SHARE_LINK_SAMPLE}
+            label={t('dev.kit.navigation.share_link')}
+            onCopyRequest={(copy) => {
+              announce(t('dev.kit.navigation.copy_field_asked'))
+              copy()
+            }}
+          />
         </KitSpecimen>
       </div>
       <KitSpecimen label={t('dev.kit.navigation.rows')} className="w-full max-w-md">

@@ -58,6 +58,10 @@ export function buildListPath(listId: string): string {
   return `${AppPaths.LISTS}/${encodeURIComponent(listId)}`
 }
 
+export function buildListPrintPath(listId: string): string {
+  return `${buildListPath(listId)}/print`
+}
+
 export function buildCreatedListPath(listId: string): string {
   const query = new URLSearchParams({ [CREATED_LIST_PARAM]: listId })
   return `${buildListPath(listId)}?${query.toString()}`

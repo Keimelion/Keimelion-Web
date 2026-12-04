@@ -17,6 +17,7 @@ import profile from './fr/profile.json'
 import publicList from './fr/public-list.json'
 import query from './fr/query.json'
 import reserve from './fr/reserve.json'
+import share from './fr/share.json'
 
 export const frMessages = {
   ...common,
@@ -28,6 +29,7 @@ export const frMessages = {
   ...itemSheet,
   ...publicList,
   ...reserve,
+  ...share,
   ...manageReservation,
   ...myReservations,
   ...profile,

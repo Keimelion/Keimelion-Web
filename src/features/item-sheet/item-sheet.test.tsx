@@ -9,29 +9,29 @@ import type {
   ListItemDetailParsed,
   ListItemsUpdateRequestInput,
   OccasionTypesListResponseParsed,
-  PublicListDetailParsed,
+  ListsGetItemsResponseParsed,
   UserDetailParsed,
 } from '@keimelion/sdk/schemas'
 import type { ReactNode } from 'react'
 import { IntlProvider } from 'react-intl'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { buildListItemsQueryKey } from '@/features/lists/lists-query-keys'
+import type { EditorItems } from '@/features/list-editor/list-editor'
 import { ListEditor } from '@/features/list-editor/components/list-editor'
-import { buildPublicListQueryKey } from '@/features/public-list/hooks/use-public-list'
 import { GiftCard } from '@/features/public-list/components/gift-card'
-import type { PublicList, PublicListItem } from '@/features/public-list/public-list'
+import type { PublicListItem } from '@/features/public-list/public-list'
 import { enMessages } from '@/lib/i18n/messages/en'
 import { OccasionPapers } from '@/lib/occasions/occasion-paper'
 import {
   buildCategory,
   buildEditorList,
   buildListItem,
-  buildPublicList,
+  buildEditorItems,
   buildShopSource,
   buildSource,
   FIXTURE_DATE,
   LEA_ID,
   WEDDING_LIST_ID,
-  WEDDING_SLUG,
   WEDDING_TYPE_ID,
 } from '@/test/list-fixtures'
 import { reducedMotionPreference } from '@/test/reduced-motion-mock'
@@ -52,9 +52,7 @@ vi.mock('motion/react', async (importOriginal) => {
 
 const listsApi = vi.hoisted(() => ({
   fetchList: vi.fn<(listId: string) => Promise<ListDetailParsed>>(),
-}))
-const publicListsApi = vi.hoisted(() => ({
-  fetchPublicList: vi.fn<(slug: string) => Promise<PublicListDetailParsed>>(),
+  fetchListItems: vi.fn<(listId: string) => Promise<ListsGetItemsResponseParsed>>(),
 }))
 const listItemsApi = vi.hoisted(() => ({
   updateListItem:
@@ -86,7 +84,6 @@ vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(),
 }))
 vi.mock('@/data-access/lists/lists.api', () => listsApi)
-vi.mock('@/data-access/public-lists/public-lists.api', () => publicListsApi)
 vi.mock('@/data-access/list-items/list-items.api', () => listItemsApi)
 vi.mock('@/data-access/users/users.api', () => usersApi)
 vi.mock('@/data-access/occasion-types/occasion-types.api', () => occasionTypesApi)
@@ -221,13 +218,13 @@ function wrapperFor(queryClient: QueryClient): (props: { children: ReactNode }) 
 
 function seededQueryClient(items: PublicListItem[]): QueryClient {
   const queryClient = createTestQueryClient()
-  queryClient.setQueryDefaults(buildPublicListQueryKey(WEDDING_SLUG), { gcTime: Infinity })
-  queryClient.setQueryData(buildPublicListQueryKey(WEDDING_SLUG), buildPublicList(items))
+  queryClient.setQueryDefaults(buildListItemsQueryKey(WEDDING_LIST_ID), { gcTime: Infinity })
+  queryClient.setQueryData(buildListItemsQueryKey(WEDDING_LIST_ID), buildEditorItems(items))
   return queryClient
 }
 
 function cachedItems(queryClient: QueryClient): readonly PublicListItem[] | undefined {
-  return queryClient.getQueryData<PublicList>(buildPublicListQueryKey(WEDDING_SLUG))?.items
+  return queryClient.getQueryData<EditorItems>(buildListItemsQueryKey(WEDDING_LIST_ID))?.items
 }
 
 function renderEditor(): QueryClient {
@@ -265,7 +262,7 @@ beforeEach(() => {
   reducedMotionPreference.isReduced = true
   localStorage.clear()
   listsApi.fetchList.mockResolvedValue(buildEditorList())
-  publicListsApi.fetchPublicList.mockResolvedValue(buildPublicList([CASSEROLE, PLATES, CANDLES]))
+  listsApi.fetchListItems.mockResolvedValue(buildEditorItems([CASSEROLE, PLATES, CANDLES]))
   usersApi.fetchCurrentUser.mockResolvedValue(LEA)
   occasionTypesApi.fetchOccasionTypes.mockResolvedValue([
     { id: WEDDING_TYPE_ID, slug: 'wedding', label: 'Wedding', emoji: null },
@@ -364,7 +361,7 @@ describe('useUpdateListItem', () => {
     const queryClient = seededQueryClient([CASSEROLE, PLATES])
     const save = deferred<ListItemDetailParsed>()
     listItemsApi.updateListItem.mockReturnValue(save.promise)
-    const { result } = renderHook(() => useUpdateListItem(WEDDING_SLUG), {
+    const { result } = renderHook(() => useUpdateListItem(WEDDING_LIST_ID), {
       wrapper: wrapperFor(queryClient),
     })
 
@@ -378,9 +375,9 @@ describe('useUpdateListItem', () => {
     expect(listItemsApi.updateListItem).toHaveBeenCalledWith(PLATES_ID, { quantityDesired: 8 })
     save.resolve(savedListItem({ ...PLATES, quantityDesired: 8 }))
     await waitFor(() => {
-      expect(queryClient.getQueryState(buildPublicListQueryKey(WEDDING_SLUG))?.isInvalidated).toBe(
-        true,
-      )
+      expect(
+        queryClient.getQueryState(buildListItemsQueryKey(WEDDING_LIST_ID))?.isInvalidated,
+      ).toBe(true)
     })
     expect(notifications.notifyError).not.toHaveBeenCalled()
   })
@@ -389,8 +386,8 @@ describe('useUpdateListItem', () => {
     const queryClient = seededQueryClient([CASSEROLE, PLATES])
     const save = deferred<ListItemDetailParsed>()
     listItemsApi.updateListItem.mockReturnValue(save.promise)
-    publicListsApi.fetchPublicList.mockResolvedValue(buildPublicList([CASSEROLE, PLATES]))
-    const { result } = renderHook(() => useUpdateListItem(WEDDING_SLUG), {
+    listsApi.fetchListItems.mockResolvedValue(buildEditorItems([CASSEROLE, PLATES]))
+    const { result } = renderHook(() => useUpdateListItem(WEDDING_LIST_ID), {
       wrapper: wrapperFor(queryClient),
     })
 
@@ -415,8 +412,8 @@ describe('useUpdateListItem', () => {
     const queryClient = seededQueryClient([CASSEROLE, PLATES])
     const save = deferred<ListItemDetailParsed>()
     listItemsApi.updateListItem.mockReturnValue(save.promise)
-    publicListsApi.fetchPublicList.mockReturnValue(new Promise(() => undefined))
-    const { result } = renderHook(() => useUpdateListItem(WEDDING_SLUG), {
+    listsApi.fetchListItems.mockReturnValue(new Promise(() => undefined))
+    const { result } = renderHook(() => useUpdateListItem(WEDDING_LIST_ID), {
       wrapper: wrapperFor(queryClient),
     })
 
@@ -426,7 +423,7 @@ describe('useUpdateListItem', () => {
     await waitFor(() => {
       expect(cachedItems(queryClient)?.[0]?.name).toBe('Red casserole')
     })
-    queryClient.setQueryData<PublicList>(buildPublicListQueryKey(WEDDING_SLUG), (list) =>
+    queryClient.setQueryData<EditorItems>(buildListItemsQueryKey(WEDDING_LIST_ID), (list) =>
       list === undefined
         ? list
         : { ...list, items: list.items.filter(({ id }) => id !== PLATES_ID) },
@@ -449,8 +446,8 @@ describe('useRemoveListItem', () => {
   } {
     const { result } = renderHook(
       () => ({
-        remove: useRemoveListItem(WEDDING_SLUG),
-        visibleItems: useVisibleListItems(WEDDING_SLUG, cachedItems(queryClient)),
+        remove: useRemoveListItem(WEDDING_LIST_ID),
+        visibleItems: useVisibleListItems(WEDDING_LIST_ID, cachedItems(queryClient)),
       }),
       { wrapper: wrapperFor(queryClient) },
     )
@@ -459,7 +456,7 @@ describe('useRemoveListItem', () => {
 
   it('hides the gift at once and deletes it only once the undo window is over', async () => {
     const queryClient = seededQueryClient([CASSEROLE, PLATES])
-    publicListsApi.fetchPublicList.mockResolvedValue(buildPublicList([PLATES]))
+    listsApi.fetchListItems.mockResolvedValue(buildEditorItems([PLATES]))
     const result = renderRemoval(queryClient)
 
     act(() => {
@@ -532,7 +529,7 @@ describe('useRemoveListItem', () => {
   it('treats a gift already gone from the list as removed', async () => {
     const queryClient = seededQueryClient([CASSEROLE, PLATES])
     listItemsApi.deleteListItem.mockRejectedValue(apiError(404, ErrorCode.NOT_FOUND))
-    publicListsApi.fetchPublicList.mockResolvedValue(buildPublicList([PLATES]))
+    listsApi.fetchListItems.mockResolvedValue(buildEditorItems([PLATES]))
     const result = renderRemoval(queryClient)
 
     act(() => {

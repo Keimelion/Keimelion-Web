@@ -136,13 +136,26 @@ for (const colorScheme of COLOR_SCHEMES) {
     test('the copy field copies and says so', async ({ page, context }) => {
       await context.grantPermissions(['clipboard-read', 'clipboard-write'])
       await page.goto(KIT_PATH)
-      await page.getByRole('button', { name: 'Copy', exact: true }).click()
+      const copyField = page.getByRole('figure', { name: 'Copy field', exact: true })
+      await copyField.getByRole('button', { name: 'Copy', exact: true }).click()
 
-      await expect(page.getByRole('button', { name: 'Copied' })).toBeVisible()
+      await expect(copyField.getByRole('button', { name: 'Copied' })).toBeVisible()
       await expect(
-        page.getByRole('status').filter({ hasText: 'Copied to the clipboard' }),
+        copyField.getByRole('status').filter({ hasText: 'Copied to the clipboard' }),
       ).toBeAttached()
       await expectNoAccessibilityViolations(page)
+
+      const shortLinkField = page.getByRole('figure', {
+        name: 'Copy field, short link, asks first',
+      })
+      await expect(shortLinkField.getByRole('textbox')).toHaveValue(
+        'keimelion.example/l/lea-axel-2027',
+      )
+      await shortLinkField.getByRole('button', { name: 'Copy', exact: true }).click()
+      await expect(shortLinkField.getByRole('button', { name: 'Copied' })).toBeVisible()
+      expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+        'https://keimelion.example/l/lea-axel-2027',
+      )
     })
 
     test('the popover and the toast pass axe', async ({ page }) => {

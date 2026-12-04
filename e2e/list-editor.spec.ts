@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test'
 import type {
   ApiErrorBodyInput,
   ListItemsUpdateResponseInput,
+  ListsGetItemsResponseInput,
   ListsGetResponseInput,
   PublicListsGetResponseInput,
 } from '@keimelion/sdk/schemas'
@@ -29,7 +30,7 @@ const SLUG = 'lea-axel-wedding'
 const AXEL_ID = '2b3c4d5e-6f70-4812-9a3b-4c5d6e7f8091'
 const TITLE = "Léa & Axel's wedding"
 const LIST_ROUTE = `GET /v1/lists/${LIST_ID}`
-const ITEMS_ROUTE = `GET /v1/public/lists/${SLUG}`
+const ITEMS_ROUTE = `GET /v1/lists/${LIST_ID}/items`
 const CASSEROLE_ID = '10000000-0000-4000-8000-000000000001'
 const PLATES_ID = '10000000-0000-4000-8000-000000000002'
 const MONSTERA_ID = '10000000-0000-4000-8000-000000000003'
@@ -147,23 +148,8 @@ const ITEMS: PublicItemFixture[] = [
   }),
 ]
 
-function publicList(items: PublicItemFixture[]): PublicListsGetResponseInput {
-  return {
-    list: {
-      id: LIST_ID,
-      title: TITLE,
-      slug: SLUG,
-      description: 'Thank you for being part of it.',
-      listStatus: 'active',
-      occasionTypeId: LIST.occasionTypeId,
-      eventDate: LIST.eventDate,
-      owner: { id: CURRENT_USER_ID, username: 'Léa', avatar: null },
-      tags: [],
-      items,
-      createdAt: FIXTURE_TIMESTAMP,
-      updatedAt: FIXTURE_TIMESTAMP,
-    },
-  }
+function editorItems(items: PublicItemFixture[]): ListsGetItemsResponseInput {
+  return { items: items.map((listItem) => ({ ...listItem, addedBy: null })) }
 }
 
 const SERVER_ERROR_BODY: ApiErrorBodyInput = {
@@ -174,7 +160,7 @@ const SERVER_ERROR_BODY: ApiErrorBodyInput = {
 
 function respondWithList(api: MockApi, items: PublicItemFixture[]): void {
   api.respond(LIST_ROUTE, { status: HTTP_OK, body: { list: LIST } satisfies ListsGetResponseInput })
-  api.respond(ITEMS_ROUTE, { status: HTTP_OK, body: publicList(items) })
+  api.respond(ITEMS_ROUTE, { status: HTTP_OK, body: editorItems(items) })
 }
 
 async function waitForKeyboardSensorListeners(page: Page): Promise<void> {

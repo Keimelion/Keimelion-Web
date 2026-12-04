@@ -23,7 +23,7 @@ describe('CopyField', () => {
     vi.useFakeTimers()
     const writeText = vi.fn(() => Promise.resolve())
     mockClipboard(writeText)
-    renderWithIntl(<CopyField value={LINK} label="Share link" />)
+    renderWithIntl(<CopyField value={LINK} displayValue={null} label="Share link" onCopyRequest={null} />)
 
     expect(screen.getByRole('textbox', { name: 'Share link' })).toHaveValue(LINK)
     await act(async () => {
@@ -42,7 +42,7 @@ describe('CopyField', () => {
 
   it('selects the text and shows an error toast when the clipboard refuses', async () => {
     mockClipboard(() => Promise.reject(new Error('denied')))
-    renderWithIntl(<CopyField value={LINK} label="Share link" />)
+    renderWithIntl(<CopyField value={LINK} displayValue={null} label="Share link" onCopyRequest={null} />)
     const input = screen.getByRole<HTMLInputElement>('textbox', { name: 'Share link' })
 
     await act(async () => {

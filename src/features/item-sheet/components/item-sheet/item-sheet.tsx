@@ -16,19 +16,19 @@ import { NameField, NoteField, QuantityField } from './item-sheet-fields'
 
 interface ItemSheetProps {
   listItem: PublicListItem
-  listSlug: string
+  listId: string
   onClose: () => void
   onRemove: (listItem: PublicListItem) => void
 }
 
 export function ItemSheet({
   listItem,
-  listSlug,
+  listId,
   onClose,
   onRemove,
 }: ItemSheetProps): React.JSX.Element {
   const formId = useId()
-  const { form, submit } = useItemSheetForm(listItem, listSlug, onClose)
+  const { form, submit } = useItemSheetForm(listItem, listId, onClose)
   return (
     <ResponsiveDialog
       open

@@ -228,6 +228,8 @@
   "dev.kit.navigation.delete": "Supprimer",
   "dev.kit.navigation.send_feedback": "Donner mon avis",
   "dev.kit.navigation.copy_field": "Champ à copier",
+  "dev.kit.navigation.copy_field_asks_first": "Champ à copier, lien court, demande d'abord",
+  "dev.kit.navigation.copy_field_asked": "Demande faite, puis copie",
   "dev.kit.navigation.share_link": "Lien de partage",
   "dev.kit.navigation.rows": "Groupe de lignes (profil, index légal)",
   "dev.kit.navigation.rows_group": "Compte",

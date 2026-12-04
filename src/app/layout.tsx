@@ -6,6 +6,7 @@ import './globals.css'
 import '@/styles/tokens.css'
 import '@/components/ui/sonner/sonner.css'
 import '@/components/shared/theme-picker/theme-picker.css'
+import '@/features/share/components/qr-print-sheet/qr-print-sheet.css'
 
 const displayFont = Bricolage_Grotesque({
   subsets: ['latin'],

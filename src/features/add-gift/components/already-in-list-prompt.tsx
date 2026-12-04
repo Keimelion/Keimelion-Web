@@ -13,17 +13,17 @@ import { notifySuccess } from '@/lib/notify'
 
 interface AlreadyInListPromptProps {
   match: AlreadyInListMatch
-  listSlug: string
+  listId: string
   onDone: () => void
 }
 
 export function AlreadyInListPrompt({
   match,
-  listSlug,
+  listId,
   onDone,
 }: AlreadyInListPromptProps): React.JSX.Element {
   const t = useTranslate()
-  const updateQuantity = useUpdateGiftQuantity(listSlug)
+  const updateQuantity = useUpdateGiftQuantity(listId)
   const { existing } = match
   const [quantity, setQuantity] = useState(() =>
     Math.min(MAX_QUANTITY_DESIRED, existing.quantityDesired + match.requestedQuantity),

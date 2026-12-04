@@ -5,6 +5,7 @@ import type {
   ListItemsUpdateResponseInput,
   ListsAddItemFromUrlResponseInput,
   ListsAddItemResponseInput,
+  ListsGetItemsResponseInput,
   ListsGetResponseInput,
   PublicListsGetResponseInput,
 } from '@keimelion/sdk/schemas'
@@ -27,7 +28,7 @@ const LIST_ID = 'c3c3c3c3-c3c3-4c3c-8c3c-c3c3c3c3c3c3'
 const SLUG = 'kei-206-smoke'
 const TITLE = 'Our first flat'
 const LIST_ROUTE = `GET /v1/lists/${LIST_ID}`
-const ITEMS_ROUTE = `GET /v1/public/lists/${SLUG}`
+const ITEMS_ROUTE = `GET /v1/lists/${LIST_ID}/items`
 const PREVIEW_ROUTE = `POST /v1/lists/${LIST_ID}/items/from-url`
 const ADD_ROUTE = `POST /v1/lists/${LIST_ID}/items`
 const CATEGORIES_ROUTE = 'GET /v1/categories'
@@ -136,28 +137,13 @@ const ALREADY_IN_LIST: ApiErrorBodyInput = {
   metadata: { listItemId: HEADPHONES_ID, quantityDesired: 1 },
 }
 
-function publicList(items: PublicItemFixture[]): PublicListsGetResponseInput {
-  return {
-    list: {
-      id: LIST_ID,
-      title: TITLE,
-      slug: SLUG,
-      description: null,
-      listStatus: 'active',
-      occasionTypeId: null,
-      eventDate: null,
-      owner: { id: CURRENT_USER_ID, username: 'Léa', avatar: null },
-      tags: [],
-      items,
-      createdAt: FIXTURE_TIMESTAMP,
-      updatedAt: FIXTURE_TIMESTAMP,
-    },
-  }
+function editorItems(items: PublicItemFixture[]): ListsGetItemsResponseInput {
+  return { items: items.map((listItem) => ({ ...listItem, addedBy: null })) }
 }
 
 function respondWithList(api: MockApi, items: PublicItemFixture[]): void {
   api.respond(LIST_ROUTE, { status: HTTP_OK, body: { list: LIST } satisfies ListsGetResponseInput })
-  api.respond(ITEMS_ROUTE, { status: HTTP_OK, body: publicList(items) })
+  api.respond(ITEMS_ROUTE, { status: HTTP_OK, body: editorItems(items) })
   api.respond(CATEGORIES_ROUTE, { status: HTTP_OK, body: CATEGORIES })
   api.respond(PREVIEW_ROUTE, { status: HTTP_OK, body: DRAFT })
 }
@@ -204,7 +190,7 @@ for (const colorScheme of COLOR_SCHEMES) {
         await expectNoAccessibilityViolations(page)
 
         api.respond(ADD_ROUTE, { status: HTTP_CREATED, body: ADDED })
-        api.respond(ITEMS_ROUTE, { status: HTTP_OK, body: publicList([HEADPHONES_ITEM]) })
+        api.respond(ITEMS_ROUTE, { status: HTTP_OK, body: editorItems([HEADPHONES_ITEM]) })
         await dialog.getByRole('button', { name: 'Add to the list' }).click()
 
         await expect(dialog).toBeHidden()

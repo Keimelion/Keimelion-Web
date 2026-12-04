@@ -1,0 +1,8 @@
+@page qr-print-sheet {
+  size: A4;
+  margin: 0;
+}
+
+body:has(.qr-print-sheet) {
+  page: qr-print-sheet;
+}

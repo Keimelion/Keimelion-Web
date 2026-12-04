@@ -50,7 +50,6 @@ export function AddGiftDialog({ list, intent, onClose }: AddGiftDialogProps): Re
 
         target={{
           listId: list.id,
-          listSlug: list.slug,
           onAdded: onClose,
           onAlreadyInList: flow.showAlreadyInList,
         }}
@@ -79,7 +78,7 @@ function AddGiftBody({ flow, target, onClose }: AddGiftBodyProps): React.JSX.Ele
     )
   }
   if (step.type === AddGiftSteps.ALREADY_IN_LIST) {
-    return <AlreadyInListPrompt match={step} listSlug={target.listSlug} onDone={onClose} />
+    return <AlreadyInListPrompt match={step} listId={target.listId} onDone={onClose} />
   }
   return <AddGiftTabsView flow={flow} target={target} onCancel={onClose} />
 }

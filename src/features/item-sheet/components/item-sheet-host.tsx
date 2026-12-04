@@ -9,14 +9,14 @@ import type { PublicListItem } from '@/features/public-list/public-list'
 
 interface ItemSheetHostProps {
   openSheet: OpenItemSheet | null
-  listSlug: string
+  listId: string
   onClose: () => void
   onRemove: (listItem: PublicListItem) => void
 }
 
 export function ItemSheetHost({
   openSheet,
-  listSlug,
+  listId,
   onClose,
   onRemove,
 }: ItemSheetHostProps): React.JSX.Element | null {
@@ -27,7 +27,7 @@ export function ItemSheetHost({
       <ItemSheet
         key={listItem.id}
         listItem={listItem}
-        listSlug={listSlug}
+        listId={listId}
         onClose={onClose}
         onRemove={onRemove}
       />
@@ -40,7 +40,7 @@ export function ItemSheetHost({
       key={listItem.id}
       listItem={listItem}
       change={change}
-      listSlug={listSlug}
+      listId={listId}
       onClose={onClose}
       onRemove={onRemove}
     />
