@@ -12,24 +12,22 @@ import type {
   MyReservationsLayout,
 } from '@/features/my-reservations/my-reservations'
 import { getCategoryIcon } from '@/features/public-list/category-icon'
-import { ItemThumb } from '@/features/public-list/components/item-thumb'
-import { getCheapestPrice, getShopUrl } from '@/features/public-list/public-list'
-import type { PublicListItem } from '@/features/public-list/public-list'
+import { getSourcesShopUrl } from '@/features/public-list/public-list'
 import { buildReservationPath } from '@/lib/app-paths'
 import { getTimeAgo, useFormatTimeAgo } from '@/lib/i18n/use-format-time-ago'
 import { useFormatPrice } from '@/lib/i18n/use-format-price'
 import { useTranslate } from '@/lib/i18n/use-translate'
+import { getCheapestSourcePrice } from '@/lib/item-price'
 import { getGiftPattern } from '@/lib/occasions/gift-pattern'
 import { getItemPaper } from '@/lib/occasions/occasion-paper'
 import type { OccasionPaper } from '@/lib/occasions/occasion-paper'
 import { NEW_TAB_TARGET, SHOP_LINK_REL } from '@/lib/shop-link'
 import { cn } from '@/lib/utils'
 
-const NO_CATEGORIES: readonly string[] = []
+const DECORATIVE_ALT = ''
 
 interface ReservationRowProps {
   myReservation: MyReservation
-  listItem: PublicListItem | null
   paper: OccasionPaper
   now: number
   layout: MyReservationsLayout
@@ -38,7 +36,6 @@ interface ReservationRowProps {
 
 export function ReservationRow({
   myReservation,
-  listItem,
   paper,
   now,
   layout,
@@ -74,7 +71,7 @@ export function ReservationRow({
         onDone={requestCancel}
         className="size-16 shrink-0 rounded-[14px]"
       >
-        <ReservedThumb myReservation={myReservation} listItem={listItem} />
+        <ReservedThumb myReservation={myReservation} />
       </WrappedGift>
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <Link
@@ -83,7 +80,7 @@ export function ReservationRow({
         >
           {giftName}
         </Link>
-        <ReservationMeta myReservation={myReservation} listItem={listItem} now={now} />
+        <ReservationMeta myReservation={myReservation} now={now} />
       </div>
       <div
         className={cn(
@@ -91,7 +88,7 @@ export function ReservationRow({
           isSection ? 'gap-1' : 'flex-col items-end gap-1.5',
         )}
       >
-        <ShopLink listItem={listItem} giftName={giftName} />
+        <ShopLink myReservation={myReservation} />
         <button
           type="button"
           disabled={isUnwrapping}
@@ -116,36 +113,30 @@ export function ReservationRow({
 
 interface ReservedThumbProps {
   myReservation: MyReservation
-  listItem: PublicListItem | null
 }
 
-function ReservedThumb({ myReservation, listItem }: ReservedThumbProps): React.JSX.Element {
-  if (listItem !== null) return <ItemThumb listItem={listItem} size={ThumbSizes.MD} />
-  const { id, name, image } = myReservation.listItem
+function ReservedThumb({ myReservation }: ReservedThumbProps): React.JSX.Element {
+  const { image, categories } = myReservation.listItem
   if (image === null) {
+    const categorySlugs = categories.map(({ slug }) => slug)
     return (
       <Thumb
         kind="drawing"
         size={ThumbSizes.MD}
-        paper={getItemPaper(id)}
-        icon={getCategoryIcon(NO_CATEGORIES)}
+        paper={getItemPaper(myReservation.listItem.id)}
+        icon={getCategoryIcon(categorySlugs)}
       />
     )
   }
-  return <Thumb kind="photo" size={ThumbSizes.MD} src={image.urls.sm} alt={name} />
+  return <Thumb kind="photo" size={ThumbSizes.MD} src={image.urls.sm} alt={DECORATIVE_ALT} />
 }
 
 interface ReservationMetaProps {
   myReservation: MyReservation
-  listItem: PublicListItem | null
   now: number
 }
 
-function ReservationMeta({
-  myReservation,
-  listItem,
-  now,
-}: ReservationMetaProps): React.JSX.Element {
+function ReservationMeta({ myReservation, now }: ReservationMetaProps): React.JSX.Element {
   const t = useTranslate()
   const formatPrice = useFormatPrice()
   const formatTimeAgo = useFormatTimeAgo()
@@ -154,7 +145,7 @@ function ReservationMeta({
     timeAgo === null
       ? t('my_reservations.row.reserved_just_now')
       : t('my_reservations.row.reserved_ago', { ago: formatTimeAgo(timeAgo) })
-  const price = listItem === null ? null : getCheapestPrice(listItem)
+  const price = getCheapestSourcePrice(myReservation.listItem.sources)
   return (
     <p className="font-mono text-xs text-muted-foreground">
       {price === null
@@ -168,14 +159,14 @@ function ReservationMeta({
 }
 
 interface ShopLinkProps {
-  listItem: PublicListItem | null
-  giftName: string
+  myReservation: MyReservation
 }
 
-function ShopLink({ listItem, giftName }: ShopLinkProps): React.JSX.Element | null {
+function ShopLink({ myReservation }: ShopLinkProps): React.JSX.Element | null {
   const t = useTranslate()
-  const shopUrl = listItem === null ? null : getShopUrl(listItem)
+  const shopUrl = getSourcesShopUrl(myReservation.listItem.sources)
   if (shopUrl === null) return null
+  const giftName = myReservation.listItem.name
   return (
     <Button variant="light" size="sm" asChild>
       <a href={shopUrl} target={NEW_TAB_TARGET} rel={SHOP_LINK_REL}>

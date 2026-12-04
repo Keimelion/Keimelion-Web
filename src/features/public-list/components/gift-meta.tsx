@@ -8,7 +8,6 @@ import { useTranslate } from '@/lib/i18n/use-translate'
 import { NEW_TAB_TARGET, SHOP_LINK_REL } from '@/lib/shop-link'
 import { cn } from '@/lib/utils'
 
-
 interface GiftMetaProps {
   listItem: PublicListItem
   shopUrl: string | null

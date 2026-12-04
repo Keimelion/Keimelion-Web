@@ -30,12 +30,16 @@ export function countReservedItems(items: readonly PublicListItem[]): number {
 }
 
 export function getShopUrl(listItem: PublicListItem): string | null {
-  const shopSource = findShopSource(listItem)
+  return getSourcesShopUrl(listItem.item.sources)
+}
+
+export function getSourcesShopUrl(sources: readonly ItemSource[]): string | null {
+  const shopSource = findShopSource(sources)
   return shopSource === null ? null : buildItemSourceClickUrl(shopSource.id)
 }
 
 export function hasShopLinks(items: readonly PublicListItem[]): boolean {
-  return items.some((listItem) => findShopSource(listItem) !== null)
+  return items.some((listItem) => findShopSource(listItem.item.sources) !== null)
 }
 
 export function countShops(listItem: PublicListItem): number {
@@ -58,8 +62,8 @@ export function getOccasionKickerId(occasionSlug: string | null): MessageId {
   return OCCASION_KICKER_IDS.get(occasionSlug) ?? 'public_list.header.kicker_other'
 }
 
-function findShopSource(listItem: PublicListItem): ItemSource | null {
-  return listItem.item.sources
+function findShopSource(sources: readonly ItemSource[]): ItemSource | null {
+  return sources
     .filter(({ sourceUrl }) => sourceUrl !== null)
     .reduce<ItemSource | null>((cheapest, source) => {
       if (cheapest === null || readPrice(source) < readPrice(cheapest)) return source

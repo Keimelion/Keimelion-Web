@@ -32,12 +32,15 @@ const FLAT_ITEM_ID = '10000000-0000-4000-8000-000000000099'
 const CANCEL_TEA_SET_ROUTE = `DELETE /v1/reservations/${TEA_SET_RESERVATION_ID}`
 const TEA_SET_NAME = 'Stoneware tea set for six'
 const FLAT_TITLE = EMPTY_LIST_RESPONSE.list.title
+const TEA_SET_SOURCES =
+  WEDDING_LIST_RESPONSE.list.items.find(({ id }) => id === TEA_SET_ID)?.item.sources ?? []
 
 function reservation(
   reservationId: string,
   listItemId: string,
   name: string,
   list: UserReservationSummaryInput['list'],
+  sources: UserReservationSummaryInput['listItem']['sources'] = [],
 ): UserReservationSummaryInput {
   return {
     reservation: {
@@ -45,7 +48,15 @@ function reservation(
       quantityBooked: 1,
       createdAt: new Date(Date.now() - 2 * MILLISECONDS_PER_DAY).toISOString(),
     },
-    listItem: { id: listItemId, name, quantityDesired: 1, imageId: null, image: null },
+    listItem: {
+      id: listItemId,
+      name,
+      quantityDesired: 1,
+      imageId: null,
+      image: null,
+      sources,
+      categories: [],
+    },
     list,
   }
 }
@@ -54,6 +65,7 @@ const WEDDING_LIST = {
   id: WEDDING_LIST_RESPONSE.list.id,
   slug: WEDDING_SLUG,
   title: WEDDING_TITLE,
+  occasionTypeId: WEDDING_LIST_RESPONSE.list.occasionTypeId,
   ownerDisplayName: 'Léa',
 }
 
@@ -61,6 +73,7 @@ const FLAT_LIST = {
   id: '50000000-0000-4000-8000-000000000002',
   slug: EMPTY_LIST_SLUG,
   title: FLAT_TITLE,
+  occasionTypeId: null,
   ownerDisplayName: null,
 }
 
@@ -71,7 +84,7 @@ function reservationsResponse(
 }
 
 const THREE_RESERVATIONS = reservationsResponse([
-  reservation(TEA_SET_RESERVATION_ID, TEA_SET_ID, TEA_SET_NAME, WEDDING_LIST),
+  reservation(TEA_SET_RESERVATION_ID, TEA_SET_ID, TEA_SET_NAME, WEDDING_LIST, TEA_SET_SOURCES),
   reservation(FLAT_RESERVATION_ID, FLAT_ITEM_ID, 'Linen tea towels', FLAT_LIST),
   reservation(LAMP_RESERVATION_ID, LAMP_ID, 'Brass bedside lamp', WEDDING_LIST),
 ])
@@ -91,16 +104,8 @@ function isTeaSetCancel(request: Request): boolean {
   )
 }
 
-test.beforeEach(async ({ context, baseURL, api }) => {
+test.beforeEach(async ({ context, baseURL }) => {
   await signIn(context, baseURL)
-  api.respond(`GET /v1/public/lists/${WEDDING_SLUG}`, {
-    status: HTTP_OK,
-    body: WEDDING_LIST_RESPONSE,
-  })
-  api.respond(`GET /v1/public/lists/${EMPTY_LIST_SLUG}`, {
-    status: HTTP_OK,
-    body: EMPTY_LIST_RESPONSE,
-  })
 })
 
 for (const colorScheme of COLOR_SCHEMES) {

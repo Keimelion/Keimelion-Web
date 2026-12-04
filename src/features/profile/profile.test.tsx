@@ -45,6 +45,9 @@ vi.mock('next-themes', () => ({
 vi.mock('@/lib/notify', () => notify)
 vi.mock('@/data-access/users/users.api', () => usersApi)
 vi.mock('@/data-access/auth/auth.api', () => authApi)
+vi.mock('@/data-access/occasion-types/occasion-types.api', () => ({
+  fetchOccasionTypes: vi.fn(() => new Promise(() => undefined)),
+}))
 
 const CREATED_AT = new Date('2026-06-01T00:00:00.000Z')
 const NEW_PASSWORD = 'a-much-longer-password'
@@ -54,6 +57,8 @@ const LEA: UserDetailParsed = {
   id: '6f1c2a4e-0b7d-4c35-9e21-3a8f5d6b7c90',
   email: 'lea@example.com',
   username: 'Léa',
+  firstName: null,
+  lastName: null,
   authProvider: 'email',
   role: 'user',
   avatarImageId: null,
@@ -75,8 +80,33 @@ function withEmailPreferences(changes: Partial<EmailPreferencesParsed>): UserDet
   return { ...LEA, emailPreferences: { ...LEA.emailPreferences, ...changes } }
 }
 
+const RESERVATION: UsersListReservationsResponseParsed['items'][number] = {
+  reservation: {
+    id: '30000000-0000-4000-8000-000000000001',
+    quantityBooked: 1,
+    createdAt: CREATED_AT,
+  },
+  listItem: {
+    id: '10000000-0000-4000-8000-000000000001',
+    name: 'Brass bedside lamp',
+    quantityDesired: 1,
+    imageId: null,
+    image: null,
+    sources: [],
+    categories: [],
+  },
+  list: {
+    id: 'd4d4d4d4-d4d4-4d4d-8d4d-d4d4d4d4d4d4',
+    slug: 'baby-nour',
+    title: 'Baby Nour',
+    occasionTypeId: null,
+    ownerDisplayName: null,
+  },
+}
+
 function reservationsPage(total: number): UsersListReservationsResponseParsed {
-  return { items: [], pagination: { page: 1, limit: 1, total, totalPages: total } }
+  const items = total === 0 ? [] : [RESERVATION]
+  return { items, pagination: { page: 1, limit: 1, total, totalPages: total } }
 }
 
 function apiError(status: number, code: string): ApiError {

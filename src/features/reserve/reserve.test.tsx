@@ -116,8 +116,16 @@ function myReservations(listItems: PublicListItem[]): UsersListReservationsRespo
         quantityDesired: listItem.quantityDesired,
         imageId: null,
         image: null,
+        sources: [],
+        categories: [],
       },
-      list: { id: LIST_ID, slug: WEDDING_SLUG, title: 'Wedding', ownerDisplayName: null },
+      list: {
+        id: LIST_ID,
+        slug: WEDDING_SLUG,
+        title: 'Wedding',
+        occasionTypeId: null,
+        ownerDisplayName: null,
+      },
     })),
     pagination: { page: 1, limit: 100, total: listItems.length, totalPages: 1 },
   }

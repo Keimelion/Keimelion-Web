@@ -77,6 +77,27 @@ describe('notifyWithUndo', () => {
     expect(onCommit).not.toHaveBeenCalled()
   })
 
+  it('commits and closes the toast when the page is hidden during the undo window', () => {
+    const { onCommit, onUndo } = notify()
+
+    window.dispatchEvent(new Event('pagehide'))
+    lastToastOptions().onDismiss()
+
+    expect(onCommit).toHaveBeenCalledTimes(1)
+    expect(onUndo).not.toHaveBeenCalled()
+    expect(toastMock.dismiss).toHaveBeenCalledWith('toast-id')
+  })
+
+  it('ignores a page hide once the toast is settled', () => {
+    const { onCommit, onUndo } = notify()
+
+    lastToastOptions().action.onClick()
+    window.dispatchEvent(new Event('pagehide'))
+
+    expect(onUndo).toHaveBeenCalledTimes(1)
+    expect(onCommit).not.toHaveBeenCalled()
+  })
+
   it('commits right away when the toast is dismissed', () => {
     const { onCommit } = notify()
 

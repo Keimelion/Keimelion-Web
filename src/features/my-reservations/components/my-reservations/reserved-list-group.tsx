@@ -3,7 +3,7 @@
 import { useId } from 'react'
 import { AnimatedList, AnimatedListItem } from '@/components/shared/animated-list'
 import { OccasionIcon } from '@/components/shared/occasion-icon'
-import { useReservedListDetails } from '@/features/my-reservations/hooks/use-reserved-list-details'
+import { useOccasionTypes } from '@/features/lists/hooks/use-occasion-types'
 import { MyReservationsLayouts } from '@/features/my-reservations/my-reservations'
 import type {
   MyReservation,
@@ -31,7 +31,9 @@ export function ReservedListGroup({
 }: ReservedListGroupProps): React.JSX.Element {
   const t = useTranslate()
   const titleId = useId()
-  const { occasion, findListItem } = useReservedListDetails(group.list.slug)
+  const occasionTypesQuery = useOccasionTypes()
+  const occasion =
+    occasionTypesQuery.data?.find(({ id }) => id === group.list.occasionTypeId) ?? null
   const paper = getOccasionPaper(occasion?.slug ?? null)
   const isSection = layout === MyReservationsLayouts.SECTION
   const Heading = isSection ? 'h3' : 'h2'
@@ -55,7 +57,6 @@ export function ReservedListGroup({
           <AnimatedListItem key={myReservation.reservation.id}>
             <ReservationRow
               myReservation={myReservation}
-              listItem={findListItem(myReservation.listItem.id)}
               paper={paper}
               now={now}
               layout={layout}

@@ -54,6 +54,8 @@ const TEST_USER = {
   id: 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',
   email: 'admin@keimelion.app',
   username: 'admin',
+  firstName: null,
+  lastName: null,
   authProvider: 'email' as const,
   role: 'admin' as const,
   avatarImageId: null,

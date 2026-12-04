@@ -17,6 +17,19 @@ export interface ReservedListGroup {
   reservations: readonly MyReservation[]
 }
 
+export function collectUniqueReservations(
+  pages: readonly { items: readonly MyReservation[] }[],
+): readonly MyReservation[] {
+  const seenIds = new Set<string>()
+  return pages
+    .flatMap(({ items }) => items)
+    .filter(({ reservation }) => {
+      if (seenIds.has(reservation.id)) return false
+      seenIds.add(reservation.id)
+      return true
+    })
+}
+
 export function groupReservationsByList(
   reservations: readonly MyReservation[],
 ): readonly ReservedListGroup[] {

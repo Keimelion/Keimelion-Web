@@ -4,7 +4,6 @@ import { ApiError, ClientErrorCode } from '@keimelion/sdk/client'
 import { ErrorCode, HttpStatus } from '@keimelion/sdk/enums'
 import type {
   OccasionTypesListResponseParsed,
-  PublicListDetailParsed,
   UsersListReservationsQueryInput,
   UsersListReservationsResponseParsed,
 } from '@keimelion/sdk/schemas'
@@ -13,7 +12,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { getTimeAgo } from '@/lib/i18n/use-format-time-ago'
 import {
   buildListItem,
-  buildPublicList,
   buildShopSource,
   WEDDING_LIST_ID,
   WEDDING_SLUG,
@@ -22,7 +20,11 @@ import {
 import { reducedMotionPreference } from '@/test/reduced-motion-mock'
 import { renderWithQueryClient } from '@/test/test-utils'
 import { MyReservations } from './components/my-reservations'
-import { groupReservationsByList, MyReservationsLayouts } from './my-reservations'
+import {
+  collectUniqueReservations,
+  groupReservationsByList,
+  MyReservationsLayouts,
+} from './my-reservations'
 import type { MyReservation } from './my-reservations'
 
 vi.mock('motion/react', async (importOriginal) => {
@@ -42,11 +44,6 @@ const reservationsApi = vi.hoisted(() => ({
   cancelReservation: vi.fn<(reservationId: string, token: string | null) => Promise<void>>(),
 }))
 vi.mock('@/data-access/reservations/reservations.api', () => reservationsApi)
-
-const publicListsApi = vi.hoisted(() => ({
-  fetchPublicList: vi.fn<(slug: string) => Promise<PublicListDetailParsed>>(),
-}))
-vi.mock('@/data-access/public-lists/public-lists.api', () => publicListsApi)
 
 const occasionTypesApi = vi.hoisted(() => ({
   fetchOccasionTypes: vi.fn<() => Promise<OccasionTypesListResponseParsed>>(),
@@ -90,6 +87,7 @@ const WEDDING_LIST: MyReservation['list'] = {
   id: WEDDING_LIST_ID,
   slug: WEDDING_SLUG,
   title: WEDDING_TITLE,
+  occasionTypeId: WEDDING_TYPE_ID,
   ownerDisplayName: 'Sam',
 }
 
@@ -97,6 +95,7 @@ const BABY_LIST: MyReservation['list'] = {
   id: BABY_LIST_ID,
   slug: BABY_SLUG,
   title: 'Baby Nour',
+  occasionTypeId: null,
   ownerDisplayName: null,
 }
 
@@ -111,10 +110,19 @@ function buildReservation(
   listItemId: string,
   name: string,
   list: MyReservation['list'],
+  sources: MyReservation['listItem']['sources'] = [],
 ): MyReservation {
   return {
     reservation: { id: reservationId, quantityBooked: 1, createdAt: TWO_DAYS_AGO },
-    listItem: { id: listItemId, name, quantityDesired: 1, imageId: null, image: null },
+    listItem: {
+      id: listItemId,
+      name,
+      quantityDesired: 1,
+      imageId: null,
+      image: null,
+      sources,
+      categories: [],
+    },
     list,
   }
 }
@@ -124,6 +132,7 @@ const TEA_SET_RESERVATION = buildReservation(
   TEA_SET_ID,
   'Stoneware tea set for six',
   WEDDING_LIST,
+  TEA_SET.item.sources,
 )
 const LAMP_RESERVATION = buildReservation(
   LAMP_RESERVATION_ID,
@@ -168,13 +177,6 @@ beforeEach(() => {
   )
   reservationsApi.cancelReservation.mockResolvedValue(undefined)
   sessionClient.refreshAccessToken.mockResolvedValue('fresh-access')
-  publicListsApi.fetchPublicList.mockImplementation((slug) =>
-    Promise.resolve(
-      slug === WEDDING_SLUG
-        ? buildPublicList([TEA_SET])
-        : { ...buildPublicList([]), occasionTypeId: null },
-    ),
-  )
   occasionTypesApi.fetchOccasionTypes.mockResolvedValue([
     { id: WEDDING_TYPE_ID, slug: 'wedding', label: 'Wedding', emoji: null },
   ])
@@ -202,6 +204,17 @@ describe('groupReservationsByList', () => {
       [WEDDING_TITLE, ['Stoneware tea set for six', 'Brass bedside lamp']],
       ['Baby Nour', ['Picture books, set of 5']],
     ])
+  })
+})
+
+describe('collectUniqueReservations', () => {
+  it('drops a reservation repeated on the next page after the pages shifted', () => {
+    const reservations = collectUniqueReservations([
+      { items: [TEA_SET_RESERVATION, LAMP_RESERVATION] },
+      { items: [LAMP_RESERVATION, BOOKS_RESERVATION] },
+    ])
+
+    expect(reservations).toEqual([TEA_SET_RESERVATION, LAMP_RESERVATION, BOOKS_RESERVATION])
   })
 })
 
@@ -281,6 +294,32 @@ describe('MyReservations', () => {
     })
     expect(screen.queryByRole('link', { name: 'Stoneware tea set for six' })).toBeNull()
     expect(reservationsApi.cancelReservation).toHaveBeenCalledTimes(1)
+  })
+
+  it('keeps a cancelled gift gone when the reload after the delete fails', async () => {
+    renderMyReservations()
+    await cancelTeaSet()
+    await waitFor(() => {
+      expect(screen.queryByRole('link', { name: 'Stoneware tea set for six' })).toBeNull()
+    })
+
+    usersApi.fetchMyReservations.mockRejectedValue(
+      new ApiError({
+        status: 0,
+        code: ClientErrorCode.NETWORK_ERROR,
+        message: 'Network error',
+        metadata: {},
+      }),
+    )
+    act(() => {
+      lastUndoToast().onCommit()
+    })
+
+    await waitFor(() => {
+      expect(usersApi.fetchMyReservations).toHaveBeenCalledTimes(2)
+    })
+    expect(screen.queryByRole('link', { name: 'Stoneware tea set for six' })).toBeNull()
+    expect(screen.getByRole('link', { name: 'Brass bedside lamp' })).toBeInTheDocument()
   })
 
   it('unwraps the gift first, then lets the row leave', async () => {
@@ -421,6 +460,30 @@ describe('MyReservations', () => {
     expect(notifications.notifyError).not.toHaveBeenCalled()
   })
 
+  it('loads the next page by itself once every loaded gift is cancelled', async () => {
+    usersApi.fetchMyReservations.mockImplementation(({ page }) =>
+      Promise.resolve(
+        page === 1
+          ? {
+              items: [TEA_SET_RESERVATION],
+              pagination: { page: 1, limit: 1, total: 2, totalPages: 2 },
+            }
+          : {
+              items: [LAMP_RESERVATION],
+              pagination: { page: 2, limit: 1, total: 2, totalPages: 2 },
+            },
+      ),
+    )
+    renderMyReservations()
+
+    await cancelTeaSet()
+
+    expect(await screen.findByRole('link', { name: 'Brass bedside lamp' })).toBeInTheDocument()
+    expect(usersApi.fetchMyReservations).toHaveBeenLastCalledWith(
+      expect.objectContaining({ page: 2 }),
+    )
+  })
+
   it('shows the polka-dot empty state when nothing is reserved', async () => {
     usersApi.fetchMyReservations.mockResolvedValue(reservationsPage([]))
     renderMyReservations()
@@ -454,23 +517,11 @@ describe('MyReservations', () => {
     ).toBeInTheDocument()
   })
 
-  it('keeps the gifts of a list it cannot read, without price or shop', async () => {
-    publicListsApi.fetchPublicList.mockRejectedValue(
-      new ApiError({
-        status: HttpStatus.NOT_FOUND,
-        code: ErrorCode.NOT_FOUND,
-        message: 'Not found',
-        metadata: {},
-      }),
-    )
+  it('shows no price and no shop for a gift added by hand', async () => {
     renderMyReservations()
 
-    expect(
-      await screen.findByRole('link', { name: 'Stoneware tea set for six' }),
-    ).toBeInTheDocument()
-    await waitFor(() => {
-      expect(screen.getAllByText('reserved 2 days ago')).toHaveLength(3)
-    })
-    expect(screen.queryByRole('link', { name: /^Shop/ })).toBeNull()
+    expect(await screen.findByRole('link', { name: 'Brass bedside lamp' })).toBeInTheDocument()
+    expect(screen.getAllByText('reserved 2 days ago')).toHaveLength(2)
+    expect(screen.getAllByRole('link', { name: /^Shop/ })).toHaveLength(1)
   })
 })

@@ -1,5 +1,6 @@
 'use client'
 
+import { useEffect } from 'react'
 import { LockIcon } from '@/components/icons'
 import { AnimatedList, AnimatedListItem } from '@/components/shared/animated-list'
 import { Callout, CalloutTones } from '@/components/shared/callout'
@@ -9,6 +10,7 @@ import { useCancelMyReservation } from '@/features/my-reservations/hooks/use-can
 import { useMyReservations } from '@/features/my-reservations/hooks/use-my-reservations'
 import {
   MyReservationsLayouts,
+  collectUniqueReservations,
   groupReservationsByList,
 } from '@/features/my-reservations/my-reservations'
 import type { MyReservationsLayout } from '@/features/my-reservations/my-reservations'
@@ -33,6 +35,22 @@ export function MyReservations({ layout }: MyReservationsProps): React.JSX.Eleme
   const { cancel, cancellingIds } = useCancelMyReservation()
   const now = useCurrentTime(RELATIVE_TIME_TICK_MS)
   const pages = reservationsQuery.data?.pages
+  const reservations =
+    pages === undefined
+      ? []
+      : collectUniqueReservations(pages).filter(
+          ({ reservation }) => !cancellingIds.has(reservation.id),
+        )
+  const isWaitingForMore =
+    pages !== undefined &&
+    reservations.length === 0 &&
+    reservationsQuery.hasNextPage &&
+    !reservationsQuery.isFetchNextPageError
+  const { fetchNextPage, isFetchingNextPage } = reservationsQuery
+  useEffect(() => {
+    if (!isWaitingForMore || isFetchingNextPage) return
+    void fetchNextPage()
+  }, [isWaitingForMore, isFetchingNextPage, fetchNextPage])
   if (pages === undefined) {
     if (reservationsQuery.isError) {
       return (
@@ -50,10 +68,10 @@ export function MyReservations({ layout }: MyReservationsProps): React.JSX.Eleme
     }
     return <MyReservationsSkeleton layout={layout} loadingLabel={t('my_reservations.loading')} />
   }
-  const reservations = pages
-    .flatMap(({ items }) => items)
-    .filter(({ reservation }) => !cancellingIds.has(reservation.id))
   if (reservations.length === 0 && !reservationsQuery.hasNextPage) return <ReservationsEmpty />
+  if (isWaitingForMore) {
+    return <MyReservationsSkeleton layout={layout} loadingLabel={t('my_reservations.loading')} />
+  }
   const isSection = layout === MyReservationsLayouts.SECTION
   return (
     <div className="flex flex-col gap-4">
