@@ -51,12 +51,8 @@
   "profile.invitations.kicker": "on vous attend !",
   "profile.invitations.description": "Quand quelqu'un vous invite à modifier sa liste, vous recevez un e-mail. Ouvrez son lien pour rejoindre la liste.",
   "profile.privacy.download_title": "Télécharger mes données",
-  "profile.privacy.download_description": "Profil, listes, notes et réservations. Un lien par e-mail dans l'heure.",
-  "profile.privacy.download_action": "Demander mes données",
   "profile.privacy.legal_title": "Mentions légales",
   "profile.privacy.legal_summary": "Conditions, confidentialité, cookies",
   "profile.privacy.feedback_summary": "Une idée, un bug, n'importe quoi",
-  "profile.privacy.delete_title": "Supprimer mon compte",
-  "profile.privacy.delete_description": "Tout disparaît, y compris vos listes, même partagées.",
-  "profile.privacy.delete_action": "Supprimer mon compte…"
+  "profile.privacy.delete_title": "Supprimer mon compte"
 }

@@ -7,6 +7,7 @@ import {
   press,
   scrim,
   seq,
+  shake,
   sheetUp,
   stamp,
   toastIn,
@@ -63,8 +64,9 @@ describe('motion presets', () => {
     expect(MotionDurations.GIFT).toBe(1.2)
   })
 
-  it('plays the wiggle and the bob once', () => {
+  it('plays the wiggle, the shake and the bob once', () => {
     expect(wiggle.transition).not.toHaveProperty('repeat')
+    expect(shake.transition).not.toHaveProperty('repeat')
     expect(bob.transition).not.toHaveProperty('repeat')
   })
 })

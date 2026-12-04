@@ -1,11 +1,14 @@
 import type {
   UserDetailParsed,
   UsersChangePasswordRequestInput,
+  UsersExportQueryInput,
   UsersListReservationsQueryInput,
   UsersListReservationsResponseParsed,
   UsersUpdateProfileRequestInput,
 } from '@keimelion/sdk/schemas'
 import { apiClient } from '@/data-access/_shared/client'
+
+const ZIP_EXPORT_QUERY: UsersExportQueryInput = { format: 'csv' }
 
 export async function fetchCurrentUser(): Promise<UserDetailParsed> {
   const { user } = await apiClient.users.getProfile()
@@ -27,4 +30,12 @@ export async function fetchMyReservations(
   query: UsersListReservationsQueryInput,
 ): Promise<UsersListReservationsResponseParsed> {
   return apiClient.users.listReservations(query)
+}
+
+export async function exportMyDataArchive(): Promise<Blob> {
+  return apiClient.users.exportData(ZIP_EXPORT_QUERY)
+}
+
+export async function deleteMyAccount(): Promise<void> {
+  await apiClient.users.deleteAccount()
 }

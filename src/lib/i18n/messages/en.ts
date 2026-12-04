@@ -7,6 +7,7 @@ import home from './en/home.json'
 import invites from './en/invites.json'
 import legal from './en/legal.json'
 import lists from './en/lists.json'
+import privacy from './en/privacy.json'
 import profile from './en/profile.json'
 import publicList from './en/public-list.json'
 import query from './en/query.json'
@@ -21,6 +22,7 @@ export const enMessages = {
   ...publicList,
   ...reserve,
   ...profile,
+  ...privacy,
   ...invites,
   ...legal,
   ...errorMessages,

@@ -101,7 +101,7 @@ export function ProfileDesktop({ user }: ProfileDesktopProps): React.JSX.Element
           <AppearancePicker label={t('profile.appearance.title')} />
           <p className="text-[13px] text-muted-foreground">{t('profile.appearance.system_note')}</p>
         </ProfileSectionCard>
-        <PrivacyCard />
+        <PrivacyCard userId={user.id} />
       </div>
     </div>
   )
