@@ -6,9 +6,10 @@ import { ConfirmDialog, ConfirmTones } from './confirm-dialog'
 
 interface RenderOptions {
   isPending: boolean
+  cancelLabel?: string
 }
 
-function renderConfirm({ isPending }: RenderOptions): {
+function renderConfirm({ isPending, cancelLabel }: RenderOptions): {
   onOpenChange: ReturnType<typeof vi.fn>
   onConfirm: ReturnType<typeof vi.fn>
 } {
@@ -21,6 +22,7 @@ function renderConfirm({ isPending }: RenderOptions): {
       title="Delete the list?"
       description="This can't be undone."
       confirmLabel="Delete"
+      cancelLabel={cancelLabel ?? null}
       tone={ConfirmTones.DANGER}
       isPending={isPending}
       onConfirm={onConfirm}
@@ -53,6 +55,15 @@ describe('ConfirmDialog', () => {
     const { onOpenChange } = renderConfirm({ isPending: false })
 
     await user.click(screen.getByRole('button', { name: 'Cancel' }))
+
+    expect(onOpenChange).toHaveBeenCalledWith(false)
+  })
+
+  it('names the cancel answer after the caller when it has its own words', async () => {
+    const user = userEvent.setup()
+    const { onOpenChange } = renderConfirm({ isPending: false, cancelLabel: 'Keep my list' })
+
+    await user.click(screen.getByRole('button', { name: 'Keep my list' }))
 
     expect(onOpenChange).toHaveBeenCalledWith(false)
   })

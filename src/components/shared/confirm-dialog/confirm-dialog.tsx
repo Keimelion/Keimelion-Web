@@ -23,6 +23,7 @@ interface ConfirmDialogProps {
   title: string
   description: string
   confirmLabel: string
+  cancelLabel: string | null
   tone: ConfirmTone
   isPending: boolean
   onConfirm: () => void
@@ -34,6 +35,7 @@ export function ConfirmDialog({
   title,
   description,
   confirmLabel,
+  cancelLabel,
   tone,
   isPending,
   onConfirm,
@@ -51,7 +53,7 @@ export function ConfirmDialog({
         <div className="mt-1.5 flex flex-col-reverse gap-2.5 lg:flex-row lg:justify-end">
           <AlertDialogCancel asChild>
             <Button variant="ghost" className="max-lg:w-full" disabled={isPending}>
-              {t('common.confirm_dialog.cancel')}
+              {cancelLabel ?? t('common.confirm_dialog.cancel')}
             </Button>
           </AlertDialogCancel>
           <Button
