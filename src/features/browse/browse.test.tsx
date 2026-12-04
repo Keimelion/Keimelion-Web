@@ -85,7 +85,7 @@ vi.mock('@/data-access/categories/categories.api', () => categoriesApi)
 
 const HEADPHONES_ID = '7a7a7a7a-7a7a-4a7a-8a7a-7a7a7a7a7a7a'
 const CANDLES_ID = '8b8b8b8b-8b8b-4b8b-8b8b-8b8b8b8b8b8b'
-const BIRTHDAY_LIST_ID = 'e5e5e5e5-e5e5-4e5e-8e5e-e5e5e5e5e5e5'
+const PARTY_LIST_ID = 'e5e5e5e5-e5e5-4e5e-8e5e-e5e5e5e5e5e5'
 const SHARED_LIST_ID = 'f6f6f6f6-f6f6-4f6f-8f6f-f6f6f6f6f6f6'
 const VIEWED_LIST_ID = 'a4a4a4a4-a4a4-4a4a-8a4a-a4a4a4a4a4a4'
 const NEW_LIST_ID = 'b3b3b3b3-b3b3-4b3b-8b3b-b3b3b3b3b3b3'
@@ -169,8 +169,8 @@ const LEA: UserDetailParsed = {
 }
 
 const WEDDING_LIST: MyList = buildEditorList()
-const BIRTHDAY_LIST: MyList = buildEditorList({
-  id: BIRTHDAY_LIST_ID,
+const PARTY_LIST: MyList = buildEditorList({
+  id: PARTY_LIST_ID,
   title: 'Ben turns 6',
   slug: 'ben-turns-6',
 })
@@ -249,7 +249,7 @@ beforeEach(() => {
   itemsApi.fetchCatalogItems.mockResolvedValue(catalogPage([HEADPHONES, CANDLES]))
   itemsApi.fetchCatalogItem.mockResolvedValue(HEADPHONES)
   listsApi.fetchLists.mockResolvedValue(
-    listsPage([VIEWED_LIST, WEDDING_LIST, BIRTHDAY_LIST, SHARED_LIST]),
+    listsPage([VIEWED_LIST, WEDDING_LIST, PARTY_LIST, SHARED_LIST]),
   )
   listsApi.addCatalogItemToList.mockResolvedValue(addedListItem())
   occasionTypesApi.fetchOccasionTypes.mockResolvedValue([
@@ -423,11 +423,11 @@ describe('List picker', () => {
   }
 
   it('preselects the last used list, lets the user change it and set the quantity', async () => {
-    rememberLastUsedList(LEA_ID, BIRTHDAY_LIST_ID)
+    rememberLastUsedList(LEA_ID, PARTY_LIST_ID)
     const dialog = await openPicker()
-    const birthday = await within(dialog).findByRole('radio', { name: /Ben turns 6/ })
-    expect(birthday).toBeChecked()
-    expect(birthday).toHaveTextContent('last used')
+    const partyList = await within(dialog).findByRole('radio', { name: /Ben turns 6/ })
+    expect(partyList).toBeChecked()
+    expect(partyList).toHaveTextContent('last used')
     expect(within(dialog).getByRole('radio', { name: /Baby Nour/ })).toHaveTextContent(
       'shared with you',
     )
@@ -492,7 +492,11 @@ describe('List picker', () => {
 
   it('goes back to the lists with the new one selected when adding to it fails', async () => {
     listsApi.createList.mockResolvedValue(
-      buildEditorList({ id: NEW_LIST_ID, title: 'My birthday wishes', slug: 'my-birthday-wishes' }),
+      buildEditorList({
+        id: NEW_LIST_ID,
+        title: 'My partyList wishes',
+        slug: 'my-partyList-wishes',
+      }),
     )
     listsApi.addCatalogItemToList.mockRejectedValueOnce(
       new ApiError({
@@ -509,20 +513,22 @@ describe('List picker', () => {
         WEDDING_LIST,
         buildEditorList({
           id: NEW_LIST_ID,
-          title: 'My birthday wishes',
-          slug: 'my-birthday-wishes',
+          title: 'My partyList wishes',
+          slug: 'my-partyList-wishes',
         }),
       ]),
     )
     await userEvent.type(
       within(dialog).getByRole('textbox', { name: /Name/ }),
-      'My birthday wishes',
+      'My partyList wishes',
     )
     await userEvent.click(within(dialog).getByRole('button', { name: 'Create & add' }))
-    const newList = await within(dialog).findByRole('radio', { name: /My birthday wishes/ })
+    const newList = await within(dialog).findByRole('radio', { name: /My partyList wishes/ })
     expect(newList).toBeChecked()
     expect(within(dialog).getByRole('alert')).toBeInTheDocument()
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Add to My birthday wishes' }))
+    await userEvent.click(
+      within(dialog).getByRole('button', { name: 'Add to My partyList wishes' }),
+    )
     await waitFor(() => {
       expect(notify.notifySuccess).toHaveBeenCalled()
     })
@@ -532,9 +538,9 @@ describe('List picker', () => {
     listsApi.fetchLists.mockResolvedValue(listsPage([]))
     listsApi.createList.mockResolvedValue(
       buildEditorList({
-        id: BIRTHDAY_LIST_ID,
-        title: 'My birthday wishes',
-        slug: 'my-birthday-wishes',
+        id: PARTY_LIST_ID,
+        title: 'My partyList wishes',
+        slug: 'my-partyList-wishes',
       }),
     )
     const dialog = await openPicker()
@@ -543,16 +549,16 @@ describe('List picker', () => {
     ).toBeInTheDocument()
     await userEvent.type(
       within(dialog).getByRole('textbox', { name: /Name/ }),
-      'My birthday wishes',
+      'My partyList wishes',
     )
     await userEvent.click(within(dialog).getByRole('button', { name: 'Create & add' }))
     await waitFor(() => {
       expect(listsApi.addCatalogItemToList).toHaveBeenCalledWith({
-        listId: BIRTHDAY_LIST_ID,
+        listId: PARTY_LIST_ID,
         item: { itemId: HEADPHONES_ID, quantityDesired: 1 },
       })
     })
-    expect(listsApi.createList.mock.calls[0]?.[0]).toMatchObject({ title: 'My birthday wishes' })
+    expect(listsApi.createList.mock.calls[0]?.[0]).toMatchObject({ title: 'My partyList wishes' })
   })
 
   it('reopens on the picker after sign-up when the page carries the item to add', async () => {
@@ -608,10 +614,8 @@ describe('browse helpers', () => {
   })
 
   it('falls back to the first list when the last used one is gone', () => {
-    expect(resolvePreselectedListId([WEDDING_LIST, BIRTHDAY_LIST], BIRTHDAY_LIST_ID)).toBe(
-      BIRTHDAY_LIST_ID,
-    )
-    expect(resolvePreselectedListId([WEDDING_LIST], BIRTHDAY_LIST_ID)).toBe(WEDDING_LIST_ID)
+    expect(resolvePreselectedListId([WEDDING_LIST, PARTY_LIST], PARTY_LIST_ID)).toBe(PARTY_LIST_ID)
+    expect(resolvePreselectedListId([WEDDING_LIST], PARTY_LIST_ID)).toBe(WEDDING_LIST_ID)
     expect(resolvePreselectedListId([], null)).toBeNull()
   })
 

@@ -29,9 +29,9 @@ const HTTP_SERVER_ERROR = 500
 const FAILED_RESOURCE_ERROR = 'Failed to load resource: the server responded with a status of'
 const FIXTURE_TIMESTAMP = '2026-11-01T00:00:00.000Z'
 const WEDDING_LIST_ID = 'c3c3c3c3-c3c3-4c3c-8c3c-c3c3c3c3c3c3'
-const BIRTHDAY_LIST_ID = 'e5e5e5e5-e5e5-4e5e-8e5e-e5e5e5e5e5e5'
+const PARTY_LIST_ID = 'e5e5e5e5-e5e5-4e5e-8e5e-e5e5e5e5e5e5'
 const WEDDING_TITLE = "Léa & Axel's wedding"
-const BIRTHDAY_TITLE = 'Ben turns 6'
+const PARTY_TITLE = 'Ben turns 6'
 const HEADPHONES_NAME = HEADPHONES_ITEM.name
 const CANDLES_NAME = 'Beeswax candles, set of 3'
 const ADD_ITEM_ROUTE = `POST /v1/lists/${WEDDING_LIST_ID}/items`
@@ -58,16 +58,16 @@ const WEDDING_LIST: ListFixture = {
   updatedAt: FIXTURE_TIMESTAMP,
 }
 
-const BIRTHDAY_LIST: ListFixture = {
+const PARTY_LIST: ListFixture = {
   ...WEDDING_LIST,
-  id: BIRTHDAY_LIST_ID,
-  title: BIRTHDAY_TITLE,
+  id: PARTY_LIST_ID,
+  title: PARTY_TITLE,
   slug: 'ben-turns-6',
   occasionTypeId: OCCASION_TYPES_RESPONSE[2]?.id ?? null,
 }
 
 const TWO_LISTS_RESPONSE: ListsListResponseInput = {
-  items: [WEDDING_LIST, BIRTHDAY_LIST],
+  items: [WEDDING_LIST, PARTY_LIST],
   pagination: { page: 1, limit: 20, total: 2, totalPages: 1 },
 }
 
@@ -197,19 +197,19 @@ for (const colorScheme of COLOR_SCHEMES) {
           ({ userId, listId }) => {
             localStorage.setItem(`keimelion_last_used_list:${userId}`, listId)
           },
-          { userId: CURRENT_USER_ID, listId: BIRTHDAY_LIST_ID },
+          { userId: CURRENT_USER_ID, listId: PARTY_LIST_ID },
         )
         await page.setViewportSize(viewport)
         api.respond(LISTS_ROUTE, { status: HTTP_OK, body: TWO_LISTS_RESPONSE })
-        api.respond(`POST /v1/lists/${BIRTHDAY_LIST_ID}/items`, {
+        api.respond(`POST /v1/lists/${PARTY_LIST_ID}/items`, {
           status: HTTP_CREATED,
-          body: addedTo(BIRTHDAY_LIST_ID),
+          body: addedTo(PARTY_LIST_ID),
         })
         await page.goto('/browse')
 
         await addButton(page).click()
         const dialog = page.getByRole('dialog')
-        await expect(dialog.getByRole('radio', { name: new RegExp(BIRTHDAY_TITLE) })).toBeChecked()
+        await expect(dialog.getByRole('radio', { name: new RegExp(PARTY_TITLE) })).toBeChecked()
         await expectNoAccessibilityViolations(page)
       })
     }
@@ -233,7 +233,7 @@ test('a signed-in home shows the lists and the way back to the last one', async 
   await page.goto('/')
 
   await expect(page.getByText('hi Léa!')).toBeVisible()
-  await expect(page.getByRole('link', { name: BIRTHDAY_TITLE })).toBeVisible()
+  await expect(page.getByRole('link', { name: PARTY_TITLE })).toBeVisible()
   await expect(page.getByRole('link', { name: /Pick up where you left off/ })).toHaveAttribute(
     'href',
     `/lists/${WEDDING_LIST_ID}`,
