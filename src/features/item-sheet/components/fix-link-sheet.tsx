@@ -11,6 +11,10 @@ import type { ItemChange } from '@/features/item-sheet/item-changes'
 import type { PublicListItem } from '@/features/public-list/public-list'
 import { buildBrowseSearchPath } from '@/lib/app-paths'
 import { useTranslate } from '@/lib/i18n/use-translate'
+import { DEFAULT_UNDO_DELAY_MS } from '@/lib/notify-with-undo'
+
+const MS_PER_SECOND = 1000
+const UNDO_DELAY_SECONDS = DEFAULT_UNDO_DELAY_MS / MS_PER_SECOND
 
 interface FixLinkSheetProps {
   listItem: PublicListItem
@@ -71,7 +75,7 @@ export function FixLinkSheet({
         <ButtonRow
           icon={TrashIcon}
           label={t('item_sheet.fix.remove')}
-          detail={t('item_sheet.fix.remove_detail')}
+          detail={t('item_sheet.fix.remove_detail', { seconds: UNDO_DELAY_SECONDS })}
           trailing={null}
           isDanger
           onClick={() => {
