@@ -1,4 +1,5 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import userEvent from '@testing-library/user-event'
 import { ApiError, ClientErrorCode } from '@keimelion/sdk/client'
 import { ErrorCode, HttpStatus } from '@keimelion/sdk/enums'
@@ -24,7 +25,9 @@ import {
   WEDDING_SLUG,
   WEDDING_TYPE_ID,
 } from '@/test/list-fixtures'
+import { enMessages } from '@/lib/i18n/messages/en'
 import { renderWithQueryClient } from '@/test/test-utils'
+import { IntlProvider } from 'react-intl'
 import { ManageReservation } from './components/manage-reservation'
 
 vi.mock('motion/react', async (importOriginal) => {
@@ -49,11 +52,18 @@ const occasionTypesApi = vi.hoisted(() => ({
 }))
 vi.mock('@/data-access/occasion-types/occasion-types.api', () => occasionTypesApi)
 
+const sessionClient = vi.hoisted(() => ({
+  apiClient: {},
+  refreshAccessToken: vi.fn<() => Promise<string>>(),
+}))
+vi.mock('@/data-access/_shared/client', () => sessionClient)
+
 const notifications = vi.hoisted(() => ({ notifyError: vi.fn() }))
 vi.mock('@/lib/notify', () => notifications)
 
 const RESERVATION_ID = '30000000-0000-4000-8000-000000000001'
 const RESERVATION_TOKEN = 'rsv_token_123'
+const TRUNCATED_TOKEN = 'rsv_tok'
 const TEA_SET_ID = '10000000-0000-4000-8000-000000000001'
 const ACCESS_TOKEN_KEY = 'keimelion_access_token'
 const REFRESH_TOKEN_KEY = 'keimelion_refresh_token'
@@ -153,6 +163,7 @@ async function openCancelSheet(): Promise<HTMLElement> {
 beforeEach(() => {
   reservationsApi.fetchReservation.mockResolvedValue(RESERVATION)
   reservationsApi.cancelReservation.mockResolvedValue(undefined)
+  sessionClient.refreshAccessToken.mockResolvedValue('fresh-access')
   publicListsApi.fetchPublicList.mockResolvedValue(buildPublicList([TEA_SET]))
   occasionTypesApi.fetchOccasionTypes.mockResolvedValue([
     { id: WEDDING_TYPE_ID, slug: 'wedding', label: 'Wedding', emoji: null },
@@ -160,6 +171,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  vi.clearAllMocks()
   localStorage.clear()
   window.history.replaceState(null, '', '/')
 })
@@ -190,7 +202,13 @@ describe('ManageReservation', () => {
     const list = screen.getByRole('region', { name: 'The list' })
     expect(within(list).getByRole('heading', { name: "Léa & Axel's wedding" })).toBeInTheDocument()
     expect(await within(list).findByText('Wedding')).toBeInTheDocument()
-    expect(await screen.findByText(/reserved by Camille · 2 reserved/)).toBeInTheDocument()
+    expect(
+      await screen.findByText(
+        (_content, element) =>
+          element?.tagName === 'P' &&
+          element.textContent.includes('reserved by Camille · 2 reserved'),
+      ),
+    ).toBeInTheDocument()
     expect(await screen.findByRole('link', { name: SHOP_LINK_NAME })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'See the whole list' })).toHaveAttribute(
       'href',
@@ -239,8 +257,52 @@ describe('ManageReservation', () => {
       await screen.findByRole('heading', { name: 'This link no longer works' }),
     ).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'See the list' })).toHaveAttribute('href', LIST_PATH)
-    expect(screen.queryByRole('link', { name: /Log in/ })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Log in to see my reservation' })).toBeInTheDocument()
     expect(storedReservationIds()).toEqual([])
+  })
+
+  it('does not offer to log in again to a reserver who is already logged in', async () => {
+    signIn()
+    reservationsApi.fetchReservation.mockRejectedValue(
+      apiError(HttpStatus.FORBIDDEN, ErrorCode.FORBIDDEN),
+    )
+    openPage('')
+
+    expect(
+      await screen.findByRole('heading', { name: 'This link no longer works' }),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /Log in/ })).not.toBeInTheDocument()
+  })
+
+  it('falls back to the token kept on this device when the link token is rejected', async () => {
+    rememberOnDevice()
+    reservationsApi.fetchReservation.mockImplementation((_reservationId, token) =>
+      token === TRUNCATED_TOKEN
+        ? Promise.reject(apiError(HttpStatus.FORBIDDEN, ErrorCode.RESERVATION_TOKEN_INVALID))
+        : Promise.resolve(RESERVATION),
+    )
+    openPage(`#token=${TRUNCATED_TOKEN}`)
+
+    await screen.findByRole('heading', { level: 1, name: 'Stoneware tea set for six' })
+    expect(reservationsApi.fetchReservation).toHaveBeenLastCalledWith(
+      RESERVATION_ID,
+      RESERVATION_TOKEN,
+    )
+    expect(parseDeviceReservations(readStoredDeviceReservations())).toEqual([
+      expect.objectContaining({ reservationId: RESERVATION_ID, token: RESERVATION_TOKEN }),
+    ])
+  })
+
+  it('renews an expired session once before saying the link no longer works', async () => {
+    signIn()
+    reservationsApi.fetchReservation
+      .mockRejectedValueOnce(apiError(HttpStatus.FORBIDDEN, ErrorCode.FORBIDDEN))
+      .mockResolvedValueOnce(RESERVATION)
+    openPage('')
+
+    await screen.findByRole('heading', { level: 1, name: 'Stoneware tea set for six' })
+    expect(sessionClient.refreshAccessToken).toHaveBeenCalledOnce()
+    expect(reservationsApi.fetchReservation).toHaveBeenCalledTimes(2)
   })
 
   it('says the link no longer works on a cancelled or unknown reservation', async () => {
@@ -263,6 +325,7 @@ describe('ManageReservation', () => {
       await screen.findByRole('heading', { name: 'This link no longer works' }),
     ).toBeInTheDocument()
     expect(window.location.hash).toBe('')
+    expect(screen.queryByRole('link', { name: /Log in/ })).not.toBeInTheDocument()
     expect(reservationsApi.fetchReservation).not.toHaveBeenCalled()
   })
 
@@ -357,5 +420,32 @@ describe('ManageReservation', () => {
       await screen.findByRole('heading', { name: 'Reservation cancelled' }),
     ).toBeInTheDocument()
     expect(reservationsApi.cancelReservation).toHaveBeenCalledTimes(2)
+  })
+
+  it('still shows the reservation as cancelled when the page is opened again', async () => {
+    signIn()
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    const page = (
+      <IntlProvider locale="en" messages={enMessages} defaultLocale="en">
+        <QueryClientProvider client={queryClient}>
+          <ManageReservation reservationId={RESERVATION_ID} />
+        </QueryClientProvider>
+      </IntlProvider>
+    )
+    window.history.replaceState(null, '', PAGE_PATH)
+    const { unmount } = render(page)
+    const sheet = await openCancelSheet()
+    await userEvent.setup().click(within(sheet).getByRole('button', { name: 'Yes, cancel it' }))
+    await screen.findByRole('heading', { name: 'Reservation cancelled' })
+    unmount()
+
+    render(page)
+
+    expect(
+      await screen.findByRole('heading', { name: 'Reservation cancelled' }),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Cancel my reservation' })).not.toBeInTheDocument()
+    expect(reservationsApi.fetchReservation).toHaveBeenCalledTimes(1)
+    queryClient.clear()
   })
 })

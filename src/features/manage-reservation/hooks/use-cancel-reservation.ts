@@ -3,10 +3,13 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useRef } from 'react'
 import { cancelReservation } from '@/data-access/reservations/reservations.api'
+import { buildReservationQueryKey } from '@/features/manage-reservation/hooks/use-reservation'
+import type { LoadedReservation } from '@/features/manage-reservation/hooks/use-reservation'
 import {
   isReservationGone,
   resolveCancelErrorMessageId,
 } from '@/features/manage-reservation/manage-reservation-errors'
+import { runWithFreshSession } from '@/features/manage-reservation/manage-reservation-session'
 import { buildPublicListQueryKey } from '@/features/public-list/hooks/use-public-list'
 import { MY_RESERVATIONS_QUERY_KEY } from '@/features/reserve/hooks/use-my-reserved-item-ids'
 import { forgetDeviceReservation } from '@/lib/device-reservations'
@@ -34,10 +37,17 @@ export function useCancelReservation({
   const queryClient = useQueryClient()
   const isRequestedRef = useRef(false)
   const mutation = useMutation({
-    mutationFn: () => cancelReservation(reservationId, reservationToken),
+    mutationFn: () =>
+      runWithFreshSession(reservationToken, () =>
+        cancelReservation(reservationId, reservationToken),
+      ),
     meta: { silent: true },
     onSuccess: () => {
       forgetDeviceReservation(reservationId)
+      queryClient.setQueryData<LoadedReservation>(
+        buildReservationQueryKey(reservationId),
+        (loaded) => (loaded === undefined ? undefined : { ...loaded, isCancelled: true }),
+      )
       void queryClient.invalidateQueries({ queryKey: buildPublicListQueryKey(listSlug) })
       void queryClient.invalidateQueries({ queryKey: MY_RESERVATIONS_QUERY_KEY })
     },

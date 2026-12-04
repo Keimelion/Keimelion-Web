@@ -6,6 +6,7 @@ import { CancelSheet } from '@/features/manage-reservation/components/cancel-she
 import { CancelledState } from '@/features/manage-reservation/components/cancelled-state'
 import { InvalidLink } from '@/features/manage-reservation/components/invalid-link'
 import { ManageCard } from '@/features/manage-reservation/components/manage-card'
+import type { LoadedReservation } from '@/features/manage-reservation/hooks/use-reservation'
 import { useCancelReservation } from '@/features/manage-reservation/hooks/use-cancel-reservation'
 import type { CancelReservation } from '@/features/manage-reservation/hooks/use-cancel-reservation'
 import { useReservedGiftContext } from '@/features/manage-reservation/hooks/use-reserved-gift-context'
@@ -13,28 +14,36 @@ import type { ReservedGiftContext } from '@/features/manage-reservation/hooks/us
 import { getGiftName } from '@/features/manage-reservation/manage-reservation'
 
 interface ManagedReservationProps {
-  reservation: ReservationDetailParsed
-  reservationToken: string | null
+  loaded: LoadedReservation
+  canLogIn: boolean
 }
 
 export function ManagedReservation({
-  reservation,
-  reservationToken,
+  loaded,
+  canLogIn,
 }: ManagedReservationProps): React.JSX.Element {
+  const { reservation, reservationToken } = loaded
   const context = useReservedGiftContext(reservation)
   const cancellation = useCancelReservation({
     reservationId: reservation.id,
     reservationToken,
     listSlug: reservation.list.slug,
   })
-  if (cancellation.isCancelled)
-    return <CancelledState reservation={reservation} context={context} />
+  if (cancellation.isCancelled || loaded.isCancelled) {
+    return (
+      <CancelledState
+        reservation={reservation}
+        context={context}
+        shouldTakeFocus={cancellation.isCancelled}
+      />
+    )
+  }
   if (cancellation.isGone) {
     return (
       <InvalidLink
         reservationId={reservation.id}
         listSlug={reservation.list.slug}
-        canLogIn={false}
+        canLogIn={canLogIn}
         shouldTakeFocus
       />
     )

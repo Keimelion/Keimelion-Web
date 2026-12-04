@@ -1,16 +1,13 @@
 'use client'
 
 import type { UseQueryResult } from '@tanstack/react-query'
-import type { ReservationDetailParsed } from '@keimelion/sdk/schemas'
 import { ErrorState } from '@/components/shared/error-state'
 import { InvalidLink } from '@/features/manage-reservation/components/invalid-link'
 import { ManageReservationSkeleton } from '@/features/manage-reservation/components/manage-reservation-skeleton'
 import { ManagedReservation } from '@/features/manage-reservation/components/managed-reservation'
 import { useReservation } from '@/features/manage-reservation/hooks/use-reservation'
-import {
-  ReservationAccessKinds,
-  useReservationAccess,
-} from '@/features/manage-reservation/hooks/use-reservation-access'
+import type { LoadedReservation } from '@/features/manage-reservation/hooks/use-reservation'
+import { useReservationAccess } from '@/features/manage-reservation/hooks/use-reservation-access'
 import { isReservationGone } from '@/features/manage-reservation/manage-reservation-errors'
 import { useTranslate } from '@/lib/i18n/use-translate'
 
@@ -26,21 +23,24 @@ export function ManageReservation({ reservationId }: ManageReservationProps): Re
     <InvalidLink
       reservationId={reservationId}
       listSlug={access.knownListSlug}
-      canLogIn={access.kind === ReservationAccessKinds.NONE}
+      canLogIn={access.canLogIn}
       shouldTakeFocus={false}
     />
   )
-  if (access.kind === ReservationAccessKinds.NONE) return invalidLink
+  if (reservationQuery.data?.isCancelled === true) {
+    return <ManagedReservation loaded={reservationQuery.data} canLogIn={access.canLogIn} />
+  }
+  if (access.credentials.length === 0) return invalidLink
   if (reservationQuery.isPending) return <ManageReservationSkeleton />
   if (reservationQuery.isError) {
     if (isReservationGone(reservationQuery.error)) return invalidLink
     return <ReservationLoadError reservationQuery={reservationQuery} />
   }
-  return <ManagedReservation reservation={reservationQuery.data} reservationToken={access.token} />
+  return <ManagedReservation loaded={reservationQuery.data} canLogIn={access.canLogIn} />
 }
 
 interface ReservationLoadErrorProps {
-  reservationQuery: UseQueryResult<ReservationDetailParsed>
+  reservationQuery: UseQueryResult<LoadedReservation>
 }
 
 function ReservationLoadError({ reservationQuery }: ReservationLoadErrorProps): React.JSX.Element {

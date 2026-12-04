@@ -82,7 +82,12 @@ function GiftMeta({ reservation, context }: GiftMetaProps): React.JSX.Element {
   ].filter((part) => part !== null)
   return (
     <p className="font-mono text-[13px] text-muted-foreground wrap-anywhere">
-      {parts.join(t('common.separator'))}
+      {parts.map((part, position) => (
+        <span key={position}>
+          {position === 0 ? null : <span aria-hidden="true">{t('common.separator')}</span>}
+          {part}
+        </span>
+      ))}
     </p>
   )
 }

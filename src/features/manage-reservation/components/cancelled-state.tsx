@@ -14,9 +14,14 @@ import { useTranslate } from '@/lib/i18n/use-translate'
 interface CancelledStateProps {
   reservation: ReservationDetailParsed
   context: ReservedGiftContext
+  shouldTakeFocus: boolean
 }
 
-export function CancelledState({ reservation, context }: CancelledStateProps): React.JSX.Element {
+export function CancelledState({
+  reservation,
+  context,
+  shouldTakeFocus,
+}: CancelledStateProps): React.JSX.Element {
   const t = useTranslate()
   const ownerName = getOwnerName(reservation)
   const gift = getGiftName(reservation, context)
@@ -36,7 +41,7 @@ export function CancelledState({ reservation, context }: CancelledStateProps): R
           ? t('manage_reservation.cancelled.description_no_owner', { gift })
           : t('manage_reservation.cancelled.description', { gift, owner: ownerName })
       }
-      shouldTakeFocus
+      shouldTakeFocus={shouldTakeFocus}
     >
       <Button asChild className="w-full">
         <Link href={buildPublicListPath(reservation.list.slug)}>

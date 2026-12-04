@@ -9,18 +9,15 @@ import {
 import { findDeviceReservation } from '@/lib/device-reservations'
 import { takeUrlFragment } from '@/lib/url-fragment'
 
-export const ReservationAccessKinds = {
-  TOKEN: 'token',
-  SESSION: 'session',
-  NONE: 'none',
-} as const
+const SESSION_CREDENTIAL = null
 
-type ReservationAccessKind = (typeof ReservationAccessKinds)[keyof typeof ReservationAccessKinds]
+export type ReservationCredential = string | typeof SESSION_CREDENTIAL
 
 export interface ReservationAccess {
-  kind: ReservationAccessKind
-  token: string | null
+  credentials: readonly ReservationCredential[]
+  deviceToken: string | null
   knownListSlug: string | null
+  canLogIn: boolean
 }
 
 export function useReservationAccess(reservationId: string): ReservationAccess | null {
@@ -37,14 +34,25 @@ export function useReservationAccess(reservationId: string): ReservationAccess |
 
 function resolveReservationAccess(reservationId: string, urlFragment: string): ReservationAccess {
   if (!isReservationId(reservationId)) {
-    return { kind: ReservationAccessKinds.NONE, token: null, knownListSlug: null }
+    return { credentials: [], deviceToken: null, knownListSlug: null, canLogIn: false }
   }
   const deviceReservation = findDeviceReservation(reservationId)
-  const token = parseReservationToken(urlFragment) ?? deviceReservation?.token ?? null
-  const knownListSlug = deviceReservation?.listSlug ?? null
-  if (token !== null) return { kind: ReservationAccessKinds.TOKEN, token, knownListSlug }
-  if (getSessionState() === SessionStates.ACTIVE) {
-    return { kind: ReservationAccessKinds.SESSION, token: null, knownListSlug }
+  const deviceToken = deviceReservation?.token ?? null
+  const isSignedIn = getSessionState() === SessionStates.ACTIVE
+  return {
+    credentials: listCredentials(parseReservationToken(urlFragment), deviceToken, isSignedIn),
+    deviceToken,
+    knownListSlug: deviceReservation?.listSlug ?? null,
+    canLogIn: !isSignedIn,
   }
-  return { kind: ReservationAccessKinds.NONE, token: null, knownListSlug }
+}
+
+function listCredentials(
+  linkToken: string | null,
+  deviceToken: string | null,
+  isSignedIn: boolean,
+): ReservationCredential[] {
+  const tokens = [linkToken, deviceToken].filter((token) => token !== null)
+  const uniqueTokens = [...new Set(tokens)]
+  return isSignedIn ? [...uniqueTokens, SESSION_CREDENTIAL] : uniqueTokens
 }
