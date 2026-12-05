@@ -28,11 +28,13 @@ export function canShareNatively(): boolean {
 
 const SHARE_CANCELLED_ERROR_NAME = 'AbortError'
 
-export async function shareNatively(shareData: ShareData): Promise<void> {
+export async function shareNatively(shareData: ShareData): Promise<boolean> {
   try {
     await navigator.share(shareData)
+    return true
   } catch (error) {
-    if (error instanceof DOMException && error.name === SHARE_CANCELLED_ERROR_NAME) return
+    if (error instanceof DOMException && error.name === SHARE_CANCELLED_ERROR_NAME) return false
     notifyError({ title: translate('share.native.failed') })
+    return false
   }
 }

@@ -21,6 +21,7 @@ export function RouteErrorState({ error, retry }: RouteErrorStateProps): React.J
       <ErrorState
         title={t('error.title')}
         description={t('error.description')}
+        error={error}
         isRetrying={false}
         onRetry={retry}
       />

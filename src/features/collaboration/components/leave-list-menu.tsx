@@ -6,6 +6,7 @@ import { ConfirmDialog, ConfirmTones } from '@/components/shared/confirm-dialog'
 import { MoreMenu, MoreMenuTones } from '@/components/shared/more-menu'
 import { Button } from '@/components/ui/button'
 import { useLeaveList } from '@/features/collaboration/hooks/use-leave-list'
+import { useFeedbackMenuItem } from '@/features/feedback/hooks/use-feedback-menu-item'
 import { useTranslate } from '@/lib/i18n/use-translate'
 
 interface LeaveListMenuProps {
@@ -17,6 +18,7 @@ export function LeaveListMenu({ listId, listTitle }: LeaveListMenuProps): React.
   const t = useTranslate()
   const [isConfirming, setIsConfirming] = useState(false)
   const leave = useLeaveList()
+  const feedbackItem = useFeedbackMenuItem()
   return (
     <>
       <MoreMenu
@@ -38,7 +40,7 @@ export function LeaveListMenu({ listId, listTitle }: LeaveListMenuProps): React.
             },
           },
         ]}
-        footerItem={null}
+        footerItem={feedbackItem}
       />
       <ConfirmDialog
         open={isConfirming}

@@ -295,5 +295,14 @@
   "dev.kit.overlays.open_form_dialog": "Form dialog",
   "dev.kit.overlays.form_dialog_title": "New list",
   "dev.kit.overlays.form_dialog_aside": "The aside: a live preview, on the left from 1024 px, above the fields below.",
-  "dev.kit.overlays.form_dialog_body": "A full-screen sheet below 1024 px, with close, title and the main action on top. A wide dialog above."
+  "dev.kit.overlays.form_dialog_body": "A full-screen sheet below 1024 px, with close, title and the main action on top. A wide dialog above.",
+  "dev.kit.feedback.mood_faces": "Mood faces",
+  "dev.kit.feedback.mood_question": "How was it?",
+  "dev.kit.feedback.mood_answered": "Mood faces, answered",
+  "dev.kit.form_controls.swatches": "One choice with colour dots",
+  "dev.kit.form_controls.kinds": "Kind",
+  "dev.kit.form_controls.idea": "Idea",
+  "dev.kit.form_controls.bug": "Bug",
+  "dev.kit.form_controls.frustration": "Frustration",
+  "dev.kit.form_controls.other": "Other"
 }

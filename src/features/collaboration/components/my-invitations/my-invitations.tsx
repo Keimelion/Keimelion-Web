@@ -71,6 +71,7 @@ function InvitationsError({ invitesQuery }: InvitationsErrorProps): React.JSX.El
           ? t('collaboration.invitations.error_connection')
           : t('collaboration.invitations.error_description')
       }
+      error={invitesQuery.error}
       isRetrying={invitesQuery.isFetching}
       onRetry={() => void invitesQuery.refetch()}
     />

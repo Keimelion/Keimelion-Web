@@ -66,5 +66,8 @@
   "common.footer.copyright": "© {year} Keimêlion · v{version}",
   "common.error_state.try_again": "Try again",
   "common.error_state.report": "Tell us what happened",
-  "common.separator": " · "
+  "common.separator": " · ",
+  "common.mood_faces.sad": "Sad face",
+  "common.mood_faces.meh": "Neutral face",
+  "common.mood_faces.happy": "Happy face"
 }

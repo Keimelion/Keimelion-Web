@@ -90,6 +90,7 @@ function CatalogResults({
             ? t('browse.catalog.error_connection')
             : t('browse.catalog.error_server')
         }
+        error={catalogQuery.error}
         isRetrying={catalogQuery.isFetching}
         onRetry={() => void catalogQuery.refetch()}
       />

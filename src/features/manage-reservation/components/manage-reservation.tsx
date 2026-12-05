@@ -49,6 +49,7 @@ function ReservationLoadError({ reservationQuery }: ReservationLoadErrorProps): 
     <ErrorState
       title={t('manage_reservation.errors.load_title')}
       description={t('manage_reservation.errors.load_description')}
+      error={reservationQuery.error}
       isRetrying={reservationQuery.isFetching}
       onRetry={() => void reservationQuery.refetch()}
     />

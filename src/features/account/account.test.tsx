@@ -2,6 +2,7 @@ import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { UserDetailParsed } from '@keimelion/sdk/schemas'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { closeFeedback, useFeedbackLauncher } from '@/lib/feedback'
 import { readPendingInviteToken, savePendingInviteToken } from '@/lib/pending-invite'
 import { renderWithQueryClient } from '@/test/test-utils'
 import { AccountMenu } from './components/account-menu'
@@ -60,7 +61,11 @@ describe('AccountMenu', () => {
 
     await user.click(screen.getByRole('button', { name: 'Your account' }))
     await user.click(screen.getByRole('menuitem', { name: 'Send feedback' }))
-    expect(router.push).toHaveBeenCalledWith('/feedback')
+    expect(useFeedbackLauncher.getState()).toMatchObject({
+      isOpen: true,
+      latest: { request: { type: 'idea', error: null } },
+    })
+    closeFeedback()
   })
 
   it('logs out: revokes the session, forgets it locally and goes home', async () => {

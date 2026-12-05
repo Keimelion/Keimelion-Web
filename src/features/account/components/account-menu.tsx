@@ -7,6 +7,7 @@ import type { MoreMenuItem } from '@/components/shared/more-menu'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { useLogout } from '@/features/account/hooks/use-logout'
 import { useStoredUserInitial } from '@/features/account/hooks/use-stored-user-initial'
+import { useFeedbackMenuItem } from '@/features/feedback/hooks/use-feedback-menu-item'
 import { AppPaths } from '@/lib/app-paths'
 import { useTranslate } from '@/lib/i18n/use-translate'
 
@@ -14,6 +15,7 @@ export function AccountMenu(): React.JSX.Element {
   const t = useTranslate()
   const router = useRouter()
   const logout = useLogout()
+  const feedbackItem = useFeedbackMenuItem()
   const items: readonly MoreMenuItem[] = [
     {
       id: 'profile',
@@ -48,15 +50,7 @@ export function AccountMenu(): React.JSX.Element {
       label={t('common.account_menu.open')}
       trigger={<AccountMenuTrigger />}
       items={items}
-      footerItem={{
-        id: 'feedback',
-        label: t('common.account_menu.send_feedback'),
-        icon: null,
-        tone: MoreMenuTones.HIGHLIGHT,
-        onSelect: () => {
-          router.push(AppPaths.FEEDBACK)
-        },
-      }}
+      footerItem={feedbackItem}
     />
   )
 }

@@ -3,6 +3,7 @@ import { NotFound } from '@/components/shared/not-found'
 import { SiteShell } from '@/components/shared/site-shell'
 import { hasServerSession } from '@/data-access/_shared/auth-storage/server-session'
 import { AccountMenu } from '@/features/account/components/account-menu'
+import { FeedbackTab } from '@/features/feedback/components/feedback-tab'
 import { getServerTranslate } from '@/lib/i18n/server-translate'
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -15,6 +16,7 @@ export default async function NotFoundPage(): Promise<React.JSX.Element> {
   return (
     <SiteShell isSignedIn={isSignedIn} accountMenu={<AccountMenu />} hasMobileFooter={!isSignedIn}>
       <NotFound isSignedIn={isSignedIn} />
+      {isSignedIn ? <FeedbackTab /> : null}
     </SiteShell>
   )
 }

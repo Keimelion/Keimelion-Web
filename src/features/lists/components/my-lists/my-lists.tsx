@@ -92,6 +92,7 @@ function MyListsError({ error, isRetrying, onRetry }: MyListsErrorProps): React.
           ? t('lists.overview.error_connection')
           : t('lists.overview.error_server')
       }
+      error={error}
       isRetrying={isRetrying}
       onRetry={onRetry}
     />

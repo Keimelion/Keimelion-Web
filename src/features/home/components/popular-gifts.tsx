@@ -78,6 +78,7 @@ function PopularGiftsBody({
             ? t('browse.catalog.error_connection')
             : t('browse.catalog.error_server')
         }
+        error={error}
         isRetrying={isRetrying}
         onRetry={onRetry}
       />

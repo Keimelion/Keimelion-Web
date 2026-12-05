@@ -6,9 +6,9 @@ import type { ChipOption } from './chip-group'
 import { ChipGroup } from './chip-group'
 
 const OPTIONS: readonly ChipOption[] = [
-  { value: 'all', label: 'All', count: 18, icon: null },
-  { value: 'available', label: 'Available', count: 12, icon: null },
-  { value: 'gifted', label: 'Given', count: null, icon: null },
+  { value: 'all', label: 'All', count: 18, icon: null, swatchClassName: null },
+  { value: 'available', label: 'Available', count: 12, icon: null, swatchClassName: null },
+  { value: 'gifted', label: 'Given', count: null, icon: null, swatchClassName: null },
 ]
 
 function SingleFilter(): React.JSX.Element {

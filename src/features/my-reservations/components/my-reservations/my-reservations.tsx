@@ -61,6 +61,7 @@ export function MyReservations({ layout }: MyReservationsProps): React.JSX.Eleme
               ? t('my_reservations.error.connection')
               : t('my_reservations.error.description')
           }
+          error={reservationsQuery.error}
           isRetrying={reservationsQuery.isFetching}
           onRetry={() => void reservationsQuery.refetch()}
         />

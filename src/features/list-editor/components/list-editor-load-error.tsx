@@ -40,6 +40,7 @@ export function ListEditorLoadError({
       description={t(
         isConnectionError(error) ? 'lists.editor.error_connection' : 'lists.editor.error_server',
       )}
+      error={error}
       isRetrying={isRetrying}
       onRetry={onRetry}
     />

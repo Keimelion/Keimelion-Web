@@ -1,10 +1,10 @@
 'use client'
 
-import Link from 'next/link'
 import { useId } from 'react'
+import { FeedbackLink } from '@/components/shared/feedback-link'
 import { OccasionIcon } from '@/components/shared/occasion-icon'
 import { Button } from '@/components/ui/button'
-import { FEEDBACK_BUG_PATH } from '@/lib/app-paths'
+import { buildBugFeedbackRequest } from '@/lib/feedback'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { OCCASION_PAPER_CLASS_NAMES, OccasionPapers } from '@/lib/occasions/occasion-paper'
 import { OCCASION_SHAPE_BY_PAPER } from '@/lib/occasions/occasion-shape'
@@ -15,6 +15,7 @@ const ERROR_PAPER = OccasionPapers.LILAC
 interface ErrorStateProps {
   title: string
   description: string
+  error: Error | null
   isRetrying: boolean
   onRetry: () => void
 }
@@ -22,6 +23,7 @@ interface ErrorStateProps {
 export function ErrorState({
   title,
   description,
+  error,
   isRetrying,
   onRetry,
 }: ErrorStateProps): React.JSX.Element {
@@ -47,12 +49,12 @@ export function ErrorState({
       <Button size="sm" className="mt-1" isLoading={isRetrying} onClick={onRetry}>
         {t('common.error_state.try_again')}
       </Button>
-      <Link
-        href={FEEDBACK_BUG_PATH}
+      <FeedbackLink
+        request={buildBugFeedbackRequest(error)}
         className="touch-target w-fit text-sm font-semibold text-brand underline underline-offset-4"
       >
         {t('common.error_state.report')}
-      </Link>
+      </FeedbackLink>
     </section>
   )
 }
