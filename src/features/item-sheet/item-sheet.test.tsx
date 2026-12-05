@@ -21,6 +21,7 @@ import { ListEditor } from '@/features/list-editor/components/list-editor'
 import { GiftCard } from '@/features/public-list/components/gift-card'
 import type { PublicListItem } from '@/features/public-list/public-list'
 import { enMessages } from '@/lib/i18n/messages/en'
+import type * as NotifyWithUndoModule from '@/lib/notify-with-undo'
 import { OccasionPapers } from '@/lib/occasions/occasion-paper'
 import {
   buildCategory,
@@ -88,7 +89,10 @@ vi.mock('@/data-access/list-items/list-items.api', () => listItemsApi)
 vi.mock('@/data-access/users/users.api', () => usersApi)
 vi.mock('@/data-access/occasion-types/occasion-types.api', () => occasionTypesApi)
 vi.mock('@/lib/notify', () => notifications)
-vi.mock('@/lib/notify-with-undo', () => undoToasts)
+vi.mock('@/lib/notify-with-undo', async (importOriginal) => ({
+  ...(await importOriginal<typeof NotifyWithUndoModule>()),
+  ...undoToasts,
+}))
 vi.mock('@/features/item-sheet/item-changes', async (importOriginal) => {
   const actual = await importOriginal<typeof ItemChangesModule>()
   return {
@@ -700,7 +704,6 @@ describe('ItemSheet in the editor', () => {
 describe('items that change', () => {
   const BROKEN_CANDLES: ItemChange = {
     kind: ItemChangeKinds.BROKEN_LINK,
-    priceDelta: null,
     unavailableSourceIds: ['candles-atelier'],
   }
 
