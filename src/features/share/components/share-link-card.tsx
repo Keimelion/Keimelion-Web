@@ -6,6 +6,7 @@ import { LockIcon, QrCodeIcon, ShareIcon } from '@/components/icons'
 import { ConfirmDialog, ConfirmTones } from '@/components/shared/confirm-dialog'
 import { CopyField } from '@/components/shared/copy-field'
 import { Button } from '@/components/ui/button'
+import { askAboutMoment } from '@/features/feedback/feedback-moments'
 import { EditorRoles } from '@/features/list-editor/list-editor'
 import type { EditorList, EditorRole } from '@/features/list-editor/list-editor'
 import { VisibilityTag } from '@/features/share/components/visibility-tag'
@@ -13,6 +14,7 @@ import { useSetListVisibility } from '@/features/share/hooks/use-set-list-visibi
 import { useShareGate } from '@/features/share/hooks/use-share-gate'
 import type { ShareGate } from '@/features/share/hooks/use-share-gate'
 import { buildShareLink, isListPublic, shareNatively } from '@/features/share/share'
+import { FeedbackMoments } from '@/lib/feedback'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { OCCASION_PAPER_CLASS_NAMES } from '@/lib/occasions/occasion-paper'
 import type { OccasionPaper } from '@/lib/occasions/occasion-paper'
@@ -63,7 +65,11 @@ export function ShareLinkCard({
         value={link.url}
         displayValue={link.shortLabel}
         label={t('share.link.label')}
-        onCopyRequest={gate.request}
+        onCopyRequest={(copy) => {
+          gate.request(() => {
+            void copyAndAskAboutIt(copy)
+          })
+        }}
       />
       {!isOwner && !isPublic ? (
         <p className="text-[13px] leading-[18px]">{t('share.link.editor_private_hint')}</p>
@@ -102,7 +108,7 @@ function NativeShareButton({ listTitle, url, gate }: NativeShareButtonProps): Re
       className="w-full"
       onClick={() => {
         gate.request(() => {
-          void shareNatively({
+          void shareAndAskAboutIt({
             title: listTitle,
             text: t('share.native.text', { title: listTitle }),
             url,
@@ -114,6 +120,14 @@ function NativeShareButton({ listTitle, url, gate }: NativeShareButtonProps): Re
       {t('share.native.button')}
     </Button>
   )
+}
+
+async function copyAndAskAboutIt(copy: () => Promise<boolean>): Promise<void> {
+  if (await copy()) askAboutMoment(FeedbackMoments.FIRST_SHARE)
+}
+
+async function shareAndAskAboutIt(shareData: ShareData): Promise<void> {
+  if (await shareNatively(shareData)) askAboutMoment(FeedbackMoments.FIRST_SHARE)
 }
 
 interface MakePublicDialogProps {

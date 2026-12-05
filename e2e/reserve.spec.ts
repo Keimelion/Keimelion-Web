@@ -1,5 +1,6 @@
 import type { Page, Response } from '@playwright/test'
 import type { ReservationsCreateResponseInput } from '@keimelion/sdk/schemas'
+import { SEND_FEEDBACK_ROUTE } from './support/api-fixtures'
 import { TEA_SET_ID, TEA_SET_SHOP_SOURCE_ID, WEDDING_SLUG } from './support/public-list-fixtures'
 import { expect, expectNoAccessibilityViolations, test } from './support/test'
 
@@ -87,6 +88,11 @@ for (const colorScheme of COLOR_SCHEMES) {
           sheet(page).getByRole('textbox', { name: 'Link to cancel your reservation' }),
         ).toHaveValue(`${WEB_APP_URL}/r/${RESERVATION_ID}#token=${RESERVATION_TOKEN}`)
         await expectNoAccessibilityViolations(page, DIALOG_SELECTOR)
+
+        const faces = sheet(page).getByRole('group', { name: 'Was reserving easy?' })
+        await faces.getByRole('button', { name: 'Happy face' }).click()
+        await expect(sheet(page).getByText('Thanks, noted!')).toBeVisible()
+        await expect.poll(() => api.handledRequests.includes(SEND_FEEDBACK_ROUTE)).toBe(true)
 
         await sheet(page).getByRole('button', { name: 'Back to the list' }).click()
         await expect(page.getByText('You reserved this')).toBeVisible()

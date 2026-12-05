@@ -66,5 +66,8 @@
   "common.footer.copyright": "© {year} Keimêlion · v{version}",
   "common.error_state.try_again": "Réessayer",
   "common.error_state.report": "Racontez-nous ce qui s'est passé",
-  "common.separator": " · "
+  "common.separator": " · ",
+  "common.mood_faces.sad": "Visage triste",
+  "common.mood_faces.meh": "Visage neutre",
+  "common.mood_faces.happy": "Visage content"
 }

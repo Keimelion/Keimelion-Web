@@ -2,6 +2,7 @@
 
 import { Confetti } from '@/components/shared/confetti'
 import { Button } from '@/components/ui/button'
+import { ReservationFeedback } from '@/features/feedback/components/reservation-feedback'
 import { ManageLinkCard } from '@/features/reserve/components/manage-link-card'
 import { ShopButton } from '@/features/reserve/components/shop-button'
 import type { PublicListItem } from '@/features/public-list/public-list'
@@ -31,6 +32,7 @@ export function ReservedConfirmation({
       </p>
       <ShopButton listItem={listItem} />
       {manageUrl === null ? null : <ManageLinkCard manageUrl={manageUrl} />}
+      <ReservationFeedback />
       <Button variant="ghost" className="w-full" onClick={onBackToList}>
         {t('reserve.done.back_to_list')}
       </Button>

@@ -1,6 +1,8 @@
 import Link from 'next/link'
+import { FeedbackLink } from '@/components/shared/feedback-link'
 import { Button } from '@/components/ui/button'
 import { AppPaths } from '@/lib/app-paths'
+import { NOT_FOUND_FEEDBACK_REQUEST } from '@/lib/feedback'
 import { getServerTranslate } from '@/lib/i18n/server-translate'
 import { NotFoundParcel } from './not-found-parcel'
 
@@ -45,6 +47,12 @@ export async function NotFound({ isSignedIn }: NotFoundProps): Promise<React.JSX
             )}
           </Button>
         </div>
+        <FeedbackLink
+          request={NOT_FOUND_FEEDBACK_REQUEST}
+          className="touch-target w-fit text-sm font-semibold text-brand underline underline-offset-4"
+        >
+          {t('common.error_state.report')}
+        </FeedbackLink>
       </div>
     </section>
   )

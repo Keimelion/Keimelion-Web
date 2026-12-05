@@ -32,6 +32,7 @@ export function DeleteAccountConsequences({
       <ErrorState
         title={t('privacy.delete.lists_error_title')}
         description={t('privacy.delete.lists_error_description')}
+        error={listsQuery.error}
         isRetrying={listsQuery.isFetching}
         onRetry={() => void listsQuery.refetch()}
       />

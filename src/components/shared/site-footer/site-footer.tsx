@@ -1,6 +1,8 @@
 import Link from 'next/link'
 import { BowLogo, BowLogoTones } from '@/components/shared/bow-logo'
+import { FeedbackLink } from '@/components/shared/feedback-link'
 import { AppPaths } from '@/lib/app-paths'
+import { DEFAULT_FEEDBACK_REQUEST } from '@/lib/feedback'
 import type { MessageId } from '@/lib/i18n/messages'
 import { getServerTranslate } from '@/lib/i18n/server-translate'
 import { cn } from '@/lib/utils'
@@ -16,8 +18,9 @@ const FOOTER_LINKS: readonly FooterLink[] = [
   { href: AppPaths.PRIVACY, labelId: 'common.footer.privacy' },
   { href: AppPaths.AFFILIATE_LINKS, labelId: 'common.footer.affiliate_links' },
   { href: AppPaths.COOKIES, labelId: 'common.footer.cookies' },
-  { href: AppPaths.FEEDBACK, labelId: 'common.footer.feedback' },
 ]
+
+const FOOTER_LINK_CLASS_NAME = 'touch-target underline-offset-4 hover:underline'
 
 interface SiteFooterProps {
   className?: string | undefined
@@ -34,18 +37,21 @@ export async function SiteFooter({ className }: SiteFooterProps): Promise<React.
         </Link>
         <nav aria-label={t('common.footer.legal_label')}>
           <ul className="flex flex-wrap gap-x-1.5 gap-y-2 text-small lg:gap-x-[22px] lg:text-sm">
-            {FOOTER_LINKS.map((link, index) => (
+            {FOOTER_LINKS.map((link) => (
               <li key={link.href} className="flex gap-x-1.5">
-                <Link href={link.href} className="touch-target underline-offset-4 hover:underline">
+                <Link href={link.href} className={FOOTER_LINK_CLASS_NAME}>
                   {t(link.labelId)}
                 </Link>
-                {index === FOOTER_LINKS.length - 1 ? null : (
-                  <span aria-hidden="true" className="lg:hidden">
-                    ·
-                  </span>
-                )}
+                <span aria-hidden="true" className="lg:hidden">
+                  ·
+                </span>
               </li>
             ))}
+            <li>
+              <FeedbackLink request={DEFAULT_FEEDBACK_REQUEST} className={FOOTER_LINK_CLASS_NAME}>
+                {t('common.footer.feedback')}
+              </FeedbackLink>
+            </li>
           </ul>
         </nav>
         <p className="font-mono text-[11px] text-on-footer-muted lg:text-xs">

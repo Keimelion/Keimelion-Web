@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { Bricolage_Grotesque, Caveat, DM_Mono, DM_Sans } from 'next/font/google'
 import { Providers } from '@/components/providers'
+import { FeedbackHost } from '@/features/feedback/components/feedback-host'
 import { getRequestLocale, getServerTranslate } from '@/lib/i18n/server-translate'
 import './globals.css'
 import '@/styles/tokens.css'
@@ -45,7 +46,10 @@ export default async function RootLayout({
   return (
     <html lang={locale} suppressHydrationWarning>
       <body className={`${FONT_VARIABLES} font-sans antialiased`}>
-        <Providers requestLocale={locale}>{children}</Providers>
+        <Providers requestLocale={locale}>
+          {children}
+          <FeedbackHost />
+        </Providers>
       </body>
     </html>
   )

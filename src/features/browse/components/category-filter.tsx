@@ -39,12 +39,14 @@ export function CategoryFilter({
       label: t('browse.filters.all_categories'),
       count: null,
       icon: null,
+      swatchClassName: null,
     },
     ...listTopLevelCategories(categoriesQuery.data).map(({ slug, name }) => ({
       value: slug,
       label: name,
       count: null,
       icon: null,
+      swatchClassName: null,
     })),
   ]
   return (

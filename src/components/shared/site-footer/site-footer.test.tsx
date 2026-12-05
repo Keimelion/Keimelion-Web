@@ -26,7 +26,7 @@ describe('SiteFooter', () => {
       ['Privacy', '/legal/privacy'],
       ['Affiliate links', '/legal/affiliate-links'],
       ['Cookies', '/legal/cookies'],
-      ['Feedback', '/feedback'],
+      ['Feedback', '/feedback?type=idea'],
     ])
   })
 

@@ -102,7 +102,7 @@ export function NavigationSection(): React.JSX.Element {
             label={t('dev.kit.navigation.share_link')}
             onCopyRequest={(copy) => {
               announce(t('dev.kit.navigation.copy_field_asked'))
-              copy()
+              void copy()
             }}
           />
         </KitSpecimen>

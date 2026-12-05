@@ -52,5 +52,10 @@ function useGiftFilterOptions(items: readonly PublicListItem[], budget: Budget):
       }),
     },
     ...countCategories(items).map(({ filter, name }) => ({ value: filter, label: name })),
-  ].map((option) => ({ ...option, count: countMatches(option.value), icon: null }))
+  ].map((option) => ({
+    ...option,
+    count: countMatches(option.value),
+    icon: null,
+    swatchClassName: null,
+  }))
 }

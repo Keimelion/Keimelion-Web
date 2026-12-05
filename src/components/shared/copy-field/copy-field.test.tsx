@@ -13,6 +13,13 @@ function mockClipboard(writeText: () => Promise<void>): void {
   Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
 }
 
+async function reportCopy(
+  copy: () => Promise<boolean>,
+  report: (isCopied: boolean) => void,
+): Promise<void> {
+  report(await copy())
+}
+
 afterEach(() => {
   vi.useRealTimers()
   notifyErrorMock.mockClear()
@@ -23,7 +30,9 @@ describe('CopyField', () => {
     vi.useFakeTimers()
     const writeText = vi.fn(() => Promise.resolve())
     mockClipboard(writeText)
-    renderWithIntl(<CopyField value={LINK} displayValue={null} label="Share link" onCopyRequest={null} />)
+    renderWithIntl(
+      <CopyField value={LINK} displayValue={null} label="Share link" onCopyRequest={null} />,
+    )
 
     expect(screen.getByRole('textbox', { name: 'Share link' })).toHaveValue(LINK)
     await act(async () => {
@@ -42,7 +51,9 @@ describe('CopyField', () => {
 
   it('selects the text and shows an error toast when the clipboard refuses', async () => {
     mockClipboard(() => Promise.reject(new Error('denied')))
-    renderWithIntl(<CopyField value={LINK} displayValue={null} label="Share link" onCopyRequest={null} />)
+    renderWithIntl(
+      <CopyField value={LINK} displayValue={null} label="Share link" onCopyRequest={null} />,
+    )
     const input = screen.getByRole<HTMLInputElement>('textbox', { name: 'Share link' })
 
     await act(async () => {
@@ -54,5 +65,28 @@ describe('CopyField', () => {
     expect(input.selectionEnd).toBe(LINK.length)
     expect(notifyErrorMock).toHaveBeenCalledTimes(1)
     expect(screen.getByRole('status')).toHaveTextContent('copy it with your keyboard')
+  })
+
+  it('tells the asking caller whether the copy went through', async () => {
+    mockClipboard(() => Promise.reject(new Error('denied')))
+    const copied = vi.fn()
+    renderWithIntl(
+      <CopyField
+        value={LINK}
+        displayValue={null}
+        label="Share link"
+        onCopyRequest={(copy) => {
+          void reportCopy(copy, copied)
+        }}
+      />,
+    )
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Copy' }))
+      await Promise.resolve()
+      await Promise.resolve()
+    })
+
+    expect(copied).toHaveBeenCalledWith(false)
   })
 })

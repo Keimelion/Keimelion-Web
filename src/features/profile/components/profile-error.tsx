@@ -21,6 +21,7 @@ export function ProfileError({ error, isRetrying, onRetry }: ProfileErrorProps):
         description={
           isConnectionError(error) ? t('profile.error.connection') : t('profile.error.server')
         }
+        error={error}
         isRetrying={isRetrying}
         onRetry={onRetry}
       />

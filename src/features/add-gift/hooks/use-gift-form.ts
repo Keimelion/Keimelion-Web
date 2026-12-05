@@ -6,6 +6,7 @@ import { useForm } from 'react-hook-form'
 import type { UseFormReturn } from 'react-hook-form'
 import {
   buildGiftFormDefaults,
+  GiftFormModes,
   readAlreadyInList,
   resolveGiftFormError,
   toAddGiftRequest,
@@ -15,6 +16,8 @@ import { giftFormInputSchema } from '@/features/add-gift/add-gift.input-schemas'
 import type { GiftFormOutput, GiftFormValues } from '@/features/add-gift/add-gift.input-schemas'
 import { useAddGift } from '@/features/add-gift/hooks/use-add-gift'
 import { useCurrentUser } from '@/features/auth/hooks/use-current-user'
+import { askAboutMoment } from '@/features/feedback/feedback-moments'
+import { FeedbackMoments } from '@/lib/feedback'
 import { translate } from '@/lib/i18n/translate'
 import { notifySuccess } from '@/lib/notify'
 
@@ -55,6 +58,7 @@ export function useGiftForm(mode: GiftFormMode, target: GiftFormTarget): GiftFor
     addGift.mutate(toAddGiftRequest(values), {
       onSuccess: () => {
         notifySuccess({ title: translate('add_gift.added', { name: values.name }) })
+        if (mode.type === GiftFormModes.LINK) askAboutMoment(FeedbackMoments.FIRST_GIFT_FROM_LINK)
         target.onAdded()
       },
       onError: (error) => {
