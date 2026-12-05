@@ -7,7 +7,7 @@ import { ReservedConfirmationTitle } from '@/features/reserve/components/reserve
 import { useHasActiveSession } from '@/features/reserve/hooks/use-has-active-session'
 import { useReserveFlow } from '@/features/reserve/hooks/use-reserve-flow'
 import type { ReserveFlow, ReserveStep } from '@/features/reserve/hooks/use-reserve-flow'
-import { useSignedInUsername } from '@/features/reserve/hooks/use-signed-in-username'
+import { useSignedInGivenName } from '@/features/reserve/hooks/use-signed-in-given-name'
 import { ReserveViews, resolveReserveView } from '@/features/reserve/reserve-views'
 import type { ReserveView } from '@/features/reserve/reserve-views'
 import type { PublicList, PublicListItem } from '@/features/public-list/public-list'
@@ -79,13 +79,13 @@ function ReserveSheetTitle({
   paper,
 }: ReserveSheetTitleProps): React.JSX.Element {
   const t = useTranslate()
-  const signedInUsername = useSignedInUsername()
+  const signedInGivenName = useSignedInGivenName()
   if (view !== ReserveViews.DONE) return <>{t(VIEW_TITLE_IDS[view])}</>
   return (
     <ReservedConfirmationTitle
       listItem={listItem}
       paper={paper}
-      reserverName={flow.confirmation?.reserverName ?? signedInUsername}
+      reserverName={flow.confirmation?.reserverName ?? signedInGivenName}
     />
   )
 }

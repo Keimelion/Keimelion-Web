@@ -16,13 +16,19 @@ import { personalInfoInputSchema } from '@/features/profile/profile.input-schema
 import type { PersonalInfoInput } from '@/features/profile/profile.input-schemas'
 import { useUpdateCurrentUser } from '@/features/profile/hooks/use-update-current-user'
 import type { Locale } from '@/lib/i18n/locale'
+import type { MessageId } from '@/lib/i18n/messages'
 import { useLocaleStore } from '@/lib/i18n/locale-store'
 import { translate } from '@/lib/i18n/translate'
 import { useLocale } from '@/lib/i18n/use-locale'
 
-const PERSONAL_INFO_FIELDS = ['username'] as const
+const PERSONAL_INFO_FIELDS = ['firstName', 'lastName'] as const
 
 type PersonalInfoField = (typeof PERSONAL_INFO_FIELDS)[number]
+
+const REJECTED_FIELD_MESSAGE_IDS: Readonly<Record<PersonalInfoField, MessageId>> = {
+  firstName: 'profile.personal_info.first_name_invalid',
+  lastName: 'profile.personal_info.last_name_invalid',
+}
 
 interface PersonalInfoForm {
   form: UseFormReturn<PersonalInfoInput>
@@ -40,7 +46,7 @@ export function usePersonalInfoForm(user: UserDetailParsed): PersonalInfoForm {
   const form = useForm<PersonalInfoInput>({
     resolver: zodResolver(personalInfoInputSchema),
     mode: 'onTouched',
-    defaultValues: { username: user.username ?? '', locale },
+    defaultValues: { firstName: user.firstName ?? '', lastName: user.lastName ?? '', locale },
   })
   useActiveLocaleSync(form, locale)
   const { isDirty } = form.formState
@@ -73,10 +79,17 @@ function collectProfileChanges(
   user: UserDetailParsed,
   values: PersonalInfoInput,
 ): UsersUpdateProfileRequestInput {
+  const firstName = toNullableName(values.firstName)
+  const lastName = toNullableName(values.lastName)
   return {
-    ...(values.username === user.username ? {} : { username: values.username }),
+    ...(firstName === user.firstName ? {} : { firstName }),
+    ...(lastName === user.lastName ? {} : { lastName }),
     ...(values.locale === user.locale ? {} : { locale: values.locale }),
   }
+}
+
+function toNullableName(name: string): string | null {
+  return name === '' ? null : name
 }
 
 function useActiveLocaleSync(form: UseFormReturn<PersonalInfoInput>, activeLocale: Locale): void {
@@ -97,8 +110,9 @@ function useLocaleSwitch(currentLocale: Locale): (nextLocale: Locale) => void {
 }
 
 function resolvePersonalInfoError(error: Error): AuthFormError<PersonalInfoField> {
-  if (findRejectedField(error, PERSONAL_INFO_FIELDS) === 'username') {
-    return { field: 'username', message: translate('auth.fields.first_name_invalid') }
+  const rejectedField = findRejectedField(error, PERSONAL_INFO_FIELDS)
+  if (rejectedField !== null) {
+    return { field: rejectedField, message: translate(REJECTED_FIELD_MESSAGE_IDS[rejectedField]) }
   }
   return { field: AUTH_FORM_ROOT_ERROR, message: translate(resolveRequestErrorId(error)) }
 }

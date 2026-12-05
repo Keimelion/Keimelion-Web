@@ -40,6 +40,10 @@ const GIFT_RESERVED_ON_RESPONSE: UsersUpdateProfileResponseInput = {
   },
 }
 
+const RENAMED_ACCOUNT_RESPONSE: UsersUpdateProfileResponseInput = {
+  user: { ...CURRENT_USER_RESPONSE.user, firstName: 'Zoé', lastName: 'Dupont' },
+}
+
 const FRENCH_ACCOUNT_RESPONSE: UsersUpdateProfileResponseInput = {
   user: { ...CURRENT_USER_RESPONSE.user, locale: 'fr' },
 }
@@ -75,7 +79,7 @@ for (const colorScheme of COLOR_SCHEMES) {
       api.respond(MY_RESERVATIONS_ROUTE, { status: HTTP_OK, body: THREE_RESERVATIONS_RESPONSE })
       await page.goto('/profile')
 
-      await expect(page.getByRole('heading', { level: 1, name: 'Léa' })).toBeVisible()
+      await expect(page.getByRole('heading', { level: 1, name: 'Léa Martin' })).toBeVisible()
       await expect(page.getByText('3 gifts reserved')).toBeVisible()
       await expect(
         page.getByRole('link', { name: /Emails\s*News off · Gift reserved off/ }),
@@ -111,13 +115,14 @@ for (const colorScheme of COLOR_SCHEMES) {
       await expect(menu.getByRole('link', { name: 'Send feedback' })).toBeVisible()
     })
 
-    test('the personal info page shows the first name, the language and a read-only email', async ({
+    test('the personal info page shows the names, the language and a read-only email', async ({
       page,
     }) => {
       await page.setViewportSize(MOBILE_VIEWPORT)
       await page.goto('/profile/info')
 
       await expect(page.getByRole('textbox', { name: 'First name' })).toHaveValue('Léa')
+      await expect(page.getByRole('textbox', { name: 'Last name' })).toHaveValue('Martin')
       await expect(page.getByRole('textbox', { name: 'Email' })).toHaveAttribute('readonly', '')
       await expect(page.getByRole('combobox', { name: 'Language' })).toHaveText('English')
       await expectNoAccessibilityViolations(page)
@@ -145,6 +150,27 @@ test.describe('desktop', () => {
     await page.getByRole('radio', { name: 'Dark' }).click()
     await expect(page.locator('html')).toHaveClass(/dark/)
     await expect(page.getByRole('radio', { name: 'Dark' })).toBeChecked()
+  })
+
+  test('saving a new first and last name updates the section header at once', async ({
+    page,
+    api,
+  }) => {
+    api.respond(UPDATE_PROFILE_ROUTE, { status: HTTP_OK, body: RENAMED_ACCOUNT_RESPONSE })
+    await page.goto('/profile')
+
+    const personalInfo = page.getByRole('region', { name: 'Personal info' })
+    await expect(personalInfo.getByText('Léa Martin')).toBeVisible()
+    await personalInfo.getByRole('textbox', { name: 'First name' }).fill('Zoé')
+    await personalInfo.getByRole('textbox', { name: 'Last name' }).fill('Dupont')
+    const updateRequest = page.waitForRequest(
+      (request) => request.method() === 'PATCH' && request.url().endsWith('/v1/users/me'),
+    )
+    await personalInfo.getByRole('button', { name: 'Save changes' }).click()
+
+    expect((await updateRequest).postDataJSON()).toEqual({ firstName: 'Zoé', lastName: 'Dupont' })
+    await expect(personalInfo.getByRole('status')).toHaveText('Saved')
+    await expect(personalInfo.getByText('Zoé Dupont')).toBeVisible()
   })
 
   test('the news emails switch saves at once', async ({ page, api }) => {
@@ -220,6 +246,6 @@ test('a failed load shows the error state, then Try again loads the profile', as
 
   api.respond(CURRENT_USER_ROUTE, { status: HTTP_OK, body: CURRENT_USER_RESPONSE })
   await page.getByRole('button', { name: 'Try again' }).click()
-  await expect(page.getByRole('heading', { level: 1, name: 'Léa' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Léa Martin' })).toBeVisible()
   expectOnlyFailedResourceErrors(consoleErrors)
 })

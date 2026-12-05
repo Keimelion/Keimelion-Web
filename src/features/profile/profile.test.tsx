@@ -11,7 +11,10 @@ import type {
   UsersListReservationsResponseParsed,
   UsersUpdateProfileRequestInput,
 } from '@keimelion/sdk/schemas'
+import { MAX_FIRST_NAME_LENGTH, MAX_LAST_NAME_LENGTH } from '@keimelion/sdk/schemas'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { getStoredUser, saveSession } from '@/data-access/_shared/auth-storage'
+import { AccountMenu } from '@/features/account/components/account-menu'
 import { AppPaths } from '@/lib/app-paths'
 import { I18nProvider } from '@/lib/i18n/i18n-provider'
 import { useLocaleStore } from '@/lib/i18n/locale-store'
@@ -75,6 +78,8 @@ const LEA: UserDetailParsed = {
   createdAt: CREATED_AT,
   updatedAt: CREATED_AT,
 }
+
+const LEA_MARTIN: UserDetailParsed = { ...LEA, firstName: 'Léa', lastName: 'Martin' }
 
 function withEmailPreferences(changes: Partial<EmailPreferencesParsed>): UserDetailParsed {
   return { ...LEA, emailPreferences: { ...LEA.emailPreferences, ...changes } }
@@ -254,6 +259,37 @@ describe('ProfileScreen on desktop', () => {
     expect(screen.getByText('required')).toBeInTheDocument()
   })
 
+  it('shows the new name in the header and the account menu once saved', async () => {
+    usersApi.fetchCurrentUser.mockResolvedValue(LEA_MARTIN)
+    usersApi.updateCurrentUser.mockResolvedValue({
+      ...LEA_MARTIN,
+      firstName: 'Zoé',
+      lastName: 'Dupont',
+    })
+    saveSession('access', 'refresh', LEA_MARTIN)
+    const user = userEvent.setup()
+    renderWithQueryClient(
+      <>
+        <AccountMenu />
+        <ProfileScreen />
+      </>,
+    )
+
+    const personalInfo = await screen.findByRole('region', { name: 'Personal info' })
+    expect(await within(personalInfo).findByText('Léa Martin')).toBeInTheDocument()
+    const accountButton = screen.getByRole('button', { name: 'Your account' })
+    expect(accountButton).toHaveTextContent('L')
+    await user.clear(within(personalInfo).getByRole('textbox', { name: 'First name' }))
+    await user.type(within(personalInfo).getByRole('textbox', { name: 'First name' }), 'Zoé')
+    await user.clear(within(personalInfo).getByRole('textbox', { name: 'Last name' }))
+    await user.type(within(personalInfo).getByRole('textbox', { name: 'Last name' }), 'Dupont')
+    await user.click(within(personalInfo).getByRole('button', { name: 'Save changes' }))
+
+    expect(await within(personalInfo).findByText('Zoé Dupont')).toBeInTheDocument()
+    expect(accountButton).toHaveTextContent('Z')
+    expect(getStoredUser()).toMatchObject({ firstName: 'Zoé', lastName: 'Dupont' })
+  })
+
   it('shows the empty state when nothing is reserved', async () => {
     usersApi.fetchMyReservations.mockResolvedValue(reservationsPage(0))
     renderWithQueryClient(<ProfileScreen />)
@@ -408,48 +444,128 @@ describe('Gift reserved email preference', () => {
 describe('PersonalInfoForm', () => {
   function renderForm(): void {
     renderWithQueryClient(
-      <PersonalInfoForm user={LEA} layout={PersonalInfoLayouts.STACKED} secondaryAction={null} />,
+      <PersonalInfoForm
+        user={LEA_MARTIN}
+        layout={PersonalInfoLayouts.STACKED}
+        secondaryAction={null}
+      />,
     )
   }
 
-  it('keeps the email read-only', () => {
+  async function replaceText(
+    user: ReturnType<typeof userEvent.setup>,
+    field: HTMLElement,
+    text: string,
+  ): Promise<void> {
+    await user.clear(field)
+    if (text !== '') await user.type(field, text)
+  }
+
+  it('shows the first name, the last name and a read-only email', () => {
     renderForm()
 
+    expect(screen.getByRole('textbox', { name: 'First name' })).toHaveValue('Léa')
+    expect(screen.getByRole('textbox', { name: 'Last name' })).toHaveValue('Martin')
     expect(screen.getByRole('textbox', { name: 'Email' })).toHaveAttribute('readonly')
   })
 
-  it('rejects a first name with a space inline, without calling the API', async () => {
+  it('rejects a name longer than the API allows inline, without calling the API', async () => {
     const user = userEvent.setup()
     renderForm()
 
-    const firstName = screen.getByRole('textbox', { name: 'First name' })
-    await user.clear(firstName)
-    await user.type(firstName, 'Léa Martin')
+    const lastName = screen.getByRole('textbox', { name: 'Last name' })
+    await user.clear(lastName)
+    await user.click(lastName)
+    await user.paste('M'.repeat(MAX_LAST_NAME_LENGTH + 1))
     await user.click(screen.getByRole('button', { name: 'Save changes' }))
 
-    expect(await screen.findByText('Letters, numbers, - and _ only, no spaces.')).toBeVisible()
-    expect(firstName).toHaveAttribute('aria-invalid', 'true')
+    expect(
+      await screen.findByText(
+        `The last name can't be longer than ${String(MAX_LAST_NAME_LENGTH)} characters.`,
+      ),
+    ).toBeVisible()
+    expect(lastName).toHaveAttribute('aria-invalid', 'true')
     expect(usersApi.updateCurrentUser).not.toHaveBeenCalled()
   })
 
-  it('saves a new first name and confirms inline', async () => {
-    usersApi.updateCurrentUser.mockResolvedValue({ ...LEA, username: 'Lea_M' })
+  it('accepts a first name with spaces at the maximum length', async () => {
+    const longFirstName = `Marie ${'e'.repeat(MAX_FIRST_NAME_LENGTH - 6)}`
+    usersApi.updateCurrentUser.mockResolvedValue({ ...LEA_MARTIN, firstName: longFirstName })
     const user = userEvent.setup()
     renderForm()
 
     const firstName = screen.getByRole('textbox', { name: 'First name' })
     await user.clear(firstName)
-    await user.type(firstName, 'Lea_M')
+    await user.click(firstName)
+    await user.paste(longFirstName)
     await user.click(screen.getByRole('button', { name: 'Save changes' }))
 
     expect(await screen.findByRole('status')).toHaveTextContent('Saved')
-    expect(usersApi.updateCurrentUser).toHaveBeenCalledWith({ username: 'Lea_M' })
+    expect(usersApi.updateCurrentUser).toHaveBeenCalledWith({ firstName: longFirstName })
+  })
+
+  it('saves a new first and last name, trimmed, and confirms inline', async () => {
+    usersApi.updateCurrentUser.mockResolvedValue({
+      ...LEA_MARTIN,
+      firstName: 'Zoé',
+      lastName: 'Dupont',
+    })
+    const user = userEvent.setup()
+    renderForm()
+
+    const firstName = screen.getByRole('textbox', { name: 'First name' })
+    await replaceText(user, firstName, '  Zoé ')
+    await replaceText(user, screen.getByRole('textbox', { name: 'Last name' }), 'Dupont')
+    await user.click(screen.getByRole('button', { name: 'Save changes' }))
+
+    expect(await screen.findByRole('status')).toHaveTextContent('Saved')
+    expect(usersApi.updateCurrentUser).toHaveBeenCalledWith({
+      firstName: 'Zoé',
+      lastName: 'Dupont',
+    })
     await user.type(firstName, 'x')
     expect(screen.getByRole('status')).toBeEmptyDOMElement()
   })
 
+  it('clears a name by sending null, never the username', async () => {
+    usersApi.updateCurrentUser.mockResolvedValue({ ...LEA_MARTIN, lastName: null })
+    const user = userEvent.setup()
+    renderForm()
+
+    await replaceText(user, screen.getByRole('textbox', { name: 'Last name' }), '   ')
+    await user.click(screen.getByRole('button', { name: 'Save changes' }))
+
+    expect(await screen.findByRole('status')).toHaveTextContent('Saved')
+    expect(usersApi.updateCurrentUser).toHaveBeenCalledWith({ lastName: null })
+  })
+
+  it('flags the name the API rejects on its own field', async () => {
+    usersApi.updateCurrentUser.mockRejectedValue(
+      new ApiError({
+        status: 400,
+        code: 'BAD_REQUEST',
+        message: 'Validation failed',
+        metadata: {
+          issues: [{ path: 'lastName', message: 'Too long', code: 'too_big' }],
+        },
+      }),
+    )
+    const user = userEvent.setup()
+    renderForm()
+
+    const lastName = screen.getByRole('textbox', { name: 'Last name' })
+    await replaceText(user, lastName, 'Dupont')
+    await user.click(screen.getByRole('button', { name: 'Save changes' }))
+
+    expect(
+      await screen.findByText("We couldn't save this last name. Check it and try again."),
+    ).toBeVisible()
+    expect(lastName).toHaveAttribute('aria-invalid', 'true')
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
   it('saves the language on the account and applies it on the device', async () => {
-    usersApi.updateCurrentUser.mockResolvedValue({ ...LEA, locale: 'fr' })
+    usersApi.updateCurrentUser.mockResolvedValue({ ...LEA_MARTIN, locale: 'fr' })
     const user = userEvent.setup()
     renderForm()
 
@@ -480,11 +596,15 @@ describe('PersonalInfoForm', () => {
   })
 
   it('follows a language switched elsewhere and stores it with the first name', async () => {
-    usersApi.updateCurrentUser.mockResolvedValue({ ...LEA, username: 'Lea_M', locale: 'fr' })
+    usersApi.updateCurrentUser.mockResolvedValue({ ...LEA_MARTIN, firstName: 'Zoé', locale: 'fr' })
     const user = userEvent.setup()
     renderWithQueryClient(
       <I18nProvider requestLocale="en">
-        <PersonalInfoForm user={LEA} layout={PersonalInfoLayouts.GRID} secondaryAction={null} />
+        <PersonalInfoForm
+          user={LEA_MARTIN}
+          layout={PersonalInfoLayouts.GRID}
+          secondaryAction={null}
+        />
       </I18nProvider>,
     )
 
@@ -492,13 +612,12 @@ describe('PersonalInfoForm', () => {
       useLocaleStore.getState().setLocale('fr')
     })
     expect(await screen.findByRole('combobox', { name: 'Langue' })).toHaveTextContent('Français')
-    const firstName = screen.getByRole('textbox', { name: 'Prénom' })
-    await user.clear(firstName)
-    await user.type(firstName, 'Lea_M')
+    expect(screen.getByRole('textbox', { name: 'Nom' })).toHaveValue('Martin')
+    await replaceText(user, screen.getByRole('textbox', { name: 'Prénom' }), 'Zoé')
     await user.click(screen.getByRole('button', { name: 'Enregistrer' }))
 
     expect(await screen.findByRole('status')).toHaveTextContent("C'est enregistré")
-    expect(usersApi.updateCurrentUser).toHaveBeenCalledWith({ username: 'Lea_M', locale: 'fr' })
+    expect(usersApi.updateCurrentUser).toHaveBeenCalledWith({ firstName: 'Zoé', locale: 'fr' })
     expect(useLocaleStore.getState().locale).toBe('fr')
   })
 

@@ -1,10 +1,24 @@
 import { z } from 'zod'
-import { firstNameInputSchema, newPasswordInputSchema } from '@/features/auth/auth.input-schemas'
+import { MAX_FIRST_NAME_LENGTH, MAX_LAST_NAME_LENGTH } from '@keimelion/sdk/schemas'
+import { newPasswordInputSchema } from '@/features/auth/auth.input-schemas'
 import { LOCALES } from '@/lib/i18n/locale'
 import { translate } from '@/lib/i18n/translate'
 
 export const personalInfoInputSchema = z.object({
-  username: firstNameInputSchema,
+  firstName: z
+    .string()
+    .trim()
+    .max(MAX_FIRST_NAME_LENGTH, {
+      error: () =>
+        translate('profile.personal_info.first_name_too_long', { max: MAX_FIRST_NAME_LENGTH }),
+    }),
+  lastName: z
+    .string()
+    .trim()
+    .max(MAX_LAST_NAME_LENGTH, {
+      error: () =>
+        translate('profile.personal_info.last_name_too_long', { max: MAX_LAST_NAME_LENGTH }),
+    }),
   locale: z.enum(LOCALES),
 })
 

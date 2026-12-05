@@ -3,6 +3,7 @@
 import { ErrorState } from '@/components/shared/error-state'
 import { FirstVisit } from '@/features/lists/components/first-visit'
 import { ListsSkeleton } from '@/features/lists/components/lists-skeleton'
+import { getUserGivenName } from '@/features/account/user-identity'
 import { useCurrentUser } from '@/features/auth/hooks/use-current-user'
 import { useCreatedListId } from '@/features/lists/hooks/use-created-list-id'
 import { useMyLists } from '@/features/lists/hooks/use-my-lists'
@@ -61,7 +62,7 @@ export function MyLists(): React.JSX.Element {
   if (lists.length === 0 && listsQuery.hasNextPage) {
     return <ListsSkeleton loadingLabel={t('lists.overview.loading')} />
   }
-  if (lists.length === 0) return <FirstVisit userName={user.username} />
+  if (lists.length === 0) return <FirstVisit userName={getUserGivenName(user)} />
   return (
     <ListsBoard
       lists={lists}

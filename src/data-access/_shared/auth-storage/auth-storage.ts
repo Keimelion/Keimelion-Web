@@ -25,13 +25,18 @@ export type SessionState = (typeof SessionStates)[keyof typeof SessionStates]
 
 const KNOWN_ROLES: readonly string[] = Object.values(UserRoles)
 
-const storedUserSchema = userDetailSchema.pick({
-  id: true,
-  email: true,
-  username: true,
-  role: true,
-  emailVerificationDeadlineAt: true,
-})
+const storedUserSchema = userDetailSchema
+  .pick({
+    id: true,
+    email: true,
+    username: true,
+    role: true,
+    emailVerificationDeadlineAt: true,
+  })
+  .extend({
+    firstName: userDetailSchema.shape.firstName.default(null),
+    lastName: userDetailSchema.shape.lastName.default(null),
+  })
 
 export type StoredUser = z.output<typeof storedUserSchema>
 

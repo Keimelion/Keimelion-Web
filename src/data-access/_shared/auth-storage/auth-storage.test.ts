@@ -63,6 +63,8 @@ function toStoredUser(user: UserDetailParsed): StoredUser {
     id: user.id,
     email: user.email,
     username: user.username,
+    firstName: user.firstName,
+    lastName: user.lastName,
     role: user.role,
     emailVerificationDeadlineAt: user.emailVerificationDeadlineAt,
   }
@@ -252,6 +254,21 @@ describe('getStoredUser', () => {
     saveSession('tok', 'refresh-tok', OWNER_USER)
     localStorage.setItem(STORED_USER_KEY, JSON.stringify(legacyUser))
     expect(getStoredUser()).toEqual(STORED_OWNER_USER)
+  })
+
+  it('reads a user stored before the first and last name existed as having none', () => {
+    const legacyUser: Record<string, unknown> = { ...OWNER_USER }
+    delete legacyUser.firstName
+    delete legacyUser.lastName
+    saveSession('tok', 'refresh-tok', { ...OWNER_USER, firstName: 'Léa', lastName: 'Martin' })
+    localStorage.setItem(STORED_USER_KEY, JSON.stringify(legacyUser))
+    expect(getStoredUser()).toEqual(STORED_OWNER_USER)
+  })
+
+  it('keeps the first and last name of the stored user', () => {
+    const namedUser = { ...OWNER_USER, firstName: 'Léa', lastName: 'Martin' }
+    saveSession('tok', 'refresh-tok', namedUser)
+    expect(getStoredUser()).toEqual(toStoredUser(namedUser))
   })
 
   it.each([

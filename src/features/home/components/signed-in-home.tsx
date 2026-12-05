@@ -8,6 +8,7 @@ import { EmptyState } from '@/components/shared/empty-state'
 import { ErrorState } from '@/components/shared/error-state'
 import { LinkRow, RowGroup } from '@/components/shared/row-group'
 import { Button } from '@/components/ui/button'
+import { getUserGivenName } from '@/features/account/user-identity'
 import { useCurrentUser } from '@/features/auth/hooks/use-current-user'
 import { ListCard } from '@/features/lists/components/list-card'
 import { ListsSkeleton } from '@/features/lists/components/lists-skeleton'
@@ -28,7 +29,7 @@ export function SignedInHome(): React.JSX.Element {
   const t = useTranslate()
   const userQuery = useCurrentUser()
   const titleId = useId()
-  const userName = userQuery.data?.username ?? null
+  const userName = userQuery.data === undefined ? null : getUserGivenName(userQuery.data)
   return (
     <section aria-labelledby={titleId} className="flex flex-col gap-3 lg:gap-4">
       <div className="flex items-end justify-between gap-3">

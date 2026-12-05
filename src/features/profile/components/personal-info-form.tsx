@@ -22,7 +22,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { AuthTextField } from '@/features/auth/components/auth-fields'
 import { AuthFormRootError } from '@/features/auth/components/auth-form-root-error'
 import { usePersonalInfoForm } from '@/features/profile/hooks/use-personal-info-form'
 import type { PersonalInfoInput } from '@/features/profile/profile.input-schemas'
@@ -61,13 +60,19 @@ export function PersonalInfoForm({
         }}
       >
         <div className={cn('grid gap-3.5', isGrid && 'grid-cols-2')}>
-          <AuthTextField
+          <NameField
             control={form.control}
-            name="username"
-            type="text"
-            label={t('auth.fields.first_name_label')}
-            description={null}
-            inputProps={{ autoComplete: 'given-name', disabled: isPending }}
+            name="firstName"
+            label={t('profile.personal_info.first_name_label')}
+            autoComplete="given-name"
+            isDisabled={isPending}
+          />
+          <NameField
+            control={form.control}
+            name="lastName"
+            label={t('profile.personal_info.last_name_label')}
+            autoComplete="family-name"
+            isDisabled={isPending}
           />
           <ReadOnlyEmailField email={user.email} />
           <LanguageField control={form.control} isDisabled={isPending} />
@@ -89,6 +94,38 @@ export function PersonalInfoForm({
         </div>
       </form>
     </Form>
+  )
+}
+
+interface NameFieldProps {
+  control: Control<PersonalInfoInput>
+  name: 'firstName' | 'lastName'
+  label: string
+  autoComplete: 'given-name' | 'family-name'
+  isDisabled: boolean
+}
+
+function NameField({
+  control,
+  name,
+  label,
+  autoComplete,
+  isDisabled,
+}: NameFieldProps): React.JSX.Element {
+  return (
+    <FormField
+      control={control}
+      name={name}
+      render={({ field }) => (
+        <FormItem>
+          <FormLabel>{label}</FormLabel>
+          <FormControl>
+            <Input type="text" autoComplete={autoComplete} disabled={isDisabled} {...field} />
+          </FormControl>
+          <FormMessage />
+        </FormItem>
+      )}
+    />
   )
 }
 
