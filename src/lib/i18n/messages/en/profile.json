@@ -44,7 +44,6 @@
   "profile.reservations.kicker": "gifts I'm offering",
   "profile.reservations.count": "{count, plural, =0 {No gift reserved yet} one {# gift reserved} other {# gifts reserved}}",
   "profile.invitations.kicker": "you're wanted!",
-  "profile.invitations.description": "When someone invites you to edit their list, you get an email. Open its link to join the list.",
   "profile.privacy.download_title": "Download my data",
   "profile.privacy.legal_title": "Legal",
   "profile.privacy.legal_summary": "Terms, privacy, cookies",

@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { collaboratorsAcceptInviteRequestSchema } from '@keimelion/sdk/schemas'
+import { AppPaths } from '@/lib/app-paths'
 
 const PENDING_INVITE_KEY = 'keimelion_pending_invite'
 const PENDING_INVITE_LIFETIME_MS = 24 * 60 * 60 * 1000
@@ -13,6 +14,17 @@ const pendingInviteSchema = z.object({
 })
 
 type PendingInvite = z.infer<typeof pendingInviteSchema>
+
+let invitedEmail: string | null = null
+
+export function rememberInvitedEmail(email: string): void {
+  invitedEmail = email
+}
+
+export function readInvitedEmailFor(returnPath: string | null): string {
+  if (returnPath !== AppPaths.ACCEPT_LIST_INVITE) return ''
+  return invitedEmail ?? ''
+}
 
 export function readPendingInviteToken(viewerId: string | null): string | null {
   const pendingInvite = parsePendingInvite(localStorage.getItem(PENDING_INVITE_KEY))
@@ -30,6 +42,7 @@ export function savePendingInviteToken(token: string, ownerId: string | null): v
 }
 
 export function forgetPendingInviteToken(): void {
+  invitedEmail = null
   localStorage.removeItem(PENDING_INVITE_KEY)
 }
 

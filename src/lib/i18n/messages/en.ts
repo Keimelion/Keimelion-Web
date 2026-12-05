@@ -1,6 +1,7 @@
 import addGift from './en/add-gift.json'
 import auth from './en/auth.json'
 import browse from './en/browse.json'
+import collaboration from './en/collaboration.json'
 import common from './en/common.json'
 import dev from './en/dev.json'
 import errorMessages from './en/error.json'
@@ -34,6 +35,7 @@ export const enMessages = {
   ...profile,
   ...privacy,
   ...invites,
+  ...collaboration,
   ...legal,
   ...errorMessages,
   ...query,

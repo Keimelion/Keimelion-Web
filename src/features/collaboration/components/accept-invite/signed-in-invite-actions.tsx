@@ -8,22 +8,48 @@ import { Button } from '@/components/ui/button'
 import { ResendVerificationButton } from '@/features/auth/components/resend-verification-button'
 import { ResendVerificationForm } from '@/features/auth/components/resend-verification-form'
 import { useStoredUserEmail } from '@/features/auth/hooks/use-stored-user-email'
+import type { ReceivedInvite } from '@/features/collaboration/collaboration'
 import {
   isFinalInviteError,
-  resolveAcceptInviteErrorId,
-} from '@/features/invites/accept-invite-errors'
-import { useAcceptListInvite } from '@/features/invites/hooks/use-accept-list-invite'
+  resolveInviteResponseErrorId,
+} from '@/features/collaboration/collaboration-errors'
+import { useAcceptListInvite } from '@/features/collaboration/hooks/use-accept-list-invite'
 import { hasErrorCode } from '@/lib/api-errors'
-import { AppPaths } from '@/lib/app-paths'
+import { buildListPath } from '@/lib/app-paths'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { notifySuccess } from '@/lib/notify'
 import { forgetPendingInviteToken } from '@/lib/pending-invite'
+import { DeclineInviteButton } from './decline-invite-button'
 
-interface AcceptInviteActionProps {
+interface SignedInInviteActionsProps {
   token: string
+  invite: ReceivedInvite
+  onDeclined: (invite: ReceivedInvite) => void
 }
 
-export function AcceptInviteAction({ token }: AcceptInviteActionProps): React.JSX.Element {
+export function SignedInInviteActions({
+  token,
+  invite,
+  onDeclined,
+}: SignedInInviteActionsProps): React.JSX.Element {
+  const email = useStoredUserEmail()
+  if (email !== null && email.toLowerCase() !== invite.invitedEmail.toLowerCase()) {
+    return <OtherAccountNotice email={email} invitedEmail={invite.invitedEmail} />
+  }
+  return (
+    <div className="flex flex-col gap-3 lg:items-start">
+      <AcceptInviteButton token={token} invite={invite} />
+      <DeclineInviteButton token={token} invite={invite} onDeclined={onDeclined} />
+    </div>
+  )
+}
+
+interface AcceptInviteButtonProps {
+  token: string
+  invite: ReceivedInvite
+}
+
+function AcceptInviteButton({ token, invite }: AcceptInviteButtonProps): React.JSX.Element {
   const t = useTranslate()
   const router = useRouter()
   const acceptInvite = useAcceptListInvite()
@@ -31,10 +57,10 @@ export function AcceptInviteAction({ token }: AcceptInviteActionProps): React.JS
   const isEmailNotVerified = hasErrorCode(error, ErrorCode.EMAIL_NOT_VERIFIED)
   const accept = (): void => {
     acceptInvite.mutate(token, {
-      onSuccess: () => {
+      onSuccess: ({ invite: membership }) => {
         forgetPendingInviteToken()
-        notifySuccess({ title: t('invites.accept.accepted') })
-        router.replace(AppPaths.LISTS)
+        notifySuccess({ title: t('collaboration.invitations.joined', { list: invite.list.title }) })
+        router.replace(buildListPath(membership.listId))
       },
       onError: (acceptError) => {
         if (isFinalInviteError(acceptError)) forgetPendingInviteToken()
@@ -42,34 +68,48 @@ export function AcceptInviteAction({ token }: AcceptInviteActionProps): React.JS
     })
   }
   return (
-    <div className="flex flex-col gap-4">
+    <>
       {isEmailNotVerified ? (
-        <div role="alert">
+        <div role="alert" className="w-full">
           <EmailConfirmationRequired />
         </div>
       ) : null}
       <Button
-        className="w-full"
+        className="w-full lg:w-fit"
         isLoading={acceptInvite.isPending || acceptInvite.isSuccess}
         onClick={accept}
       >
         {t('invites.accept.submit')}
       </Button>
-      {error === null || isEmailNotVerified ? null : <AcceptInviteError error={error} />}
-    </div>
+      {error === null || isEmailNotVerified ? null : (
+        <p role="alert" className="text-small font-medium text-danger">
+          {t(resolveInviteResponseErrorId(error))}
+        </p>
+      )}
+    </>
   )
 }
 
-interface AcceptInviteErrorProps {
-  error: Error
+interface OtherAccountNoticeProps {
+  email: string
+  invitedEmail: string
 }
 
-function AcceptInviteError({ error }: AcceptInviteErrorProps): React.JSX.Element {
+function OtherAccountNotice({ email, invitedEmail }: OtherAccountNoticeProps): React.JSX.Element {
   const t = useTranslate()
   return (
-    <p role="alert" className="text-small font-medium">
-      {t(resolveAcceptInviteErrorId(error))}
-    </p>
+    <Callout
+      tone={CalloutTones.WARNING}
+      title={t('invites.accept.other_account_title', { invitedEmail })}
+      kicker={null}
+      icon={MailIcon}
+      action={null}
+      onDismiss={null}
+    >
+      <span className="wrap-anywhere">
+        {t('invites.accept.other_account_description', { email, invitedEmail })}
+      </span>
+    </Callout>
   )
 }
 

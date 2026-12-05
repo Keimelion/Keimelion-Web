@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { getStoredUser } from '@/data-access/_shared/auth-storage'
-import { parseInviteToken } from '@/features/invites/invites.input-schemas'
+import { parseInviteToken } from '@/features/collaboration/collaboration.input-schemas'
 import { readPendingInviteToken, savePendingInviteToken } from '@/lib/pending-invite'
 import { hasLinkToken, takeUrlFragment } from '@/lib/url-fragment'
 

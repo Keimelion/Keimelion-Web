@@ -37,6 +37,13 @@ export function getTimeAgo(date: Date, now: number): TimeAgo | null {
   return { value: -Math.floor(elapsedSeconds / step.seconds), unit: step.unit }
 }
 
+export function getTimeLeft(date: Date, now: number): TimeAgo | null {
+  const remainingSeconds = (date.getTime() - now) / MILLISECONDS_PER_SECOND
+  const step = RELATIVE_TIME_STEPS.find(({ seconds }) => remainingSeconds >= seconds)
+  if (step === undefined) return null
+  return { value: Math.floor(remainingSeconds / step.seconds), unit: step.unit }
+}
+
 export type FormatTimeAgoFn = (timeAgo: TimeAgo) => string
 
 export function useFormatTimeAgo(): FormatTimeAgoFn {

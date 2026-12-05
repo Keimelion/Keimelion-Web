@@ -2,6 +2,7 @@ import type { MessageId } from './en'
 import addGift from './fr/add-gift.json'
 import auth from './fr/auth.json'
 import browse from './fr/browse.json'
+import collaboration from './fr/collaboration.json'
 import common from './fr/common.json'
 import dev from './fr/dev.json'
 import errorMessages from './fr/error.json'
@@ -35,6 +36,7 @@ export const frMessages = {
   ...profile,
   ...privacy,
   ...invites,
+  ...collaboration,
   ...legal,
   ...errorMessages,
   ...query,

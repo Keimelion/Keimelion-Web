@@ -1,5 +1,6 @@
 import type {
   CategoriesListResponseInput,
+  CollaboratorsListInvitesResponseInput,
   ItemsListResponseInput,
   ListsListResponseInput,
   OccasionTypesListResponseInput,
@@ -13,6 +14,7 @@ export const LISTS_ROUTE = 'GET /v1/lists'
 const OCCASION_TYPES_ROUTE = 'GET /v1/occasion-types'
 export const CATALOG_ROUTE = 'GET /v1/items'
 export const CATEGORIES_ROUTE = 'GET /v1/categories'
+export const MY_INVITES_ROUTE = 'GET /v1/collaborators/invites'
 
 export const CURRENT_USER_ID = '6f1c2a4e-0b7d-4c35-9e21-3a8f5d6b7c90'
 
@@ -55,6 +57,11 @@ export const OCCASION_TYPES_RESPONSE: OccasionTypesListResponseInput = [
   },
   { id: '55555555-5555-4555-8555-555555555555', slug: 'other', label: 'Other', emoji: null },
 ]
+
+const NO_INVITES_RESPONSE: CollaboratorsListInvitesResponseInput = {
+  items: [],
+  pagination: { page: 1, limit: 20, total: 0, totalPages: 0 },
+}
 
 const NO_LISTS_RESPONSE: ListsListResponseInput = {
   items: [],
@@ -176,6 +183,7 @@ export const DEFAULT_API_RESPONSES: ReadonlyMap<string, unknown> = new Map<strin
   [LISTS_ROUTE, NO_LISTS_RESPONSE],
   [OCCASION_TYPES_ROUTE, OCCASION_TYPES_RESPONSE],
   [CATEGORIES_ROUTE, CATEGORIES_RESPONSE],
+  [MY_INVITES_ROUTE, NO_INVITES_RESPONSE],
 ])
 
 export const DYNAMIC_API_RESPONSES: ReadonlyMap<string, (url: URL) => unknown> = new Map([

@@ -41,7 +41,7 @@ import {
 } from './item-order'
 import { getEditorRole } from './list-editor'
 import { parseListId } from './list-editor.input-schemas'
-import { countEditors, getListMembers } from './list-members'
+import { countEditors, getListMembers } from '@/features/collaboration/list-members'
 
 vi.mock('motion/react', async (importOriginal) => {
   const { mockMotionWithReducedMotionPreference } = await import('@/test/reduced-motion-mock')

@@ -44,7 +44,6 @@
   "profile.reservations.kicker": "les cadeaux que j'offre",
   "profile.reservations.count": "{count, plural, =0 {Aucun cadeau réservé pour l'instant} one {# cadeau réservé} other {# cadeaux réservés}}",
   "profile.invitations.kicker": "on vous attend !",
-  "profile.invitations.description": "Quand quelqu'un vous invite à modifier sa liste, vous recevez un e-mail. Ouvrez son lien pour rejoindre la liste.",
   "profile.privacy.download_title": "Télécharger mes données",
   "profile.privacy.legal_title": "Mentions légales",
   "profile.privacy.legal_summary": "Conditions, confidentialité, cookies",

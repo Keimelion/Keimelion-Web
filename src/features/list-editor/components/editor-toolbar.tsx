@@ -6,15 +6,18 @@ import { Button } from '@/components/ui/button'
 import { ModeSwitch } from '@/features/list-editor/components/mode-switch'
 import { AppPaths } from '@/lib/app-paths'
 import { useTranslate } from '@/lib/i18n/use-translate'
+import { cn } from '@/lib/utils'
 
 interface EditorToolbarProps {
   listTitle: string
+  moreMenu: React.ReactNode
   onEditDetails: () => void
   onShare: () => void
 }
 
 export function EditorToolbar({
   listTitle,
+  moreMenu,
   onEditDetails,
   onShare,
 }: EditorToolbarProps): React.JSX.Element {
@@ -54,15 +57,23 @@ export function EditorToolbar({
           {t('lists.editor.edit_details')}
         </Button>
       </div>
-      <div className="flex items-center gap-2 justify-self-end lg:hidden">
-        <Button variant="light" size="icon-sm" className="size-10" onClick={onEditDetails}>
+      <div
+        className={cn('flex items-center gap-2 justify-self-end', moreMenu === null && 'lg:hidden')}
+      >
+        <Button
+          variant="light"
+          size="icon-sm"
+          className="size-10 lg:hidden"
+          onClick={onEditDetails}
+        >
           <EditIcon />
           <span className="sr-only">{t('lists.editor.edit_details')}</span>
         </Button>
-        <Button variant="light" size="icon-sm" className="size-10" onClick={onShare}>
+        <Button variant="light" size="icon-sm" className="size-10 lg:hidden" onClick={onShare}>
           <ShareIcon />
           <span className="sr-only">{t('share.open')}</span>
         </Button>
+        {moreMenu}
       </div>
     </div>
   )

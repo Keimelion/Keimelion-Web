@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
-import { PlaceholderPage } from '@/components/shared/placeholder-page'
+import { ProfileSubpage } from '@/features/profile/components/profile-subpage'
+import { InvitationsScreen } from '@/features/profile/components/invitations-screen'
 import { getServerTranslate } from '@/lib/i18n/server-translate'
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -7,11 +8,14 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t('profile.sections.invitations') }
 }
 
-export default function InvitationsPage(): React.JSX.Element {
+export default async function InvitationsPage(): Promise<React.JSX.Element> {
+  const t = await getServerTranslate()
   return (
-    <PlaceholderPage
-      titleId="profile.sections.invitations"
-      descriptionId="common.placeholder.coming_soon"
-    />
+    <ProfileSubpage
+      title={t('profile.sections.invitations')}
+      kicker={t('profile.invitations.kicker')}
+    >
+      <InvitationsScreen />
+    </ProfileSubpage>
   )
 }

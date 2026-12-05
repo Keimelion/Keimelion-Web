@@ -2,7 +2,7 @@
 
 import { useId } from 'react'
 import { Card } from '@/components/ui/card'
-import { ListMembers } from '@/features/list-editor/components/list-members'
+import { ListCollaboration } from '@/features/collaboration/components/list-collaboration'
 import type { EditorList, EditorRole } from '@/features/list-editor/list-editor'
 import { ShareLinkCard } from '@/features/share/components/share-link-card'
 import { useTranslate } from '@/lib/i18n/use-translate'
@@ -38,7 +38,7 @@ export function SharePanelSlot({
           hasNativeShare={false}
           onOpenQrCode={onOpenQrCode}
         />
-        <ListMembers list={list} currentUserId={currentUserId} paper={paper} />
+        <ListCollaboration list={list} role={role} currentUserId={currentUserId} paper={paper} />
       </Card>
     </aside>
   )

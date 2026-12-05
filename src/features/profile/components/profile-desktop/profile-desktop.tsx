@@ -6,6 +6,10 @@ import { BookIcon, EyeIcon, GiftIcon, LockIcon, MailIcon, UserIcon } from '@/com
 import { AppearancePicker } from '@/components/shared/appearance-picker'
 import { SCROLL_SPY_LINK_CLASS_NAME, ScrollSpyNav } from '@/components/shared/scroll-spy-nav'
 import type { ScrollSpySection } from '@/components/shared/scroll-spy-nav'
+import {
+  InvitationsLayouts,
+  MyInvitations,
+} from '@/features/collaboration/components/my-invitations'
 import { EmailPreferences } from '@/features/profile/components/email-preferences'
 import { ProfileSectionIds } from '@/features/profile/profile-sections'
 import { AppPaths } from '@/lib/app-paths'
@@ -84,7 +88,10 @@ export function ProfileDesktop({ user }: ProfileDesktopProps): React.JSX.Element
           title={t('profile.sections.invitations')}
           kicker={t('profile.invitations.kicker')}
         >
-          <p className="text-muted-foreground">{t('profile.invitations.description')}</p>
+          <MyInvitations
+            layout={InvitationsLayouts.SECTION}
+            isEmailVerified={user.emailVerifiedAt !== null}
+          />
         </ProfileSectionCard>
         <ProfileSectionCard
           id={ProfileSectionIds.EMAILS}

@@ -18,6 +18,7 @@ import {
   THEME_LABEL_IDS,
   resolveThemeSetting,
 } from '@/components/shared/theme-picker/theme-settings'
+import { InvitationsRow } from '@/features/collaboration/components/invitations-row'
 import { ReservationsCountDetail } from '@/features/profile/components/reservations-count-detail'
 import { hasPassword } from '@/features/profile/profile-user'
 import { AppPaths } from '@/lib/app-paths'
@@ -50,14 +51,7 @@ export function ProfileMobile({ user }: ProfileMobileProps): React.JSX.Element {
           trailing={null}
           isDanger={false}
         />
-        <LinkRow
-          href={AppPaths.PROFILE_INVITATIONS}
-          icon={MailIcon}
-          label={t('profile.sections.invitations')}
-          detail={null}
-          trailing={null}
-          isDanger={false}
-        />
+        <InvitationsRow isEmailVerified={user.emailVerifiedAt !== null} />
       </RowGroup>
       <AccountGroup user={user} />
       <PrivacyGroup />

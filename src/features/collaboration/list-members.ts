@@ -1,5 +1,6 @@
 import { InviteStatuses, ListUserRoles } from '@keimelion/sdk/enums'
 import type { InviteStatus, ListUserRole } from '@keimelion/sdk/enums'
+import { getInitial } from '@/features/collaboration/collaboration'
 import type { EditorList } from '@/features/list-editor/list-editor'
 
 type Collaborator = EditorList['collaborators'][number]
@@ -9,10 +10,22 @@ type Person = NonNullable<EditorList['owner']>
 export interface ListMember {
   key: string
   userId: string | null
+  inviteId: string | null
   name: string
+  email: string | null
   initial: string
   role: ListUserRole
   status: InviteStatus
+}
+
+export interface PendingInvite {
+  inviteId: string
+  email: string
+}
+
+export interface ListEditor {
+  userId: string
+  name: string
 }
 
 const VISIBLE_STATUSES: readonly InviteStatus[] = [InviteStatuses.ACCEPTED, InviteStatuses.PENDING]
@@ -35,6 +48,21 @@ export function countEditors(list: EditorList): number {
   ).length
 }
 
+export function hasFreeEditorSeat(list: EditorList): boolean {
+  return getListMembers(list).every(({ role }) => role === ListUserRoles.OWNER)
+}
+
+export function toPendingInvite(member: ListMember): PendingInvite | null {
+  if (member.status !== InviteStatuses.PENDING || member.inviteId === null) return null
+  return { inviteId: member.inviteId, email: member.name }
+}
+
+export function toListEditor(member: ListMember): ListEditor | null {
+  if (member.status !== InviteStatuses.ACCEPTED || member.role === ListUserRoles.OWNER) return null
+  if (member.userId === null) return null
+  return { userId: member.userId, name: member.name }
+}
+
 function isVisibleCollaborator(collaborator: Collaborator, ownerId: string | null): boolean {
   if (!VISIBLE_STATUSES.includes(collaborator.status)) return false
   return collaborator.user?.id !== ownerId
@@ -42,13 +70,18 @@ function isVisibleCollaborator(collaborator: Collaborator, ownerId: string | nul
 
 function collaboratorToMember(collaborator: Collaborator): ListMember {
   if (collaborator.user !== null) {
-    return personToMember(collaborator.user, collaborator.role, collaborator.status)
+    return {
+      ...personToMember(collaborator.user, collaborator.role, collaborator.status),
+      inviteId: collaborator.inviteId,
+    }
   }
   const email = collaborator.invitedEmail ?? ''
   return {
     key: collaborator.inviteId ?? email,
     userId: null,
+    inviteId: collaborator.inviteId,
     name: email,
+    email: null,
     initial: getInitial(email),
     role: collaborator.role,
     status: collaborator.status,
@@ -57,10 +90,14 @@ function collaboratorToMember(collaborator: Collaborator): ListMember {
 
 function personToMember(person: Person, role: ListUserRole, status: InviteStatus): ListMember {
   const name = person.username ?? person.email
-  return { key: person.id, userId: person.id, name, initial: getInitial(name), role, status }
-}
-
-function getInitial(name: string): string {
-  const [firstCharacter = ''] = Array.from(name.trim())
-  return firstCharacter.toLocaleUpperCase()
+  return {
+    key: person.id,
+    userId: person.id,
+    inviteId: null,
+    name,
+    email: name === person.email ? null : person.email,
+    initial: getInitial(name),
+    role,
+    status,
+  }
 }
