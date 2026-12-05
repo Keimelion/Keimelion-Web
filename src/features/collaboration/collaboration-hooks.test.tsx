@@ -11,7 +11,7 @@ import { IntlProvider } from 'react-intl'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { buildListDetailQueryKey, MY_LISTS_QUERY_KEY } from '@/features/lists/lists-query-keys'
 import { enMessages } from '@/lib/i18n/messages/en'
-import { getTimeLeft } from '@/lib/i18n/use-format-time-ago'
+import { getTimeLeft, hasExpired } from '@/lib/i18n/use-format-time-ago'
 import { AXEL_ID, buildEditorList, WEDDING_LIST_ID } from '@/test/list-fixtures'
 import { MY_INVITES_COUNT_QUERY_KEY, MY_INVITES_LIST_QUERY_KEY } from './collaboration'
 import type { MyInvitesPages } from './collaboration'
@@ -400,13 +400,23 @@ describe('collaboration error messages', () => {
 })
 
 describe('getTimeLeft', () => {
-  it('counts the whole days left, then hours, then nothing once due', () => {
+  it('rounds to the nearest unit left, then gives nothing under a minute', () => {
     const now = Date.now()
     expect(getTimeLeft(new Date(now + 6 * DAY_MS + 20 * HOUR_MS), now)).toEqual({
-      value: 6,
+      value: 7,
+      unit: 'day',
+    })
+    expect(getTimeLeft(new Date(now + DAY_MS + 23 * HOUR_MS), now)).toEqual({
+      value: 2,
       unit: 'day',
     })
     expect(getTimeLeft(new Date(now + 5 * HOUR_MS), now)).toEqual({ value: 5, unit: 'hour' })
-    expect(getTimeLeft(new Date(now - HOUR_MS), now)).toBeNull()
+    expect(getTimeLeft(new Date(now + 30 * 1000), now)).toBeNull()
+  })
+
+  it('tells an expired date apart', () => {
+    const now = Date.now()
+    expect(hasExpired(new Date(now - HOUR_MS), now)).toBe(true)
+    expect(hasExpired(new Date(now + HOUR_MS), now)).toBe(false)
   })
 })

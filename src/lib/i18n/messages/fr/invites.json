@@ -26,6 +26,7 @@
   "invites.accept.unavailable_error": "Impossible d'ouvrir l'invitation",
   "invites.accept.other_account_title": "Cette invitation est destinée à {invitedEmail}",
   "invites.accept.other_account_description": "Vous êtes connecté avec {email}. Déconnectez-vous, puis connectez-vous ou créez un compte avec {invitedEmail} pour l'accepter.",
+  "invites.accept.switch_account": "Se déconnecter et changer de compte",
   "invites.accept.confirm_email_title": "Confirmez d'abord votre adresse e-mail",
   "invites.accept.confirm_email_description": "Pour rejoindre une liste, votre adresse e-mail doit être confirmée. Ouvrez le lien que nous vous avons envoyé, puis acceptez de nouveau l'invitation.",
   "invites.accept.confirm_email_description_with_email": "Pour rejoindre une liste, votre adresse e-mail doit être confirmée. Ouvrez le lien envoyé à {email}, puis acceptez de nouveau l'invitation."

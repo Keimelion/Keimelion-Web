@@ -97,6 +97,7 @@ function InvitationCards({ invites, layout }: InvitationCardsProps): React.JSX.E
             layout={layout}
             now={now}
             isAccepting={acceptingId === invite.id}
+            isAnswerLocked={acceptingId !== null}
             onAccept={accept.mutate}
             onDecline={decline.mutate}
           />

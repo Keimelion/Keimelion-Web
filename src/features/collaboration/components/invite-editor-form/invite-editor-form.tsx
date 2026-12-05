@@ -42,7 +42,7 @@ export function InviteEditorForm({ listId }: InviteEditorFormProps): React.JSX.E
                     type="email"
                     autoComplete="off"
                     placeholder={t('collaboration.invite.placeholder')}
-                    disabled={isPending}
+                    readOnly={isPending}
                     className="min-w-0 flex-1"
                     {...field}
                   />

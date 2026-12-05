@@ -5,6 +5,7 @@ import { ErrorCode } from '@keimelion/sdk/enums'
 import { MailIcon } from '@/components/icons'
 import { Callout, CalloutTones } from '@/components/shared/callout'
 import { Button } from '@/components/ui/button'
+import { useLogout } from '@/features/account/hooks/use-logout'
 import { ResendVerificationButton } from '@/features/auth/components/resend-verification-button'
 import { ResendVerificationForm } from '@/features/auth/components/resend-verification-form'
 import { useStoredUserEmail } from '@/features/auth/hooks/use-stored-user-email'
@@ -15,10 +16,11 @@ import {
 } from '@/features/collaboration/collaboration-errors'
 import { useAcceptListInvite } from '@/features/collaboration/hooks/use-accept-list-invite'
 import { hasErrorCode } from '@/lib/api-errors'
-import { buildListPath } from '@/lib/app-paths'
+import { AppPaths, buildListPath } from '@/lib/app-paths'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { notifySuccess } from '@/lib/notify'
-import { forgetPendingInviteToken } from '@/lib/pending-invite'
+import { buildLoginPath } from '@/lib/login-return-path'
+import { forgetPendingInviteToken, handOverPendingInvite } from '@/lib/pending-invite'
 import { DeclineInviteButton } from './decline-invite-button'
 
 interface SignedInInviteActionsProps {
@@ -97,13 +99,31 @@ interface OtherAccountNoticeProps {
 
 function OtherAccountNotice({ email, invitedEmail }: OtherAccountNoticeProps): React.JSX.Element {
   const t = useTranslate()
+  const logout = useLogout({
+    path: buildLoginPath(AppPaths.ACCEPT_LIST_INVITE),
+    keepsPendingInvite: true,
+  })
+  const switchAccount = (): void => {
+    handOverPendingInvite(invitedEmail)
+    logout.mutate()
+  }
   return (
     <Callout
       tone={CalloutTones.WARNING}
       title={t('invites.accept.other_account_title', { invitedEmail })}
       kicker={null}
       icon={MailIcon}
-      action={null}
+      action={
+        <Button
+          variant="ghost"
+          size="sm"
+          className="self-start"
+          isLoading={logout.isPending || logout.isSuccess}
+          onClick={switchAccount}
+        >
+          {t('invites.accept.switch_account')}
+        </Button>
+      }
       onDismiss={null}
     >
       <span className="wrap-anywhere">

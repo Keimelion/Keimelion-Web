@@ -11,6 +11,7 @@ export interface ListMember {
   key: string
   userId: string | null
   inviteId: string | null
+  invitedEmail: string | null
   name: string
   email: string | null
   initial: string
@@ -54,7 +55,7 @@ export function hasFreeEditorSeat(list: EditorList): boolean {
 
 export function toPendingInvite(member: ListMember): PendingInvite | null {
   if (member.status !== InviteStatuses.PENDING || member.inviteId === null) return null
-  return { inviteId: member.inviteId, email: member.name }
+  return { inviteId: member.inviteId, email: member.invitedEmail ?? member.name }
 }
 
 export function toListEditor(member: ListMember): ListEditor | null {
@@ -73,6 +74,7 @@ function collaboratorToMember(collaborator: Collaborator): ListMember {
     return {
       ...personToMember(collaborator.user, collaborator.role, collaborator.status),
       inviteId: collaborator.inviteId,
+      invitedEmail: collaborator.invitedEmail,
     }
   }
   const email = collaborator.invitedEmail ?? ''
@@ -80,6 +82,7 @@ function collaboratorToMember(collaborator: Collaborator): ListMember {
     key: collaborator.inviteId ?? email,
     userId: null,
     inviteId: collaborator.inviteId,
+    invitedEmail: collaborator.invitedEmail,
     name: email,
     email: null,
     initial: getInitial(email),
@@ -94,6 +97,7 @@ function personToMember(person: Person, role: ListUserRole, status: InviteStatus
     key: person.id,
     userId: person.id,
     inviteId: null,
+    invitedEmail: null,
     name,
     email: name === person.email ? null : person.email,
     initial: getInitial(name),

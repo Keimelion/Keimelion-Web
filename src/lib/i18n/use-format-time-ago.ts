@@ -41,7 +41,11 @@ export function getTimeLeft(date: Date, now: number): TimeAgo | null {
   const remainingSeconds = (date.getTime() - now) / MILLISECONDS_PER_SECOND
   const step = RELATIVE_TIME_STEPS.find(({ seconds }) => remainingSeconds >= seconds)
   if (step === undefined) return null
-  return { value: Math.floor(remainingSeconds / step.seconds), unit: step.unit }
+  return { value: Math.round(remainingSeconds / step.seconds), unit: step.unit }
+}
+
+export function hasExpired(date: Date, now: number): boolean {
+  return date.getTime() <= now
 }
 
 export type FormatTimeAgoFn = (timeAgo: TimeAgo) => string
@@ -50,6 +54,14 @@ export function useFormatTimeAgo(): FormatTimeAgoFn {
   const intl = useIntl()
   return useCallback<FormatTimeAgoFn>(
     ({ value, unit }) => intl.formatRelativeTime(value, unit, { numeric: 'auto' }),
+    [intl],
+  )
+}
+
+export function useFormatTimeLeft(): FormatTimeAgoFn {
+  const intl = useIntl()
+  return useCallback<FormatTimeAgoFn>(
+    ({ value, unit }) => intl.formatRelativeTime(value, unit, { numeric: 'always' }),
     [intl],
   )
 }

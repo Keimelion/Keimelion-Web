@@ -5,7 +5,13 @@ import { Button } from '@/components/ui/button'
 import { getInviterName } from '@/features/collaboration/collaboration'
 import type { ReceivedInvite } from '@/features/collaboration/collaboration'
 import { useOccasionTypes } from '@/features/lists/hooks/use-occasion-types'
-import { getTimeAgo, getTimeLeft, useFormatTimeAgo } from '@/lib/i18n/use-format-time-ago'
+import {
+  getTimeAgo,
+  getTimeLeft,
+  hasExpired,
+  useFormatTimeAgo,
+  useFormatTimeLeft,
+} from '@/lib/i18n/use-format-time-ago'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { useTranslateRich } from '@/lib/i18n/use-translate-rich'
 import { getOccasionPaper, OCCASION_PAPER_CLASS_NAMES } from '@/lib/occasions/occasion-paper'
@@ -19,6 +25,7 @@ interface InvitationCardProps {
   layout: InvitationsLayout
   now: number
   isAccepting: boolean
+  isAnswerLocked: boolean
   onAccept: (invite: ReceivedInvite) => void
   onDecline: (invite: ReceivedInvite) => void
 }
@@ -28,6 +35,7 @@ export function InvitationCard({
   layout,
   now,
   isAccepting,
+  isAnswerLocked,
   onAccept,
   onDecline,
 }: InvitationCardProps): React.JSX.Element {
@@ -50,7 +58,7 @@ export function InvitationCard({
           variant="ghost"
           size="sm"
           className={cn(!isSection && 'flex-1')}
-          disabled={isAccepting}
+          disabled={isAnswerLocked}
           onClick={() => {
             onDecline(invite)
           }}
@@ -61,6 +69,7 @@ export function InvitationCard({
           size="sm"
           className={cn(!isSection && 'flex-1')}
           isLoading={isAccepting}
+          disabled={isAnswerLocked && !isAccepting}
           onClick={() => {
             onAccept(invite)
           }}
@@ -138,17 +147,24 @@ interface InvitationTimingProps {
 function InvitationTiming({ invite, now }: InvitationTimingProps): React.JSX.Element {
   const t = useTranslate()
   const formatTimeAgo = useFormatTimeAgo()
+  const formatTimeLeft = useFormatTimeLeft()
   const timeAgo = getTimeAgo(invite.createdAt, now)
+  const ago = timeAgo === null ? t('collaboration.invitations.just_now') : formatTimeAgo(timeAgo)
+  if (hasExpired(invite.expiresAt, now)) {
+    return <TimingText>{t('collaboration.invitations.age_expired', { ago })}</TimingText>
+  }
   const timeLeft = getTimeLeft(invite.expiresAt, now)
   const left =
-    timeLeft === null ? t('collaboration.invitations.expires_soon') : formatTimeAgo(timeLeft)
-  return (
-    <p className="text-xs text-muted-foreground lg:text-[13px]">
-      {timeAgo === null
-        ? t('collaboration.invitations.age_just_now', { left })
-        : t('collaboration.invitations.age', { ago: formatTimeAgo(timeAgo), left })}
-    </p>
-  )
+    timeLeft === null ? t('collaboration.invitations.expires_soon') : formatTimeLeft(timeLeft)
+  return <TimingText>{t('collaboration.invitations.age', { ago, left })}</TimingText>
+}
+
+interface TimingTextProps {
+  children: string
+}
+
+function TimingText({ children }: TimingTextProps): React.JSX.Element {
+  return <p className="text-xs text-muted-foreground lg:text-[13px]">{children}</p>
 }
 
 interface AnswerLabelProps {

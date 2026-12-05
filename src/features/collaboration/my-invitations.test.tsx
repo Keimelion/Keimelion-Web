@@ -1,6 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { ApiError, ClientErrorCode } from '@keimelion/sdk/client'
+import { ErrorCode, HttpStatus } from '@keimelion/sdk/enums'
 import type {
   CollaboratorsAcceptInviteResponseParsed,
   CollaboratorsListInvitesQueryInput,
@@ -125,6 +126,58 @@ describe('MyInvitations', () => {
 
     expect(await screen.findByText('No invitation for now')).toBeInTheDocument()
     expect(collaboratorsApi.declineListInviteById).toHaveBeenCalledWith(INVITE_ID)
+  })
+
+  it('locks the other invitations while one is being accepted', async () => {
+    const otherTitle = 'Camping gear'
+    collaboratorsApi.fetchMyListInvites.mockResolvedValue(
+      buildPage([
+        buildInvite(),
+        buildInvite({
+          id: crypto.randomUUID(),
+          list: { id: crypto.randomUUID(), title: otherTitle, occasionTypeId: null },
+        }),
+      ]),
+    )
+    collaboratorsApi.acceptListInviteById.mockReturnValue(new Promise(() => undefined))
+    const user = userEvent.setup()
+    renderInvitations()
+
+    await user.click(
+      await screen.findByRole('button', { name: `Accept the invitation to ${LIST_TITLE}` }),
+    )
+
+    expect(
+      screen.getByRole('button', { name: `Accept the invitation to ${otherTitle}` }),
+    ).toBeDisabled()
+    expect(
+      screen.getByRole('button', { name: `Decline the invitation to ${otherTitle}` }),
+    ).toBeDisabled()
+  })
+
+  it('puts the card back when declining fails because the session ended', async () => {
+    collaboratorsApi.declineListInviteById.mockRejectedValue(
+      new ApiError({
+        status: HttpStatus.UNAUTHORIZED,
+        code: ErrorCode.UNAUTHORIZED,
+        message: 'unauthorized',
+        metadata: {},
+      }),
+    )
+    collaboratorsApi.fetchMyListInvites.mockRejectedValue(new Error('offline'))
+    collaboratorsApi.fetchMyListInvites.mockResolvedValueOnce(buildPage([buildInvite()]))
+    const user = userEvent.setup()
+    renderInvitations()
+
+    await user.click(
+      await screen.findByRole('button', { name: `Decline the invitation to ${LIST_TITLE}` }),
+    )
+
+    await waitFor(() => {
+      expect(collaboratorsApi.declineListInviteById).toHaveBeenCalledWith(INVITE_ID)
+    })
+    expect(await screen.findByRole('heading', { name: LIST_TITLE })).toBeInTheDocument()
+    expect(notify.notifyError).not.toHaveBeenCalled()
   })
 
   it('shows a real empty state', async () => {

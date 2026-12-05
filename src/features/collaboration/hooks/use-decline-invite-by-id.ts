@@ -51,11 +51,11 @@ export function useDeclineInviteById(): UseMutationResult<
       })
     },
     onError: (error, _invite, context) => {
-      if (isSessionEnded(error)) return
       if (!isFinalInviteError(error) && context !== undefined) {
         queryClient.setQueryData(MY_INVITES_LIST_QUERY_KEY, context.previousInvites)
         queryClient.setQueryData(MY_INVITES_COUNT_QUERY_KEY, context.previousCount)
       }
+      if (isSessionEnded(error)) return
       notifyError({
         title: translate('collaboration.invitations.decline_failed'),
         description: translate(resolveInviteResponseErrorId(error)),

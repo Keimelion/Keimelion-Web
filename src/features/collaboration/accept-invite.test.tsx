@@ -26,6 +26,8 @@ vi.mock('motion/react', async (importOriginal) => {
 const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }))
 const authStorage = vi.hoisted(() => ({
   getStoredUser: vi.fn<() => Partial<UserDetailParsed> | null>(),
+  getRefreshToken: vi.fn<() => string | null>(),
+  clearSession: vi.fn(),
 }))
 const collaboratorsApi = vi.hoisted(() => ({
   previewListInvite: vi.fn<(token: string) => Promise<ReceivedInviteSummaryParsed>>(),
@@ -37,6 +39,7 @@ const occasionTypesApi = vi.hoisted(() => ({
 }))
 const authApi = vi.hoisted(() => ({
   resendVerification: vi.fn<(email: string) => Promise<{ message: string }>>(),
+  logout: vi.fn<(refreshToken: string | null) => Promise<void>>(),
 }))
 const notify = vi.hoisted(() => ({ notifySuccess: vi.fn() }))
 
@@ -96,6 +99,7 @@ beforeEach(() => {
     { id: WEDDING_TYPE_ID, slug: 'wedding', label: 'Wedding', emoji: null },
   ])
   authApi.resendVerification.mockResolvedValue({ message: 'generic' })
+  authApi.logout.mockResolvedValue(undefined)
 })
 
 describe('parseInviteToken', () => {
@@ -198,6 +202,22 @@ describe('AcceptInviteScreen', () => {
       }),
     ).toHaveTextContent("You're logged in as lea@example.com.")
     expect(screen.queryByRole('button', { name: 'Accept and open the list' })).toBeNull()
+  })
+
+  it('logs the other account out, keeping the invitation for the invited address', async () => {
+    authStorage.getStoredUser.mockReturnValue({ id: OTHER_USER_ID, email: 'lea@example.com' })
+    openInviteLink(`#token=${INVITE_TOKEN}`)
+    const user = userEvent.setup()
+    renderWithQueryClient(<AcceptInviteScreen isSignedIn />)
+
+    await user.click(await screen.findByRole('button', { name: 'Log out and switch account' }))
+
+    await waitFor(() => {
+      expect(router.replace).toHaveBeenCalledWith('/auth/login?next=%2Finvites%2Faccept')
+    })
+    expect(authStorage.clearSession).toHaveBeenCalled()
+    expect(readPendingInviteToken(null)).toBe(INVITE_TOKEN)
+    expect(readInvitedEmailFor('/invites/accept')).toBe(INVITED_EMAIL)
   })
 
   it.each([

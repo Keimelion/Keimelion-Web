@@ -10,44 +10,59 @@ export const inviteTokenSchema = collaboratorsAcceptInviteRequestSchema.shape.to
 const pendingInviteSchema = z.object({
   token: inviteTokenSchema,
   ownerId: z.string().nullable(),
+  invitedEmail: z.string().nullable().catch(null),
   savedAt: z.number(),
 })
 
 type PendingInvite = z.infer<typeof pendingInviteSchema>
 
-let invitedEmail: string | null = null
+export function rememberInvitedEmail(invitedEmail: string): void {
+  const pendingInvite = readStoredPendingInvite()
+  if (pendingInvite === null) return
+  storePendingInvite({ ...pendingInvite, invitedEmail })
+}
 
-export function rememberInvitedEmail(email: string): void {
-  invitedEmail = email
+export function handOverPendingInvite(invitedEmail: string): void {
+  const pendingInvite = readStoredPendingInvite()
+  if (pendingInvite === null) return
+  storePendingInvite({ ...pendingInvite, ownerId: null, invitedEmail })
 }
 
 export function readInvitedEmailFor(returnPath: string | null): string {
   if (returnPath !== AppPaths.ACCEPT_LIST_INVITE) return ''
-  return invitedEmail ?? ''
+  return readStoredPendingInvite()?.invitedEmail ?? ''
 }
 
 export function readPendingInviteToken(viewerId: string | null): string | null {
-  const pendingInvite = parsePendingInvite(localStorage.getItem(PENDING_INVITE_KEY))
-  if (pendingInvite === null || isExpired(pendingInvite.savedAt)) {
-    forgetPendingInviteToken()
-    return null
-  }
+  const pendingInvite = readStoredPendingInvite()
+  if (pendingInvite === null) return null
   if (!isVisibleTo(pendingInvite, viewerId)) return null
   return pendingInvite.token
 }
 
 export function savePendingInviteToken(token: string, ownerId: string | null): void {
-  const pendingInvite: PendingInvite = { token, ownerId, savedAt: Date.now() }
-  localStorage.setItem(PENDING_INVITE_KEY, JSON.stringify(pendingInvite))
+  storePendingInvite({ token, ownerId, invitedEmail: null, savedAt: Date.now() })
 }
 
 export function forgetPendingInviteToken(): void {
-  invitedEmail = null
   localStorage.removeItem(PENDING_INVITE_KEY)
 }
 
 export function hasPendingInvite(viewerId: string | null): boolean {
   return readPendingInviteToken(viewerId) !== null
+}
+
+function readStoredPendingInvite(): PendingInvite | null {
+  const pendingInvite = parsePendingInvite(localStorage.getItem(PENDING_INVITE_KEY))
+  if (pendingInvite === null || isExpired(pendingInvite.savedAt)) {
+    forgetPendingInviteToken()
+    return null
+  }
+  return pendingInvite
+}
+
+function storePendingInvite(pendingInvite: PendingInvite): void {
+  localStorage.setItem(PENDING_INVITE_KEY, JSON.stringify(pendingInvite))
 }
 
 function isVisibleTo(pendingInvite: PendingInvite, viewerId: string | null): boolean {

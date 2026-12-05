@@ -86,7 +86,7 @@ Summary of rules that matter most in this codebase:
 Every user-facing string is rendered through `react-intl`. There is no hardcoded UI copy — page titles, labels, buttons, headers, placeholders, toast bodies, empty states, error messages, `aria-label`, and metadata all go through catalog keys.
 
 - **Library**: `react-intl` (FormatJS, ICU). Client provider at `src/lib/i18n/i18n-provider/`, mounted inside `Providers` in `src/components/providers.tsx`.
-- **Catalogs**: split per-namespace under `src/lib/i18n/messages/{en,fr}/*.json` (`common.json`, `home.json`, `auth.json`, `lists.json`, `invites.json`, `error.json`, `query.json`, `dev.json`). Each locale is re-exported as a single flat catalog via `messages/en.ts` and `messages/fr.ts`; `messages/index.ts` exposes `MESSAGES` (per locale) and the `MessageId` type. Add a new string in the file that matches its namespace prefix — in BOTH locales. A new feature namespace gets a new pair of files, wired into `en.ts` and `fr.ts`.
+- **Catalogs**: split per-namespace under `src/lib/i18n/messages/{en,fr}/*.json` (one file per namespace: `common.json`, `auth.json`, `lists.json`, `invites.json`, `collaboration.json`…). Each locale is re-exported as a single flat catalog via `messages/en.ts` and `messages/fr.ts`; `messages/index.ts` exposes `MESSAGES` (per locale) and the `MessageId` type. Add a new string in the file that matches its namespace prefix — in BOTH locales. A new feature namespace gets a new pair of files, wired into `en.ts` and `fr.ts`.
 - **Key convention**: `<feature>.<component>.<purpose>` — e.g. `lists.overview.title`, `common.locale_picker.select_language`, `auth.login.title`.
 - **Adding a new string**: add the key to BOTH `en` and `fr` in the same PR. A PR that ships a new English string without the French counterpart (or vice versa) is blocked (`fr.ts` enforces it at typecheck through `satisfies Record<MessageId, string>`).
 - **Interpolation**: use ICU syntax (`{name}`, `{count, plural, one {# gift} other {# gifts}}`), never string concatenation.
@@ -125,8 +125,8 @@ Rules distilled from past BackOffice code reviews — follow unless there's an e
 src/
   app/                  # Next.js App Router — pages and layouts only, no business logic
     (public)/           # Pages open to everyone with the full app chrome (SiteShell): / (home), browse, legal…
-    (guest)/            # Guest pages reached from a shared link (GuestShell: logo, EN · FR, footer, no bottom bar): /invites/accept, shared lists…
-    (auth)/auth/        # Account pages: /auth/login, /auth/verify-email, /auth/reset-password…
+    (guest)/            # Guest pages reached from a shared link (GuestShell: logo, EN · FR, footer, no bottom bar): shared lists (/l), guest reservations (/r)…
+    (auth)/             # AuthShell pages: /auth/login, /auth/verify-email, /auth/reset-password… and /invites/accept
     (app)/              # Signed-in pages (owners, editors): /lists… — gated by src/middlewares/require-session.ts
     not-found.tsx       # 404 (the lost parcel) inside SiteShell; every route group has an error.tsx rendering RouteErrorState
   components/

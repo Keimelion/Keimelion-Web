@@ -26,6 +26,7 @@
   "invites.accept.unavailable_error": "We couldn't open the invitation",
   "invites.accept.other_account_title": "This invitation is for {invitedEmail}",
   "invites.accept.other_account_description": "You're logged in as {email}. Log out, then log in or sign up with {invitedEmail} to accept it.",
+  "invites.accept.switch_account": "Log out and switch account",
   "invites.accept.confirm_email_title": "Confirm your email first",
   "invites.accept.confirm_email_description": "To join a list, your email address must be confirmed. Open the link we sent you, then accept the invitation again.",
   "invites.accept.confirm_email_description_with_email": "To join a list, your email address must be confirmed. Open the link we sent to {email}, then accept the invitation again."
