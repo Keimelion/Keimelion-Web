@@ -161,7 +161,7 @@ describe('ProfileScreen on mobile', () => {
       'href',
       AppPaths.LEGAL,
     )
-    expect(within(privacy).getByRole('link', { name: /Send feedback/ })).toBeInTheDocument()
+    expect(within(privacy).getByRole('button', { name: /Send feedback/ })).toBeInTheDocument()
   })
 
   it('sums up both email preferences on the Emails row', async () => {

@@ -295,5 +295,14 @@
   "dev.kit.overlays.open_form_dialog": "Fenêtre de formulaire",
   "dev.kit.overlays.form_dialog_title": "Nouvelle liste",
   "dev.kit.overlays.form_dialog_aside": "L'encart : un aperçu en direct, à gauche à partir de 1024 px, au-dessus des champs en dessous.",
-  "dev.kit.overlays.form_dialog_body": "Une feuille plein écran sous 1024 px, avec fermer, le titre et l'action principale en haut. Une large fenêtre au-dessus."
+  "dev.kit.overlays.form_dialog_body": "Une feuille plein écran sous 1024 px, avec fermer, le titre et l'action principale en haut. Une large fenêtre au-dessus.",
+  "dev.kit.feedback.mood_faces": "Visages d'humeur",
+  "dev.kit.feedback.mood_question": "C'était comment ?",
+  "dev.kit.feedback.mood_answered": "Visages d'humeur, après réponse",
+  "dev.kit.form_controls.swatches": "Un seul choix avec pastilles de couleur",
+  "dev.kit.form_controls.kinds": "Type",
+  "dev.kit.form_controls.idea": "Idée",
+  "dev.kit.form_controls.bug": "Bug",
+  "dev.kit.form_controls.frustration": "Agacement",
+  "dev.kit.form_controls.other": "Autre"
 }

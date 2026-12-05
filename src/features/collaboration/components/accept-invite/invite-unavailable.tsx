@@ -34,6 +34,7 @@ export function InviteUnavailable({
       <ErrorState
         title={t(resolveInviteUnavailableTitleId(error))}
         description={t(resolveInviteResponseErrorId(error))}
+        error={error}
         isRetrying={isRetrying}
         onRetry={onRetry}
       />

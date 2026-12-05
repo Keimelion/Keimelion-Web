@@ -5,6 +5,7 @@ import collaboration from './en/collaboration.json'
 import common from './en/common.json'
 import dev from './en/dev.json'
 import errorMessages from './en/error.json'
+import feedback from './en/feedback.json'
 import home from './en/home.json'
 import invites from './en/invites.json'
 import itemSheet from './en/item-sheet.json'
@@ -37,6 +38,7 @@ export const enMessages = {
   ...invites,
   ...collaboration,
   ...legal,
+  ...feedback,
   ...errorMessages,
   ...query,
   ...dev,

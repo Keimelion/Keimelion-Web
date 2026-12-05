@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useState } from 'react'
 import { AuthBackdrops, AuthShell } from '@/components/shared/auth-shell'
+import { FeedbackLink } from '@/components/shared/feedback-link'
 import { Button } from '@/components/ui/button'
 import { EnvelopeArt, VerifiedArt } from '@/features/auth/components/auth-art'
 import { STANDALONE_AUTH_LINK_CLASS_NAME } from '@/features/auth/components/auth-link-styles'
@@ -17,7 +18,8 @@ import {
   resolvePostVerificationLoginPath,
   resolvePostVerificationPath,
 } from '@/features/auth/post-verification-path'
-import { AppPaths, FEEDBACK_BUG_PATH } from '@/lib/app-paths'
+import { AppPaths } from '@/lib/app-paths'
+import { buildBugFeedbackRequest } from '@/lib/feedback'
 import { navigateWithFullReload } from '@/lib/full-page-navigation'
 import type { MessageId } from '@/lib/i18n/messages'
 import { useTranslate } from '@/lib/i18n/use-translate'
@@ -127,9 +129,12 @@ function FailedState({ status, onRetry }: FailedStateProps): React.JSX.Element {
       <Button className="w-full" onClick={onRetry}>
         {t('common.error_state.try_again')}
       </Button>
-      <Link href={FEEDBACK_BUG_PATH} className={STANDALONE_AUTH_LINK_CLASS_NAME}>
+      <FeedbackLink
+        request={buildBugFeedbackRequest(null)}
+        className={STANDALONE_AUTH_LINK_CLASS_NAME}
+      >
         {t('common.error_state.report')}
-      </Link>
+      </FeedbackLink>
     </AuthShell>
   )
 }

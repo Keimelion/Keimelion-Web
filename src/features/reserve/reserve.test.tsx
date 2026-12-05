@@ -30,7 +30,10 @@ vi.mock('motion/react', async (importOriginal) => {
 })
 
 const router = vi.hoisted(() => ({ refresh: vi.fn() }))
-vi.mock('next/navigation', () => ({ useRouter: () => router }))
+vi.mock('next/navigation', () => ({
+  useRouter: () => router,
+  usePathname: () => '/l/lea-axel',
+}))
 
 const reservationsApi = vi.hoisted(() => ({
   createReservation:

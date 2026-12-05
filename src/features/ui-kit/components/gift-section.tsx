@@ -30,6 +30,7 @@ export function GiftSection(): React.JSX.Element {
     label: t(GIFT_PATTERN_LABEL_IDS[option]),
     count: null,
     icon: null,
+    swatchClassName: null,
   }))
   return (
     <KitSection title={t('dev.kit.gift.title')} kicker={t('dev.kit.gift.kicker')}>

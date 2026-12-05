@@ -106,15 +106,15 @@ function ChipGroupDemos(): React.JSX.Element {
   const [filter, setFilter] = useState('all')
   const [occasions, setOccasions] = useState<string[]>(['wedding'])
   const filters: readonly ChipOption[] = [
-    { value: 'all', label: t('dev.kit.form_controls.all'), count: 18, icon: null },
-    { value: 'available', label: t('dev.kit.chips.available'), count: 12, icon: null },
-    { value: 'reserved', label: t('dev.kit.form_controls.reserved'), count: 6, icon: null },
-  ]
+    { value: 'all', label: t('dev.kit.form_controls.all'), count: 18 },
+    { value: 'available', label: t('dev.kit.chips.available'), count: 12 },
+    { value: 'reserved', label: t('dev.kit.form_controls.reserved'), count: 6 },
+  ].map(toPlainChipOption)
   const occasionOptions: readonly ChipOption[] = [
-    { value: 'wedding', label: t('dev.kit.occasions.wedding'), count: null, icon: null },
-    { value: 'birth', label: t('dev.kit.occasions.birth'), count: null, icon: null },
-    { value: 'birthday', label: t('dev.kit.occasions.birthday'), count: null, icon: null },
-  ]
+    { value: 'wedding', label: t('dev.kit.occasions.wedding'), count: null },
+    { value: 'birth', label: t('dev.kit.occasions.birth'), count: null },
+    { value: 'birthday', label: t('dev.kit.occasions.birthday'), count: null },
+  ].map(toPlainChipOption)
   return (
     <div className="grid gap-6 md:grid-cols-2">
       <KitSpecimen label={t('dev.kit.form_controls.single')}>
@@ -135,6 +135,37 @@ function ChipGroupDemos(): React.JSX.Element {
           onValueChange={setOccasions}
         />
       </KitSpecimen>
+      <SwatchChipGroupDemo />
     </div>
   )
+}
+
+function SwatchChipGroupDemo(): React.JSX.Element {
+  const t = useTranslate()
+  const [kind, setKind] = useState('idea')
+  const kindOptions: readonly ChipOption[] = [
+    { value: 'idea', label: t('dev.kit.form_controls.idea'), swatchClassName: 'bg-paper-lilac' },
+    { value: 'bug', label: t('dev.kit.form_controls.bug'), swatchClassName: 'bg-paper-rose' },
+    {
+      value: 'frustration',
+      label: t('dev.kit.form_controls.frustration'),
+      swatchClassName: 'bg-paper-mustard',
+    },
+    { value: 'other', label: t('dev.kit.form_controls.other'), swatchClassName: 'bg-paper-mint' },
+  ].map((option) => ({ ...option, count: null, icon: null }))
+  return (
+    <KitSpecimen label={t('dev.kit.form_controls.swatches')}>
+      <ChipGroup
+        selectionMode="single"
+        label={t('dev.kit.form_controls.kinds')}
+        options={kindOptions}
+        value={kind}
+        onValueChange={setKind}
+      />
+    </KitSpecimen>
+  )
+}
+
+function toPlainChipOption(option: Pick<ChipOption, 'value' | 'label' | 'count'>): ChipOption {
+  return { ...option, icon: null, swatchClassName: null }
 }

@@ -3,9 +3,12 @@
 import { useCallback, useState } from 'react'
 import { Confetti } from '@/components/shared/confetti'
 import { EmptyState } from '@/components/shared/empty-state'
+import { MoodFaces, MoodFaceSizes } from '@/components/shared/mood-faces'
 import { WrappedGift, WrappedGiftModes } from '@/components/shared/wrapped-gift'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
+import { FeedbackMoods } from '@/lib/feedback'
+import type { FeedbackMood } from '@/lib/feedback'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { OccasionPapers } from '@/lib/occasions/occasion-paper'
 import { KitSection } from './kit-section'
@@ -60,6 +63,7 @@ export function FeedbackSection(): React.JSX.Element {
             />
           </ReplayStage>
         </KitSpecimen>
+        <MoodFacesSpecimens />
         <KitSpecimen label={t('dev.kit.feedback.confetti')} className="flex-col items-stretch">
           <ReplayStage
             animationName={t('dev.kit.feedback.confetti')}
@@ -75,6 +79,40 @@ export function FeedbackSection(): React.JSX.Element {
         </KitSpecimen>
       </div>
     </KitSection>
+  )
+}
+
+function MoodFacesSpecimens(): React.JSX.Element {
+  const t = useTranslate()
+  const [mood, setMood] = useState<FeedbackMood | null>(null)
+  return (
+    <>
+      <KitSpecimen label={t('dev.kit.feedback.mood_faces')} className="flex-col gap-4">
+        <MoodFaces
+          label={t('dev.kit.feedback.mood_question')}
+          size={MoodFaceSizes.MEDIUM}
+          selectedMood={mood}
+          isDisabled={false}
+          onSelect={setMood}
+        />
+        <MoodFaces
+          label={t('dev.kit.feedback.mood_question')}
+          size={MoodFaceSizes.SMALL}
+          selectedMood={null}
+          isDisabled={false}
+          onSelect={setMood}
+        />
+      </KitSpecimen>
+      <KitSpecimen label={t('dev.kit.feedback.mood_answered')}>
+        <MoodFaces
+          label={t('dev.kit.feedback.mood_answered')}
+          size={MoodFaceSizes.MEDIUM}
+          selectedMood={FeedbackMoods.HAPPY}
+          isDisabled
+          onSelect={setMood}
+        />
+      </KitSpecimen>
+    </>
   )
 }
 

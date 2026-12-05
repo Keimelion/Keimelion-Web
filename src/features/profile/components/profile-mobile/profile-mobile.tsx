@@ -7,6 +7,7 @@ import {
   BookIcon,
   DownloadIcon,
   EyeIcon,
+  FeedbackIcon,
   GiftIcon,
   LockIcon,
   MailIcon,
@@ -22,6 +23,7 @@ import { InvitationsRow } from '@/features/collaboration/components/invitations-
 import { ReservationsCountDetail } from '@/features/profile/components/reservations-count-detail'
 import { hasPassword } from '@/features/profile/profile-user'
 import { AppPaths } from '@/lib/app-paths'
+import { DEFAULT_FEEDBACK_REQUEST, openFeedback } from '@/lib/feedback'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { AppearanceSheet } from './appearance-sheet'
 import { ProfileHeader } from './profile-header'
@@ -133,9 +135,11 @@ function PrivacyGroup(): React.JSX.Element {
         trailing={null}
         isDanger={false}
       />
-      <LinkRow
-        href={AppPaths.FEEDBACK}
-        icon={MailIcon}
+      <ButtonRow
+        onClick={() => {
+          openFeedback(DEFAULT_FEEDBACK_REQUEST)
+        }}
+        icon={FeedbackIcon}
         label={t('common.account_menu.send_feedback')}
         detail={t('profile.privacy.feedback_summary')}
         trailing={null}

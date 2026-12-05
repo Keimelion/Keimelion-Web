@@ -1,6 +1,7 @@
 import type {
   CategoriesListResponseInput,
   CollaboratorsListInvitesResponseInput,
+  FeedbackCreateResponseInput,
   ItemsListResponseInput,
   ListsListResponseInput,
   OccasionTypesListResponseInput,
@@ -15,6 +16,7 @@ const OCCASION_TYPES_ROUTE = 'GET /v1/occasion-types'
 export const CATALOG_ROUTE = 'GET /v1/items'
 export const CATEGORIES_ROUTE = 'GET /v1/categories'
 export const MY_INVITES_ROUTE = 'GET /v1/collaborators/invites'
+export const SEND_FEEDBACK_ROUTE = 'POST /v1/feedback'
 
 export const CURRENT_USER_ID = '6f1c2a4e-0b7d-4c35-9e21-3a8f5d6b7c90'
 
@@ -177,6 +179,19 @@ function searchCatalog(url: URL): ItemsListResponseInput {
   )
 }
 
+const SENT_FEEDBACK_RESPONSE: FeedbackCreateResponseInput = {
+  feedback: {
+    id: '7e7e7e7e-7e7e-47e7-87e7-7e7e7e7e7e7e',
+    userId: null,
+    title: 'Feedback',
+    description: 'Feedback',
+    context: null,
+    status: 'open',
+    createdAt: FIXTURE_TIMESTAMP,
+    updatedAt: FIXTURE_TIMESTAMP,
+  },
+}
+
 export const DEFAULT_API_RESPONSES: ReadonlyMap<string, unknown> = new Map<string, unknown>([
   [CURRENT_USER_ROUTE, CURRENT_USER_RESPONSE],
   [MY_RESERVATIONS_ROUTE, NO_RESERVATIONS_RESPONSE],
@@ -184,6 +199,7 @@ export const DEFAULT_API_RESPONSES: ReadonlyMap<string, unknown> = new Map<strin
   [OCCASION_TYPES_ROUTE, OCCASION_TYPES_RESPONSE],
   [CATEGORIES_ROUTE, CATEGORIES_RESPONSE],
   [MY_INVITES_ROUTE, NO_INVITES_RESPONSE],
+  [SEND_FEEDBACK_ROUTE, SENT_FEEDBACK_RESPONSE],
 ])
 
 export const DYNAMIC_API_RESPONSES: ReadonlyMap<string, (url: URL) => unknown> = new Map([

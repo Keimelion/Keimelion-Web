@@ -2,6 +2,8 @@ import { SiteShell } from '@/components/shared/site-shell'
 import { hasServerSession } from '@/data-access/_shared/auth-storage/server-session'
 import { AccountMenu } from '@/features/account/components/account-menu'
 import { EmailVerificationGraceBanner } from '@/features/auth/components/email-verification-grace-banner'
+import { FeedbackTab } from '@/features/feedback/components/feedback-tab'
+import { FeedbackMomentCard } from '@/features/feedback/components/moment-card'
 
 export default async function SignedInLayout({
   children,
@@ -13,6 +15,8 @@ export default async function SignedInLayout({
     <SiteShell isSignedIn={isSignedIn} accountMenu={<AccountMenu />} hasMobileFooter={false}>
       <EmailVerificationGraceBanner />
       {children}
+      {isSignedIn ? <FeedbackTab /> : null}
+      <FeedbackMomentCard />
     </SiteShell>
   )
 }

@@ -20,6 +20,7 @@ export function StatesSection(): React.JSX.Element {
           <ErrorState
             title={t('dev.kit.states.error_title')}
             description={t('dev.kit.states.error_description')}
+            error={null}
             isRetrying={false}
             onRetry={announceRetry}
           />
@@ -28,6 +29,7 @@ export function StatesSection(): React.JSX.Element {
           <ErrorState
             title={t('dev.kit.states.error_title')}
             description={t('dev.kit.states.error_description')}
+            error={null}
             isRetrying
             onRetry={announceRetry}
           />

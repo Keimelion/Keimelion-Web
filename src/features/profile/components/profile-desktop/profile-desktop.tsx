@@ -2,8 +2,17 @@
 
 import type { UserDetailParsed } from '@keimelion/sdk/schemas'
 import Link from 'next/link'
-import { BookIcon, EyeIcon, GiftIcon, LockIcon, MailIcon, UserIcon } from '@/components/icons'
+import {
+  BookIcon,
+  EyeIcon,
+  FeedbackIcon,
+  GiftIcon,
+  LockIcon,
+  MailIcon,
+  UserIcon,
+} from '@/components/icons'
 import { AppearancePicker } from '@/components/shared/appearance-picker'
+import { FeedbackLink } from '@/components/shared/feedback-link'
 import { SCROLL_SPY_LINK_CLASS_NAME, ScrollSpyNav } from '@/components/shared/scroll-spy-nav'
 import type { ScrollSpySection } from '@/components/shared/scroll-spy-nav'
 import {
@@ -13,6 +22,7 @@ import {
 import { EmailPreferences } from '@/features/profile/components/email-preferences'
 import { ProfileSectionIds } from '@/features/profile/profile-sections'
 import { AppPaths } from '@/lib/app-paths'
+import { DEFAULT_FEEDBACK_REQUEST } from '@/lib/feedback'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { cn } from '@/lib/utils'
 import { PersonalInfoCard } from './personal-info-card'
@@ -75,7 +85,7 @@ export function ProfileDesktop({ user }: ProfileDesktopProps): React.JSX.Element
           trailing={
             <>
               <LegalLink />
-              <FeedbackLink />
+              <SendFeedbackLink />
             </>
           }
         />
@@ -124,15 +134,15 @@ function LegalLink(): React.JSX.Element {
   )
 }
 
-function FeedbackLink(): React.JSX.Element {
+function SendFeedbackLink(): React.JSX.Element {
   const t = useTranslate()
   return (
-    <Link
-      href={AppPaths.FEEDBACK}
+    <FeedbackLink
+      request={DEFAULT_FEEDBACK_REQUEST}
       className="flex min-h-11 items-center gap-2.5 rounded-[14px] px-3.5 text-[15px] font-bold text-brand shadow-[inset_0_0_0_1.5px_var(--rule)] transition-press outline-none hover:bg-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
     >
-      <MailIcon className="size-[18px]" />
+      <FeedbackIcon className="size-[18px]" />
       {t('common.account_menu.send_feedback')}
-    </Link>
+    </FeedbackLink>
   )
 }

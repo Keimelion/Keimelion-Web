@@ -78,6 +78,7 @@ function HomeLists({ userId }: HomeListsProps): React.JSX.Element {
             ? t('lists.overview.error_connection')
             : t('lists.overview.error_server')
         }
+        error={listsQuery.error}
         isRetrying={listsQuery.isFetching}
         onRetry={() => void listsQuery.refetch()}
       />

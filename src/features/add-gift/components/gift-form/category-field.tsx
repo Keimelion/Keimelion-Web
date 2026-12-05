@@ -60,7 +60,13 @@ export function CategoryField({ control, isDisabled }: CategoryFieldProps): Reac
 }
 
 function toCategoryOptions(categories: readonly CategoryTreeNodeParsed[]): ChipOption[] {
-  return categories.map(({ id, name }) => ({ value: id, label: name, count: null, icon: null }))
+  return categories.map(({ id, name }) => ({
+    value: id,
+    label: name,
+    count: null,
+    icon: null,
+    swatchClassName: null,
+  }))
 }
 
 interface CategoriesPendingProps {

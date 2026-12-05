@@ -6,12 +6,14 @@ import { CheckIcon } from '@/components/icons'
 import type { LineIconProps } from '@/components/icons'
 import { CHIP_CLASS_NAME } from '@/components/shared/chip/chip-styles'
 import { seq } from '@/lib/motion'
+import { cn } from '@/lib/utils'
 
 export interface ChipOption {
   value: string
   label: string
   count: number | null
   icon: React.ComponentType<LineIconProps> | null
+  swatchClassName: string | null
 }
 
 interface SingleChipGroupProps {
@@ -78,10 +80,14 @@ export function ChipGroup(props: ChipGroupProps): React.JSX.Element {
           }}
           className={CHIP_CLASS_NAME}
         >
-          <ChoiceIndicator
-            selectionMode={props.selectionMode}
-            isSelected={isOptionSelected(props, option.value)}
-          />
+          {option.swatchClassName === null ? (
+            <ChoiceIndicator
+              selectionMode={props.selectionMode}
+              isSelected={isOptionSelected(props, option.value)}
+            />
+          ) : (
+            <Swatch className={option.swatchClassName} />
+          )}
           <ChipContent option={option} />
         </button>
       ))}
@@ -186,5 +192,19 @@ function ChoiceIndicator({ selectionMode, isSelected }: ChoiceIndicatorProps): R
         </motion.span>
       ) : null}
     </span>
+  )
+}
+
+interface SwatchProps {
+  className: string
+}
+
+function Swatch({ className }: SwatchProps): React.JSX.Element {
+  return (
+    <span
+      aria-hidden="true"
+      data-indicator="swatch"
+      className={cn('size-2.5 shrink-0 rounded-pill shadow-[0_0_0_1.5px_currentColor]', className)}
+    />
   )
 }
