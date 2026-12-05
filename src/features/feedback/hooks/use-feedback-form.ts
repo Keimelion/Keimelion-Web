@@ -2,21 +2,27 @@
 
 import { zodResolver } from '@hookform/resolvers/zod'
 import { ErrorCode } from '@keimelion/sdk/enums'
+import { useEffect, useRef } from 'react'
+import type { RefObject } from 'react'
 import { useForm } from 'react-hook-form'
 import type { UseFormReturn } from 'react-hook-form'
 import { FeedbackSubmissionKinds } from '@/features/feedback/feedback'
-import type { NoteSubmission } from '@/features/feedback/feedback'
+import type { FeedbackSubmission, NoteSubmission } from '@/features/feedback/feedback'
 import { buildFeedbackFormSchema } from '@/features/feedback/feedback.input-schemas'
 import type {
   FeedbackFormOutput,
   FeedbackFormValues,
 } from '@/features/feedback/feedback.input-schemas'
 import type { FeedbackSender } from '@/features/feedback/hooks/use-feedback-sender'
-import { useSendFeedback } from '@/features/feedback/hooks/use-send-feedback'
+import {
+  SEND_NOTE_MUTATION_KEY,
+  useSendFeedback,
+} from '@/features/feedback/hooks/use-send-feedback'
 import { hasErrorCode, isConnectionError } from '@/lib/api-errors'
 import type { FeedbackRequest } from '@/lib/feedback'
 import type { MessageId } from '@/lib/i18n/messages'
 import { translate } from '@/lib/i18n/translate'
+import { notifyError } from '@/lib/notify'
 
 export interface FeedbackReceipt {
   name: string | null
@@ -39,25 +45,46 @@ interface FeedbackFormState {
 }
 
 export function useFeedbackForm({ request, sender, onSent }: FeedbackFormInput): FeedbackFormState {
-  const send = useSendFeedback()
+  const isMountedRef = useIsMountedRef()
   const isMessageOptional = request.error !== null
   const form = useForm<FeedbackFormValues, unknown, FeedbackFormOutput>({
     resolver: zodResolver(buildFeedbackFormSchema(isMessageOptional)),
     mode: 'onSubmit',
     defaultValues: { type: request.type, message: '', answerByEmail: true, email: '' },
   })
+  const send = useSendFeedback({
+    mutationKey: SEND_NOTE_MUTATION_KEY,
+    onSuccess: (submission) => {
+      onSent({ name: sender?.name ?? null, replyEmail: readReplyEmail(submission) })
+    },
+    onError: (error) => {
+      const message = translate(resolveSendErrorId(error))
+      if (isMountedRef.current) {
+        form.setError('root', { message })
+        return
+      }
+      notifyError({ title: message })
+    },
+  })
   const submit = (values: FeedbackFormOutput): void => {
-    const submission = toNoteSubmission(values, request, sender)
-    send.mutate(submission, {
-      onSuccess: () => {
-        onSent({ name: sender?.name ?? null, replyEmail: submission.email })
-      },
-      onError: (error) => {
-        form.setError('root', { message: translate(resolveSendErrorId(error)) })
-      },
-    })
+    send.mutate(toNoteSubmission(values, request, sender))
   }
   return { form, submit, isPending: send.isPending, isMessageOptional }
+}
+
+function useIsMountedRef(): RefObject<boolean> {
+  const isMountedRef = useRef(false)
+  useEffect(() => {
+    isMountedRef.current = true
+    return () => {
+      isMountedRef.current = false
+    }
+  }, [])
+  return isMountedRef
+}
+
+function readReplyEmail(submission: FeedbackSubmission): string | null {
+  return submission.kind === FeedbackSubmissionKinds.NOTE ? submission.email : null
 }
 
 function toNoteSubmission(

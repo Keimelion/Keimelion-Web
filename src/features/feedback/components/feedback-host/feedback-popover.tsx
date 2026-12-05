@@ -7,6 +7,7 @@ import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover'
 import { FeedbackForm, FeedbackSubmitLayouts } from '@/features/feedback/components/feedback-form'
 import { FeedbackHeading } from '@/features/feedback/components/feedback-heading'
 import { FeedbackSent } from '@/features/feedback/components/feedback-sent'
+import { useIsPageLocked } from '@/features/feedback/hooks/use-is-page-locked'
 import { closeFeedback, DEFAULT_FEEDBACK_REQUEST } from '@/lib/feedback'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import type { FeedbackSurfaceProps } from './feedback-host'
@@ -19,16 +20,19 @@ export function FeedbackPopover({
   latest,
   receipt,
   onSent,
+  onClose,
 }: FeedbackSurfaceProps): React.JSX.Element {
   const t = useTranslate()
   const headingId = useId()
   const returnFocusRef = useRef<HTMLElement | null>(null)
+  const isOverModal = useIsPageLocked()
   const request = latest?.request ?? DEFAULT_FEEDBACK_REQUEST
   return (
     <Popover
       open={isOpen}
+      modal={isOverModal}
       onOpenChange={(open) => {
-        if (!open) closeFeedback()
+        if (!open) onClose()
       }}
     >
       <PopoverAnchor asChild>
@@ -60,12 +64,7 @@ export function FeedbackPopover({
               t('feedback.sent.dialog_title')
             )}
           </h2>
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            className="ml-auto shrink-0"
-            onClick={closeFeedback}
-          >
+          <Button variant="ghost" size="icon-sm" className="ml-auto shrink-0" onClick={onClose}>
             <CloseIcon />
             <span className="sr-only">{t('common.dialog.close')}</span>
           </Button>

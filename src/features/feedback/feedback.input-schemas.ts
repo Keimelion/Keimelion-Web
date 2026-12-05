@@ -27,7 +27,7 @@ const feedbackFormObjectSchema = z.object({
     .string()
     .trim()
     .toLowerCase()
-    .max(MAX_EMAIL_LENGTH)
+    .max(MAX_EMAIL_LENGTH, { error: () => translate('feedback.guest_email.invalid') })
     .pipe(
       z.union([z.literal(''), z.email({ error: () => translate('feedback.guest_email.invalid') })]),
     ),

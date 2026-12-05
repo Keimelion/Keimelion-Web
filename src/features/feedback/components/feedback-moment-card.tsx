@@ -5,6 +5,7 @@ import { useEffect, useId } from 'react'
 import { CloseIcon } from '@/components/icons'
 import { MoodFaces, MoodFaceSizes } from '@/components/shared/mood-faces'
 import { Button } from '@/components/ui/button'
+import { useCurrentUser } from '@/features/auth/hooks/use-current-user'
 import { FEEDBACK_MOMENT_QUESTION_IDS } from '@/features/feedback/feedback-labels'
 import { useFeedbackSender } from '@/features/feedback/hooks/use-feedback-sender'
 import { useMomentPrompt } from '@/features/feedback/hooks/use-moment-prompt'
@@ -18,7 +19,8 @@ const LEAVE_DROP_PX = 24
 
 export function FeedbackMomentCard(): React.JSX.Element {
   const sender = useFeedbackSender()
-  const prompt = useMomentPrompt(sender?.userId ?? null)
+  const createdAt = useCurrentUser().data?.createdAt ?? null
+  const prompt = useMomentPrompt({ userId: sender?.userId ?? null, createdAt })
   return (
     <AnimatePresence>
       {prompt.moment === null ? null : (

@@ -18,6 +18,9 @@ const LEA_ID = '6f1c2b8e-4c1d-4f7a-9a51-1d2e3f4a5b6c'
 const AXEL_ID = '8a2d3c4b-5e6f-4a1b-8c9d-0e1f2a3b4c5d'
 const NOW = new Date('2026-12-05T10:00:00Z').getTime()
 const DAY_MS = 24 * 60 * 60 * 1000
+const LEA = { userId: LEA_ID, createdAt: new Date(NOW - DAY_MS) }
+const LONGTIME_LEA = { userId: LEA_ID, createdAt: new Date(NOW - 90 * DAY_MS) }
+const GUEST = { userId: null, createdAt: null }
 
 describe('prompt rules', () => {
   it('asks about a moment only once', () => {
@@ -74,7 +77,7 @@ describe('useMomentPrompt', () => {
   }
 
   it('shows the moment once things have settled, then never again for that user', async () => {
-    const { result } = renderHook(() => useMomentPrompt(LEA_ID), { wrapper })
+    const { result } = renderHook(() => useMomentPrompt(LEA), { wrapper })
 
     act(() => {
       askAboutMoment('first_list')
@@ -94,8 +97,52 @@ describe('useMomentPrompt', () => {
     expect(result.current.moment).toBeNull()
   })
 
+  it('never asks an account older than a week', async () => {
+    const { result } = renderHook(() => useMomentPrompt(LONGTIME_LEA), { wrapper })
+
+    act(() => {
+      askAboutMoment('first_list')
+    })
+    await waitForPromptDelay()
+
+    expect(result.current.moment).toBeNull()
+  })
+
+  it('drops a moment held back by the weekly limit instead of asking it later', async () => {
+    const { result } = renderHook(() => useMomentPrompt(LEA), { wrapper })
+    act(() => {
+      askAboutMoment('first_list')
+    })
+    await waitForPromptDelay()
+    act(() => {
+      result.current.dismiss()
+    })
+    vi.setSystemTime(NOW + DAY_MS)
+    act(() => {
+      askAboutMoment('first_share')
+    })
+    await waitForPromptDelay()
+
+    expect(readPromptHistory(LEA_ID).askedMoments).toEqual(['first_list', 'first_share'])
+  })
+
+  it('forgets a moment raised while nobody is signed in', async () => {
+    const { result, rerender } = renderHook(({ account }) => useMomentPrompt(account), {
+      wrapper,
+      initialProps: { account: GUEST as typeof LEA | typeof GUEST },
+    })
+
+    act(() => {
+      askAboutMoment('first_share')
+    })
+    rerender({ account: LEA })
+    await waitForPromptDelay()
+
+    expect(result.current.moment).toBeNull()
+  })
+
   it('waits a week before the next moment', async () => {
-    const { result } = renderHook(() => useMomentPrompt(LEA_ID), { wrapper })
+    const { result } = renderHook(() => useMomentPrompt(LEA), { wrapper })
     act(() => {
       askAboutMoment('first_list')
     })
@@ -118,7 +165,7 @@ describe('useMomentPrompt', () => {
       `keimelion_feedback_prompts:${AXEL_ID}`,
       JSON.stringify(recordPrompt(EMPTY_PROMPT_HISTORY, 'first_list', NOW)),
     )
-    const { result } = renderHook(() => useMomentPrompt(LEA_ID), { wrapper })
+    const { result } = renderHook(() => useMomentPrompt(LEA), { wrapper })
 
     act(() => {
       askAboutMoment('first_list')
@@ -129,7 +176,7 @@ describe('useMomentPrompt', () => {
   })
 
   it('never asks a guest', async () => {
-    const { result } = renderHook(() => useMomentPrompt(null), { wrapper })
+    const { result } = renderHook(() => useMomentPrompt(GUEST), { wrapper })
 
     act(() => {
       askAboutMoment('first_list')
@@ -149,7 +196,7 @@ describe('useMomentPrompt', () => {
               finishSaving = resolve
             }),
         })
-        return { prompt: useMomentPrompt(LEA_ID), saving }
+        return { prompt: useMomentPrompt(LEA), saving }
       },
       { wrapper },
     )
@@ -171,7 +218,7 @@ describe('useMomentPrompt', () => {
 
   it('holds the question while a sheet or dialog covers the page', async () => {
     document.body.setAttribute('data-scroll-locked', '1')
-    const { result } = renderHook(() => useMomentPrompt(LEA_ID), { wrapper })
+    const { result } = renderHook(() => useMomentPrompt(LEA), { wrapper })
 
     act(() => {
       askAboutMoment('first_share')

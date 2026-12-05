@@ -6,6 +6,7 @@ import type {
   FeedbackCreateRequestInput,
   FeedbackCreateResponseParsed,
 } from '@keimelion/sdk/schemas'
+import { useState } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   buildBugFeedbackRequest,
@@ -14,12 +15,13 @@ import {
   openFeedback,
   useFeedbackLauncher,
 } from '@/lib/feedback'
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { reducedMotionPreference } from '@/test/reduced-motion-mock'
 import { renderWithQueryClient } from '@/test/test-utils'
 import { mockDesktopViewport } from '@/test/viewport-mock'
 import { FeedbackHost } from './components/feedback-host'
 import { FeedbackTab } from './components/feedback-tab'
-import { FeedbackMomentCard } from './components/moment-card'
+import { FeedbackMomentCard } from './components/feedback-moment-card'
 import { ReservationFeedback } from './components/reservation-feedback'
 import { askAboutMoment, clearPendingMoment } from './feedback-moments'
 
@@ -57,6 +59,11 @@ const SENT_FEEDBACK: FeedbackCreateResponseParsed = {
     createdAt: new Date('2026-12-05T10:00:00Z'),
     updatedAt: new Date('2026-12-05T10:00:00Z'),
   },
+}
+
+function signInAsNewLea(): void {
+  signInAsLea()
+  usersApi.fetchCurrentUser.mockResolvedValue({ createdAt: new Date() })
 }
 
 function signInAsLea(): void {
@@ -307,9 +314,75 @@ describe('feedback popover on desktop', () => {
   })
 })
 
+function ReserveDialog(): React.JSX.Element {
+  const [isOpen, setIsOpen] = useState(true)
+  return (
+    <Dialog open={isOpen} onOpenChange={setIsOpen}>
+      <DialogContent>
+        <DialogTitle>Reserved</DialogTitle>
+        <DialogDescription>Thanks for reserving</DialogDescription>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+describe('feedback opened over a dialog on desktop', () => {
+  it('keeps the dialog behind open while the user writes', async () => {
+    mockDesktopViewport(true)
+    signInAsLea()
+    usersApi.fetchCurrentUser.mockResolvedValue({ createdAt: new Date('2020-01-01') })
+    const user = userEvent.setup()
+    renderWithQueryClient(
+      <>
+        <ReserveDialog />
+        <FeedbackHost />
+      </>,
+    )
+
+    act(() => {
+      openFeedback(DEFAULT_FEEDBACK_REQUEST)
+    })
+    const popover = await screen.findByRole('dialog', { name: /Tell us anything/ })
+    await user.click(within(popover).getByRole('textbox', { name: 'Your message' }))
+    await user.keyboard('Hard to find')
+
+    expect(screen.getByText('Thanks for reserving')).toBeInTheDocument()
+    expect(within(popover).getByRole('textbox', { name: 'Your message' })).toHaveValue(
+      'Hard to find',
+    )
+  })
+})
+
+describe('feedback while sending', () => {
+  it('stays open until the note is sent', async () => {
+    signInAsLea()
+    let finishSending = (): void => undefined
+    feedbackApi.sendFeedback.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          finishSending = () => {
+            resolve(SENT_FEEDBACK)
+          }
+        }),
+    )
+    const user = userEvent.setup()
+    const sheet = await openSheet()
+    await user.type(within(sheet).getByRole('textbox', { name: 'Your message' }), 'Lovely app')
+    await user.click(within(sheet).getByRole('button', { name: 'Send' }))
+
+    await user.keyboard('{Escape}')
+    expect(useFeedbackLauncher.getState().isOpen).toBe(true)
+
+    act(() => {
+      finishSending()
+    })
+    expect(await screen.findByText('Thank you, Léa')).toBeInTheDocument()
+  })
+})
+
 describe('one-tap faces', () => {
   it('asks after a first time, sends the mood with one tap, thanks and leaves', async () => {
-    signInAsLea()
+    signInAsNewLea()
     const user = userEvent.setup()
     renderWithQueryClient(<FeedbackMomentCard />)
 
@@ -339,7 +412,7 @@ describe('one-tap faces', () => {
   })
 
   it('opens the sheet on Frustration after a sad face', async () => {
-    signInAsLea()
+    signInAsNewLea()
     const user = userEvent.setup()
     renderWithQueryClient(
       <>

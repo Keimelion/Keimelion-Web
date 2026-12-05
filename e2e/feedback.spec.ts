@@ -3,6 +3,7 @@ import type { ListsGetItemsResponseInput, ListsGetResponseInput } from '@keimeli
 import {
   CURRENT_USER_ID,
   CURRENT_USER_RESPONSE,
+  CURRENT_USER_ROUTE,
   OCCASION_TYPES_RESPONSE,
   SEND_FEEDBACK_ROUTE,
 } from './support/api-fixtures'
@@ -185,6 +186,10 @@ test('a first share asks how it went, one tap sends the mood', async ({
   await signIn(context, baseURL)
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await page.setViewportSize(MOBILE_VIEWPORT)
+  api.respond(CURRENT_USER_ROUTE, {
+    status: HTTP_OK,
+    body: { user: { ...CURRENT_USER_RESPONSE.user, createdAt: new Date().toISOString() } },
+  })
   api.respond(`GET /v1/lists/${LIST_ID}`, {
     status: HTTP_OK,
     body: { list: PUBLIC_LIST } satisfies ListsGetResponseInput,

@@ -67,8 +67,7 @@ export function ShareLinkCard({
         label={t('share.link.label')}
         onCopyRequest={(copy) => {
           gate.request(() => {
-            copy()
-            askAboutMoment(FeedbackMoments.FIRST_SHARE)
+            void copyAndAskAboutIt(copy)
           })
         }}
       />
@@ -121,6 +120,10 @@ function NativeShareButton({ listTitle, url, gate }: NativeShareButtonProps): Re
       {t('share.native.button')}
     </Button>
   )
+}
+
+async function copyAndAskAboutIt(copy: () => Promise<boolean>): Promise<void> {
+  if (await copy()) askAboutMoment(FeedbackMoments.FIRST_SHARE)
 }
 
 async function shareAndAskAboutIt(shareData: ShareData): Promise<void> {

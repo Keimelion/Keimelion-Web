@@ -3,7 +3,7 @@ import { hasServerSession } from '@/data-access/_shared/auth-storage/server-sess
 import { AccountMenu } from '@/features/account/components/account-menu'
 import { EmailVerificationGraceBanner } from '@/features/auth/components/email-verification-grace-banner'
 import { FeedbackTab } from '@/features/feedback/components/feedback-tab'
-import { FeedbackMomentCard } from '@/features/feedback/components/moment-card'
+import { FeedbackMomentCard } from '@/features/feedback/components/feedback-moment-card'
 
 export default async function SignedInLayout({
   children,

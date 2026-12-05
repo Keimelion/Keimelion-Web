@@ -29,7 +29,7 @@ interface CopyFieldProps {
   value: string
   displayValue: string | null
   label: string
-  onCopyRequest: ((copy: () => void) => void) | null
+  onCopyRequest: ((copy: () => Promise<boolean>) => void) | null
 }
 
 export function CopyField({
@@ -43,14 +43,16 @@ export function CopyField({
   const [copyState, setCopyState] = useState<CopyState>(CopyStates.IDLE)
   useResetAfterCopy(copyState, setCopyState)
 
-  const copyValue = async (): Promise<void> => {
+  const copyValue = async (): Promise<boolean> => {
     try {
       await navigator.clipboard.writeText(value)
       setCopyState(CopyStates.COPIED)
+      return true
     } catch {
       inputRef.current?.select()
       setCopyState(CopyStates.FAILED)
       notifyError({ title: t('common.copy_field.failed') })
+      return false
     }
   }
 
@@ -75,14 +77,11 @@ export function CopyField({
           isCopied && 'bg-success text-on-success shadow-none hover:bg-success',
         )}
         onClick={() => {
-          const copy = (): void => {
-            void copyValue()
-          }
           if (onCopyRequest === null) {
-            copy()
+            void copyValue()
             return
           }
-          onCopyRequest(copy)
+          onCopyRequest(copyValue)
         }}
       >
         {isCopied ? <CheckIcon /> : <CopyIcon />}

@@ -22,6 +22,11 @@ export function recordPrompt(
   return { askedMoments: [...history.askedMoments, moment], lastPromptAt: now }
 }
 
+export function recordSkippedMoment(history: PromptHistory, moment: FeedbackMoment): PromptHistory {
+  if (history.askedMoments.includes(moment)) return history
+  return { ...history, askedMoments: [...history.askedMoments, moment] }
+}
+
 export function isWithinFirstWeek(accountCreatedAt: Date, now: number): boolean {
   return now - accountCreatedAt.getTime() < FIRST_WEEK_MS
 }
