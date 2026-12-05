@@ -384,9 +384,11 @@ test('withdrawing a pending invitation frees the editor seat', async ({
   await page.goto(`/lists/${LIST_ID}`)
 
   const panel = page.getByRole('complementary', { name: 'Share' })
+  const options = panel.getByRole('button', { name: `Options for ${CAMILLE_EMAIL}` })
+  await expect(options).toBeVisible()
   api.respond(REVOKE_INVITE_ROUTE, { status: HTTP_NO_CONTENT, body: null })
   respondWithList(api, OWNER_LIST)
-  await panel.getByRole('button', { name: `Options for ${CAMILLE_EMAIL}` }).click()
+  await options.click()
   await page.getByRole('menuitem', { name: 'Withdraw the invitation' }).click()
   await page.getByRole('alertdialog').getByRole('button', { name: 'Withdraw' }).click()
 
