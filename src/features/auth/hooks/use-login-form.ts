@@ -15,6 +15,7 @@ import type { AuthFormError } from '@/features/auth/auth-form-errors'
 import { hasErrorCode } from '@/lib/api-errors'
 import { loginInputSchema } from '@/features/auth/auth.input-schemas'
 import type { LoginInput } from '@/features/auth/auth.input-schemas'
+import { useInvitedEmailPrefill } from '@/features/auth/hooks/use-invited-email-prefill'
 import { useLogin } from '@/features/auth/hooks/use-login'
 import { rememberPendingVerificationEmail } from '@/features/auth/hooks/use-pending-verification-email'
 import { AppPaths } from '@/lib/app-paths'
@@ -41,6 +42,7 @@ export function useLoginForm(returnPath: string): LoginForm {
     mode: 'onTouched',
     defaultValues: { email: '', password: '' },
   })
+  useInvitedEmailPrefill(form, returnPath)
   const submit = (values: LoginInput): void => {
     loginMutation.mutate(values, {
       onSuccess: (user) => {

@@ -56,7 +56,7 @@ test.describe('mobile', () => {
     await expectNoAccessibilityViolations(page)
   })
 
-  test('a guest page from a shared link has no bottom bar', async ({ page }) => {
+  test('the invitation page uses the account layout, without the bottom bar', async ({ page }) => {
     await page.goto('/invites/accept')
 
     await expect(page.getByRole('navigation', { name: 'Main navigation' })).toHaveCount(0)

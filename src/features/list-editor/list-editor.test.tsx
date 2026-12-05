@@ -41,7 +41,11 @@ import {
 } from './item-order'
 import { getEditorRole } from './list-editor'
 import { parseListId } from './list-editor.input-schemas'
-import { countEditors, getListMembers } from './list-members'
+import {
+  countEditors,
+  getListMembers,
+  toPendingInvite,
+} from '@/features/collaboration/list-members'
 
 vi.mock('motion/react', async (importOriginal) => {
   const { mockMotionWithReducedMotionPreference } = await import('@/test/reduced-motion-mock')
@@ -361,6 +365,26 @@ describe('getEditorRole and getListMembers', () => {
       ['Axel', 'editor', 'accepted'],
       ['camille@example.com', 'editor', 'pending'],
     ])
+  })
+
+  it('names a pending invite linked to an account by the invited email, not the username', () => {
+    const list = buildEditorList({
+      collaborators: [
+        {
+          inviteId: TRIP_ID,
+          user: buildPerson(AXEL_ID, 'Axel'),
+          invitedEmail: 'axel.work@example.com',
+          status: 'pending',
+          role: 'editor',
+        },
+      ],
+    })
+    const pending = getListMembers(list).find(({ inviteId }) => inviteId === TRIP_ID)
+
+    expect(pending === undefined ? null : toPendingInvite(pending)).toEqual({
+      inviteId: TRIP_ID,
+      email: 'axel.work@example.com',
+    })
   })
 })
 

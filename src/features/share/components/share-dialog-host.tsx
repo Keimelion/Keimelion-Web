@@ -20,6 +20,7 @@ interface ShareDialogHostProps {
   list: EditorList
   role: EditorRole
   occasionSlug: string | null
+  collaboration: React.ReactNode
   onOpenDialog: (dialog: ShareDialog) => void
   onClose: () => void
 }
@@ -29,6 +30,7 @@ export function ShareDialogHost({
   list,
   role,
   occasionSlug,
+  collaboration,
   onOpenDialog,
   onClose,
 }: ShareDialogHostProps): React.JSX.Element | null {
@@ -41,6 +43,7 @@ export function ShareDialogHost({
         list={list}
         role={role}
         occasionSlug={occasionSlug}
+        collaboration={collaboration}
         onOpenQrCode={() => {
           onOpenDialog(ShareDialogs.QR_CODE)
         }}
@@ -55,6 +58,7 @@ interface ShareSheetProps {
   list: EditorList
   role: EditorRole
   occasionSlug: string | null
+  collaboration: React.ReactNode
   onOpenQrCode: () => void
   onClose: () => void
 }
@@ -63,6 +67,7 @@ function ShareSheet({
   list,
   role,
   occasionSlug,
+  collaboration,
   onOpenQrCode,
   onClose,
 }: ShareSheetProps): React.JSX.Element {
@@ -85,6 +90,7 @@ function ShareSheet({
         hasNativeShare={canShareNatively()}
         onOpenQrCode={onOpenQrCode}
       />
+      <div className="mt-[18px]">{collaboration}</div>
     </ResponsiveDialog>
   )
 }

@@ -1,13 +1,17 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   forgetPendingInviteToken,
+  handOverPendingInvite,
   hasPendingInvite,
+  readInvitedEmailFor,
   readPendingInviteToken,
+  rememberInvitedEmail,
   savePendingInviteToken,
 } from './pending-invite'
 
 const INVITE_TOKEN = 'b'.repeat(64)
 const PENDING_INVITE_KEY = 'keimelion_pending_invite'
+const INVITED_EMAIL = 'axel@example.com'
 const HOUR_MS = 60 * 60 * 1000
 const SAVED_AT = new Date('2026-11-30T10:00:00Z')
 
@@ -53,6 +57,35 @@ describe('pending invite', () => {
 
     savePendingInviteToken(INVITE_TOKEN, null)
     expect(readPendingInviteToken('another-id')).toBe(INVITE_TOKEN)
+  })
+
+  it('keeps the invited email in storage with the token, for the invite return path only', () => {
+    savePendingInviteToken(INVITE_TOKEN, null)
+    rememberInvitedEmail(INVITED_EMAIL)
+
+    expect(readInvitedEmailFor('/invites/accept')).toBe(INVITED_EMAIL)
+    expect(readInvitedEmailFor('/lists')).toBe('')
+
+    forgetPendingInviteToken()
+    expect(readInvitedEmailFor('/invites/accept')).toBe('')
+  })
+
+  it('reads a token stored before the invited email was kept', () => {
+    localStorage.setItem(
+      PENDING_INVITE_KEY,
+      JSON.stringify({ token: INVITE_TOKEN, ownerId: null, savedAt: SAVED_AT.getTime() }),
+    )
+
+    expect(readPendingInviteToken(null)).toBe(INVITE_TOKEN)
+    expect(readInvitedEmailFor('/invites/accept')).toBe('')
+  })
+
+  it('hands a token saved by an account over to whoever logs in next', () => {
+    savePendingInviteToken(INVITE_TOKEN, 'owner-id')
+    handOverPendingInvite(INVITED_EMAIL)
+
+    expect(readPendingInviteToken('another-id')).toBe(INVITE_TOKEN)
+    expect(readInvitedEmailFor('/invites/accept')).toBe(INVITED_EMAIL)
   })
 
   it('forgets the token on demand', () => {

@@ -9,6 +9,8 @@ import type { AddGiftIntent } from '@/features/add-gift/add-gift'
 import { AddGiftDialog } from '@/features/add-gift/components/add-gift-dialog'
 import { usePasteAnywhere } from '@/features/add-gift/hooks/use-paste-anywhere'
 import { useVisibleListItems } from '@/features/item-sheet/hooks/use-remove-list-item'
+import { LeaveListMenu } from '@/features/collaboration/components/leave-list-menu'
+import { ListCollaboration } from '@/features/collaboration/components/list-collaboration'
 import { EditListDialog } from '@/features/list-editor/components/edit-list-dialog'
 import { EditView } from '@/features/list-editor/components/edit-view'
 import { EditorToolbar } from '@/features/list-editor/components/editor-toolbar'
@@ -17,7 +19,7 @@ import { ItemsSkeleton } from '@/features/list-editor/components/items-skeleton'
 import { ListEditorLoadError } from '@/features/list-editor/components/list-editor-load-error'
 import { SharePanelSlot } from '@/features/list-editor/components/share-panel-slot'
 import { useListItems } from '@/features/list-editor/hooks/use-list-items'
-import { EditorModes } from '@/features/list-editor/list-editor'
+import { EditorModes, EditorRoles } from '@/features/list-editor/list-editor'
 import { useRememberLastUsedList } from '@/features/lists/hooks/use-remember-last-used-list'
 import { ShareDialogHost, ShareDialogs } from '@/features/share/components/share-dialog-host'
 import type { ShareDialog } from '@/features/share/components/share-dialog-host'
@@ -52,6 +54,7 @@ export function ListEditorScreen({
   const [shareDialog, setShareDialog] = useState<ShareDialog | null>(null)
   const itemsQuery = useListItems(list.id)
   const isDesktop = useIsDesktopViewport()
+  const paper = getOccasionPaper(occasion?.slug ?? null)
   useRememberLastUsedList(currentUserId, list.id)
   usePasteAnywhere(
     isDesktop &&
@@ -74,6 +77,11 @@ export function ListEditorScreen({
     >
       <EditorToolbar
         listTitle={list.title}
+        moreMenu={
+          role === EditorRoles.EDITOR ? (
+            <LeaveListMenu listId={list.id} listTitle={list.title} />
+          ) : null
+        }
         onEditDetails={() => {
           setIsEditOpen(true)
         }}
@@ -101,7 +109,7 @@ export function ListEditorScreen({
           list={list}
           role={role}
           currentUserId={currentUserId}
-          paper={getOccasionPaper(occasion?.slug ?? null)}
+          paper={paper}
           onOpenQrCode={() => {
             setShareDialog(ShareDialogs.QR_CODE)
           }}
@@ -121,6 +129,9 @@ export function ListEditorScreen({
         list={list}
         role={role}
         occasionSlug={occasion?.slug ?? null}
+        collaboration={
+          <ListCollaboration list={list} role={role} currentUserId={currentUserId} paper={paper} />
+        }
         onOpenDialog={setShareDialog}
         onClose={() => {
           setShareDialog(null)

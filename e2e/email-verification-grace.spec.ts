@@ -1,6 +1,7 @@
 import type { BrowserContext, Page } from '@playwright/test'
 import type {
   ApiErrorBodyInput,
+  CollaboratorsPreviewInviteResponseInput,
   ResendVerificationResponseInput,
   UserDetailInput,
 } from '@keimelion/sdk/schemas'
@@ -9,6 +10,7 @@ import { expect, expectNoAccessibilityViolations, test } from './support/test'
 const CURRENT_USER_ROUTE = 'GET /v1/users/me'
 const RESEND_VERIFICATION_ROUTE = 'POST /v1/auth/resend-verification'
 const ACCEPT_INVITE_ROUTE = 'POST /v1/collaborators/invites/accept'
+const PREVIEW_INVITE_ROUTE = 'POST /v1/collaborators/invites/preview'
 const SESSION_COOKIE_NAME = 'keimelion_web_session'
 const INVITE_TOKEN = 'b'.repeat(64)
 const MOBILE_VIEWPORT = { width: 390, height: 844 }
@@ -44,6 +46,16 @@ const GRACE_USER: UserDetailInput = {
   lastActiveAt: null,
   createdAt: '2026-11-01T00:00:00.000Z',
   updatedAt: '2026-11-01T00:00:00.000Z',
+}
+
+const GRACE_INVITE: CollaboratorsPreviewInviteResponseInput['invite'] = {
+  id: '9a9a9a9a-9a9a-4a9a-8a9a-9a9a9a9a9a9a',
+  list: { id: 'd4d4d4d4-d4d4-4d4d-8d4d-d4d4d4d4d4d4', title: 'Baby Nour', occasionTypeId: null },
+  inviter: { id: '2b3c4d5e-6f70-4812-9a3b-4c5d6e7f8091', username: 'Axel', avatar: null },
+  invitedEmail: GRACE_USER.email,
+  role: 'editor',
+  createdAt: new Date(Date.now() - MS_PER_DAY).toISOString(),
+  expiresAt: new Date(Date.now() + 6 * MS_PER_DAY).toISOString(),
 }
 
 const GENERIC_RESEND_RESPONSE: ResendVerificationResponseInput = {
@@ -111,9 +123,10 @@ for (const colorScheme of COLOR_SCHEMES) {
           status: HTTP_FORBIDDEN,
           body: errorBody('EMAIL_NOT_VERIFIED'),
         })
+        api.respond(PREVIEW_INVITE_ROUTE, { status: HTTP_OK, body: { invite: GRACE_INVITE } })
         await page.goto(`/invites/accept#token=${INVITE_TOKEN}`)
 
-        await page.getByRole('button', { name: 'Accept the invitation' }).click()
+        await page.getByRole('button', { name: 'Accept and open the list' }).click()
 
         await expect(page.getByText('Confirm your email first')).toBeVisible()
         await expect(page.getByRole('button', { name: 'Resend email' })).toBeVisible()

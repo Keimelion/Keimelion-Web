@@ -8,7 +8,16 @@ import { logout } from '@/data-access/auth/auth.api'
 import { AppPaths } from '@/lib/app-paths'
 import { forgetPendingInviteToken } from '@/lib/pending-invite'
 
-export function useLogout(): UseMutationResult<void, Error, void> {
+export interface LogoutDestination {
+  path: string
+  keepsPendingInvite: boolean
+}
+
+const LOG_OUT_TO_HOME: LogoutDestination = { path: AppPaths.HOME, keepsPendingInvite: false }
+
+export function useLogout(
+  destination: LogoutDestination = LOG_OUT_TO_HOME,
+): UseMutationResult<void, Error, void> {
   const queryClient = useQueryClient()
   const router = useRouter()
   return useMutation({
@@ -16,9 +25,9 @@ export function useLogout(): UseMutationResult<void, Error, void> {
     meta: { silent: true, skipUnauthorizedRedirect: true, skipEmailNotVerifiedRedirect: true },
     onSettled: () => {
       clearSession()
-      forgetPendingInviteToken()
+      if (!destination.keepsPendingInvite) forgetPendingInviteToken()
       queryClient.clear()
-      router.replace(AppPaths.HOME)
+      router.replace(destination.path)
       router.refresh()
     },
   })
