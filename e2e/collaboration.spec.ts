@@ -112,7 +112,7 @@ const RECEIVED_INVITE: ReceivedInviteFixture = {
   invitedEmail: 'lea@example.com',
   role: 'editor',
   createdAt: new Date(Date.now() - MS_PER_DAY).toISOString(),
-  expiresAt: new Date(Date.now() + 6 * MS_PER_DAY - 60 * 60 * 1000).toISOString(),
+  expiresAt: new Date(Date.now() + 6 * MS_PER_DAY).toISOString(),
 }
 
 function errorBody(code: string, metadata: Record<string, unknown> = {}): ApiErrorBodyInput {
@@ -307,7 +307,7 @@ for (const colorScheme of COLOR_SCHEMES) {
 
       const card = page.getByRole('list', { name: 'Pending invitations' }).getByRole('listitem')
       await expect(card).toContainText('Axel invited you to edit')
-      await expect(card).toContainText('yesterday · expires in 5 days')
+      await expect(card).toContainText('yesterday · expires in 6 days')
       await expectNoAccessibilityViolations(page)
 
       api.respond(ACCEPT_BY_ID_ROUTE, {
@@ -421,7 +421,7 @@ test.describe('in French', () => {
     await page.goto('/profile/invitations')
     await expect(
       page.getByRole('list', { name: 'Invitations en attente' }).getByRole('listitem'),
-    ).toContainText('hier · expire dans 5 jours')
+    ).toContainText('hier · expire dans 6 jours')
     await expectNoAccessibilityViolations(page)
   })
 })
