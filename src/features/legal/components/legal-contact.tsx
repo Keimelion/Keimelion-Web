@@ -24,7 +24,7 @@ export async function LegalContact({ className }: LegalContactProps): Promise<Re
       <p className="font-bold text-ink">{t('legal.contact.title')}</p>
       <a
         href={`${MAILTO_PREFIX}${LEGAL_CONTACT_EMAIL}`}
-        className="w-fit rounded-sm font-bold text-brand underline-offset-4 outline-none hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        className="w-fit rounded-sm font-bold text-brand underline-offset-4 outline-none hover:underline focus-ring"
       >
         {LEGAL_CONTACT_EMAIL}
       </a>

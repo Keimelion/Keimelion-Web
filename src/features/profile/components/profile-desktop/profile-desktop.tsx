@@ -139,7 +139,7 @@ function SendFeedbackLink(): React.JSX.Element {
   return (
     <FeedbackLink
       request={DEFAULT_FEEDBACK_REQUEST}
-      className="flex min-h-11 items-center gap-2.5 rounded-[14px] px-3.5 text-[15px] font-bold text-brand shadow-[inset_0_0_0_1.5px_var(--rule)] transition-press outline-none hover:bg-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+      className="flex min-h-11 items-center gap-2.5 rounded-[14px] px-3.5 text-[15px] font-bold text-brand shadow-[inset_0_0_0_1.5px_var(--rule)] transition-press outline-none hover:bg-sunken focus-ring"
     >
       <FeedbackIcon className="size-[18px]" />
       {t('common.account_menu.send_feedback')}

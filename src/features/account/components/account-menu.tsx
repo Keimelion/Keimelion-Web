@@ -63,7 +63,7 @@ function AccountMenuTrigger(props: AccountMenuTriggerProps): React.JSX.Element {
   return (
     <button
       type="button"
-      className="touch-target cursor-pointer rounded-pill outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+      className="touch-target cursor-pointer rounded-pill outline-none focus-ring"
       {...props}
     >
       <Avatar className="size-9">

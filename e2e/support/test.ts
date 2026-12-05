@@ -48,7 +48,7 @@ export async function expectNoAccessibilityViolations(
   expect(results.violations).toEqual([])
 }
 
-async function waitForCssTransitionsToSettle(page: Page): Promise<void> {
+export async function waitForCssTransitionsToSettle(page: Page): Promise<void> {
   await page.waitForFunction(() =>
     document
       .getAnimations()

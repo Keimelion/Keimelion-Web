@@ -24,7 +24,7 @@
   "privacy.delete.step_two_kicker": "Étape 2 sur 2",
   "privacy.delete.confirm_word": "SUPPRIMER",
   "privacy.delete.step_two_title": "Tapez {word} pour confirmer",
-  "privacy.delete.export_first": "Envie d'une copie de vos données avant ?",
+  "privacy.delete.export_first": "Envie d'une copie de vos données avant ?",
   "privacy.delete.export_first_action": "Télécharger mes données",
   "privacy.delete.submit": "Tout supprimer",
   "privacy.delete.cancel": "Annuler",

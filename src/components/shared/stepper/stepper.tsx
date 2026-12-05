@@ -53,7 +53,7 @@ export const Stepper = React.forwardRef<HTMLInputElement, StepperProps>(
             if (Number.isNaN(typedValue)) return
             changeValue(typedValue)
           }}
-          className="h-11 w-11 [appearance:textfield] rounded-field bg-transparent text-center font-display text-title text-ink outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:text-muted-foreground [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+          className="h-11 w-11 [appearance:textfield] rounded-field bg-transparent text-center font-display text-title text-ink outline-none focus-ring disabled:text-muted-foreground [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
           {...inputProps}
         />
         <StepButton

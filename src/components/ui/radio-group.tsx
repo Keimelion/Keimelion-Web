@@ -20,7 +20,7 @@ const RadioGroupItem = React.forwardRef<
   <RadioGroupPrimitive.Item
     ref={ref}
     className={cn(
-      'touch-target inline-flex size-[22px] shrink-0 cursor-pointer items-center justify-center rounded-pill bg-raised shadow-[inset_0_0_0_1.5px_var(--rule-strong)] transition-press outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:shadow-[inset_0_0_0_2px_var(--brand)]',
+      'touch-target inline-flex size-[22px] shrink-0 cursor-pointer items-center justify-center rounded-pill bg-raised shadow-[inset_0_0_0_1.5px_var(--rule-strong)] transition-press outline-none focus-ring disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:shadow-[inset_0_0_0_2px_var(--brand)]',
       className,
     )}
     {...props}
@@ -37,7 +37,7 @@ const RadioGroupCard = React.forwardRef<
   <RadioGroupPrimitive.Item
     ref={ref}
     className={cn(
-      'group flex min-w-0 cursor-pointer flex-col gap-3 rounded-card bg-raised p-3 text-left text-ink shadow-[inset_0_0_0_1.5px_var(--rule)] transition-press outline-none hover:shadow-[inset_0_0_0_1.5px_var(--rule-strong)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:bg-brand data-[state=checked]:text-on-brand data-[state=checked]:shadow-none',
+      'group flex min-w-0 cursor-pointer flex-col gap-3 rounded-card bg-raised p-3 text-left text-ink shadow-[inset_0_0_0_1.5px_var(--rule)] transition-press outline-none hover:shadow-[inset_0_0_0_1.5px_var(--rule-strong)] focus-ring active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:bg-brand data-[state=checked]:text-on-brand data-[state=checked]:shadow-none',
       className,
     )}
     {...props}

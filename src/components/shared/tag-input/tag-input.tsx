@@ -58,7 +58,7 @@ export const TagInput = React.forwardRef<HTMLInputElement, TagInputProps>(
     return (
       <div
         className={cn(
-          'flex min-h-13 w-full min-w-0 flex-wrap items-center gap-1.5 rounded-field bg-raised px-3 py-1 text-ink shadow-[inset_0_0_0_1.5px_var(--rule)] transition-shadow duration-200 focus-within:shadow-[inset_0_0_0_2px_var(--ink),0_0_0_4px_color-mix(in_srgb,var(--focus)_18%,transparent)] has-[[aria-invalid=true]]:shadow-[inset_0_0_0_2px_var(--danger)]',
+          'flex min-h-13 w-full min-w-0 flex-wrap items-center gap-1.5 rounded-field bg-raised px-3 py-1 text-ink shadow-[inset_0_0_0_1.5px_var(--rule)] transition-shadow duration-200 focus-within:shadow-[inset_0_0_0_2px_var(--ink),0_0_0_4px_color-mix(in_srgb,var(--focus)_18%,transparent)] has-[[aria-invalid=true]]:shadow-[inset_0_0_0_2px_var(--danger)] has-[[aria-invalid=true]]:focus-within:shadow-[inset_0_0_0_2px_var(--danger),0_0_0_4px_color-mix(in_srgb,var(--focus)_18%,transparent)]',
           disabled === true && 'bg-sunken shadow-none',
           className,
         )}
@@ -117,7 +117,7 @@ function TagChip({ tag, isDisabled, onRemove }: TagChipProps): React.JSX.Element
         type="button"
         disabled={isDisabled}
         onClick={onRemove}
-        className="touch-target inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-pill text-on-brand-soft transition-press outline-none hover:bg-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:pointer-events-none"
+        className="touch-target inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-pill text-on-brand-soft transition-press outline-none hover:bg-raised focus-ring disabled:pointer-events-none"
       >
         <CloseIcon className="size-3.5" />
         <span className="sr-only">{t('common.tag_input.remove', { tag })}</span>

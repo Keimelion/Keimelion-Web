@@ -41,7 +41,7 @@ export function ExtensionTip({ isOpen, onClose }: ExtensionTipProps): React.JSX.
             <button
               type="button"
               onClick={onClose}
-              className="rounded-md text-xs text-on-inverse/80 underline-offset-4 outline-none hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              className="rounded-md text-xs text-on-inverse/80 underline-offset-4 outline-none hover:underline focus-ring"
             >
               {t('lists.editor.tip_not_now')}
             </button>

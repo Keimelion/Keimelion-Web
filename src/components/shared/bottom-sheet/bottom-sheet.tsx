@@ -3,6 +3,7 @@
 import * as DialogPrimitive from '@radix-ui/react-dialog'
 import { AnimatePresence, motion, useDragControls } from 'motion/react'
 import type { PanInfo } from 'motion/react'
+import { useReturnFocusToOpener } from '@/components/ui/use-return-focus-to-opener'
 import { scrim, sheetUp } from '@/lib/motion'
 
 interface BottomSheetProps {
@@ -25,6 +26,7 @@ export function BottomSheet({
   children,
 }: BottomSheetProps): React.JSX.Element {
   const dragControls = useDragControls()
+  const returnFocus = useReturnFocusToOpener()
   const closeOnSwipe = (_event: PointerEvent, info: PanInfo): void => {
     if (isSwipeDown(info)) onOpenChange(false)
   }
@@ -40,6 +42,7 @@ export function BottomSheet({
             <DialogPrimitive.Content
               asChild
               forceMount
+              {...returnFocus}
               {...(description === null ? { 'aria-describedby': undefined } : {})}
             >
               <motion.div

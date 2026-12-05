@@ -22,7 +22,7 @@
   "item_sheet.remove_failed": "{name} wasn't removed",
   "item_sheet.errors.not_found": "This gift is no longer on the list.",
   "item_sheet.errors.forbidden": "You can no longer edit this list.",
-  "item_sheet.errors.connection": "We couldn't reach Keimelion. Check your connection and try again.",
+  "item_sheet.errors.connection": "We couldn't reach Keimêlion. Check your connection and try again.",
   "item_sheet.errors.invalid": "One of the fields can't be saved. Check it and try again.",
   "item_sheet.errors.unexpected": "Something went wrong on our side. Try again in a moment.",
   "item_sheet.changes.price_dropped": "Price dropped −{amount}",

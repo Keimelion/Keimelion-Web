@@ -70,7 +70,7 @@ export function ItemRow({
           {...sortable.attributes}
           {...sortable.listeners}
           aria-label={t('lists.editor.reorder_handle', { name: listItem.name })}
-          className="touch-target relative z-10 inline-flex size-7 shrink-0 cursor-grab touch-none items-center justify-center self-center rounded-lg text-muted-foreground outline-none hover:bg-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:cursor-grabbing lg:order-1"
+          className="touch-target relative z-10 inline-flex size-7 shrink-0 cursor-grab touch-none items-center justify-center self-center rounded-lg text-muted-foreground outline-none hover:bg-sunken focus-ring active:cursor-grabbing lg:order-1"
         >
           <DragHandleIcon className="size-5" />
         </button>

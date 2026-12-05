@@ -19,7 +19,7 @@ export async function ProfileSubpage({
     <section className="mx-auto flex w-full flex-col gap-5 py-4 lg:max-w-form lg:py-10">
       <Link
         href={AppPaths.PROFILE}
-        className="touch-target -ml-2 inline-flex w-fit items-center gap-1 rounded-pill py-1.5 pr-3 pl-1 text-sm font-bold text-ink transition-press outline-none hover:bg-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        className="touch-target -ml-2 inline-flex w-fit items-center gap-1 rounded-pill py-1.5 pr-3 pl-1 text-sm font-bold text-ink transition-press outline-none hover:bg-sunken focus-ring"
       >
         <ChevronLeftIcon className="size-[22px]" />
         {t('profile.title')}

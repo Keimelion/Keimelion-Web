@@ -31,7 +31,7 @@ export function ProfileError({ error, isRetrying, onRetry }: ProfileErrorProps):
         onClick={() => {
           logout.mutate()
         }}
-        className="touch-target w-fit cursor-pointer rounded-pill text-sm font-bold text-ink underline underline-offset-4 outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-50"
+        className="touch-target w-fit cursor-pointer rounded-pill text-sm font-bold text-ink underline underline-offset-4 outline-none focus-ring disabled:opacity-50"
       >
         {t('common.account_menu.log_out')}
       </button>

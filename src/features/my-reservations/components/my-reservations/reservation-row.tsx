@@ -76,7 +76,7 @@ export function ReservationRow({
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <Link
           href={buildReservationPath(myReservation.reservation.id)}
-          className="w-fit max-w-full truncate rounded-sm text-[15px] leading-5 font-bold text-ink outline-none hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          className="w-fit max-w-full truncate rounded-sm text-[15px] leading-5 font-bold text-ink outline-none hover:underline focus-ring"
         >
           {giftName}
         </Link>
@@ -97,7 +97,7 @@ export function ReservationRow({
             setIsUnwrapping(true)
           }}
           className={cn(
-            'touch-target cursor-pointer rounded-pill px-1.5 font-bold text-danger transition-press outline-none hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:pointer-events-none disabled:opacity-50',
+            'touch-target cursor-pointer rounded-pill px-1.5 font-bold text-danger transition-press outline-none hover:underline focus-ring disabled:pointer-events-none disabled:opacity-50',
             isSection ? 'text-sm' : 'text-[13px]',
           )}
         >

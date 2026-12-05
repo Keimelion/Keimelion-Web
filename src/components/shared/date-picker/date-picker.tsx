@@ -71,7 +71,7 @@ export const DatePicker = React.forwardRef<HTMLButtonElement, DatePickerProps>(
             onClick={() => {
               onValueChange(null)
             }}
-            className="touch-target absolute top-1/2 right-2 inline-flex size-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-pill text-muted-foreground transition-press outline-none hover:bg-sunken hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+            className="touch-target absolute top-1/2 right-2 inline-flex size-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-pill text-muted-foreground transition-press outline-none hover:bg-sunken hover:text-ink focus-ring"
           >
             <CloseIcon className="size-4" />
             <span className="sr-only">{t('common.date_picker.clear')}</span>

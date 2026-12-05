@@ -38,7 +38,7 @@ export function DeleteListSection({
         onClick={() => {
           setIsConfirmOpen(true)
         }}
-        className="flex w-full cursor-pointer flex-col gap-0.5 rounded-field border-[1.5px] border-danger/40 p-3.5 text-left transition-press outline-none hover:bg-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus lg:w-fit lg:border-0 lg:px-2 lg:py-1"
+        className="flex w-full cursor-pointer flex-col gap-0.5 rounded-field border-[1.5px] border-danger/40 p-3.5 text-left transition-press outline-none hover:bg-sunken focus-ring lg:w-fit lg:border-0 lg:px-2 lg:py-1"
       >
         <span className="text-[15px] font-bold text-danger">{t('lists.form.delete')}</span>
         <span className="text-[13px] leading-[18px] text-muted-foreground lg:sr-only">

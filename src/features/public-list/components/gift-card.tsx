@@ -13,7 +13,7 @@ import type { GiftCardMode, GiftView } from '@/features/public-list/gift-card-vi
 import type { PublicListItem } from '@/features/public-list/public-list'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import type { OccasionPaper } from '@/lib/occasions/occasion-paper'
-import { MotionDurations, MotionEasings } from '@/lib/motion'
+import { MotionDurations, MotionEasings, useShouldReduceMotion } from '@/lib/motion'
 import type { MotionPreset } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 
@@ -113,6 +113,7 @@ interface GiftActionProps {
 
 function GiftAction({ listItem, view, mode }: GiftActionProps): React.JSX.Element {
   const t = useTranslate()
+  const shouldReduceMotion = useShouldReduceMotion()
   switch (view.status) {
     case GiftStatuses.RESERVED:
       return (
@@ -122,7 +123,7 @@ function GiftAction({ listItem, view, mode }: GiftActionProps): React.JSX.Elemen
       return (
         <motion.p
           className="font-hand text-xl leading-5 font-semibold text-hand"
-          {...(view.isJustReserved ? JUST_RESERVED_ARRIVAL : {})}
+          {...(view.isJustReserved && !shouldReduceMotion ? JUST_RESERVED_ARRIVAL : {})}
         >
           {t('public_list.item.you_reserved')}
         </motion.p>

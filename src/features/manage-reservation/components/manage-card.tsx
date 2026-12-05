@@ -127,7 +127,7 @@ function PlansChanged({ ownerName, giftName, onCancel }: PlansChangedProps): Rea
           <button
             type="button"
             onClick={onCancel}
-            className="touch-target w-fit rounded-sm text-sm font-bold text-danger outline-none transition-press hover:text-danger-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+            className="touch-target w-fit rounded-sm text-sm font-bold text-danger outline-none transition-press hover:text-danger-deep focus-ring"
           >
             {t('manage_reservation.card.cancel')}
           </button>

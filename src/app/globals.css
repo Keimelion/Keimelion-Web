@@ -156,6 +156,20 @@
     var(--ease-standard), var(--ease-standard), var(--ease-standard), var(--ease-spring);
 }
 
+@utility focus-ring {
+  &:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+}
+
+@utility focus-ring-inset {
+  &:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: -2px;
+  }
+}
+
 @utility fab-slot {
   position: fixed;
   right: var(--spacing-fab-inset);
@@ -192,6 +206,11 @@
     transition:
       background-color 400ms ease-in-out,
       color 400ms ease-in-out;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
   }
 
   h1,

@@ -72,7 +72,7 @@ export function MoodFaces({
           animate={resolveFaceAnimation(mood, selectedMood)}
           transition={{ duration: MotionDurations.M, ease: MotionEasings.POP }}
           className={cn(
-            'touch-target inline-flex shrink-0 cursor-pointer items-center justify-center rounded-pill text-ink transition-press outline-none hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-default disabled:hover:scale-100',
+            'touch-target inline-flex shrink-0 cursor-pointer items-center justify-center rounded-pill text-ink transition-press outline-none hover:scale-105 focus-ring disabled:cursor-default disabled:hover:scale-100',
             FACE_SIZE_CLASS_NAMES[size],
             FACE_PAPER_CLASS_NAMES[mood],
           )}

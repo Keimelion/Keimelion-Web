@@ -5,6 +5,7 @@ import * as DialogPrimitive from '@radix-ui/react-dialog'
 
 import { CloseIcon } from '@/components/icons'
 import { useTranslate } from '@/lib/i18n/use-translate'
+import { useReturnFocusToOpener } from '@/components/ui/use-return-focus-to-opener'
 import { cn } from '@/lib/utils'
 
 const Dialog = DialogPrimitive.Root
@@ -33,8 +34,9 @@ DialogOverlay.displayName = DialogPrimitive.Overlay.displayName
 const DialogContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>
->(({ className, children, ...props }, ref) => {
+>(({ className, children, onOpenAutoFocus, onCloseAutoFocus, ...props }, ref) => {
   const t = useTranslate()
+  const returnFocus = useReturnFocusToOpener()
   return (
     <DialogPortal>
       <DialogOverlay />
@@ -44,10 +46,18 @@ const DialogContent = React.forwardRef<
           'fixed left-[50%] top-[50%] z-50 flex w-[calc(100vw-2rem)] max-w-md translate-x-[-50%] translate-y-[-50%] flex-col gap-2.5 rounded-sheet bg-raised p-[22px] text-ink shadow-float duration-320 ease-spring data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-90',
           className,
         )}
+        onOpenAutoFocus={(event) => {
+          returnFocus.onOpenAutoFocus()
+          onOpenAutoFocus?.(event)
+        }}
+        onCloseAutoFocus={(event) => {
+          onCloseAutoFocus?.(event)
+          returnFocus.onCloseAutoFocus(event)
+        }}
         {...props}
       >
         {children}
-        <DialogPrimitive.Close className="touch-target absolute top-3 right-3 inline-flex size-9 cursor-pointer items-center justify-center rounded-pill text-muted-foreground transition-colors hover:bg-sunken hover:text-ink outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+        <DialogPrimitive.Close className="touch-target absolute top-3 right-3 inline-flex size-9 cursor-pointer items-center justify-center rounded-pill text-muted-foreground transition-colors hover:bg-sunken hover:text-ink outline-none focus-ring">
           <CloseIcon className="size-4" />
           <span className="sr-only">{t('common.dialog.close')}</span>
         </DialogPrimitive.Close>
