@@ -3,18 +3,21 @@ import type {
   CategoryTreeNodeParsed,
   ItemsListQueryInput,
   ItemsListResponseParsed,
+  ItemsListTagsResponseParsed,
 } from '@keimelion/sdk/schemas'
 import { buildItemSourceClickUrl } from '@/data-access/item-sources/item-sources.api'
 import { resolveRequestErrorId } from '@/features/auth/auth-form-errors'
 import { getEditorRole } from '@/features/list-editor/list-editor'
 import type { MyList } from '@/features/lists/my-lists'
 import { hasErrorCode, isConnectionError } from '@/lib/api-errors'
-import { BROWSE_CATEGORY_PARAM, BROWSE_QUERY_PARAM } from '@/lib/app-paths'
+import { BROWSE_CATEGORY_PARAM, BROWSE_QUERY_PARAM, BROWSE_TAG_PARAM } from '@/lib/app-paths'
 import type { MessageId } from '@/lib/i18n/messages'
 import { getCheapestSourcePrice } from '@/lib/item-price'
 import type { ItemPrice } from '@/lib/item-price'
 
 export type CatalogItem = ItemsListResponseParsed['items'][number]
+
+export type CatalogTag = ItemsListTagsResponseParsed['tags'][number]
 
 type CatalogItemSource = CatalogItem['sources'][number]
 
@@ -30,11 +33,12 @@ export interface ShopOffer {
 export interface BrowseFilters {
   query: string
   categorySlug: string | null
+  tagSlug: string | null
 }
 
-export const NO_BROWSE_FILTERS: BrowseFilters = { query: '', categorySlug: null }
+export const NO_BROWSE_FILTERS: BrowseFilters = { query: '', categorySlug: null, tagSlug: null }
 
-export interface CategoryChoice {
+export interface FilterChoice {
   slug: string
   name: string
 }
@@ -74,8 +78,15 @@ function readSourceHost(sourceUrl: string | null): string | null {
   return hostname.startsWith(WWW_PREFIX) ? hostname.slice(WWW_PREFIX.length) : hostname
 }
 
+export function isCatalogItemInMyLists(item: CatalogItem): boolean {
+  return item.inMyListIds.length > 0
+}
+
+export function isAlreadyInListError(error: unknown): boolean {
+  return hasErrorCode(error, ErrorCode.LIST_ITEM_ALREADY_EXISTS)
+}
+
 export function resolveAddToListErrorId(error: unknown): MessageId {
-  if (hasErrorCode(error, ErrorCode.LIST_ITEM_ALREADY_EXISTS)) return 'browse.picker.error_already'
   if (hasErrorCode(error, ErrorCode.FORBIDDEN)) return 'browse.picker.error_forbidden'
   if (hasErrorCode(error, ErrorCode.NOT_FOUND)) return 'browse.picker.error_not_found'
   return resolveRequestErrorId(error)
@@ -110,23 +121,25 @@ export function buildCatalogListQuery(
     limit,
     ...(filters.query === '' ? {} : { query: filters.query }),
     ...(filters.categorySlug === null ? {} : { category: filters.categorySlug }),
+    ...(filters.tagSlug === null ? {} : { tag: filters.tagSlug }),
   }
 }
 
 export function hasActiveFilters(filters: BrowseFilters): boolean {
-  return filters.query !== '' || filters.categorySlug !== null
+  return filters.query !== '' || filters.categorySlug !== null || filters.tagSlug !== null
 }
 
 export function buildBrowseSearch(current: URLSearchParams, filters: BrowseFilters): string {
   const next = new URLSearchParams(current)
   setOrDeleteParam(next, BROWSE_QUERY_PARAM, filters.query === '' ? null : filters.query)
   setOrDeleteParam(next, BROWSE_CATEGORY_PARAM, filters.categorySlug)
+  setOrDeleteParam(next, BROWSE_TAG_PARAM, filters.tagSlug)
   return next.toString()
 }
 
 export function listTopLevelCategories(
   categories: readonly CategoryTreeNodeParsed[],
-): CategoryChoice[] {
+): FilterChoice[] {
   return categories
     .filter((category) => category.depth === TOP_LEVEL_CATEGORY_DEPTH)
     .map(({ slug, name }) => ({ slug, name }))

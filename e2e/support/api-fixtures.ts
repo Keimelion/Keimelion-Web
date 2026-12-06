@@ -3,6 +3,7 @@ import type {
   CollaboratorsListInvitesResponseInput,
   FeedbackCreateResponseInput,
   ItemsListResponseInput,
+  ItemsListTagsResponseInput,
   ListsListResponseInput,
   OccasionTypesListResponseInput,
   UsersGetProfileResponseInput,
@@ -14,6 +15,7 @@ export const MY_RESERVATIONS_ROUTE = 'GET /v1/users/me/reservations'
 export const LISTS_ROUTE = 'GET /v1/lists'
 const OCCASION_TYPES_ROUTE = 'GET /v1/occasion-types'
 export const CATALOG_ROUTE = 'GET /v1/items'
+export const CATALOG_TAGS_ROUTE = 'GET /v1/items/tags'
 export const CATEGORIES_ROUTE = 'GET /v1/categories'
 export const MY_INVITES_ROUTE = 'GET /v1/collaborators/invites'
 export const SEND_FEEDBACK_ROUTE = 'POST /v1/feedback'
@@ -109,6 +111,22 @@ export const CATEGORIES_RESPONSE: CategoriesListResponseInput = {
   })),
 }
 
+type TagFixture = CatalogItemFixture['tags'][number]
+
+export const MUSIC_TAG: TagFixture = {
+  id: '2c2c2c2c-2c2c-4c2c-8c2c-2c2c2c2c2c2c',
+  name: 'music',
+  slug: 'music',
+}
+
+const COSY_TAG: TagFixture = {
+  id: '2c2c2c2c-2c2c-4c2c-8c2c-2c2c2c2c2c2d',
+  name: 'cosy',
+  slug: 'cosy',
+}
+
+const CATALOG_TAGS_RESPONSE: ItemsListTagsResponseInput = { tags: [MUSIC_TAG, COSY_TAG] }
+
 export const HEADPHONES_ITEM_ID = '7a7a7a7a-7a7a-4a7a-8a7a-7a7a7a7a7a7a'
 
 export const HEADPHONES_ITEM: CatalogItemFixture = {
@@ -142,7 +160,8 @@ export const HEADPHONES_ITEM: CatalogItemFixture = {
     },
   ],
   categories: [TECH_CATEGORY],
-  tags: [{ id: '2c2c2c2c-2c2c-4c2c-8c2c-2c2c2c2c2c2c', name: 'music', slug: 'music' }],
+  tags: [MUSIC_TAG],
+  inMyListIds: [],
 }
 
 const CANDLES_ITEM: CatalogItemFixture = {
@@ -152,7 +171,7 @@ const CANDLES_ITEM: CatalogItemFixture = {
   description: null,
   sources: [],
   categories: [HOME_CATEGORY],
-  tags: [],
+  tags: [COSY_TAG],
 }
 
 const CATALOG_ITEMS: readonly CatalogItemFixture[] = [HEADPHONES_ITEM, CANDLES_ITEM]
@@ -169,14 +188,22 @@ export const CATALOG_RESPONSE: ItemsListResponseInput = catalogResponse([...CATA
 function searchCatalog(url: URL): ItemsListResponseInput {
   const query = url.searchParams.get('query')?.trim().toLowerCase() ?? ''
   const category = url.searchParams.get('category')?.toLowerCase() ?? null
+  const tag = url.searchParams.get('tag')?.toLowerCase() ?? null
   return catalogResponse(
     CATALOG_ITEMS.filter(
       (item) =>
         item.name.toLowerCase().includes(query) &&
-        (category === null ||
-          item.categories.some(({ id, slug }) => id === category || slug === category)),
+        matchesFilter(item.categories, category) &&
+        matchesFilter(item.tags, tag),
     ),
   )
+}
+
+function matchesFilter(
+  entries: readonly { id: string; slug: string }[],
+  idOrSlug: string | null,
+): boolean {
+  return idOrSlug === null || entries.some(({ id, slug }) => id === idOrSlug || slug === idOrSlug)
 }
 
 const SENT_FEEDBACK_RESPONSE: FeedbackCreateResponseInput = {
@@ -198,6 +225,7 @@ export const DEFAULT_API_RESPONSES: ReadonlyMap<string, unknown> = new Map<strin
   [LISTS_ROUTE, NO_LISTS_RESPONSE],
   [OCCASION_TYPES_ROUTE, OCCASION_TYPES_RESPONSE],
   [CATEGORIES_ROUTE, CATEGORIES_RESPONSE],
+  [CATALOG_TAGS_ROUTE, CATALOG_TAGS_RESPONSE],
   [MY_INVITES_ROUTE, NO_INVITES_RESPONSE],
   [SEND_FEEDBACK_ROUTE, SENT_FEEDBACK_RESPONSE],
 ])

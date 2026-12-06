@@ -30,11 +30,12 @@ import {
 import { renderWithQueryClient } from '@/test/test-utils'
 import { mockDesktopViewport } from '@/test/viewport-mock'
 import { buildBrowseSearch, listShopOffers, resolvePreselectedListId } from './browse'
-import type { CatalogItem } from './browse'
+import type { CatalogItem, CatalogTag } from './browse'
 import {
   parseAddItemIdParam,
   parseCategoryParam,
   parseSearchQueryParam,
+  parseTagParam,
 } from './browse.input-schemas'
 import { BrowseCatalog } from './components/browse-catalog'
 
@@ -53,6 +54,7 @@ const notify = vi.hoisted(() => ({
 const itemsApi = vi.hoisted(() => ({
   fetchCatalogItems: vi.fn<(query: ItemsListQueryInput) => Promise<ItemsListResponseParsed>>(),
   fetchCatalogItem: vi.fn<(itemId: string) => Promise<CatalogItem>>(),
+  fetchCatalogTags: vi.fn<() => Promise<CatalogTag[]>>(),
 }))
 const listsApi = vi.hoisted(() => ({
   fetchLists: vi.fn<(query: ListsListQueryInput) => Promise<ListsListResponseParsed>>(),
@@ -119,6 +121,17 @@ function buildSource(
   }
 }
 
+const MUSIC_TAG: CatalogTag = {
+  id: '2c2c2c2c-2c2c-4c2c-8c2c-2c2c2c2c2c2c',
+  name: 'music',
+  slug: 'music',
+}
+const COSY_TAG: CatalogTag = {
+  id: '2c2c2c2c-2c2c-4c2c-8c2c-2c2c2c2c2c2d',
+  name: 'cosy',
+  slug: 'cosy',
+}
+
 const HEADPHONES: CatalogItem = {
   id: HEADPHONES_ID,
   name: HEADPHONES_NAME,
@@ -134,7 +147,8 @@ const HEADPHONES: CatalogItem = {
     buildSource('1a1a1a1a-1a1a-4a1a-8a1a-1a1a1a1a1a12', 'Hi-Fi Corner', '155.00'),
   ],
   categories: [],
-  tags: [{ id: '2c2c2c2c-2c2c-4c2c-8c2c-2c2c2c2c2c2c', name: 'music', slug: 'music' }],
+  tags: [MUSIC_TAG],
+  inMyListIds: [],
 }
 
 const CANDLES: CatalogItem = {
@@ -269,6 +283,7 @@ beforeEach(() => {
   localStorage.clear()
   itemsApi.fetchCatalogItems.mockResolvedValue(catalogPage([HEADPHONES, CANDLES]))
   itemsApi.fetchCatalogItem.mockResolvedValue(HEADPHONES)
+  itemsApi.fetchCatalogTags.mockResolvedValue([MUSIC_TAG, COSY_TAG])
   listsApi.fetchLists.mockResolvedValue(
     listsPage([VIEWED_LIST, WEDDING_LIST, PARTY_LIST, SHARED_LIST]),
   )
@@ -382,11 +397,53 @@ describe('BrowseCatalog', () => {
 })
 
 describe('Browse filters', () => {
-  it('groups the filters in sections, Category first, with no search bar', async () => {
+  it('groups the filters in sections, Category then Tags, with no search bar', async () => {
     renderBrowse()
     const filters = screen.getByRole('region', { name: 'Filters' })
-    expect(await within(filters).findByRole('radiogroup', { name: 'Category' })).toBeInTheDocument()
+    const category = await within(filters).findByRole('radiogroup', { name: 'Category' })
+    const tags = await within(filters).findByRole('radiogroup', { name: 'Tags' })
+    expect(category.compareDocumentPosition(tags)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
     expect(screen.queryByRole('searchbox')).not.toBeInTheDocument()
+  })
+
+  it('shows the catalog tags as chips and writes the chosen one to the URL', async () => {
+    navigation.search = 'category=kitchen'
+    renderBrowse()
+    const chips = await screen.findByRole('radiogroup', { name: 'Tags' })
+    expect(within(chips).getByRole('radio', { name: 'Any' })).toBeChecked()
+    await userEvent.click(within(chips).getByRole('radio', { name: 'cosy' }))
+    expect(router.replace).toHaveBeenCalledWith('/browse?category=kitchen&tag=cosy', {
+      scroll: false,
+    })
+  })
+
+  it('searches the catalog with the tag from the URL, combined with the category', async () => {
+    navigation.search = 'category=kitchen&tag=Cosy'
+    renderBrowse()
+    const chips = await screen.findByRole('radiogroup', { name: 'Tags' })
+    expect(within(chips).getByRole('radio', { name: 'cosy' })).toBeChecked()
+    expect(itemsApi.fetchCatalogItems).toHaveBeenCalledWith({
+      page: 1,
+      limit: 12,
+      category: 'kitchen',
+      tag: 'cosy',
+    })
+  })
+
+  it('leaves the tag section out when the catalog has no tag or the tags fail to load', async () => {
+    itemsApi.fetchCatalogTags.mockResolvedValue([])
+    renderBrowse()
+    await screen.findByRole('radiogroup', { name: 'Category' })
+    expect(screen.queryByRole('radiogroup', { name: 'Tags' })).not.toBeInTheDocument()
+  })
+
+  it('clears the category and the tag when the filters find nothing', async () => {
+    navigation.search = 'category=outdoors&tag=cosy'
+    itemsApi.fetchCatalogItems.mockResolvedValue(catalogPage([]))
+    renderBrowse()
+    expect(await screen.findByText('Nothing matches these filters yet')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Clear filters' }))
+    expect(router.replace).toHaveBeenCalledWith('/browse', { scroll: false })
   })
 
   it('searches the catalog with the query and the category from the URL', async () => {
@@ -495,7 +552,25 @@ describe('List picker', () => {
     expect(router.push).toHaveBeenCalledWith(`/lists/${WEDDING_LIST_ID}`)
   })
 
-  it('explains when the gift is already on the chosen list', async () => {
+  it('marks the lists that already hold the gift and preselects another one', async () => {
+    rememberLastUsedList(LEA_ID, WEDDING_LIST_ID)
+    itemsApi.fetchCatalogItems.mockResolvedValue(
+      catalogPage([{ ...HEADPHONES, inMyListIds: [WEDDING_LIST_ID] }, CANDLES]),
+    )
+    renderBrowse()
+    await userEvent.click(
+      await screen.findByRole('button', {
+        name: `${HEADPHONES_NAME} is already in your lists. Add it to another list`,
+      }),
+    )
+    const dialog = await screen.findByRole('dialog')
+    const weddingList = await within(dialog).findByRole('radio', { name: /Léa & Axel's wedding/ })
+    expect(weddingList).toBeDisabled()
+    expect(weddingList).toHaveTextContent('already in it')
+    expect(within(dialog).getByRole('radio', { name: /Ben turns 6/ })).toBeChecked()
+  })
+
+  it('never shows a duplicate error: a list found to hold the gift becomes unavailable', async () => {
     listsApi.addCatalogItemToList.mockRejectedValueOnce(
       new ApiError({
         status: 409,
@@ -505,10 +580,43 @@ describe('List picker', () => {
       }),
     )
     const dialog = await openPicker()
-    await userEvent.click(await within(dialog).findByRole('button', { name: /^Add to / }))
-    expect(await within(dialog).findByRole('alert')).toHaveTextContent(
-      'This gift is already on that list.',
+    await userEvent.click(
+      await within(dialog).findByRole('button', { name: "Add to Léa & Axel's wedding" }),
     )
+    expect(
+      await within(dialog).findByRole('radio', { name: /Léa & Axel's wedding/ }),
+    ).toBeDisabled()
+    expect(within(dialog).queryByRole('alert')).not.toBeInTheDocument()
+    expect(within(dialog).getByRole('radio', { name: /Ben turns 6/ })).toBeChecked()
+  })
+
+  it('says so when every list already holds the gift, leaving New list open', async () => {
+    itemsApi.fetchCatalogItems.mockResolvedValue(
+      catalogPage([
+        { ...HEADPHONES, inMyListIds: [WEDDING_LIST_ID, PARTY_LIST_ID, SHARED_LIST_ID] },
+      ]),
+    )
+    renderBrowse()
+    await userEvent.click(await screen.findByRole('button', { name: /is already in your lists/ }))
+    const dialog = await screen.findByRole('dialog')
+    expect(
+      await within(dialog).findByText(
+        'This gift is already in all your lists. Create a new one to add it there.',
+      ),
+    ).toBeInTheDocument()
+    expect(within(dialog).getByRole('button', { name: 'Add to a list' })).toBeDisabled()
+    expect(within(dialog).getByRole('button', { name: 'New list' })).toBeEnabled()
+  })
+
+  it('refreshes the catalog after an add so the card shows the gift is in a list', async () => {
+    const dialog = await openPicker()
+    itemsApi.fetchCatalogItems.mockResolvedValue(
+      catalogPage([{ ...HEADPHONES, inMyListIds: [WEDDING_LIST_ID] }, CANDLES]),
+    )
+    await userEvent.click(await within(dialog).findByRole('button', { name: /^Add to / }))
+    expect(
+      await screen.findByRole('button', { name: /is already in your lists/ }),
+    ).toBeInTheDocument()
   })
 
   it('leaves out the lists the user can only view', async () => {
@@ -638,9 +746,18 @@ describe('browse helpers', () => {
     expect(parseCategoryParam(null)).toBeNull()
   })
 
+  it('accepts only a slug as the tag', () => {
+    expect(parseTagParam(' Eco ')).toBe('eco')
+    expect(parseTagParam('for-two')).toBe('for-two')
+    expect(parseTagParam('"><img>')).toBeNull()
+    expect(parseTagParam(null)).toBeNull()
+  })
+
   it('keeps unrelated params when it writes the filters to the URL', () => {
     const current = new URLSearchParams('add=x&q=old&category=kitchen')
-    expect(buildBrowseSearch(current, { query: 'new', categorySlug: null })).toBe('add=x&q=new')
+    expect(buildBrowseSearch(current, { query: 'new', categorySlug: null, tagSlug: 'eco' })).toBe(
+      'add=x&q=new&tag=eco',
+    )
   })
 
   it('accepts only a uuid as the item to add', () => {

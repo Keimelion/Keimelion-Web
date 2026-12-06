@@ -17,6 +17,7 @@ import { SignupGate } from './signup-gate'
 
 interface AddToListViewProps {
   item: ItemToAdd
+  alreadyInListIds: readonly string[]
   addAccess: AddAccess
   signupReturnPath: string
   onAdded: () => void
@@ -24,21 +25,27 @@ interface AddToListViewProps {
 
 export function AddToListView({
   item,
+  alreadyInListIds,
   addAccess,
   signupReturnPath,
   onAdded,
 }: AddToListViewProps): React.JSX.Element {
   if (addAccess === AddAccesses.SIGNUP_GATE) return <SignupGate returnPath={signupReturnPath} />
   if (addAccess === AddAccesses.CONFIRM_EMAIL) return <ConfirmEmailCallout />
-  return <SignedInPicker item={item} onAdded={onAdded} />
+  return <SignedInPicker item={item} alreadyInListIds={alreadyInListIds} onAdded={onAdded} />
 }
 
 interface SignedInPickerProps {
   item: ItemToAdd
+  alreadyInListIds: readonly string[]
   onAdded: () => void
 }
 
-function SignedInPicker({ item, onAdded }: SignedInPickerProps): React.JSX.Element {
+function SignedInPicker({
+  item,
+  alreadyInListIds,
+  onAdded,
+}: SignedInPickerProps): React.JSX.Element {
   const t = useTranslate()
   const router = useRouter()
   const userQuery = useCurrentUser()
@@ -61,5 +68,12 @@ function SignedInPicker({ item, onAdded }: SignedInPickerProps): React.JSX.Eleme
       },
     })
   }
-  return <ListPicker item={item} userId={userQuery.data.id} onAdded={showAddedToast} />
+  return (
+    <ListPicker
+      item={item}
+      alreadyInListIds={alreadyInListIds}
+      userId={userQuery.data.id}
+      onAdded={showAddedToast}
+    />
+  )
 }

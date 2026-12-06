@@ -6,6 +6,7 @@ import { INLINE_LINK_CLASS_NAME } from '@/components/shared/inline-link-styles'
 import { Button } from '@/components/ui/button'
 import type { BrowseFilters } from '@/features/browse/browse'
 import { buildSearchFeedbackRequest } from '@/lib/feedback'
+import type { MessageId } from '@/lib/i18n/messages'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { OccasionPapers } from '@/lib/occasions/occasion-paper'
 
@@ -26,7 +27,7 @@ export function CatalogNoResults({
       title={
         hasQuery
           ? t('browse.no_results.title_query', { query: filters.query })
-          : t('browse.no_results.title_category')
+          : t(resolveFiltersTitleId(filters))
       }
       description={t('browse.no_results.description')}
       action={
@@ -40,10 +41,24 @@ export function CatalogNoResults({
             </FeedbackLink>
           ) : null}
           <Button variant="ghost" size="sm" onClick={onClearFilters}>
-            {hasQuery ? t('browse.no_results.clear_search') : t('browse.no_results.clear_category')}
+            {hasQuery
+              ? t('browse.no_results.clear_search')
+              : t(resolveClearFiltersLabelId(filters))}
           </Button>
         </div>
       }
     />
   )
+}
+
+function resolveFiltersTitleId(filters: BrowseFilters): MessageId {
+  return filters.tagSlug === null
+    ? 'browse.no_results.title_category'
+    : 'browse.no_results.title_filters'
+}
+
+function resolveClearFiltersLabelId(filters: BrowseFilters): MessageId {
+  return filters.tagSlug === null
+    ? 'browse.no_results.clear_category'
+    : 'browse.no_results.clear_filters'
 }

@@ -28,16 +28,24 @@ interface MultipleChipGroupProps {
   onValueChange: (value: string[]) => void
 }
 
+export const ChipGroupLayouts = {
+  WRAP: 'wrap',
+  SCROLL_BELOW_DESKTOP: 'scroll-below-desktop',
+} as const
+
+export type ChipGroupLayout = (typeof ChipGroupLayouts)[keyof typeof ChipGroupLayouts]
+
 type ChipGroupProps = (SingleChipGroupProps | MultipleChipGroupProps) & {
   label: string
   options: readonly ChipOption[]
+  layout?: ChipGroupLayout
 }
 
 const NEXT_KEYS = new Set(['ArrowRight', 'ArrowDown'])
 const PREVIOUS_KEYS = new Set(['ArrowLeft', 'ArrowUp'])
 
 export function ChipGroup(props: ChipGroupProps): React.JSX.Element {
-  const { label, options } = props
+  const { label, options, layout = ChipGroupLayouts.WRAP } = props
   const isSingle = props.selectionMode === 'single'
   const chipRefs = useRef<(HTMLButtonElement | null)[]>([])
   const [focusedPosition, setFocusedPosition] = useState(() => findInitialPosition(props))
@@ -60,7 +68,12 @@ export function ChipGroup(props: ChipGroupProps): React.JSX.Element {
       role={isSingle ? 'radiogroup' : 'group'}
       aria-label={label}
       onKeyDown={moveFocus}
-      className="flex min-w-0 flex-wrap gap-2.5"
+      className={cn(
+        'flex min-w-0 gap-2.5',
+        layout === ChipGroupLayouts.WRAP
+          ? 'flex-wrap'
+          : '-mx-1 -my-1.5 overflow-x-auto px-1 py-1.5 lg:m-0 lg:flex-wrap lg:overflow-visible lg:p-0',
+      )}
     >
       {options.map((option, position) => (
         <button

@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { ChipGroup } from '@/components/shared/chip-group'
+import { ChipGroup, ChipGroupLayouts } from '@/components/shared/chip-group'
 import type { ChipOption } from '@/components/shared/chip-group'
 import { TagInput } from '@/components/shared/tag-input'
 import {
@@ -136,6 +136,16 @@ function ChipGroupDemos(): React.JSX.Element {
         />
       </KitSpecimen>
       <SwatchChipGroupDemo />
+      <KitSpecimen label={t('dev.kit.form_controls.scrolling')}>
+        <ChipGroup
+          selectionMode="multiple"
+          layout={ChipGroupLayouts.SCROLL_BELOW_DESKTOP}
+          label={t('dev.kit.form_controls.occasions')}
+          options={[...occasionOptions, ...filters]}
+          value={occasions}
+          onValueChange={setOccasions}
+        />
+      </KitSpecimen>
     </div>
   )
 }

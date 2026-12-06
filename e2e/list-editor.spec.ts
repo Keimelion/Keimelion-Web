@@ -174,7 +174,7 @@ function respondWithCopy(api: MockApi): void {
     ...LIST,
     id: COPY_ID,
     title: COPY_TITLE,
-    slug: 'lea-axel-wedding-copy',
+    slug: 'p4wd8ht2',
     visibility: 'private',
     eventDate: null,
     collaborators: [],
