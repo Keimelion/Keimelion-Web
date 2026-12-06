@@ -56,11 +56,13 @@ test.describe('mobile', () => {
     await expectNoAccessibilityViolations(page)
   })
 
-  test('the invitation page uses the account layout, without the bottom bar', async ({ page }) => {
+  test('the invitation page uses the account layout, without the bottom bar nor the pickers', async ({
+    page,
+  }) => {
     await page.goto('/invites/accept')
 
     await expect(page.getByRole('navigation', { name: 'Main navigation' })).toHaveCount(0)
-    await expect(page.getByRole('button', { name: 'Select language' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Select language' })).toHaveCount(0)
   })
 })
 

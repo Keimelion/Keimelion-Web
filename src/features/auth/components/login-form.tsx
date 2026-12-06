@@ -28,25 +28,27 @@ export function LoginForm({ returnPath, signupHref }: LoginFormProps): React.JSX
           void form.handleSubmit(submit)(event)
         }}
       >
-        <AuthTextField
-          control={form.control}
-          name="email"
-          type="email"
-          label={t('auth.fields.email_label')}
-          description={null}
-          inputProps={{ autoComplete: 'email', disabled: isPending }}
-        />
-        <AuthPasswordField
-          control={form.control}
-          name="password"
-          label={t('auth.fields.password_label')}
-          description={null}
-          inputProps={{ autoComplete: 'current-password', disabled: isPending }}
-        >
-          <Link href={AppPaths.FORGOT_PASSWORD} className={STANDALONE_AUTH_LINK_CLASS_NAME}>
-            {t('auth.login.forgot_password')}
-          </Link>
-        </AuthPasswordField>
+        <div className="flex flex-col">
+          <AuthTextField
+            control={form.control}
+            name="email"
+            type="email"
+            label={t('auth.fields.email_label')}
+            description={null}
+            inputProps={{ autoComplete: 'email', disabled: isPending }}
+          />
+          <AuthPasswordField
+            control={form.control}
+            name="password"
+            label={t('auth.fields.password_label')}
+            description={null}
+            inputProps={{ autoComplete: 'current-password', disabled: isPending }}
+          >
+            <Link href={AppPaths.FORGOT_PASSWORD} className={STANDALONE_AUTH_LINK_CLASS_NAME}>
+              {t('auth.login.forgot_password')}
+            </Link>
+          </AuthPasswordField>
+        </div>
         <FormRootError message={form.formState.errors.root?.server?.message} />
         <Button type="submit" className="w-full" isLoading={isPending}>
           {t('auth.login.submit')}

@@ -71,7 +71,7 @@ interface SignupFieldsProps {
 function SignupFields({ form, isPending }: SignupFieldsProps): React.JSX.Element {
   const t = useTranslate()
   return (
-    <>
+    <div className="flex flex-col">
       <AuthTextField
         control={form.control}
         name="username"
@@ -95,6 +95,6 @@ function SignupFields({ form, isPending }: SignupFieldsProps): React.JSX.Element
         description={t('auth.fields.password_hint', { min: MIN_PASSWORD_LENGTH })}
         inputProps={{ autoComplete: 'new-password', disabled: isPending }}
       />
-    </>
+    </div>
   )
 }

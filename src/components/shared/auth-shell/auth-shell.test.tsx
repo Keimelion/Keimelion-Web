@@ -28,6 +28,7 @@ describe('AuthShell', () => {
     expect(screen.getByRole('link', { name: 'Back' })).toHaveAttribute('href', '/')
     expect(screen.getByRole('link', { name: /home/ })).toHaveAttribute('href', '/')
     expect(screen.getByTestId('hero-art').closest('[aria-hidden="true"]')).not.toBeNull()
+    expect(screen.queryByRole('button', { name: /language|theme/i })).not.toBeInTheDocument()
   })
 
   it('paints the desktop panel with its own backdrop and art, and omits the back link', () => {

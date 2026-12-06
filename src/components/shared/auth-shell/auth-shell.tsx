@@ -3,8 +3,6 @@
 import Link from 'next/link'
 import { ChevronLeftIcon } from '@/components/icons'
 import { BowLogo, BowLogoTones } from '@/components/shared/bow-logo'
-import { LocalePicker } from '@/components/shared/locale-picker'
-import { ThemePicker } from '@/components/shared/theme-picker'
 import { AppPaths } from '@/lib/app-paths'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { cn } from '@/lib/utils'
@@ -153,10 +151,7 @@ function AuthShellHeader({ backHref }: AuthShellHeaderProps): React.JSX.Element 
         <BowLogo tone={BowLogoTones.INK} hasWordmark />
         <span className="sr-only">{t('common.nav.home_link')}</span>
       </Link>
-      <div className="flex items-center gap-1">
-        <LocalePicker />
-        <ThemePicker />
-      </div>
+      <span aria-hidden="true" className="size-9 lg:hidden" />
     </header>
   )
 }
