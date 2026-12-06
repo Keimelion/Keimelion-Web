@@ -71,14 +71,14 @@ interface SignupFieldsProps {
 function SignupFields({ form, isPending }: SignupFieldsProps): React.JSX.Element {
   const t = useTranslate()
   return (
-    <>
+    <div className="flex flex-col">
       <AuthTextField
         control={form.control}
         name="username"
         type="text"
-        label={t('auth.fields.first_name_label')}
+        label={t('auth.fields.username_label')}
         description={null}
-        inputProps={{ autoComplete: 'given-name', disabled: isPending }}
+        inputProps={{ autoComplete: 'username', disabled: isPending }}
       />
       <AuthTextField
         control={form.control}
@@ -95,6 +95,6 @@ function SignupFields({ form, isPending }: SignupFieldsProps): React.JSX.Element
         description={t('auth.fields.password_hint', { min: MIN_PASSWORD_LENGTH })}
         inputProps={{ autoComplete: 'new-password', disabled: isPending }}
       />
-    </>
+    </div>
   )
 }

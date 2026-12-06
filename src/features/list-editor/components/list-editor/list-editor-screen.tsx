@@ -56,9 +56,6 @@ export function ListEditorScreen({
   const isDesktop = useIsDesktopViewport()
   const paper = getOccasionPaper(occasion?.slug ?? null)
   useRememberLastUsedList(currentUserId, list.id)
-  const openEditDetails = (): void => {
-    setIsEditOpen(true)
-  }
   usePasteAnywhere(
     isDesktop &&
       mode === EditorModes.EDIT &&
@@ -80,8 +77,15 @@ export function ListEditorScreen({
     >
       <EditorToolbar
         listTitle={list.title}
-        moreMenu={<ListMoreMenu list={list} role={role} onEditDetails={openEditDetails} />}
-        onEditDetails={openEditDetails}
+        moreMenu={
+          <ListMoreMenu
+            list={list}
+            role={role}
+            onOpenSettings={() => {
+              setIsEditOpen(true)
+            }}
+          />
+        }
         onShare={() => {
           setShareDialog(ShareDialogs.LINK)
         }}

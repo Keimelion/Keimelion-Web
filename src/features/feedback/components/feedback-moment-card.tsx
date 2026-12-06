@@ -2,9 +2,8 @@
 
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useId } from 'react'
-import { CloseIcon } from '@/components/icons'
+import { CloseButton } from '@/components/ui/close-button'
 import { MoodFaces, MoodFaceSizes } from '@/components/shared/mood-faces'
-import { Button } from '@/components/ui/button'
 import { useCurrentUser } from '@/features/auth/hooks/use-current-user'
 import { FEEDBACK_MOMENT_QUESTION_IDS } from '@/features/feedback/feedback-labels'
 import { useFeedbackSender } from '@/features/feedback/hooks/use-feedback-sender'
@@ -58,16 +57,13 @@ function MomentCard({ moment, onDone }: MomentCardProps): React.JSX.Element {
         y: LEAVE_DROP_PX,
         transition: { duration: MotionDurations.S, ease: MotionEasings.STANDARD },
       }}
-      className="fixed inset-x-3 bottom-[96px] z-40 mx-auto flex flex-col gap-2.5 rounded-card bg-raised px-4 py-3.5 text-ink shadow-float md:max-w-tablet lg:right-auto lg:bottom-[78px] lg:left-6 lg:w-[380px]"
+      className="fixed inset-x-3 bottom-[96px] z-40 mx-auto flex flex-col gap-2.5 rounded-card bg-raised px-4 py-3.5 text-ink shadow-float md:max-w-tablet lg:right-6 lg:bottom-[78px] lg:left-auto lg:w-[380px]"
     >
       <div className="flex items-center justify-between gap-2">
         <h2 id={titleId} className="font-sans text-[15px] font-bold tracking-normal">
           {t(FEEDBACK_MOMENT_QUESTION_IDS[moment])}
         </h2>
-        <Button variant="ghost" size="icon-sm" className="-my-1 shrink-0" onClick={onDone}>
-          <CloseIcon />
-          <span className="sr-only">{t('feedback.moments.dismiss')}</span>
-        </Button>
+        <CloseButton label={t('feedback.moments.dismiss')} className="-my-1" onClick={onDone} />
       </div>
       <div className="flex items-center gap-3.5">
         <MoodFaces

@@ -10,9 +10,14 @@ import { Tag, TagTones } from '@/components/shared/tag'
 import { EditorRoles } from '@/features/list-editor/list-editor'
 import type { EditorList, EditorRole } from '@/features/list-editor/list-editor'
 import { countEditors } from '@/features/collaboration/list-members'
-import { ListKicker } from '@/features/lists/components/list-kicker'
 import { edgeRun, shapePop, titleFadeIn, whenUnfolding } from '@/features/lists/list-unfold-motion'
 import { getListPeople } from '@/features/lists/my-lists'
+import {
+  DescriptionEdit,
+  EventDateEdit,
+  TitleEdit,
+} from '@/features/list-editor/components/list-inline-edits'
+import { VisibilitySwitch } from '@/features/share/components/visibility-switch'
 import { VisibilityTag } from '@/features/share/components/visibility-tag'
 import { fromCalendarDate } from '@/lib/calendar-date'
 import { useTranslate } from '@/lib/i18n/use-translate'
@@ -58,16 +63,17 @@ export function EditorHeader({
       )}
     >
       <div className="flex min-w-0 items-start justify-between gap-3">
-        <p className="flex min-w-0 items-start gap-2 font-mono text-label uppercase">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 font-mono text-label uppercase">
           <motion.span className="inline-flex shrink-0" {...whenUnfolding(isPlaying, shapePop)}>
             <OccasionIcon shape={OCCASION_SHAPE_BY_PAPER[paper]} className="size-[18px]" />
           </motion.span>
           <EditorKicker
+            list={list}
             occasion={occasion}
             eventDay={eventDay}
             isDueDate={occasionSlug === OccasionSlugs.BIRTH}
           />
-        </p>
+        </div>
         <Tag tone={TagTones.NEUTRAL} className="shrink-0 bg-raised text-ink">
           {t(role === EditorRoles.OWNER ? 'lists.editor.role_owner' : 'lists.editor.role_editor')}
         </Tag>
@@ -76,10 +82,11 @@ export function EditorHeader({
         {...whenUnfolding(isPlaying, titleFadeIn)}
         className="text-[30px] leading-8 wrap-anywhere lg:text-[42px] lg:leading-[44px]"
       >
-        {list.title}
+        <TitleEdit list={list} />
       </motion.h1>
+      <DescriptionEdit list={list} />
       <ListTags list={list} />
-      <EditorPeople list={list} paper={paper} itemCount={itemCount} />
+      <EditorPeople list={list} role={role} paper={paper} itemCount={itemCount} />
       <motion.span
         {...whenUnfolding(isPlaying, edgeRun)}
         className="absolute inset-x-0 bottom-0 h-[18px]"
@@ -91,25 +98,41 @@ export function EditorHeader({
 }
 
 interface EditorKickerProps {
+  list: EditorList
   occasion: OccasionTypeSummaryParsed | null
   eventDay: Date | null
   isDueDate: boolean
 }
 
-function EditorKicker({ occasion, eventDay, isDueDate }: EditorKickerProps): React.JSX.Element {
+function EditorKicker({
+  list,
+  occasion,
+  eventDay,
+  isDueDate,
+}: EditorKickerProps): React.JSX.Element {
   const t = useTranslate()
   const today = useClientToday(null)
   const countdown =
     eventDay === null || today === null || isDueDate
       ? null
       : getCountdownLabel({ eventDay, today, isDueDate })
+  const separator = <span aria-hidden="true">{t('common.separator')}</span>
   return (
-    <ListKicker
-      occasion={occasion}
-      eventDay={eventDay}
-      trailing={countdown === null ? null : t(countdown.id, countdown.values)}
-      className="whitespace-normal"
-    />
+    <div className="min-w-0">
+      {occasion === null ? null : (
+        <>
+          {occasion.label}
+          {separator}
+        </>
+      )}
+      <EventDateEdit list={list} />
+      {countdown === null ? null : (
+        <>
+          {separator}
+          {t(countdown.id, countdown.values)}
+        </>
+      )}
+    </div>
   )
 }
 
@@ -134,11 +157,12 @@ function ListTags({ list }: ListTagsProps): React.JSX.Element | null {
 
 interface EditorPeopleProps {
   list: EditorList
+  role: EditorRole
   paper: OccasionPaper
   itemCount: number | null
 }
 
-function EditorPeople({ list, paper, itemCount }: EditorPeopleProps): React.JSX.Element {
+function EditorPeople({ list, role, paper, itemCount }: EditorPeopleProps): React.JSX.Element {
   const t = useTranslate()
   const people = getListPeople(list, paper)
   return (
@@ -155,7 +179,11 @@ function EditorPeople({ list, paper, itemCount }: EditorPeopleProps): React.JSX.
           </p>
         )}
       </div>
-      <VisibilityTag visibility={list.visibility} />
+      {role === EditorRoles.OWNER ? (
+        <VisibilitySwitch listId={list.id} visibility={list.visibility} />
+      ) : (
+        <VisibilityTag visibility={list.visibility} />
+      )}
     </div>
   )
 }

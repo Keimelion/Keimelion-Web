@@ -62,7 +62,7 @@ function resolveSignupError(error: Error): AuthFormError<SignupField> {
   }
   switch (findRejectedField(error, SIGNUP_FIELDS)) {
     case 'username':
-      return { field: 'username', message: translate('auth.fields.first_name_invalid') }
+      return { field: 'username', message: translate('auth.fields.username_invalid') }
     case 'email':
       return { field: 'email', message: translate('auth.fields.email_invalid') }
     case 'password':

@@ -6,7 +6,7 @@
   "legal.in_short": "in short",
   "legal.opens_in_new_tab": "(opens in a new tab)",
   "legal.contact.title": "A question?",
-  "legal.contact.updated": "Updated {date} · v{version}",
+  "legal.contact.updated": "Updated {date, date, long} · v{version}",
   "legal.notice.kicker": "who we are",
   "legal.notice.description": "Publisher, host, contact.",
   "legal.terms.kicker": "the house rules",

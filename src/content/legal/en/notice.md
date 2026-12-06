@@ -1,16 +1,16 @@
-> Keimêlion is published by [COMPANY_NAME], a French company. Write to hello@keimelion.app for anything.
+> Keimêlion is a personal project, published and hosted by a private individual in France. Write to hello@keimelion.app for anything.
 
 ## Publisher
 
-[COMPANY_NAME], [LEGAL_FORM] with a share capital of €[SHARE_CAPITAL]. Registered with the RCS of [RCS_CITY] under no. [RCS_NUMBER]. Head office: [HEAD_OFFICE_ADDRESS]. VAT: [VAT_NUMBER].
+Keimêlion is published by a private individual, on a non-professional basis. In line with French law (LCEN, article 6, III, 2), the publisher's identity and address have been given to the host, who keeps them.
 
 ## Publication director
 
-[PUBLICATION_DIRECTOR], [PUBLICATION_DIRECTOR_ROLE].
+The publisher, a private individual.
 
 ## Hosting
 
-[HOST_NAME], [HOST_ADDRESS], [HOST_PHONE]. Data is stored in the European Union.
+Keimêlion is hosted by the same private individual, on a server at home in France. Data is stored in the European Union.
 
 ## Contact
 

@@ -14,7 +14,7 @@ Tant que votre compte existe. Les coordonnées des invités sont supprimées 6 m
 
 ## Qui y a accès
 
-Vous et les personnes que vous invitez. Notre hébergeur et notre prestataire d'e-mails les traitent pour notre compte, dans l'Union européenne. Personne d'autre.
+Vous et les personnes que vous invitez. Notre serveur est installé chez nous, en France, et notre prestataire d'e-mails traite votre adresse pour notre compte, dans l'Union européenne. Personne d'autre.
 
 ## Vos droits
 

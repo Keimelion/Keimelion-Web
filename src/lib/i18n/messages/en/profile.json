@@ -48,5 +48,9 @@
   "profile.privacy.legal_title": "Legal",
   "profile.privacy.legal_summary": "Terms, privacy, cookies",
   "profile.privacy.feedback_summary": "An idea, a bug, anything",
-  "profile.privacy.delete_title": "Delete my account"
+  "profile.privacy.delete_title": "Delete my account",
+  "profile.password.forgotten": "Forgot your current password?",
+  "profile.password.reset": "Reset my password",
+  "profile.password.reset_sent": "We sent a link to {email} to choose a new password.",
+  "profile.password.reset_failed": "The link wasn't sent. Try again in a moment."
 }

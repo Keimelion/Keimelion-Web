@@ -7,7 +7,6 @@ import type { WrappedGiftMode } from '@/components/shared/wrapped-gift'
 import { Button } from '@/components/ui/button'
 import { GiftMeta } from '@/features/public-list/components/gift-meta'
 import { GiftThumb } from '@/features/public-list/components/gift-thumb'
-import { NoLongerSoldNote } from '@/features/public-list/components/no-longer-sold-note'
 import { QuantityTags } from '@/features/public-list/components/quantity-tags'
 import { GiftStatuses, resolveGiftView } from '@/features/public-list/gift-card-view'
 import type { GiftCardMode, GiftStatus, GiftView } from '@/features/public-list/gift-card-view'
@@ -92,7 +91,6 @@ function GiftDetails({ listItem, view }: GiftDetailsProps): React.JSX.Element {
           view.status === GiftStatuses.RESERVED && 'text-ink',
         )}
       />
-      <NoLongerSoldNote listItem={listItem} className="lg:order-4 lg:col-span-2 lg:px-1.5" />
       {listItem.creatorNote === null ? (
         <span aria-hidden="true" className="hidden lg:order-2 lg:col-span-2 lg:block lg:h-5" />
       ) : (

@@ -2,7 +2,7 @@
 
 import { MAX_TAG_NAME_LENGTH, MAX_TAGS_PER_RESOURCE } from '@keimelion/sdk/schemas'
 import type { Control } from 'react-hook-form'
-import { DatePicker } from '@/components/shared/date-picker'
+import { DatePicker, DatePickerAppearances } from '@/components/shared/date-picker'
 import { TagInput } from '@/components/shared/tag-input'
 import {
   FormControl,
@@ -86,6 +86,7 @@ function EventDateField({ control, isDisabled }: FieldProps): React.JSX.Element 
           </FormLabel>
           <FormControl>
             <DatePicker
+              appearance={DatePickerAppearances.FIELD}
               ref={field.ref}
               value={field.value}
               onValueChange={field.onChange}

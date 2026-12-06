@@ -29,8 +29,6 @@
   "public_list.item.you_reserved": "Vous l'avez réservé",
   "public_list.item.shop": "Boutique",
   "public_list.item.opens_in_new_tab": "(s'ouvre dans un nouvel onglet)",
-  "public_list.item.no_longer_sold": "Plus vendu chez {shop}",
-  "public_list.item.other_shops": "{count, plural, =0 {introuvable ailleurs pour l'instant} one {encore en vente dans # autre boutique} other {encore en vente dans # autres boutiques}}",
   "public_list.item.left": "{count, plural, one {# restant} other {# restants}}",
   "public_list.item.given": "{given, plural, one {# offert} other {# offerts}} sur {wanted}",
   "public_list.example.kicker": "inspiration · {occasion}",

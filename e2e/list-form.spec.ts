@@ -138,13 +138,25 @@ test.describe('desktop', () => {
     await expect(page.getByRole('dialog')).toBeHidden()
   })
 
-  test('Edit details saves the list, and Delete asks first, naming it', async ({ page, api }) => {
+  test('the title is edited in place, the settings save the list, and Delete asks first', async ({
+    page,
+    api,
+  }) => {
     respondWithEditor(api, LIST)
     await page.goto(`/lists/${LIST_ID}`)
 
-    await page.getByRole('button', { name: 'Edit details' }).click()
+    const inlineTitle = { ...LIST, title: 'Ben is six' }
+    api.respond(UPDATE_ROUTE, { status: HTTP_OK, body: { list: inlineTitle } })
+    await page.getByRole('heading', { level: 1 }).getByRole('button', { name: TITLE }).click()
+    await page.getByRole('textbox', { name: 'Edit the name of the list' }).fill(inlineTitle.title)
+    await page.keyboard.press('Enter')
+    await expect(page.getByRole('heading', { level: 1, name: inlineTitle.title })).toBeVisible()
+    await expectNoAccessibilityViolations(page)
+
+    await page.getByRole('button', { name: 'More options' }).click()
+    await page.getByRole('menuitem', { name: 'Occasion, tags and more' }).click()
     const form = listForm(page, 'Edit list')
-    await expect(form.getByRole('textbox', { name: 'Name' })).toHaveValue(TITLE)
+    await expect(form.getByRole('textbox', { name: 'Name' })).toHaveValue(inlineTitle.title)
     await expect(form.getByRole('radio', { name: 'Birthday' })).toBeChecked()
     await expectNoAccessibilityViolations(page)
 
@@ -155,7 +167,8 @@ test.describe('desktop', () => {
     await expect(page.getByRole('heading', { level: 1, name: renamedList.title })).toBeVisible()
     await expect(page.getByText('Changes saved')).toBeVisible()
 
-    await page.getByRole('button', { name: 'Edit details' }).click()
+    await page.getByRole('button', { name: 'More options' }).click()
+    await page.getByRole('menuitem', { name: 'Occasion, tags and more' }).click()
     await listForm(page, 'Edit list')
       .getByRole('button', { name: /Delete this list/ })
       .click()

@@ -5,19 +5,12 @@ import type { Control } from 'react-hook-form'
 import { useWatch } from 'react-hook-form'
 import { Stepper } from '@/components/shared/stepper'
 import { Tag, TagTones } from '@/components/shared/tag'
-import {
-  FormControl,
-  FormDescription,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from '@/components/ui/form'
+import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/textarea'
 import { MIN_QUANTITY_DESIRED } from '@/features/add-gift/add-gift.input-schemas'
 import type { GiftFormOutput, GiftFormValues } from '@/features/add-gift/add-gift.input-schemas'
 import { useTranslate } from '@/lib/i18n/use-translate'
-import type { MessageId } from '@/lib/i18n/messages'
 
 export type GiftFormControl = Control<GiftFormValues, unknown, GiftFormOutput>
 
@@ -26,11 +19,7 @@ interface FieldProps {
   isDisabled: boolean
 }
 
-interface NameFieldProps extends FieldProps {
-  isByHand: boolean
-}
-
-export function NameField({ control, isByHand, isDisabled }: NameFieldProps): React.JSX.Element {
+export function NameField({ control, isDisabled }: FieldProps): React.JSX.Element {
   const t = useTranslate()
   return (
     <FormField
@@ -38,13 +27,11 @@ export function NameField({ control, isByHand, isDisabled }: NameFieldProps): Re
       name="name"
       render={({ field }) => (
         <FormItem>
-          <FormLabel required className="sr-only lg:not-sr-only">
-            {t('add_gift.form.name_label')}
-          </FormLabel>
+          <FormLabel required>{t('add_gift.form.name_label')}</FormLabel>
           <FormControl>
             <Input
               autoComplete="off"
-              placeholder={isByHand ? t('add_gift.form.name_placeholder') : undefined}
+              placeholder={t('add_gift.form.name_placeholder')}
               disabled={isDisabled}
               className="h-11 font-bold lg:h-13"
               {...field}
@@ -70,9 +57,7 @@ export function PriceField({ control, shopHost, isDisabled }: PriceFieldProps): 
       name="price"
       render={({ field }) => (
         <FormItem>
-          <FormLabel className="sr-only lg:not-sr-only">
-            <OptionalLabel labelId="add_gift.form.price_label" />
-          </FormLabel>
+          <FormLabel>{t('add_gift.form.price_label')}</FormLabel>
           <div className="flex min-w-0 items-center gap-2">
             <div className="relative w-32 shrink-0 lg:w-40">
               <FormControl>
@@ -98,35 +83,6 @@ export function PriceField({ control, shopHost, isDisabled }: PriceFieldProps): 
               </Tag>
             )}
           </div>
-          <FormMessage />
-        </FormItem>
-      )}
-    />
-  )
-}
-
-export function LinkField({ control, isDisabled }: FieldProps): React.JSX.Element {
-  const t = useTranslate()
-  return (
-    <FormField
-      control={control}
-      name="sourceUrl"
-      render={({ field }) => (
-        <FormItem>
-          <FormLabel>
-            <OptionalLabel labelId="add_gift.form.link_label" />
-          </FormLabel>
-          <FormControl>
-            <Input
-              type="url"
-              inputMode="url"
-              autoComplete="off"
-              placeholder={t('add_gift.form.link_placeholder')}
-              disabled={isDisabled}
-              {...field}
-            />
-          </FormControl>
-          <FormDescription>{t('add_gift.form.link_hint')}</FormDescription>
           <FormMessage />
         </FormItem>
       )}
@@ -171,9 +127,7 @@ export function NoteField({ control, isDisabled }: FieldProps): React.JSX.Elemen
       name="creatorNote"
       render={({ field }) => (
         <FormItem>
-          <FormLabel>
-            <OptionalLabel labelId="add_gift.form.note_label" />
-          </FormLabel>
+          <FormLabel>{t('add_gift.form.note_label')}</FormLabel>
           <FormControl>
             <Input
               autoComplete="off"
@@ -190,19 +144,26 @@ export function NoteField({ control, isDisabled }: FieldProps): React.JSX.Elemen
   )
 }
 
-interface OptionalLabelProps {
-  labelId: MessageId
-}
-
-export function OptionalLabel({ labelId }: OptionalLabelProps): React.JSX.Element {
+export function DescriptionField({ control, isDisabled }: FieldProps): React.JSX.Element {
   const t = useTranslate()
   return (
-    <>
-      {t(labelId)}
-      <span className="font-medium text-muted-foreground">
-        {t('common.separator')}
-        {t('add_gift.form.optional')}
-      </span>
-    </>
+    <FormField
+      control={control}
+      name="description"
+      render={({ field }) => (
+        <FormItem>
+          <FormLabel>{t('add_gift.details.description_label')}</FormLabel>
+          <FormControl>
+            <Textarea
+              placeholder={t('add_gift.details.description_placeholder')}
+              disabled={isDisabled}
+              className="min-h-[76px]"
+              {...field}
+            />
+          </FormControl>
+          <FormMessage />
+        </FormItem>
+      )}
+    />
   )
 }

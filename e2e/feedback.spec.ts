@@ -168,19 +168,6 @@ test('an empty Browse search opens the sheet on Idea with the query', async ({ p
   })
 })
 
-test('the … menu ends with Send feedback', async ({ page, context, baseURL }) => {
-  await signIn(context, baseURL)
-  await page.setViewportSize(DESKTOP_VIEWPORT)
-  await page.goto('/lists')
-
-  await page.getByRole('button', { name: 'Your account' }).click()
-  const items = page.getByRole('menu').getByRole('menuitem')
-  await expect(items.last()).toHaveText('Send feedback')
-  await items.last().click()
-
-  await expect(page.getByRole('dialog', { name: /Tell us anything/ })).toBeVisible()
-})
-
 test('a first share asks how it went, one tap sends the mood', async ({
   page,
   context,

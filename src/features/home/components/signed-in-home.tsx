@@ -3,21 +3,19 @@
 import type { OccasionTypesListResponseParsed } from '@keimelion/sdk/schemas'
 import Link from 'next/link'
 import { useId } from 'react'
-import { GiftIcon, PlusIcon } from '@/components/icons'
+import { PlusIcon } from '@/components/icons'
 import { EmptyState } from '@/components/shared/empty-state'
 import { ErrorState } from '@/components/shared/error-state'
-import { LinkRow, RowGroup } from '@/components/shared/row-group'
 import { Button } from '@/components/ui/button'
 import { useCurrentUser } from '@/features/auth/hooks/use-current-user'
 import { ListCard } from '@/features/lists/components/list-card'
 import { ListsSkeleton } from '@/features/lists/components/lists-skeleton'
 import { NewListTile } from '@/features/lists/components/new-list-tile'
-import { useLastUsedListId } from '@/features/lists/hooks/use-last-used-list-id'
 import { useMyLists } from '@/features/lists/hooks/use-my-lists'
 import { useOccasionTypes } from '@/features/lists/hooks/use-occasion-types'
 import { collectVisibleLists } from '@/features/lists/my-lists'
 import type { MyList } from '@/features/lists/my-lists'
-import { AppPaths, buildListPath } from '@/lib/app-paths'
+import { AppPaths } from '@/lib/app-paths'
 import { isConnectionError } from '@/lib/api-errors'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { OccasionPapers } from '@/lib/occasions/occasion-paper'
@@ -55,16 +53,12 @@ export function SignedInHome(): React.JSX.Element {
           {t('home.lists.all')}
         </Link>
       </div>
-      <HomeLists userId={userQuery.data?.id ?? null} />
+      <HomeLists />
     </section>
   )
 }
 
-interface HomeListsProps {
-  userId: string | null
-}
-
-function HomeLists({ userId }: HomeListsProps): React.JSX.Element {
+function HomeLists(): React.JSX.Element {
   const t = useTranslate()
   const listsQuery = useMyLists()
   const occasionTypesQuery = useOccasionTypes()
@@ -102,46 +96,27 @@ function HomeLists({ userId }: HomeListsProps): React.JSX.Element {
       />
     )
   }
-  return (
-    <HomeListCards lists={lists} userId={userId} occasionTypes={occasionTypesQuery.data ?? []} />
-  )
+  return <HomeListCards lists={lists} occasionTypes={occasionTypesQuery.data ?? []} />
 }
 
 interface HomeListCardsProps {
   lists: readonly MyList[]
-  userId: string | null
   occasionTypes: OccasionTypesListResponseParsed
 }
 
-function HomeListCards({ lists, userId, occasionTypes }: HomeListCardsProps): React.JSX.Element {
+function HomeListCards({ lists, occasionTypes }: HomeListCardsProps): React.JSX.Element {
   const t = useTranslate()
-  const lastUsedListId = useLastUsedListId(userId)
-  const lastUsedList = lists.find(({ id }) => id === lastUsedListId) ?? null
   return (
-    <div className="flex flex-col gap-3 lg:gap-4">
-      {lastUsedList === null ? null : (
-        <RowGroup title={null}>
-          <LinkRow
-            href={buildListPath(lastUsedList.id)}
-            icon={GiftIcon}
-            label={t('home.lists.continue')}
-            detail={lastUsedList.title}
-            trailing={null}
-            isDanger={false}
-          />
-        </RowGroup>
-      )}
-      <ul className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-1 *:w-[250px] *:shrink-0 *:snap-start lg:mx-0 lg:grid lg:grid-cols-4 lg:gap-[18px] lg:overflow-visible lg:px-0 lg:*:w-auto">
-        {lists.slice(0, HOME_LIST_COUNT).map((list) => (
-          <ListCard
-            key={list.id}
-            list={list}
-            occasion={occasionTypes.find(({ id }) => id === list.occasionTypeId) ?? null}
-            isJustCreated={false}
-          />
-        ))}
-        <NewListTile label={t('common.nav.new_list')} />
-      </ul>
-    </div>
+    <ul className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-1 *:w-[250px] *:shrink-0 *:snap-start lg:mx-0 lg:grid lg:grid-cols-4 lg:gap-[18px] lg:overflow-visible lg:px-0 lg:*:w-auto">
+      {lists.slice(0, HOME_LIST_COUNT).map((list) => (
+        <ListCard
+          key={list.id}
+          list={list}
+          occasion={occasionTypes.find(({ id }) => id === list.occasionTypeId) ?? null}
+          isJustCreated={false}
+        />
+      ))}
+      <NewListTile label={t('common.nav.new_list')} />
+    </ul>
   )
 }

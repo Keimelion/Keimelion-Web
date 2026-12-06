@@ -11,9 +11,10 @@ import { useProductSheet } from '@/features/browse/hooks/use-product-sheet'
 import type { ProductSheetState } from '@/features/browse/hooks/use-product-sheet'
 import { useResumeAdd } from '@/features/browse/hooks/use-resume-add'
 import { isConnectionError } from '@/lib/api-errors'
+import { useReachTrigger } from '@/lib/use-reach-trigger'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { OccasionPapers } from '@/lib/occasions/occasion-paper'
-import { BrowseSearchField } from './browse-search-field'
+import { BrowseFiltersPanel } from './browse-filters-panel'
 import { CatalogNoResults } from './catalog-no-results'
 import { CategoryFilter } from './category-filter'
 import { ProductCard } from './product-card'
@@ -22,6 +23,9 @@ import { ProductGridSkeleton } from './product-grid-skeleton'
 import { ProductSheet } from './product-sheet'
 
 const SKELETON_CARD_COUNT = 6
+const NEXT_PAGE_SKELETON_COUNT = 3
+
+type CatalogQuery = ReturnType<typeof useCatalogItems>
 
 interface BrowseCatalogProps {
   heading: React.ReactNode
@@ -29,18 +33,17 @@ interface BrowseCatalogProps {
 
 export function BrowseCatalog({ heading }: BrowseCatalogProps): React.JSX.Element {
   const sheet = useProductSheet()
-  const { filters, setQuery, setCategorySlug, clearQuery } = useBrowseFilters()
+  const { filters, setCategorySlug, clearQuery } = useBrowseFilters()
   useResumeAdd(sheet)
   return (
     <div className="grid gap-4 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-x-9 lg:gap-y-5">
       <div className="lg:col-start-2 lg:row-start-1">{heading}</div>
-      <div className="flex min-w-0 flex-col gap-3 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:gap-5 lg:self-start">
-        <BrowseSearchField query={filters.query} onQueryChange={setQuery} />
+      <BrowseFiltersPanel>
         <CategoryFilter
           categorySlug={filters.categorySlug}
           onCategorySlugChange={setCategorySlug}
         />
-      </div>
+      </BrowseFiltersPanel>
       <div className="min-w-0 lg:col-start-2">
         <CatalogResults
           sheet={sheet}
@@ -126,20 +129,38 @@ function CatalogResults({
           />
         ))}
       </ProductGrid>
-      {catalogQuery.hasNextPage ? (
+      {catalogQuery.hasNextPage ? <NextPageLoader catalogQuery={catalogQuery} /> : null}
+    </div>
+  )
+}
+
+interface NextPageLoaderProps {
+  catalogQuery: CatalogQuery
+}
+
+function NextPageLoader({ catalogQuery }: NextPageLoaderProps): React.JSX.Element {
+  const t = useTranslate()
+  const hasFailed = catalogQuery.isFetchNextPageError && !catalogQuery.isFetchingNextPage
+  const triggerRef = useReachTrigger<HTMLDivElement>(
+    !catalogQuery.isFetchingNextPage && !hasFailed,
+    () => void catalogQuery.fetchNextPage(),
+  )
+  return (
+    <div ref={triggerRef} className="flex min-h-px flex-col gap-2">
+      {catalogQuery.isFetchingNextPage ? (
+        <ProductGridSkeleton
+          loadingLabel={t('browse.catalog.loading_more')}
+          cardCount={NEXT_PAGE_SKELETON_COUNT}
+        />
+      ) : null}
+      {hasFailed ? (
         <div className="flex flex-col items-center gap-2">
-          <Button
-            variant="ghost"
-            isLoading={catalogQuery.isFetchingNextPage}
-            onClick={() => void catalogQuery.fetchNextPage()}
-          >
-            {t('browse.catalog.show_more')}
+          <p role="alert" className="text-small text-danger">
+            {t('browse.catalog.show_more_error')}
+          </p>
+          <Button variant="ghost" size="sm" onClick={() => void catalogQuery.fetchNextPage()}>
+            {t('browse.catalog.retry_more')}
           </Button>
-          {catalogQuery.isFetchNextPageError && !catalogQuery.isFetchingNextPage ? (
-            <p role="alert" className="text-small text-danger">
-              {t('browse.catalog.show_more_error')}
-            </p>
-          ) : null}
         </div>
       ) : null}
     </div>

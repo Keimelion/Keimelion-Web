@@ -1,6 +1,6 @@
 import { SiteShell } from '@/components/shared/site-shell'
 import { hasServerSession } from '@/data-access/_shared/auth-storage/server-session'
-import { AccountMenu } from '@/features/account/components/account-menu'
+import { AccountLink } from '@/features/account/components/account-link'
 import { EmailVerificationGraceBanner } from '@/features/auth/components/email-verification-grace-banner'
 import { FeedbackTab } from '@/features/feedback/components/feedback-tab'
 import { FeedbackMomentCard } from '@/features/feedback/components/feedback-moment-card'
@@ -12,7 +12,7 @@ export default async function SignedInLayout({
 }): Promise<React.JSX.Element> {
   const isSignedIn = await hasServerSession()
   return (
-    <SiteShell isSignedIn={isSignedIn} accountMenu={<AccountMenu />} hasMobileFooter={false}>
+    <SiteShell isSignedIn={isSignedIn} accountLink={<AccountLink />} hasMobileFooter={false}>
       <EmailVerificationGraceBanner />
       {children}
       {isSignedIn ? <FeedbackTab /> : null}

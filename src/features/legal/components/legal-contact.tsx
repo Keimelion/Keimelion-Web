@@ -3,6 +3,7 @@ import {
   LEGAL_LAST_UPDATED,
   LEGAL_VERSION,
 } from '@/features/legal/legal-pages'
+import { fromCalendarDate } from '@/lib/calendar-date'
 import { getServerTranslate } from '@/lib/i18n/server-translate'
 import { cn } from '@/lib/utils'
 
@@ -29,7 +30,10 @@ export async function LegalContact({ className }: LegalContactProps): Promise<Re
         {LEGAL_CONTACT_EMAIL}
       </a>
       <p className="font-mono text-[11px]">
-        {t('legal.contact.updated', { date: LEGAL_LAST_UPDATED, version: LEGAL_VERSION })}
+        {t('legal.contact.updated', {
+          date: fromCalendarDate(new Date(LEGAL_LAST_UPDATED)).getTime(),
+          version: LEGAL_VERSION,
+        })}
       </p>
     </div>
   )

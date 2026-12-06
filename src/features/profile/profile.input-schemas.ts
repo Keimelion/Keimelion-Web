@@ -1,10 +1,10 @@
 import { z } from 'zod'
-import { firstNameInputSchema, newPasswordInputSchema } from '@/features/auth/auth.input-schemas'
+import { usernameInputSchema, newPasswordInputSchema } from '@/features/auth/auth.input-schemas'
 import { LOCALES } from '@/lib/i18n/locale'
 import { translate } from '@/lib/i18n/translate'
 
 export const personalInfoInputSchema = z.object({
-  username: firstNameInputSchema,
+  username: usernameInputSchema,
   locale: z.enum(LOCALES),
 })
 

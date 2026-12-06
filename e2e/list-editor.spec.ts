@@ -234,7 +234,7 @@ for (const colorScheme of COLOR_SCHEMES) {
         await expect(page.getByRole('heading', { level: 1, name: TITLE })).toBeVisible()
         await expect(page.getByText('you · owner')).toBeVisible()
         await expect(page.getByText('2 editors · 3 items')).toBeVisible()
-        await expect(itemsList(page).getByText('Monstera deliciosa')).toBeVisible()
+        await expect(itemsList(page).getByText('Monstera deliciosa', { exact: true })).toBeVisible()
         await expect(page.getByText('the red one!')).toBeVisible()
         await expect(page.getByRole('link', { name: 'My lists' }).first()).toBeVisible()
         await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toBeVisible({
@@ -274,7 +274,7 @@ for (const colorScheme of COLOR_SCHEMES) {
         await expectNoAccessibilityViolations(page)
       })
 
-      test(`a tapped gift opens its sheet at ${size}`, async ({ page, api }) => {
+      test(`a tapped gift opens the gift dialog at ${size}`, async ({ page, api }) => {
         await page.setViewportSize(viewport)
         respondWithList(api, ITEMS)
         await page.goto(`/lists/${LIST_ID}`)
@@ -292,9 +292,6 @@ for (const colorScheme of COLOR_SCHEMES) {
         )
         await expect(sheet.getByRole('heading', { name: 'Where to buy' })).toBeVisible()
         await expect(sheet.getByText('€89')).toBeVisible()
-        await expectNoAccessibilityViolations(page)
-
-        await sheet.getByRole('button', { name: /More details/ }).click()
         await expect(sheet.getByRole('textbox', { name: /Your link/ })).toBeVisible()
         await expectNoAccessibilityViolations(page)
       })
@@ -308,9 +305,8 @@ for (const colorScheme of COLOR_SCHEMES) {
           ? 'Add gifts from any shop in one click'
           : 'Your list is waiting for its first wish'
         await expect(page.getByRole('heading', { name: heading })).toBeVisible()
-        await expect(page.getByRole('button', { name: 'Add a gift' })).toBeVisible({
-          visible: isDesktop,
-        })
+        await expect(page.getByRole('button', { name: 'Add a gift' }).first()).toBeVisible()
+        await expect(page.getByRole('button', { name: 'Add it by hand' })).toHaveCount(0)
         await expectNoAccessibilityViolations(page)
       })
     }
@@ -415,7 +411,7 @@ test('a gift moves with the keyboard and its new place is saved', async ({ page,
   api.respond(`PATCH /v1/list-items/${MONSTERA_ID}`, { status: HTTP_OK, body: updated })
   await page.goto(`/lists/${LIST_ID}`)
 
-  const handle = page.getByRole('button', { name: 'Move Monstera deliciosa' })
+  const handle = page.getByRole('button', { name: 'Move Monstera deliciosa', exact: true })
   await handle.focus()
   await page.keyboard.press('Space')
   await expect(page.getByText('Monstera deliciosa is at position 3 of 3.')).toBeAttached()
@@ -478,8 +474,10 @@ test('a removed gift comes back on Undo, and is deleted once the undo window is 
   await page.goto(`/lists/${LIST_ID}`)
 
   const monstera = itemsList(page).getByRole('button', { name: 'Monstera deliciosa', exact: true })
-  await monstera.click()
-  await page.getByRole('dialog').getByRole('button', { name: 'Remove' }).click()
+  await itemsList(page).getByRole('button', { name: 'Remove Monstera deliciosa' }).click()
+  const confirm = page.getByRole('alertdialog', { name: 'Remove Monstera deliciosa?' })
+  await expectNoAccessibilityViolations(page)
+  await confirm.getByRole('button', { name: 'Remove' }).click()
   await expect(monstera).toBeHidden()
   await expect(page.getByText('Monstera deliciosa removed from the list')).toBeVisible()
   await page.getByRole('button', { name: 'Undo' }).click()
@@ -496,6 +494,7 @@ test('a removed gift comes back on Undo, and is deleted once the undo window is 
     ITEMS.filter(({ id }) => id !== MONSTERA_ID),
   )
   await page.getByRole('dialog').getByRole('button', { name: 'Remove' }).click()
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Remove' }).click()
   await expect(monstera).toBeHidden()
   await deleted
   await expect(page.getByText('2 editors · 2 items')).toBeVisible()

@@ -2,19 +2,13 @@
 
 import type { UserDetailParsed } from '@keimelion/sdk/schemas'
 import Link from 'next/link'
-import {
-  BookIcon,
-  EyeIcon,
-  FeedbackIcon,
-  GiftIcon,
-  LockIcon,
-  MailIcon,
-  UserIcon,
-} from '@/components/icons'
+import { ArrowUpRight } from 'lucide-react'
+import { EyeIcon, GiftIcon, LockIcon, MailIcon, UserIcon } from '@/components/icons'
 import { AppearancePicker } from '@/components/shared/appearance-picker'
-import { FeedbackLink } from '@/components/shared/feedback-link'
-import { SCROLL_SPY_LINK_CLASS_NAME, ScrollSpyNav } from '@/components/shared/scroll-spy-nav'
+import { INLINE_LINK_CLASS_NAME } from '@/components/shared/inline-link-styles'
+import { ScrollSpyNav } from '@/components/shared/scroll-spy-nav'
 import type { ScrollSpySection } from '@/components/shared/scroll-spy-nav'
+import { LogOutButton } from '@/features/account/components/log-out-button'
 import {
   InvitationsLayouts,
   MyInvitations,
@@ -22,7 +16,6 @@ import {
 import { EmailPreferences } from '@/features/profile/components/email-preferences'
 import { ProfileSectionIds } from '@/features/profile/profile-sections'
 import { AppPaths } from '@/lib/app-paths'
-import { DEFAULT_FEEDBACK_REQUEST } from '@/lib/feedback'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { cn } from '@/lib/utils'
 import { PersonalInfoCard } from './personal-info-card'
@@ -83,10 +76,10 @@ export function ProfileDesktop({ user }: ProfileDesktopProps): React.JSX.Element
           sections={sections}
           initialSectionId={null}
           trailing={
-            <>
+            <div className="mt-2 flex flex-col items-start gap-1 border-t border-rule pt-3">
               <LegalLink />
-              <SendFeedbackLink />
-            </>
+              <LogOutButton className="text-danger shadow-none hover:bg-danger-soft" />
+            </div>
           }
         />
       </div>
@@ -127,22 +120,12 @@ export function ProfileDesktop({ user }: ProfileDesktopProps): React.JSX.Element
 function LegalLink(): React.JSX.Element {
   const t = useTranslate()
   return (
-    <Link href={AppPaths.LEGAL} className={cn(SCROLL_SPY_LINK_CLASS_NAME, '-mt-2')}>
-      <BookIcon />
-      {t('profile.privacy.legal_title')}
-    </Link>
-  )
-}
-
-function SendFeedbackLink(): React.JSX.Element {
-  const t = useTranslate()
-  return (
-    <FeedbackLink
-      request={DEFAULT_FEEDBACK_REQUEST}
-      className="flex min-h-11 items-center gap-2.5 rounded-[14px] px-3.5 text-[15px] font-bold text-brand shadow-[inset_0_0_0_1.5px_var(--rule)] transition-press outline-none hover:bg-sunken focus-ring"
+    <Link
+      href={AppPaths.LEGAL}
+      className={cn(INLINE_LINK_CLASS_NAME, 'inline-flex min-h-11 items-center gap-1.5 px-3.5')}
     >
-      <FeedbackIcon className="size-[18px]" />
-      {t('common.account_menu.send_feedback')}
-    </FeedbackLink>
+      {t('profile.privacy.legal_title')}
+      <ArrowUpRight aria-hidden="true" className="size-4" />
+    </Link>
   )
 }

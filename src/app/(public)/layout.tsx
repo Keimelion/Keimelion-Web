@@ -1,6 +1,6 @@
 import { SiteShell } from '@/components/shared/site-shell'
 import { hasServerSession } from '@/data-access/_shared/auth-storage/server-session'
-import { AccountMenu } from '@/features/account/components/account-menu'
+import { AccountLink } from '@/features/account/components/account-link'
 import { FeedbackTab } from '@/features/feedback/components/feedback-tab'
 
 export default async function PublicLayout({
@@ -10,7 +10,7 @@ export default async function PublicLayout({
 }): Promise<React.JSX.Element> {
   const isSignedIn = await hasServerSession()
   return (
-    <SiteShell isSignedIn={isSignedIn} accountMenu={<AccountMenu />} hasMobileFooter={!isSignedIn}>
+    <SiteShell isSignedIn={isSignedIn} accountLink={<AccountLink />} hasMobileFooter={!isSignedIn}>
       {children}
       {isSignedIn ? <FeedbackTab /> : null}
     </SiteShell>

@@ -62,6 +62,10 @@ export function isListItemGone(error: unknown): boolean {
   return hasErrorCode(error, ErrorCode.NOT_FOUND)
 }
 
+export function findShopUrl(listItem: PublicListItem): string | null {
+  return listItem.customUrl ?? listWhereToBuy(listItem).find(({ url }) => url !== null)?.url ?? null
+}
+
 function readOfferAmount(offer: ShopOffer): number {
   return offer.price?.amount ?? Number.POSITIVE_INFINITY
 }

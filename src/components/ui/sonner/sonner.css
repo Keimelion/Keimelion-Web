@@ -101,6 +101,17 @@
     --toast-fg: var(--on-warning);
   }
 
+  &.toast-highlight {
+    --toast-bg: var(--brand);
+    --toast-fg: var(--on-brand);
+    min-height: 60px;
+    padding-block: 14px;
+
+    [data-title] {
+      font-size: 16px;
+    }
+  }
+
   &[data-expanded='false'][data-front='false'] {
     background-image: none;
   }

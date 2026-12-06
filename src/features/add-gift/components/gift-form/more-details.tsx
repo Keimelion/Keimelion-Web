@@ -7,30 +7,24 @@ import { ChevronDownIcon } from '@/components/icons'
 import { Tag, TagTones } from '@/components/shared/tag'
 import { TagInput } from '@/components/shared/tag-input'
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
-import { Textarea } from '@/components/ui/textarea'
 import { useCategories } from '@/features/add-gift/hooks/use-categories'
 import { findCategoryNames } from '@/features/add-gift/categories'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { cn } from '@/lib/utils'
 import { CategoryField } from './category-field'
 import type { GiftFormControl } from './gift-form-fields'
-import { OptionalLabel } from './gift-form-fields'
 
-const DETAIL_FIELDS = ['categories', 'tags', 'description'] as const
+const DETAIL_FIELDS = ['categories', 'tags'] as const
 
 interface MoreDetailsProps {
   control: GiftFormControl
-  isInitiallyOpen: boolean
   isDisabled: boolean
 }
 
-export function MoreDetails({
-  control,
-  isInitiallyOpen,
-  isDisabled,
-}: MoreDetailsProps): React.JSX.Element {
+export function MoreDetails({ control, isDisabled }: MoreDetailsProps): React.JSX.Element {
+  const t = useTranslate()
   const panelId = useId()
-  const [isOpen, setIsOpen] = useState(isInitiallyOpen)
+  const [isOpen, setIsOpen] = useState(false)
   const { errors } = useFormState({ control, name: DETAIL_FIELDS })
   const isShown = isOpen || DETAIL_FIELDS.some((field) => errors[field] !== undefined)
   return (
@@ -45,9 +39,7 @@ export function MoreDetails({
         className="flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-xl text-left outline-none focus-ring"
       >
         <span className="flex min-w-0 flex-1 flex-col gap-1.5">
-          <span className="text-sm font-bold">
-            <OptionalLabel labelId="add_gift.details.title" />
-          </span>
+          <span className="text-sm font-bold">{t('add_gift.details.title')}</span>
           {isShown ? null : <DetailsSummary control={control} />}
         </span>
         <ChevronDownIcon
@@ -61,7 +53,6 @@ export function MoreDetails({
         <div id={panelId} className="flex min-w-0 flex-col gap-3.5">
           <CategoryField control={control} isDisabled={isDisabled} />
           <TagsField control={control} isDisabled={isDisabled} />
-          <DescriptionField control={control} isDisabled={isDisabled} />
         </div>
       ) : null}
     </section>
@@ -73,15 +64,10 @@ interface DetailsSummaryProps {
 }
 
 function DetailsSummary({ control }: DetailsSummaryProps): React.JSX.Element | null {
-  const t = useTranslate()
   const categoriesQuery = useCategories()
-  const [categoryIds, tags, description] = useWatch({
-    control,
-    name: ['categories', 'tags', 'description'],
-  })
+  const [categoryIds, tags] = useWatch({ control, name: ['categories', 'tags'] })
   const categoryNames = findCategoryNames(categoriesQuery.data ?? [], categoryIds)
-  const hasDescription = description.trim() !== ''
-  if (categoryNames.length === 0 && tags.length === 0 && !hasDescription) return null
+  if (categoryNames.length === 0 && tags.length === 0) return null
   return (
     <span className="flex flex-wrap items-center gap-1.5">
       {categoryNames.map((name) => (
@@ -94,12 +80,6 @@ function DetailsSummary({ control }: DetailsSummaryProps): React.JSX.Element | n
           {tag}
         </Tag>
       ))}
-      {hasDescription ? (
-        <span className="text-xs text-muted-foreground">
-          {t('common.separator')}
-          {t('add_gift.details.description_filled')}
-        </span>
-      ) : null}
     </span>
   )
 }
@@ -128,30 +108,6 @@ function TagsField({ control, isDisabled }: FieldProps): React.JSX.Element {
               maxTagLength={MAX_TAG_NAME_LENGTH}
               placeholder={t('add_gift.details.tags_placeholder')}
               disabled={isDisabled}
-            />
-          </FormControl>
-          <FormMessage />
-        </FormItem>
-      )}
-    />
-  )
-}
-
-function DescriptionField({ control, isDisabled }: FieldProps): React.JSX.Element {
-  const t = useTranslate()
-  return (
-    <FormField
-      control={control}
-      name="description"
-      render={({ field }) => (
-        <FormItem>
-          <FormLabel>{t('add_gift.details.description_label')}</FormLabel>
-          <FormControl>
-            <Textarea
-              placeholder={t('add_gift.details.description_placeholder')}
-              disabled={isDisabled}
-              className="min-h-[76px]"
-              {...field}
             />
           </FormControl>
           <FormMessage />

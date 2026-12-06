@@ -12,10 +12,15 @@ import {
   useFeedbackLauncher,
 } from '@/lib/feedback'
 import { useTranslate } from '@/lib/i18n/use-translate'
-import { wiggle } from '@/lib/motion'
+import { MotionDurations, MotionEasings, wiggle } from '@/lib/motion'
 import { useCurrentTime } from '@/lib/use-current-time'
 
 const CLOCK_TICK_MS = 60 * 60 * 1000
+const HOVER_LIFT_PX = -3
+const HOVER_LIFT = {
+  y: HOVER_LIFT_PX,
+  transition: { duration: MotionDurations.S, ease: MotionEasings.SPRING },
+}
 
 export function FeedbackTab(): React.JSX.Element {
   const t = useTranslate()
@@ -35,7 +40,8 @@ export function FeedbackTab(): React.JSX.Element {
         openFeedback(DEFAULT_FEEDBACK_REQUEST)
       }}
       {...(isFirstWeek ? wiggle : {})}
-      className="fixed bottom-6 left-6 z-40 hidden h-[42px] cursor-pointer items-center gap-2 rounded-pill bg-inverse pr-4 pl-3 text-sm font-bold text-on-inverse shadow-float transition-press outline-none focus-ring active:scale-[0.96] lg:inline-flex"
+      whileHover={HOVER_LIFT}
+      className="fixed right-6 bottom-6 z-40 hidden h-[42px] cursor-pointer items-center gap-2 rounded-pill bg-brand pr-4 pl-3 text-sm font-bold text-on-brand shadow-float transition-press outline-none focus-ring hover:shadow-card active:scale-[0.96] lg:inline-flex"
     >
       <FeedbackIcon />
       {t('feedback.tab')}

@@ -14,15 +14,14 @@ import type {
 } from '@keimelion/sdk/schemas'
 import type { ReactNode } from 'react'
 import { IntlProvider } from 'react-intl'
+import { TooltipProvider } from '@/components/ui/tooltip'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { buildListItemsQueryKey } from '@/features/lists/lists-query-keys'
 import type { EditorItems } from '@/features/list-editor/list-editor'
 import { ListEditor } from '@/features/list-editor/components/list-editor'
-import { GiftCard } from '@/features/public-list/components/gift-card'
 import type { PublicListItem } from '@/features/public-list/public-list'
 import { enMessages } from '@/lib/i18n/messages/en'
 import type * as NotifyWithUndoModule from '@/lib/notify-with-undo'
-import { OccasionPapers } from '@/lib/occasions/occasion-paper'
 import {
   buildCategory,
   buildEditorList,
@@ -40,11 +39,15 @@ import { createTestQueryClient } from '@/test/test-utils'
 import { mockDesktopViewport } from '@/test/viewport-mock'
 import { useRemoveListItem, useVisibleListItems } from './hooks/use-remove-list-item'
 import { useUpdateListItem } from './hooks/use-update-list-item'
-import type * as ItemChangesModule from './item-changes'
-import { ItemChangeKinds } from './item-changes'
-import type { ItemChange } from './item-changes'
-import { applyListItemChanges, listWhereToBuy, resolveItemErrorId } from './item-sheet'
-import { readItemSheetValues, toListItemChanges } from './item-sheet.input-schemas'
+import {
+  buildGiftFormDefaults,
+  GiftFormModes,
+  toListItemChanges,
+} from '@/features/add-gift/add-gift'
+import { giftFormInputSchema } from '@/features/add-gift/add-gift.input-schemas'
+import type { GiftFormOutput, GiftFormValues } from '@/features/add-gift/add-gift.input-schemas'
+import { useEditedItem } from './hooks/use-edited-item'
+import { applyListItemChanges, findShopUrl, listWhereToBuy, resolveItemErrorId } from './item-sheet'
 
 vi.mock('motion/react', async (importOriginal) => {
   const { mockMotionWithReducedMotionPreference } = await import('@/test/reduced-motion-mock')
@@ -77,7 +80,6 @@ interface UndoToast {
 }
 
 const undoToasts = vi.hoisted(() => ({ notifyWithUndo: vi.fn<(toast: UndoToast) => void>() }))
-const itemChanges = vi.hoisted(() => ({ byItemId: new Map<string, ItemChange>() }))
 
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }),
@@ -93,14 +95,6 @@ vi.mock('@/lib/notify-with-undo', async (importOriginal) => ({
   ...(await importOriginal<typeof NotifyWithUndoModule>()),
   ...undoToasts,
 }))
-vi.mock('@/features/item-sheet/item-changes', async (importOriginal) => {
-  const actual = await importOriginal<typeof ItemChangesModule>()
-  return {
-    ...actual,
-    findItemChange: (listItem: PublicListItem): ItemChange | null =>
-      itemChanges.byItemId.get(listItem.id) ?? actual.findItemChange(listItem),
-  }
-})
 
 const CASSEROLE_ID = '10000000-0000-4000-8000-000000000001'
 const PLATES_ID = '10000000-0000-4000-8000-000000000002'
@@ -190,6 +184,17 @@ function savedListItem(listItem: PublicListItem): ListItemDetailParsed {
   }
 }
 
+function editedValues(overrides: Partial<GiftFormValues>): GiftFormOutput {
+  return giftFormInputSchema.parse({
+    ...buildGiftFormDefaults(
+      { type: GiftFormModes.EDIT, listItem: CASSEROLE, onRemove: vi.fn() },
+      'EUR',
+    ),
+    creatorNote: '',
+    ...overrides,
+  })
+}
+
 function apiError(status: number, code: string): ApiError {
   return new ApiError({ status, code, message: 'failed', metadata: {} })
 }
@@ -214,7 +219,9 @@ function wrapperFor(queryClient: QueryClient): (props: { children: ReactNode }) 
   return function Wrapper({ children }: { children: ReactNode }): React.JSX.Element {
     return (
       <IntlProvider locale="en" messages={enMessages} defaultLocale="en">
-        <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+        <QueryClientProvider client={queryClient}>
+          <TooltipProvider>{children}</TooltipProvider>
+        </QueryClientProvider>
       </IntlProvider>
     )
   }
@@ -254,7 +261,7 @@ function lastUndoToast(): UndoToast {
   return toast
 }
 
-async function openItemSheet(name: string): Promise<HTMLElement> {
+async function openEditDialog(name: string): Promise<HTMLElement> {
   const user = userEvent.setup()
   await screen.findByRole('list', { name: 'Gifts on this list' })
   await user.click(within(itemsList()).getByRole('button', { name }))
@@ -275,10 +282,8 @@ beforeEach(() => {
 })
 
 afterEach(() => {
-  itemChanges.byItemId.clear()
   reducedMotionPreference.isReduced = false
   vi.unstubAllGlobals()
-  vi.unstubAllEnvs()
   vi.clearAllMocks()
 })
 
@@ -294,19 +299,15 @@ describe('item sheet helpers', () => {
 
   it('keeps the catalog name when the name is unchanged, and clears an empty note or link', () => {
     expect(
-      toListItemChanges(
-        { name: CASSEROLE.item.name, quantityDesired: 2, creatorNote: '', customUrl: '' },
-        CASSEROLE,
-      ),
+      toListItemChanges(editedValues({ quantityDesired: 2, creatorNote: '' }), CASSEROLE),
     ).toEqual({ customName: null, quantityDesired: 2, creatorNote: null, customUrl: null })
     expect(
       toListItemChanges(
-        {
+        editedValues({
           name: 'Red casserole',
-          quantityDesired: 1,
           creatorNote: 'for Sunday',
-          customUrl: 'shop.example/red',
-        },
+          sourceUrl: 'shop.example/red',
+        }),
         CASSEROLE,
       ),
     ).toEqual({
@@ -317,13 +318,32 @@ describe('item sheet helpers', () => {
     })
   })
 
-  it('fills the form from the list item', () => {
-    expect(readItemSheetValues(PLATES)).toEqual({
+  it('fills the edit form from the list item, its own link included', () => {
+    expect(
+      buildGiftFormDefaults(
+        {
+          type: GiftFormModes.EDIT,
+          listItem: { ...PLATES, customUrl: 'https://shop.example/plates' },
+          onRemove: vi.fn(),
+        },
+        'EUR',
+      ),
+    ).toMatchObject({
       name: 'Stoneware dinner plates',
       quantityDesired: 6,
       creatorNote: '',
-      customUrl: '',
+      sourceUrl: 'https://shop.example/plates',
     })
+  })
+
+  it('opens the owner link first, else the cheapest shop with a link', () => {
+    expect(findShopUrl({ ...CASSEROLE, customUrl: 'https://shop.example/red' })).toBe(
+      'https://shop.example/red',
+    )
+    expect(findShopUrl(CASSEROLE)).toBe(
+      listWhereToBuy(CASSEROLE).find(({ url }) => url !== null)?.url ?? null,
+    )
+    expect(findShopUrl({ ...PLATES, item: { ...PLATES.item, sources: [] } })).toBeNull()
   })
 
   it('applies only the changed fields and falls back to the catalog name', () => {
@@ -343,20 +363,6 @@ describe('item sheet helpers', () => {
       'item_sheet.errors.connection',
     )
     expect(resolveItemErrorId(new Error('boom'))).toBe('item_sheet.errors.unexpected')
-  })
-})
-
-describe('feature flag', () => {
-  it('turns the item changes on only when the build sets the flag', async () => {
-    vi.stubEnv('NEXT_PUBLIC_FLAG_ITEM_CHANGES', 'true')
-    vi.resetModules()
-    const enabledFlags = await import('@/lib/flags')
-    expect(enabledFlags.isFeatureEnabled(enabledFlags.FeatureFlags.ITEM_CHANGES)).toBe(true)
-
-    vi.stubEnv('NEXT_PUBLIC_FLAG_ITEM_CHANGES', '')
-    vi.resetModules()
-    const disabledFlags = await import('@/lib/flags')
-    expect(disabledFlags.isFeatureEnabled(disabledFlags.FeatureFlags.ITEM_CHANGES)).toBe(false)
   })
 })
 
@@ -569,21 +575,35 @@ describe('useRemoveListItem', () => {
   })
 })
 
-describe('ItemSheet in the editor', () => {
-  it('opens on a tap with the photo, the fields, the details and the shops cheapest first', async () => {
+describe('useEditedItem', () => {
+  it('edits a gift by id and lets go of it once it leaves the list', () => {
+    const { result, rerender } = renderHook(({ items }) => useEditedItem(items), {
+      initialProps: { items: [CASSEROLE, PLATES] as readonly PublicListItem[] },
+    })
+
+    act(() => {
+      result.current.edit(PLATES_ID)
+    })
+    expect(result.current.editedItem?.name).toBe('Stoneware dinner plates')
+    rerender({ items: [CASSEROLE] })
+    expect(result.current.editedItem).toBeNull()
+  })
+})
+
+describe('Editing a gift from the editor', () => {
+  it('opens on a tap with the fields and the shops cheapest first', async () => {
     renderEditor()
 
-    const sheet = await openItemSheet('Cast-iron casserole, 24 cm')
+    const dialog = await openEditDialog('Cast-iron casserole, 24 cm')
 
-    expect(within(sheet).getByRole('textbox', { name: /Name/ })).toHaveValue(
+    expect(within(dialog).getByRole('textbox', { name: /Name/ })).toHaveValue(
       'Cast-iron casserole, 24 cm',
     )
-    expect(within(sheet).getByRole('spinbutton', { name: 'Quantity wanted' })).toHaveValue(1)
-    expect(within(sheet).getByRole('textbox', { name: /Note for your guests/ })).toHaveValue(
+    expect(within(dialog).getByRole('spinbutton', { name: 'Quantity wanted' })).toHaveValue(1)
+    expect(within(dialog).getByRole('textbox', { name: /Note for your guests/ })).toHaveValue(
       'the red one!',
     )
-    expect(within(sheet).getByRole('button', { name: /More details/ })).toHaveTextContent('Kitchen')
-    const shops = within(sheet).getAllByRole('link', { name: /opens the shop in a new tab/ })
+    const shops = within(dialog).getAllByRole('link', { name: /opens the shop in a new tab/ })
     expect(shops.map((link) => link.textContent)).toEqual([
       expect.stringContaining('Atelier Cuisine'),
       expect.stringContaining('Maison Fonte'),
@@ -591,37 +611,38 @@ describe('ItemSheet in the editor', () => {
       expect.stringContaining('Marché du coin'),
     ])
     expect(shops[0]).toHaveTextContent('€89')
+    expect(within(dialog).getByRole('textbox', { name: /Your link/ })).toHaveValue('')
   })
 
-  it('opens as a dialog on desktop too', async () => {
+  it('opens the same wide dialog on desktop, with one close button', async () => {
     mockDesktopViewport(true)
     renderEditor()
 
-    const sheet = await openItemSheet('Stoneware dinner plates')
+    const dialog = await openEditDialog('Stoneware dinner plates')
 
-    expect(within(sheet).getByRole('button', { name: 'Close' })).toBeInTheDocument()
+    expect(within(dialog).getAllByRole('button', { name: 'Close' })).toHaveLength(1)
   })
 
-  it('saves the name, the quantity and the note, and shows them in the row at once', async () => {
+  it('saves the name, the quantity, the note and a shop link, and shows them in the row at once', async () => {
     const user = userEvent.setup()
     listItemsApi.updateListItem.mockReturnValue(new Promise(() => undefined))
     renderEditor()
-    const sheet = await openItemSheet('Cast-iron casserole, 24 cm')
+    const dialog = await openEditDialog('Cast-iron casserole, 24 cm')
 
-    const name = within(sheet).getByRole('textbox', { name: /Name/ })
+    const name = within(dialog).getByRole('textbox', { name: /Name/ })
     await user.clear(name)
     await user.type(name, 'Red casserole 🍲')
-    await user.click(within(sheet).getByRole('button', { name: 'Increase' }))
-    const note = within(sheet).getByRole('textbox', { name: /Note for your guests/ })
-    await user.clear(note)
-    await user.click(within(sheet).getByRole('button', { name: 'Save' }))
+    await user.click(within(dialog).getByRole('button', { name: 'Increase' }))
+    await user.clear(within(dialog).getByRole('textbox', { name: /Note for your guests/ }))
+    await user.type(within(dialog).getByRole('textbox', { name: /Your link/ }), 'shop.example/red')
+    await user.click(within(dialog).getByRole('button', { name: 'Save' }))
 
     await waitFor(() => {
       expect(listItemsApi.updateListItem).toHaveBeenCalledWith(CASSEROLE_ID, {
         customName: 'Red casserole 🍲',
         quantityDesired: 2,
         creatorNote: null,
-        customUrl: null,
+        customUrl: 'https://shop.example/red',
       })
     })
     await waitFor(() => {
@@ -634,9 +655,9 @@ describe('ItemSheet in the editor', () => {
   it('closes without a request when nothing changed', async () => {
     const user = userEvent.setup()
     renderEditor()
-    const sheet = await openItemSheet('Stoneware dinner plates')
+    const dialog = await openEditDialog('Stoneware dinner plates')
 
-    await user.click(within(sheet).getByRole('button', { name: 'Save' }))
+    await user.click(within(dialog).getByRole('button', { name: 'Save' }))
 
     await waitFor(() => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
@@ -644,50 +665,36 @@ describe('ItemSheet in the editor', () => {
     expect(listItemsApi.updateListItem).not.toHaveBeenCalled()
   })
 
-  it('keeps the sheet open with an inline error for an empty name or a bad link', async () => {
+  it('keeps the dialog open with an inline error for an empty name or a bad link', async () => {
     const user = userEvent.setup()
     renderEditor()
-    const sheet = await openItemSheet('Stoneware dinner plates')
+    const dialog = await openEditDialog('Stoneware dinner plates')
 
-    await user.clear(within(sheet).getByRole('textbox', { name: /Name/ }))
-    await user.click(within(sheet).getByRole('button', { name: /More details/ }))
-    await user.type(within(sheet).getByRole('textbox', { name: /Your link/ }), 'not a link')
-    await user.click(within(sheet).getByRole('button', { name: 'Save' }))
+    await user.clear(within(dialog).getByRole('textbox', { name: /Name/ }))
+    await user.type(within(dialog).getByRole('textbox', { name: /Your link/ }), 'not a link')
+    await user.click(within(dialog).getByRole('button', { name: 'Save' }))
 
-    expect(await within(sheet).findByText('Give the gift a name.')).toBeInTheDocument()
-    expect(within(sheet).getByRole('textbox', { name: /Your link/ })).toHaveAttribute(
+    expect(await within(dialog).findByRole('textbox', { name: /Name/ })).toHaveAttribute(
+      'aria-invalid',
+      'true',
+    )
+    expect(within(dialog).getByRole('textbox', { name: /Your link/ })).toHaveAttribute(
       'aria-invalid',
       'true',
     )
     expect(listItemsApi.updateListItem).not.toHaveBeenCalled()
   })
 
-  it('opens More details on a bad link, then lets the owner fold it back', async () => {
+  it('asks before removing the gift from the dialog, then removes it with an Undo toast', async () => {
     const user = userEvent.setup()
     renderEditor()
-    const sheet = await openItemSheet('Stoneware dinner plates')
-    const moreDetails = within(sheet).getByRole('button', { name: /More details/ })
+    const dialog = await openEditDialog('Stoneware dinner plates')
 
-    await user.click(moreDetails)
-    await user.type(within(sheet).getByRole('textbox', { name: /Your link/ }), 'not a link')
-    await user.click(moreDetails)
-    await user.click(within(sheet).getByRole('button', { name: 'Save' }))
-
-    expect(await within(sheet).findByRole('textbox', { name: /Your link/ })).toHaveAttribute(
-      'aria-invalid',
-      'true',
-    )
-    await user.click(moreDetails)
-    expect(moreDetails).toHaveAttribute('aria-expanded', 'false')
-    expect(within(sheet).queryByRole('textbox', { name: /Your link/ })).not.toBeInTheDocument()
-  })
-
-  it('removes the gift at once with an Undo toast, from the sheet', async () => {
-    const user = userEvent.setup()
-    renderEditor()
-    const sheet = await openItemSheet('Stoneware dinner plates')
-
-    await user.click(within(sheet).getByRole('button', { name: 'Remove' }))
+    await user.click(within(dialog).getByRole('button', { name: 'Remove' }))
+    const confirm = await screen.findByRole('alertdialog', {
+      name: 'Remove Stoneware dinner plates?',
+    })
+    await user.click(within(confirm).getByRole('button', { name: 'Remove' }))
 
     await waitFor(() => {
       expect(
@@ -698,120 +705,5 @@ describe('ItemSheet in the editor', () => {
     expect(screen.getByText('2 editors · 2 items')).toBeInTheDocument()
     expect((await waitForUndoToast()).message).toBe('Stoneware dinner plates removed from the list')
     expect(listItemsApi.deleteListItem).not.toHaveBeenCalled()
-  })
-})
-
-describe('items that change', () => {
-  const BROKEN_CANDLES: ItemChange = {
-    kind: ItemChangeKinds.BROKEN_LINK,
-    unavailableSourceIds: ['candles-atelier'],
-  }
-
-  it('shows no badge while the flag is off', async () => {
-    renderEditor()
-
-    await screen.findByRole('list', { name: 'Gifts on this list' })
-    expect(screen.queryByText('Link broken')).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: /Fix/ })).not.toBeInTheDocument()
-  })
-
-  it('shows green, amber and red badges, with one action on the red ones', async () => {
-    itemChanges.byItemId.set(CASSEROLE_ID, {
-      kind: ItemChangeKinds.PRICE_DROPPED,
-      priceDelta: { amount: -30, currency: 'EUR' },
-      unavailableSourceIds: [],
-    })
-    itemChanges.byItemId.set(PLATES_ID, {
-      kind: ItemChangeKinds.PRICE_UP,
-      priceDelta: { amount: 40, currency: 'EUR' },
-      unavailableSourceIds: [],
-    })
-    itemChanges.byItemId.set(CANDLES_ID, BROKEN_CANDLES)
-    renderEditor()
-
-    expect(await screen.findByText('Price dropped −€30')).toHaveClass('text-success')
-    expect(screen.getByText('Price went up +€40')).toHaveClass('text-warning')
-    expect(screen.getByText('Link broken')).toHaveClass('text-danger')
-    expect(screen.getAllByRole('button', { name: /^(Fix|Replace)/ })).toHaveLength(1)
-  })
-
-  it('fixes a broken link with a new link, the catalog first', async () => {
-    const user = userEvent.setup()
-    itemChanges.byItemId.set(CANDLES_ID, BROKEN_CANDLES)
-    const save = deferred<ListItemDetailParsed>()
-    listItemsApi.updateListItem.mockReturnValue(save.promise)
-    renderEditor()
-
-    await user.click(await screen.findByRole('button', { name: /^Fix/ }))
-    const sheet = await screen.findByRole('dialog', { name: "This link doesn't work anymore" })
-    const options = within(sheet).getAllByRole('listitem')
-    expect(options[0]).toHaveTextContent('Similar in the catalog')
-    expect(within(sheet).getByRole('link', { name: /Similar in the catalog/ })).toHaveAttribute(
-      'href',
-      '/browse?q=Beeswax+candles',
-    )
-    await user.click(within(sheet).getByRole('button', { name: /Paste a new link/ }))
-    await user.type(
-      within(sheet).getByRole('textbox', { name: 'Product link' }),
-      'https://la-ruche.example/candles',
-    )
-    await user.click(within(sheet).getByRole('button', { name: 'Save the link' }))
-
-    await waitFor(() => {
-      expect(listItemsApi.updateListItem).toHaveBeenCalledWith(CANDLES_ID, {
-        customUrl: 'https://la-ruche.example/candles',
-      })
-    })
-    await waitFor(() => {
-      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-    })
-    save.resolve(savedListItem(CANDLES))
-    await waitFor(() => {
-      expect(notifications.notifySuccess).toHaveBeenCalledWith({
-        title: 'New link saved for Beeswax candles',
-      })
-    })
-  })
-
-  it('removes the gift from the fix sheet with an Undo toast', async () => {
-    const user = userEvent.setup()
-    itemChanges.byItemId.set(CANDLES_ID, { ...BROKEN_CANDLES, kind: ItemChangeKinds.OUT_OF_STOCK })
-    renderEditor()
-
-    await user.click(await screen.findByRole('button', { name: /^Replace/ }))
-    const sheet = await screen.findByRole('dialog', { name: 'This gift is out of stock' })
-    await user.click(within(sheet).getByRole('button', { name: /Remove from the list/ }))
-
-    expect((await waitForUndoToast()).message).toBe('Beeswax candles removed from the list')
-    await waitFor(() => {
-      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-    })
-  })
-
-  it('tells guests a shop no longer sells the gift, with the other shops', () => {
-    itemChanges.byItemId.set(CANDLES_ID, BROKEN_CANDLES)
-    render(
-      <GiftCard listItem={CANDLES} paper={OccasionPapers.LILAC} mode={{ kind: 'preview' }} />,
-      { wrapper: wrapperFor(createTestQueryClient()) },
-    )
-
-    expect(
-      screen.getByText('No longer sold at Atelier Cire · still at 1 other shop'),
-    ).toBeInTheDocument()
-  })
-
-  it('counts only the shops still selling the gift, ignoring unknown sources', () => {
-    itemChanges.byItemId.set(CANDLES_ID, {
-      ...BROKEN_CANDLES,
-      unavailableSourceIds: [...BROKEN_CANDLES.unavailableSourceIds, 'unknown-source'],
-    })
-    render(
-      <GiftCard listItem={CANDLES} paper={OccasionPapers.LILAC} mode={{ kind: 'preview' }} />,
-      { wrapper: wrapperFor(createTestQueryClient()) },
-    )
-
-    expect(
-      screen.getByText('No longer sold at Atelier Cire · still at 1 other shop'),
-    ).toBeInTheDocument()
   })
 })

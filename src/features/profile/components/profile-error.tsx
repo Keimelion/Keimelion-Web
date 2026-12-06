@@ -1,7 +1,7 @@
 'use client'
 
 import { ErrorState } from '@/components/shared/error-state'
-import { useLogout } from '@/features/account/hooks/use-logout'
+import { LogOutButton } from '@/features/account/components/log-out-button'
 import { isConnectionError } from '@/lib/api-errors'
 import { useTranslate } from '@/lib/i18n/use-translate'
 
@@ -13,7 +13,6 @@ interface ProfileErrorProps {
 
 export function ProfileError({ error, isRetrying, onRetry }: ProfileErrorProps): React.JSX.Element {
   const t = useTranslate()
-  const logout = useLogout()
   return (
     <div className="flex flex-col items-center py-10 lg:py-16">
       <ErrorState
@@ -25,16 +24,7 @@ export function ProfileError({ error, isRetrying, onRetry }: ProfileErrorProps):
         isRetrying={isRetrying}
         onRetry={onRetry}
       />
-      <button
-        type="button"
-        disabled={logout.isPending}
-        onClick={() => {
-          logout.mutate()
-        }}
-        className="touch-target w-fit cursor-pointer rounded-pill text-sm font-bold text-ink underline underline-offset-4 outline-none focus-ring disabled:opacity-50"
-      >
-        {t('common.account_menu.log_out')}
-      </button>
+      <LogOutButton />
     </div>
   )
 }

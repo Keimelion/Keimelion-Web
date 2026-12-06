@@ -15,17 +15,13 @@ afterEach(() => {
 })
 
 describe('SiteFooter', () => {
-  it('lists the five legal pages and the feedback link', async () => {
+  it('links once to the legal pages and to the feedback form', async () => {
     renderWithIntl(await SiteFooter({}))
 
     const nav = screen.getByRole('navigation', { name: 'Legal and feedback' })
     const links = within(nav).getAllByRole('link')
     expect(links.map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
-      ['Legal notice', '/legal/notice'],
-      ['Terms of use', '/legal/terms'],
-      ['Privacy', '/legal/privacy'],
-      ['Affiliate links', '/legal/affiliate-links'],
-      ['Cookies', '/legal/cookies'],
+      ['Legal information', '/legal'],
       ['Feedback', '/feedback?type=idea'],
     ])
   })

@@ -8,6 +8,7 @@ import type { Locale } from '@/lib/i18n/locale'
 import { createEnglishServerTranslate } from '@/test/server-translate-mock'
 import { renderWithIntl } from '@/test/test-utils'
 import { mockDesktopViewport } from '@/test/viewport-mock'
+import { LegalContact } from './components/legal-contact'
 import { LegalDocument } from './components/legal-document'
 import { LegalDocumentSheet } from './components/legal-document-sheet'
 import { LegalNav } from './components/legal-nav'
@@ -23,6 +24,7 @@ vi.mock('@/lib/i18n/server-translate', () => ({
 
 const CONTENT_DIRECTORY = path.join(process.cwd(), 'src', 'content', 'legal')
 const PLACEHOLDER_PATTERN = /\[[A-Z][A-Z_]*\]/g
+const UNLINKED_PLACEHOLDER_PATTERN = /\[[A-Z][A-Z_]*\](?!\()/g
 const SECTION_HEADING_PATTERN = /^## /gm
 const IN_SHORT_PREFIX = '> '
 
@@ -57,6 +59,14 @@ describe('legal content', () => {
   it.each(LEGAL_PAGES)('opens %s with an in short box in every locale', (page) => {
     LOCALES.forEach((locale) => {
       expect(readContent(locale, page).startsWith(IN_SHORT_PREFIX)).toBe(true)
+    })
+  })
+
+  it('leaves no placeholder in any page', () => {
+    LOCALES.forEach((locale) => {
+      LEGAL_PAGES.forEach((page) => {
+        expect(readContent(locale, page).match(UNLINKED_PLACEHOLDER_PATTERN)).toBeNull()
+      })
     })
   })
 
@@ -100,13 +110,14 @@ describe('legal content', () => {
 })
 
 describe('LegalDocument', () => {
-  it('renders the in short box, the detail headings and the placeholders as written', async () => {
+  it('renders the in short box and the detail headings of a private publisher and host', async () => {
     renderWithIntl(await LegalDocument({ page: LegalPages.NOTICE }))
 
     const inShort = screen.getByRole('complementary', { name: 'in short' })
-    expect(inShort).toHaveTextContent('Keimêlion is published by [COMPANY_NAME], a French company.')
+    expect(inShort).toHaveTextContent('published and hosted by a private individual')
     expect(screen.getByRole('heading', { level: 3, name: 'Publisher' })).toBeInTheDocument()
-    expect(screen.getByText(/Registered with the RCS of \[RCS_CITY\]/)).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 3, name: 'Hosting' })).toBeInTheDocument()
+    expect(screen.queryByText(/RCS|share capital|\[[A-Z_]+\]/)).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'hello@keimelion.app' })).toHaveAttribute(
       'href',
       'mailto:hello@keimelion.app',
@@ -130,6 +141,15 @@ describe('LegalDocument', () => {
     renderWithIntl(await LegalDocument({ page: LegalPages.PRIVACY }))
 
     expect(screen.getByRole('heading', { level: 3, name: 'Ce que nous collectons' })).toBeVisible()
+  })
+})
+
+describe('LegalContact', () => {
+  it('dates the legal pages from the code constant, with the version', async () => {
+    renderWithIntl(await LegalContact({ className: null }))
+
+    expect(screen.getByText('Updated December 6, 2026 · v1.0')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'hello@keimelion.app' })).toBeInTheDocument()
   })
 })
 

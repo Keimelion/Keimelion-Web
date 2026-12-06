@@ -13,7 +13,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         primary:
-          'bg-brand text-on-brand shadow-[inset_0_-3px_0_var(--brand-deep)] hover:bg-brand-deep',
+          'bg-brand text-on-brand shadow-[inset_0_-3px_0_var(--brand-deep)] hover:bg-brand-deep dark:hover:bg-brand dark:hover:brightness-110',
         ghost:
           'bg-transparent text-ink shadow-[inset_0_0_0_1.5px_var(--rule-strong)] hover:bg-sunken',
         light: 'bg-raised text-brand shadow-card hover:bg-surface',

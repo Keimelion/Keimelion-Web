@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import { toast } from 'sonner'
 import { translate } from '@/lib/i18n/translate'
 
@@ -16,6 +17,23 @@ export interface NotifyInput {
 
 export function notifySuccess({ title, description, action }: NotifyInput): void {
   toast.success(title, { description, action })
+}
+
+const HIGHLIGHT_TOAST_CLASS_NAME = 'toast-highlight'
+const HIGHLIGHT_TOAST_LIFETIME_MS = 6000
+
+type ToastLifetimeStyle = CSSProperties & Record<'--toast-lifetime', string>
+
+export function notifyHighlight({ title, description }: Omit<NotifyInput, 'action'>): void {
+  const lifetimeStyle: ToastLifetimeStyle = {
+    '--toast-lifetime': `${String(HIGHLIGHT_TOAST_LIFETIME_MS)}ms`,
+  }
+  toast.success(title, {
+    description,
+    className: HIGHLIGHT_TOAST_CLASS_NAME,
+    duration: HIGHLIGHT_TOAST_LIFETIME_MS,
+    style: lifetimeStyle,
+  })
 }
 
 export function notifyError(input: Error | NotifyInput): void {

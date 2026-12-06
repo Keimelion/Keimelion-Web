@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { ApiError, ClientErrorCode } from '@keimelion/sdk/client'
 import type {
@@ -37,7 +37,6 @@ import {
   parseSearchQueryParam,
 } from './browse.input-schemas'
 import { BrowseCatalog } from './components/browse-catalog'
-import { SEARCH_DEBOUNCE_MS } from './components/browse-search-field'
 
 vi.mock('motion/react', async (importOriginal) => {
   const { mockMotionWithReducedMotionPreference } = await import('@/test/reduced-motion-mock')
@@ -235,6 +234,26 @@ function catalogPage(items: CatalogItem[], totalPages = 1): ItemsListResponsePar
   return { items, pagination: { page: 1, limit: 12, total: items.length, totalPages } }
 }
 
+function stubIntersectionObserver(): () => void {
+  const callbacks: IntersectionObserverCallback[] = []
+  vi.stubGlobal(
+    'IntersectionObserver',
+    class {
+      constructor(callback: IntersectionObserverCallback) {
+        callbacks.push(callback)
+      }
+      observe = vi.fn()
+      disconnect = vi.fn()
+    },
+  )
+  return () => {
+    const entry = { isIntersecting: true } as IntersectionObserverEntry
+    act(() => {
+      callbacks.at(-1)?.([entry], {} as IntersectionObserver)
+    })
+  }
+}
+
 function listsPage(items: MyList[]): ListsListResponseParsed {
   return { items, pagination: { page: 1, limit: 20, total: items.length, totalPages: 1 } }
 }
@@ -297,7 +316,8 @@ describe('BrowseCatalog', () => {
     expect(await screen.findByText('The shelves are still empty')).toBeInTheDocument()
   })
 
-  it('loads the next page on Show more', async () => {
+  it('loads the next page by itself when the end of the grid comes near', async () => {
+    const reachEnd = stubIntersectionObserver()
     itemsApi.fetchCatalogItems
       .mockResolvedValueOnce(catalogPage([HEADPHONES], 2))
       .mockResolvedValueOnce({
@@ -305,9 +325,32 @@ describe('BrowseCatalog', () => {
         pagination: { page: 2, limit: 12, total: 2, totalPages: 2 },
       })
     renderBrowse()
-    await userEvent.click(await screen.findByRole('button', { name: 'Show more gifts' }))
+    await screen.findByRole('button', { name: HEADPHONES_NAME })
+    expect(screen.queryByRole('button', { name: /Show more/ })).not.toBeInTheDocument()
+
+    reachEnd()
+
     expect(await screen.findByRole('button', { name: CANDLES.name })).toBeInTheDocument()
     expect(itemsApi.fetchCatalogItems).toHaveBeenLastCalledWith({ page: 2, limit: 12 })
+  })
+
+  it('offers a retry when the next page fails, and stops watching the end of the grid', async () => {
+    const reachEnd = stubIntersectionObserver()
+    itemsApi.fetchCatalogItems
+      .mockResolvedValueOnce(catalogPage([HEADPHONES], 2))
+      .mockRejectedValueOnce(new Error('down'))
+      .mockResolvedValueOnce({
+        ...catalogPage([CANDLES], 2),
+        pagination: { page: 2, limit: 12, total: 2, totalPages: 2 },
+      })
+    renderBrowse()
+    await screen.findByRole('button', { name: HEADPHONES_NAME })
+
+    reachEnd()
+
+    expect(await screen.findByRole('alert')).toHaveTextContent("More gifts didn't load")
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }))
+    expect(await screen.findByRole('button', { name: CANDLES.name })).toBeInTheDocument()
   })
 
   it('opens a product pop-in with the description and every shop with its price', async () => {
@@ -339,18 +382,11 @@ describe('BrowseCatalog', () => {
 })
 
 describe('Browse filters', () => {
-  it('debounces the search, then puts it in the URL', async () => {
-    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime.bind(vi) })
-    vi.useFakeTimers({ shouldAdvanceTime: true })
+  it('groups the filters in sections, Category first, with no search bar', async () => {
     renderBrowse()
-    await user.type(screen.getByRole('searchbox', { name: 'Search the catalog' }), '  yak ')
-    expect(router.replace).not.toHaveBeenCalled()
-    vi.advanceTimersByTime(SEARCH_DEBOUNCE_MS)
-    await waitFor(() => {
-      expect(router.replace).toHaveBeenCalledWith('/browse?q=yak', { scroll: false })
-    })
-    expect(router.replace).toHaveBeenCalledTimes(1)
-    vi.useRealTimers()
+    const filters = screen.getByRole('region', { name: 'Filters' })
+    expect(await within(filters).findByRole('radiogroup', { name: 'Category' })).toBeInTheDocument()
+    expect(screen.queryByRole('searchbox')).not.toBeInTheDocument()
   })
 
   it('searches the catalog with the query and the category from the URL', async () => {
@@ -363,7 +399,6 @@ describe('Browse filters', () => {
       query: 'headphones',
       category: 'kitchen',
     })
-    expect(screen.getByRole('searchbox', { name: 'Search the catalog' })).toHaveValue('headphones')
   })
 
   it('shows the top-level categories as chips and filters on the chosen one', async () => {
@@ -400,14 +435,13 @@ describe('Browse filters', () => {
     expect(router.replace).toHaveBeenCalledWith('/browse', { scroll: false })
   })
 
-  it('keeps searching when the categories fail to load', async () => {
+  it('keeps the catalog when the categories fail to load', async () => {
     categoriesApi.fetchCategories.mockRejectedValue(new Error('down'))
     renderBrowse()
     expect(await screen.findByRole('list', { name: 'Gifts' })).toBeInTheDocument()
     await waitFor(() => {
       expect(screen.queryByRole('radiogroup', { name: 'Category' })).not.toBeInTheDocument()
     })
-    expect(screen.getByRole('searchbox', { name: 'Search the catalog' })).toBeInTheDocument()
   })
 })
 

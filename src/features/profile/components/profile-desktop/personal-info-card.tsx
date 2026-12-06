@@ -9,8 +9,10 @@ import {
 import { UserAvatar } from '@/features/profile/components/user-avatar'
 import { ProfileSectionIds } from '@/features/profile/profile-sections'
 import { hasPassword } from '@/features/profile/profile-user'
+import { useId } from 'react'
 import { useTranslate } from '@/lib/i18n/use-translate'
-import { ChangePasswordDialog } from './change-password-dialog'
+import { ChangePasswordForm } from '@/features/profile/components/change-password-form'
+import { ResetPasswordButton } from '@/features/profile/components/reset-password-button'
 import { ProfileSectionCard } from './profile-section-card'
 
 interface PersonalInfoCardProps {
@@ -36,11 +38,28 @@ export function PersonalInfoCard({ user }: PersonalInfoCardProps): React.JSX.Ele
           </p>
         </div>
       </div>
-      <PersonalInfoForm
-        user={user}
-        layout={PersonalInfoLayouts.GRID}
-        secondaryAction={hasPassword(user) ? <ChangePasswordDialog email={user.email} /> : null}
-      />
+      <PersonalInfoForm user={user} layout={PersonalInfoLayouts.GRID} />
+      {hasPassword(user) ? <PasswordSection email={user.email} /> : null}
     </ProfileSectionCard>
+  )
+}
+
+interface PasswordSectionProps {
+  email: string
+}
+
+function PasswordSection({ email }: PasswordSectionProps): React.JSX.Element {
+  const t = useTranslate()
+  const titleId = useId()
+  return (
+    <section aria-labelledby={titleId} className="flex flex-col gap-3.5 border-t border-rule pt-5">
+      <h3 id={titleId} className="font-sans text-lg font-bold tracking-normal">
+        {t('profile.password.title')}
+      </h3>
+      <div className="max-w-form">
+        <ChangePasswordForm email={email} onChanged={null} />
+      </div>
+      <ResetPasswordButton email={email} />
+    </section>
   )
 }

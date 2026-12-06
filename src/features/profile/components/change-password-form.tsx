@@ -11,7 +11,7 @@ import { useTranslate } from '@/lib/i18n/use-translate'
 
 interface ChangePasswordFormProps {
   email: string
-  onChanged: () => void
+  onChanged: (() => void) | null
 }
 
 export function ChangePasswordForm({
@@ -52,7 +52,7 @@ export function ChangePasswordForm({
           inputProps={{ autoComplete: 'new-password', disabled: isPending }}
         />
         <FormRootError message={form.formState.errors.root?.server?.message} />
-        <Button type="submit" className="w-full" isLoading={isPending}>
+        <Button type="submit" className="w-full lg:w-auto lg:self-start" isLoading={isPending}>
           {t('profile.password.submit')}
         </Button>
       </form>

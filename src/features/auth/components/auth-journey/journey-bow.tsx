@@ -11,6 +11,7 @@ const ROAD_START = { offsetDistance: '0%', opacity: 1, y: 0, scale: 1 }
 const MERGED_INTO_GIFT = { offsetDistance: '100%', opacity: 0, y: 40, scale: 0.4 }
 const MERGE_DURATION_S = 0.5
 const TRAVEL_EASE = [0.45, 0, 0.25, 1] as const
+const TRAVEL_TARGET: TargetAndTransition = { offsetDistance: BOW_TRAVEL.offsetDistance }
 
 interface JourneyBowProps {
   phase: JourneyPhase
@@ -25,8 +26,8 @@ export function JourneyBow({ phase, hasArrived, onArrive }: JourneyBowProps): Re
       initial={ROAD_START}
       animate={animate}
       transition={transition}
-      onAnimationComplete={() => {
-        if (phase === JourneyPhases.PLAYING && !hasArrived) onArrive()
+      onAnimationComplete={(definition) => {
+        if (definition === TRAVEL_TARGET && !hasArrived) onArrive()
       }}
       style={{
         offsetPath: `path('${JOURNEY_ROAD_PATH}')`,
@@ -56,7 +57,7 @@ function resolveBowMotion(phase: JourneyPhase, hasArrived: boolean): BowMotion {
     }
   }
   return {
-    animate: { offsetDistance: BOW_TRAVEL.offsetDistance },
+    animate: TRAVEL_TARGET,
     transition: { duration: JOURNEY_TRAVEL_S, times: BOW_TRAVEL.times, ease: TRAVEL_EASE },
   }
 }

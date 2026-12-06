@@ -12,6 +12,7 @@ import type {
 } from '@keimelion/sdk/schemas'
 import type { DuplicateListInput } from '@/data-access/lists/lists.api'
 import { IntlProvider } from 'react-intl'
+import { TooltipProvider } from '@/components/ui/tooltip'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { enMessages } from '@/lib/i18n/messages/en'
 import {
@@ -59,6 +60,7 @@ const listsApi = vi.hoisted(() => ({
   fetchListItems: vi.fn<(listId: string) => Promise<ListsGetItemsResponseParsed>>(),
   updateList: vi.fn<(input: { listId: string }) => Promise<ListDetailParsed>>(),
   duplicateList: vi.fn<(input: DuplicateListInput) => Promise<ListDetailParsed>>(),
+  setListVisibility: vi.fn<(input: { listId: string }) => Promise<ListDetailParsed>>(),
   fetchLists: vi.fn<() => Promise<ListsListResponseParsed>>(),
 }))
 const listItemsApi = vi.hoisted(() => ({
@@ -146,7 +148,9 @@ function renderEditor(): QueryClient {
   render(
     <IntlProvider locale="en" messages={enMessages} defaultLocale="en">
       <QueryClientProvider client={queryClient}>
-        <ListEditor listId={WEDDING_LIST_ID} />
+        <TooltipProvider>
+          <ListEditor listId={WEDDING_LIST_ID} />
+        </TooltipProvider>
       </QueryClientProvider>
     </IntlProvider>,
   )
@@ -408,12 +412,10 @@ describe('ListEditor', () => {
       await screen.findByRole('heading', { level: 1, name: "Léa & Axel's wedding" }),
     ).toBeInTheDocument()
     expect(screen.getByText('you · owner')).toBeInTheDocument()
+    const kicker = screen.getByText('in 209 days', { exact: false })
+    expect(kicker).toHaveTextContent(/^Wedding · /)
     expect(
-      screen.getByText(
-        (_content, element) =>
-          element?.tagName === 'P' &&
-          element.textContent === 'Wedding · June 14, 2027 · in 209 days',
-      ),
+      within(kicker).getByRole('button', { name: 'Monday, June 14, 2027' }),
     ).toBeInTheDocument()
     expect(
       within(screen.getByRole('list', { name: 'People on this list' })).getAllByRole('listitem'),
@@ -431,15 +433,14 @@ describe('ListEditor', () => {
     expect(router.replace).toHaveBeenCalledWith(`/lists/${WEDDING_LIST_ID}`, { scroll: false })
   })
 
-  it('opens the list form prefilled from Edit details, and saves', async () => {
+  it('opens the list form prefilled from the menu settings, and saves', async () => {
     mockDesktopViewport(true)
     listsApi.updateList.mockResolvedValue({ ...buildEditorList(), title: 'Our wedding' })
     const user = userEvent.setup()
     renderEditor()
 
-    const [editDetailsButton] = await screen.findAllByRole('button', { name: 'Edit details' })
-    if (editDetailsButton === undefined) throw new Error('Edit details is missing')
-    await user.click(editDetailsButton)
+    await user.click(await screen.findByRole('button', { name: 'More options' }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Occasion, tags and more' }))
     const form = await screen.findByRole('dialog', { name: 'Edit list' })
     const name = within(form).getByRole('textbox', { name: 'Name' })
     expect(name).toHaveValue("Léa & Axel's wedding")
@@ -454,6 +455,113 @@ describe('ListEditor', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Our wedding' }),
     ).toBeInTheDocument()
+  })
+
+  it('edits the title in place, saves it on Enter and shows it at once', async () => {
+    let resolveUpdate: (list: ListDetailParsed) => void = () => undefined
+    listsApi.updateList.mockReturnValue(
+      new Promise((resolve) => {
+        resolveUpdate = resolve
+      }),
+    )
+    const user = userEvent.setup()
+    renderEditor()
+
+    await user.click(await screen.findByRole('button', { name: "Léa & Axel's wedding" }))
+    const field = screen.getByRole('textbox', { name: 'Edit the name of the list' })
+    await user.clear(field)
+    await user.type(field, 'Our wedding{Enter}')
+
+    expect(listsApi.updateList).toHaveBeenCalledWith({
+      listId: WEDDING_LIST_ID,
+      changes: { title: 'Our wedding' },
+    })
+    expect(screen.getByRole('heading', { level: 1, name: 'Our wedding' })).toBeInTheDocument()
+    resolveUpdate({ ...buildEditorList(), title: 'Our wedding' })
+    expect(await screen.findByRole('button', { name: 'Our wedding' })).toHaveFocus()
+  })
+
+  it('keeps the title and says why when it is emptied, and Escape gives up', async () => {
+    const user = userEvent.setup()
+    renderEditor()
+
+    await user.click(await screen.findByRole('button', { name: "Léa & Axel's wedding" }))
+    const field = screen.getByRole('textbox', { name: 'Edit the name of the list' })
+    await user.clear(field)
+    await user.keyboard('{Enter}')
+
+    expect(screen.getByRole('alert')).toBeInTheDocument()
+    expect(field).toHaveAttribute('aria-invalid', 'true')
+    await user.keyboard('{Escape}')
+    expect(
+      screen.getByRole('heading', { level: 1, name: "Léa & Axel's wedding" }),
+    ).toBeInTheDocument()
+    expect(listsApi.updateList).not.toHaveBeenCalled()
+  })
+
+  it('puts the title back and says so when saving it fails', async () => {
+    listsApi.updateList.mockRejectedValue(new Error('boom'))
+    const user = userEvent.setup()
+    renderEditor()
+
+    await user.click(await screen.findByRole('button', { name: "Léa & Axel's wedding" }))
+    const field = screen.getByRole('textbox', { name: 'Edit the name of the list' })
+    await user.clear(field)
+    await user.type(field, 'Our wedding{Enter}')
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: "Léa & Axel's wedding" }),
+    ).toBeInTheDocument()
+    expect(notifications.notifyError).toHaveBeenCalledWith(
+      expect.objectContaining({ title: "Your change wasn't saved" }),
+    )
+  })
+
+  it('asks before making the list public, and leaves it private on cancel', async () => {
+    listsApi.setListVisibility.mockResolvedValue(buildEditorList({ visibility: 'public' }))
+    const user = userEvent.setup()
+    renderEditor()
+
+    const visibility = await screen.findByRole('switch', { name: 'Public' })
+    expect(visibility).not.toBeChecked()
+    await user.click(visibility)
+    const dialog = await screen.findByRole('alertdialog', { name: 'Make the list public?' })
+    await user.click(within(dialog).getByRole('button', { name: 'Cancel' }))
+    expect(listsApi.setListVisibility).not.toHaveBeenCalled()
+
+    await user.click(visibility)
+    await user.click(
+      within(await screen.findByRole('alertdialog', { name: 'Make the list public?' })).getByRole(
+        'button',
+        { name: 'Make it public' },
+      ),
+    )
+    expect(listsApi.setListVisibility).toHaveBeenCalledWith({
+      listId: WEDDING_LIST_ID,
+      visibility: 'public',
+    })
+  })
+
+  it('keeps the visibility as a tag for an editor', async () => {
+    usersApi.fetchCurrentUser.mockResolvedValue({ ...LEA, id: AXEL_ID, username: 'Axel' })
+    renderEditor()
+
+    await screen.findByText('you · editor')
+    expect(screen.queryByRole('switch', { name: 'Public' })).not.toBeInTheDocument()
+  })
+
+  it('offers edit, shop and remove shortcuts on each row, and asks before removing', async () => {
+    const user = userEvent.setup()
+    renderEditor()
+
+    await user.click(await screen.findByRole('button', { name: 'Remove Monstera deliciosa' }))
+    const dialog = await screen.findByRole('alertdialog', { name: 'Remove Monstera deliciosa?' })
+    await user.click(within(dialog).getByRole('button', { name: 'Cancel' }))
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    expect(itemNames()).toContain('Monstera deliciosa')
+
+    await user.click(screen.getByRole('button', { name: 'Edit Monstera deliciosa' }))
+    expect(await screen.findByRole('dialog', { name: 'Monstera deliciosa' })).toBeInTheDocument()
   })
 
   it('names an editor as such', async () => {
@@ -538,13 +646,13 @@ describe('ListEditor', () => {
     expect(
       await screen.findByRole('heading', { name: 'Your list is waiting for its first wish' }),
     ).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Paste a product link' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Add it by hand' })).toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: 'Add a gift' }).length).toBeGreaterThan(0)
+    expect(screen.queryByRole('button', { name: 'Add it by hand' })).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Need ideas? Browse gifts' })).toHaveAttribute(
       'href',
       '/browse',
     )
-    expect(screen.queryByRole('switch')).not.toBeInTheDocument()
+    expect(screen.queryByRole('switch', { name: /Show what's been given/ })).not.toBeInTheDocument()
   })
 
   it('promotes the extension on an empty list on desktop until it is dismissed', async () => {
@@ -698,7 +806,7 @@ describe('List "…" menu', () => {
     )
   })
 
-  it('offers Duplicate to the owner, without Leave, and ends with Send feedback', async () => {
+  it('offers the settings and Duplicate to the owner, without Leave, and ends with Send feedback', async () => {
     mockDesktopViewport(true)
     const user = userEvent.setup()
     renderEditor()
@@ -706,21 +814,25 @@ describe('List "…" menu', () => {
     await user.click(await screen.findByRole('button', { name: 'More options' }))
 
     const items = await screen.findAllByRole('menuitem')
-    expect(items.map((item) => item.textContent)).toEqual(['Duplicate', 'Send feedback'])
+    expect(items.map((item) => item.textContent)).toEqual([
+      'Occasion, tags and more',
+      'Duplicate',
+      'Send feedback',
+    ])
   })
 
-  it('moves Edit details into the menu on a phone, where it opens the list form', async () => {
+  it('keeps the same menu on a phone, where the settings open the list form', async () => {
     const user = userEvent.setup()
     renderEditor()
 
     await user.click(await screen.findByRole('button', { name: 'More options' }))
     const items = await screen.findAllByRole('menuitem')
     expect(items.map((item) => item.textContent)).toEqual([
-      'Edit details',
+      'Occasion, tags and more',
       'Duplicate',
       'Send feedback',
     ])
-    await user.click(screen.getByRole('menuitem', { name: 'Edit details' }))
+    await user.click(screen.getByRole('menuitem', { name: 'Occasion, tags and more' }))
 
     expect(await screen.findByRole('dialog', { name: 'Edit list' })).toBeInTheDocument()
   })
@@ -797,7 +909,7 @@ describe('List "…" menu', () => {
     await user.click(await screen.findByRole('button', { name: 'More options' }))
     const items = await screen.findAllByRole('menuitem')
     expect(items.map((item) => item.textContent)).toEqual([
-      'Edit details',
+      'Occasion, tags and more',
       'Duplicate',
       'Leave this list',
       'Send feedback',

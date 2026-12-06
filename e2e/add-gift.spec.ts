@@ -148,9 +148,8 @@ function respondWithList(api: MockApi, items: PublicItemFixture[]): void {
   api.respond(PREVIEW_ROUTE, { status: HTTP_OK, body: DRAFT })
 }
 
-async function openAddGift(page: Page, isDesktop: boolean): Promise<void> {
-  const opener = isDesktop ? 'Add a gift' : 'Paste a product link'
-  await page.getByRole('button', { name: opener, exact: true }).first().click()
+async function openAddGift(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Add a gift', exact: true }).first().click()
 }
 
 test.use({ reducedMotion: 'reduce' })
@@ -165,19 +164,20 @@ for (const colorScheme of COLOR_SCHEMES) {
 
     for (const viewport of [MOBILE_VIEWPORT, DESKTOP_VIEWPORT]) {
       const size = `${String(viewport.width)} px`
-      const isDesktop = viewport === DESKTOP_VIEWPORT
 
       test(`a gift is added from a link at ${size}`, async ({ page, api }) => {
         await page.setViewportSize(viewport)
         respondWithList(api, [])
         await page.goto(`/lists/${LIST_ID}`)
 
-        await openAddGift(page, isDesktop)
+        await openAddGift(page)
         const dialog = page.getByRole('dialog', { name: 'Add a gift' })
         await expect(dialog).toBeVisible()
-        await expect(dialog.getByRole('tab', { name: 'From a link' })).toBeVisible({
-          visible: isDesktop,
-        })
+        await expect(dialog.getByRole('tab')).toHaveCount(0)
+        await expect(dialog.getByRole('button', { name: /More details/ })).toHaveAttribute(
+          'aria-expanded',
+          'false',
+        )
         await expectNoAccessibilityViolations(page)
 
         await dialog.getByRole('textbox', { name: 'Product link' }).fill(PRODUCT_URL)
@@ -196,22 +196,25 @@ for (const colorScheme of COLOR_SCHEMES) {
         await expect(dialog).toBeHidden()
         await expect(page.getByText(`${HEADPHONES} added`)).toBeVisible()
         await expect(
-          page.getByRole('list', { name: 'Gifts on this list' }).getByText(HEADPHONES),
+          page
+            .getByRole('list', { name: 'Gifts on this list' })
+            .getByText(HEADPHONES, { exact: true }),
         ).toBeVisible()
       })
     }
   })
 }
 
-test('a gift is added by hand on mobile', async ({ page, api }) => {
+test('a gift is added without a link on mobile', async ({ page, api }) => {
   await page.setViewportSize(MOBILE_VIEWPORT)
   respondWithList(api, [])
   await page.goto(`/lists/${LIST_ID}`)
 
-  await page.getByRole('button', { name: 'Add it by hand' }).click()
+  await openAddGift(page)
   const dialog = page.getByRole('dialog', { name: 'Add a gift' })
   await dialog.getByRole('button', { name: 'Add to the list' }).click()
   await expect(dialog.getByText('Give the gift a name.')).toBeVisible()
+  await dialog.getByRole('button', { name: /More details/ }).click()
   await expect(dialog.getByRole('group', { name: 'Category' })).toBeVisible()
   await expectNoAccessibilityViolations(page)
 

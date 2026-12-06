@@ -7,8 +7,8 @@ import { PlusIcon } from '@/components/icons'
 import { Button } from '@/components/ui/button'
 import { DEFAULT_ADD_GIFT_INTENT } from '@/features/add-gift/add-gift'
 import type { AddGiftIntent } from '@/features/add-gift/add-gift'
-import { ItemSheetHost } from '@/features/item-sheet/components/item-sheet-host'
-import { ItemSheetKinds, useItemSheets } from '@/features/item-sheet/hooks/use-item-sheets'
+import { EditGiftDialog } from '@/features/add-gift/components/edit-gift-dialog'
+import { useEditedItem } from '@/features/item-sheet/hooks/use-edited-item'
 import {
   useRemoveListItem,
   useVisibleListItems,
@@ -21,6 +21,7 @@ import { ExtensionTip } from '@/features/list-editor/components/extension-tip'
 import { ItemsList } from '@/features/list-editor/components/items-list'
 import { ItemsSkeleton } from '@/features/list-editor/components/items-skeleton'
 import { ListEditorLoadError } from '@/features/list-editor/components/list-editor-load-error'
+import { RemoveItemDialog } from '@/features/list-editor/components/remove-item-dialog'
 import { ShowGivenToggle } from '@/features/list-editor/components/show-given-toggle'
 import { useArrivedItemIds } from '@/features/list-editor/hooks/use-arrived-item-ids'
 import { useExtensionTip } from '@/features/list-editor/hooks/use-extension-tip'
@@ -142,7 +143,8 @@ function EditableItems({
   arrivedItemIds,
 }: EditableItemsProps): React.JSX.Element {
   const { reorderItems } = useReorderItems(list.id)
-  const sheets = useItemSheets(items)
+  const { editedItem, edit, close } = useEditedItem(items)
+  const [removedItem, setRemovedItem] = useState<PublicListItem | null>(null)
   const removeListItem = useRemoveListItem(list.id)
   return (
     <>
@@ -151,19 +153,28 @@ function EditableItems({
         isGivenShown={isGivenShown}
         arrivedItemIds={arrivedItemIds}
         onReorder={reorderItems}
-        onOpenItem={(listItemId) => {
-          sheets.open(ItemSheetKinds.EDIT, listItemId)
-        }}
-        onFixItem={(listItemId) => {
-          sheets.open(ItemSheetKinds.FIX, listItemId)
-        }}
+        onOpenItem={edit}
+        onRemoveItem={setRemovedItem}
       />
-      <ItemSheetHost
-        openSheet={sheets.openSheet}
-        listId={list.id}
-        onClose={sheets.close}
-        onRemove={(listItem) => {
-          sheets.close()
+      {editedItem === null ? null : (
+        <EditGiftDialog
+          key={editedItem.id}
+          list={list}
+          listItem={editedItem}
+          onClose={close}
+          onRemove={() => {
+            close()
+            setRemovedItem(editedItem)
+          }}
+        />
+      )}
+      <RemoveItemDialog
+        listItem={removedItem}
+        onClose={() => {
+          setRemovedItem(null)
+        }}
+        onConfirm={(listItem) => {
+          setRemovedItem(null)
           removeListItem(listItem)
         }}
       />

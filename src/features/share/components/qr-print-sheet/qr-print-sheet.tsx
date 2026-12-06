@@ -10,7 +10,7 @@ import { ListEditorLoadError } from '@/features/list-editor/components/list-edit
 import { useList } from '@/features/list-editor/hooks/use-list'
 import type { EditorList } from '@/features/list-editor/list-editor'
 import { useOccasionTypes } from '@/features/lists/hooks/use-occasion-types'
-import { QrCard } from '@/features/share/components/qr-card'
+import { QrCard, QrCardAppearances } from '@/features/share/components/qr-card'
 import { buildShareLink, isListPublic } from '@/features/share/share'
 import { buildListPath } from '@/lib/app-paths'
 import { useTranslate } from '@/lib/i18n/use-translate'
@@ -70,7 +70,7 @@ function PrintableSheet({ list, occasionSlug }: PrintableSheetProps): React.JSX.
                 listTitle={list.title}
                 occasionSlug={occasionSlug}
                 link={link}
-                className=""
+                appearance={QrCardAppearances.PRINTED}
                 qrCodeRef={null}
               />
             </div>

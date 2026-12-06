@@ -24,7 +24,7 @@
   "share.native.button": "Partager",
   "share.native.text": "Voici notre liste de cadeaux : {title}",
   "share.native.failed": "Le partage n'a pas fonctionné. Copiez plutôt le lien.",
-  "share.qr.open": "QR code pour les faire-part",
+  "share.qr.open": "Code QR",
   "share.qr.title": "QR code pour les faire-part",
   "share.qr.scan": "Scannez pour voir notre liste",
   "share.qr.code_label": "QR code qui ouvre {link}",
@@ -39,5 +39,13 @@
   "share.print.back": "Retour à la liste",
   "share.print.loading": "Préparation de vos cartes",
   "share.print.private_title": "Votre liste est encore privée",
-  "share.print.private_body": "Les personnes qui scanneront ces cartes ne la verront qu'une fois partagée depuis la liste."
+  "share.print.private_body": "Les personnes qui scanneront ces cartes ne la verront qu'une fois partagée depuis la liste.",
+  "share.visibility.public_hint": "Toute personne ayant le lien peut voir la liste.",
+  "share.visibility.private_hint": "Visible seulement par vous et les co-auteurs de la liste.",
+  "share.visibility.confirm_public": "Rendre la liste publique ?",
+  "share.visibility.confirm_private": "Rendre la liste privée ?",
+  "share.visibility.confirm_public_description": "Toute personne ayant le lien pourra la consulter et réserver un cadeau.",
+  "share.visibility.confirm_private_description": "Les invités qui ont le lien ne pourront plus l'ouvrir.",
+  "share.visibility.make_public": "La rendre publique",
+  "share.visibility.make_private": "La rendre privée"
 }

@@ -24,9 +24,7 @@ beforeEach(() => {
 })
 
 async function renderTopNav(isSignedIn: boolean): Promise<void> {
-  renderWithIntl(
-    await TopNav({ isSignedIn, accountMenu: <button type="button">Your account</button> }),
-  )
+  renderWithIntl(await TopNav({ isSignedIn, accountLink: <a href="/profile">Your profile</a> }))
 }
 
 function navLinkNames(): string[] {
@@ -37,12 +35,12 @@ function navLinkNames(): string[] {
 }
 
 describe('TopNav', () => {
-  it('shows Browse, My lists, the New list button and the account menu when signed in', async () => {
+  it('shows Browse, My lists, the New list button and the profile link when signed in', async () => {
     await renderTopNav(true)
 
     expect(navLinkNames()).toEqual(['Browse', 'My lists'])
     expect(screen.getByRole('link', { name: 'New list' })).toHaveAttribute('href', '/lists/new')
-    expect(screen.getByRole('button', { name: 'Your account' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Your profile' })).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Log in' })).not.toBeInTheDocument()
   })
 
@@ -69,7 +67,7 @@ describe('TopNav', () => {
       'href',
       '/lists/new',
     )
-    expect(screen.queryByRole('button', { name: 'Your account' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Your profile' })).not.toBeInTheDocument()
   })
 
   it('links the logo home', async () => {

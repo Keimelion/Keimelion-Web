@@ -1,8 +1,9 @@
 'use client'
 
 import Link from 'next/link'
-import { BowIcon, CloseIcon } from '@/components/icons'
+import { BowIcon } from '@/components/icons'
 import { Button } from '@/components/ui/button'
+import { CloseButton } from '@/components/ui/close-button'
 import { useExtensionTileDismissal } from '@/features/lists/hooks/use-extension-tile-dismissal'
 import { AppPaths } from '@/lib/app-paths'
 import { useTranslate } from '@/lib/i18n/use-translate'
@@ -14,15 +15,11 @@ export function ExtensionTile(): React.JSX.Element | null {
   return (
     <li className="relative hidden flex-col gap-3 rounded-card bg-inverse p-[18px] text-on-inverse lg:flex">
       <BrowserBar />
-      <Button
-        variant="ghost"
-        size="icon-sm"
-        className="absolute top-2 right-2 text-on-inverse shadow-none hover:bg-on-inverse/10"
-        aria-label={t('lists.extension_tile.dismiss')}
+      <CloseButton
+        label={t('lists.extension_tile.dismiss')}
+        className="absolute top-2 right-2 text-on-inverse"
         onClick={dismiss}
-      >
-        <CloseIcon />
-      </Button>
+      />
       <h3 className="text-xl leading-6">{t('lists.extension_tile.title')}</h3>
       <div className="mt-auto flex items-center justify-between gap-3">
         <p className="text-sm">{t('lists.extension_tile.description')}</p>

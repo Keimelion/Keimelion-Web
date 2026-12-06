@@ -124,7 +124,7 @@ for (const colorScheme of COLOR_SCHEMES) {
       await expect(page.getByRole('alertdialog')).toBeHidden()
       await expect(panel.getByRole('button', { name: 'Copied' })).toBeVisible()
 
-      await panel.getByRole('button', { name: 'QR code for paper invites' }).click()
+      await panel.getByRole('button', { name: 'QR code' }).click()
       const qrDialog = page.getByRole('dialog', { name: 'QR code for paper invites' })
       await expect(qrDialog.getByRole('img', { name: /QR code that opens/ })).toBeVisible()
       await expect(qrDialog.getByText(SHORT_LINK_PATTERN)).toBeVisible()

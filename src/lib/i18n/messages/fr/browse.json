@@ -8,10 +8,7 @@
   "browse.catalog.error_server": "Un souci de notre côté. Réessayez dans un instant.",
   "browse.catalog.empty_title": "Les rayons sont encore vides",
   "browse.catalog.empty_description": "Les idées cadeaux arrivent bientôt. En attendant, ajoutez des cadeaux à vos listes depuis le lien de n'importe quelle boutique.",
-  "browse.catalog.show_more": "Voir plus de cadeaux",
   "browse.catalog.show_more_error": "La suite ne s'est pas chargée. Réessayez.",
-  "browse.filters.search_label": "Rechercher dans le catalogue",
-  "browse.filters.search_placeholder": "Cadeaux, marques, idées…",
   "browse.filters.category": "Catégorie",
   "browse.filters.all_categories": "Tout",
   "browse.filters.categories_loading": "Chargement des catégories…",
@@ -56,5 +53,8 @@
   "browse.gate.log_in": "J'ai déjà un compte",
   "browse.gate.note": "Après l'inscription, vous revenez directement ici.",
   "browse.resume.error_title": "Impossible de retrouver votre cadeau",
-  "browse.resume.error_not_found": "Ce cadeau ne fait plus partie du catalogue."
+  "browse.resume.error_not_found": "Ce cadeau ne fait plus partie du catalogue.",
+  "browse.catalog.loading_more": "Chargement d'autres cadeaux…",
+  "browse.catalog.retry_more": "Réessayer",
+  "browse.filters.title": "Filtres"
 }

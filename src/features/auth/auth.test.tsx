@@ -3,6 +3,7 @@ import { act, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { ApiError } from '@keimelion/sdk/client'
 import { ErrorCode } from '@keimelion/sdk/enums'
+import { USERNAME_MAX_LENGTH } from '@keimelion/sdk/schemas'
 import type { UserDetailParsed } from '@keimelion/sdk/schemas'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useLocaleStore } from '@/lib/i18n/locale-store'
@@ -813,7 +814,7 @@ describe('SignupScreen', () => {
 
   async function fillSignup(username: string, email: string, password: string): Promise<void> {
     const user = userEvent.setup()
-    await user.type(screen.getByLabelText('First name'), username)
+    await user.type(screen.getByLabelText('Username'), username)
     await user.type(screen.getByLabelText('Email'), email)
     await user.type(screen.getByLabelText('Password'), password)
     await user.click(screen.getByRole('button', { name: 'Create my account' }))
@@ -833,6 +834,17 @@ describe('SignupScreen', () => {
       await screen.findByText('Letters, numbers, - and _ only, no spaces.'),
     ).toBeInTheDocument()
     expect(screen.getByText('At least 8 characters. Add a few more.')).toBeInTheDocument()
+    expect(authApi.register).not.toHaveBeenCalled()
+  })
+
+  it('asks for a username no longer than the profile allows', async () => {
+    renderWithQueryClient(
+      <SignupScreen loginHref="/auth/login" returnPath={null} legalDocuments={LEGAL_DOCUMENTS} />,
+    )
+
+    await fillSignup('a'.repeat(USERNAME_MAX_LENGTH + 1), STORED_EMAIL, 'a long sentence works')
+
+    expect(await screen.findByText('100 characters at most.')).toBeInTheDocument()
     expect(authApi.register).not.toHaveBeenCalled()
   })
 
@@ -889,7 +901,7 @@ describe('SignupScreen', () => {
     renderWithQueryClient(
       <SignupScreen loginHref="/auth/login" returnPath={null} legalDocuments={LEGAL_DOCUMENTS} />,
     )
-    await user.type(screen.getByLabelText('First name'), 'Léa')
+    await user.type(screen.getByLabelText('Username'), 'Léa')
 
     await user.click(screen.getByRole('link', { name: 'Terms of use' }))
 
@@ -900,7 +912,7 @@ describe('SignupScreen', () => {
     await waitFor(() => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     })
-    expect(screen.getByLabelText('First name')).toHaveValue('Léa')
+    expect(screen.getByLabelText('Username')).toHaveValue('Léa')
     expect(screen.getByRole('link', { name: 'Privacy policy' })).toHaveAttribute(
       'href',
       '/legal/privacy',
