@@ -85,6 +85,7 @@ const WEDDING_LIST = buildList({
       invitedEmail: null,
       status: 'accepted',
       role: 'editor',
+      expiresAt: null,
     },
     {
       inviteId: null,
@@ -92,6 +93,7 @@ const WEDDING_LIST = buildList({
       invitedEmail: null,
       status: 'accepted',
       role: 'viewer',
+      expiresAt: null,
     },
     {
       inviteId: KIM_LIST_ID,
@@ -99,6 +101,7 @@ const WEDDING_LIST = buildList({
       invitedEmail: 'sam@example.com',
       status: 'pending',
       role: 'editor',
+      expiresAt: null,
     },
     {
       inviteId: null,
@@ -106,6 +109,7 @@ const WEDDING_LIST = buildList({
       invitedEmail: null,
       status: 'accepted',
       role: 'owner',
+      expiresAt: null,
     },
   ],
 })

@@ -44,11 +44,7 @@ import {
 } from './item-order'
 import { getEditorRole } from './list-editor'
 import { parseListId } from './list-editor.input-schemas'
-import {
-  countEditors,
-  getListMembers,
-  toPendingInvite,
-} from '@/features/collaboration/list-members'
+import { countEditors, getListMembers, toOpenInvite } from '@/features/collaboration/list-members'
 
 vi.mock('motion/react', async (importOriginal) => {
   const { mockMotionWithReducedMotionPreference } = await import('@/test/reduced-motion-mock')
@@ -300,6 +296,7 @@ describe('getEditorRole and getListMembers', () => {
           invitedEmail: null,
           status: 'accepted',
           role: 'viewer',
+          expiresAt: null,
         },
       ],
     })
@@ -311,6 +308,7 @@ describe('getEditorRole and getListMembers', () => {
           invitedEmail: null,
           status: 'pending',
           role: 'editor',
+          expiresAt: null,
         },
       ],
     })
@@ -328,13 +326,14 @@ describe('getEditorRole and getListMembers', () => {
           invitedEmail: null,
           status: 'accepted',
           role: 'viewer',
+          expiresAt: null,
         },
       ],
     })
     expect(countEditors(list)).toBe(2)
   })
 
-  it('lists the owner, the editors and the pending invites, never the declined ones', () => {
+  it('lists the owner, the editors, the pending and expired invites, never the declined ones', () => {
     const list = buildEditorList({
       collaborators: [
         {
@@ -343,6 +342,7 @@ describe('getEditorRole and getListMembers', () => {
           invitedEmail: null,
           status: 'accepted',
           role: 'owner',
+          expiresAt: null,
         },
         {
           inviteId: null,
@@ -350,6 +350,7 @@ describe('getEditorRole and getListMembers', () => {
           invitedEmail: null,
           status: 'accepted',
           role: 'editor',
+          expiresAt: null,
         },
         {
           inviteId: TRIP_ID,
@@ -357,6 +358,7 @@ describe('getEditorRole and getListMembers', () => {
           invitedEmail: 'camille@example.com',
           status: 'pending',
           role: 'editor',
+          expiresAt: null,
         },
         {
           inviteId: PLATES_ID,
@@ -364,6 +366,15 @@ describe('getEditorRole and getListMembers', () => {
           invitedEmail: 'gone@example.com',
           status: 'declined',
           role: 'editor',
+          expiresAt: null,
+        },
+        {
+          inviteId: MONSTERA_ID,
+          user: null,
+          invitedEmail: 'late@example.com',
+          status: 'expired',
+          role: 'editor',
+          expiresAt: null,
         },
       ],
     })
@@ -372,6 +383,7 @@ describe('getEditorRole and getListMembers', () => {
       ['Léa', 'owner', 'accepted'],
       ['Axel', 'editor', 'accepted'],
       ['camille@example.com', 'editor', 'pending'],
+      ['late@example.com', 'editor', 'expired'],
     ])
   })
 
@@ -384,12 +396,13 @@ describe('getEditorRole and getListMembers', () => {
           invitedEmail: 'axel.work@example.com',
           status: 'pending',
           role: 'editor',
+          expiresAt: null,
         },
       ],
     })
     const pending = getListMembers(list).find(({ inviteId }) => inviteId === TRIP_ID)
 
-    expect(pending === undefined ? null : toPendingInvite(pending)).toEqual({
+    expect(pending === undefined ? null : toOpenInvite(pending)).toEqual({
       inviteId: TRIP_ID,
       email: 'axel.work@example.com',
     })

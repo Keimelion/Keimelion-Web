@@ -19,6 +19,7 @@ import {
   readResendWaitMinutes,
   resolveInviteResponseErrorId,
   resolveMemberActionErrorId,
+  resolveResendErrorId,
 } from './collaboration-errors'
 import { useAcceptInviteById } from './hooks/use-accept-invite-by-id'
 import { useDeclineInviteById } from './hooks/use-decline-invite-by-id'
@@ -59,6 +60,7 @@ const PENDING_LIST: ListDetailParsed = buildEditorList({
       invitedEmail: 'camille@example.com',
       status: 'pending',
       role: 'editor',
+      expiresAt: null,
     },
   ],
 })
@@ -370,7 +372,6 @@ describe('collaboration error messages', () => {
     [ErrorCode.COLLAB_SELF_INVITE, 'collaboration.errors.self_invite'],
     [ErrorCode.COLLAB_ALREADY_MEMBER, 'collaboration.errors.slot_taken'],
     [ErrorCode.COLLAB_INVITE_NOT_FOUND, 'collaboration.errors.invite_gone'],
-    [ErrorCode.COLLAB_INVITE_EXPIRED, 'collaboration.errors.resend_expired'],
     [ErrorCode.COLLAB_INVITE_ALREADY_RESOLVED, 'collaboration.errors.invite_already_resolved'],
     [ErrorCode.COLLAB_INVITE_RESEND_TOO_SOON, 'collaboration.errors.resend_too_soon'],
     [ErrorCode.COLLAB_MEMBER_NOT_FOUND, 'collaboration.errors.member_gone'],
@@ -380,6 +381,15 @@ describe('collaboration error messages', () => {
     [ClientErrorCode.NETWORK_ERROR, 'collaboration.errors.connection'],
   ])('maps %s on a member action', (code, messageId) => {
     expect(resolveMemberActionErrorId(apiError(HttpStatus.BAD_REQUEST, code))).toBe(messageId)
+  })
+
+  it('explains a taken seat on a resend, then falls back to the member action messages', () => {
+    expect(
+      resolveResendErrorId(apiError(HttpStatus.CONFLICT, ErrorCode.COLLAB_ALREADY_MEMBER)),
+    ).toBe('collaboration.errors.resend_slot_taken')
+    expect(
+      resolveResendErrorId(apiError(HttpStatus.NOT_FOUND, ErrorCode.COLLAB_INVITE_NOT_FOUND)),
+    ).toBe('collaboration.errors.invite_gone')
   })
 
   it('falls back to the generic message for an error that is not from the API', () => {

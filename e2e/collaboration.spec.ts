@@ -1,4 +1,4 @@
-import type { BrowserContext } from '@playwright/test'
+import type { BrowserContext, Locator, Page, ViewportSize } from '@playwright/test'
 import type {
   ApiErrorBodyInput,
   CollaboratorsAcceptInviteResponseInput,
@@ -26,7 +26,8 @@ const HTTP_NO_CONTENT = 204
 const HTTP_CONFLICT = 409
 const HTTP_GONE = 410
 const HTTP_TOO_MANY_REQUESTS = 429
-const MS_PER_DAY = 24 * 60 * 60 * 1000
+const MS_PER_HOUR = 60 * 60 * 1000
+const MS_PER_DAY = 24 * MS_PER_HOUR
 const FIXTURE_TIMESTAMP = '2026-11-01T00:00:00.000Z'
 const FAILED_RESOURCE_ERROR = 'Failed to load resource: the server responded with a status of'
 const LIST_ID = 'd4d4d4d4-d4d4-4d4d-8d4d-d4d4d4d4d4d4'
@@ -74,6 +75,21 @@ const PENDING_LIST: ListFixture = {
       invitedEmail: CAMILLE_EMAIL,
       status: 'pending',
       role: 'editor',
+      expiresAt: new Date(Date.now() + 6 * MS_PER_DAY + MS_PER_HOUR).toISOString(),
+    },
+  ],
+}
+
+const EXPIRED_LIST: ListFixture = {
+  ...OWNER_LIST,
+  collaborators: [
+    {
+      inviteId: INVITE_ID,
+      user: null,
+      invitedEmail: CAMILLE_EMAIL,
+      status: 'expired',
+      role: 'editor',
+      expiresAt: new Date(Date.now() - MS_PER_HOUR).toISOString(),
     },
   ],
 }
@@ -81,7 +97,14 @@ const PENDING_LIST: ListFixture = {
 const EDITOR_LIST: ListFixture = {
   ...OWNER_LIST,
   collaborators: [
-    { inviteId: null, user: AXEL, invitedEmail: null, status: 'accepted', role: 'editor' },
+    {
+      inviteId: null,
+      user: AXEL,
+      invitedEmail: null,
+      status: 'accepted',
+      role: 'editor',
+      expiresAt: null,
+    },
   ],
 }
 
@@ -89,7 +112,14 @@ const SHARED_WITH_ME_LIST: ListFixture = {
   ...OWNER_LIST,
   owner: AXEL,
   collaborators: [
-    { inviteId: null, user: LEA, invitedEmail: null, status: 'accepted', role: 'editor' },
+    {
+      inviteId: null,
+      user: LEA,
+      invitedEmail: null,
+      status: 'accepted',
+      role: 'editor',
+      expiresAt: null,
+    },
   ],
 }
 
@@ -139,6 +169,14 @@ function respondWithInvites(api: MockApi, invites: ReceivedInviteFixture[]): voi
 
 async function signIn(context: BrowserContext, baseURL: string | undefined): Promise<void> {
   await context.addCookies([{ name: SESSION_COOKIE_NAME, value: 'user', url: baseURL ?? '' }])
+}
+
+async function openSharePanel(page: Page, viewport: ViewportSize): Promise<Locator> {
+  if (viewport.width >= DESKTOP_VIEWPORT.width) {
+    return page.getByRole('complementary', { name: 'Share' })
+  }
+  await page.getByRole('button', { name: 'Share', exact: true }).click()
+  return page.getByRole('dialog', { name: 'Share your list' })
 }
 
 function expectOnlyFailedResourceErrors(consoleErrors: string[]): void {
@@ -245,6 +283,41 @@ for (const colorScheme of COLOR_SCHEMES) {
 
     for (const viewport of [MOBILE_VIEWPORT, DESKTOP_VIEWPORT]) {
       const size = `${String(viewport.width)} px`
+
+      test(`the owner sees an expired invitation and resends it at ${size}`, async ({
+        page,
+        context,
+        baseURL,
+        api,
+      }) => {
+        await page.setViewportSize(viewport)
+        await signIn(context, baseURL)
+        respondWithList(api, EXPIRED_LIST)
+        await page.goto(`/lists/${LIST_ID}`)
+
+        const panel = await openSharePanel(page, viewport)
+        const invite = panel.getByRole('list', { name: 'Members' }).getByRole('listitem').nth(1)
+        await expect(invite).toContainText('invited · the link has expired')
+        await expect(invite).toContainText('expired')
+        await expect(panel.getByRole('textbox', { name: 'Invite someone to edit' })).toBeVisible()
+        await expectNoAccessibilityViolations(page)
+
+        api.respond(RESEND_INVITE_ROUTE, {
+          status: HTTP_OK,
+          body: { invite: PENDING_COLLABORATOR } satisfies CollaboratorsResendInviteResponseInput,
+        })
+        respondWithList(api, PENDING_LIST)
+        await panel.getByRole('button', { name: `Options for ${CAMILLE_EMAIL}` }).click()
+        await page.getByRole('menuitem', { name: 'Send the invitation again' }).click()
+
+        await expect(page.getByText(`Invitation sent again to ${CAMILLE_EMAIL}`)).toBeVisible()
+        await expect(
+          page.getByText('The link from the previous email no longer works.'),
+        ).toBeVisible()
+        await expect(invite).toContainText('invited · expires in 6 days')
+        await expect(panel.getByText(/A list has one editor at a time/)).toBeVisible()
+        await expectNoAccessibilityViolations(page)
+      })
 
       test(`a visitor opens an invitation, then signs up first at ${size}`, async ({
         page,
@@ -369,6 +442,32 @@ test('resending too soon tells the owner how long to wait', async ({
   await page.getByRole('menuitem', { name: 'Send the invitation again' }).click()
 
   await expect(page.getByText('You can send it again in 9 minutes.')).toBeVisible()
+  expectOnlyFailedResourceErrors(consoleErrors)
+})
+
+test('resending an expired invitation while the seat is taken says why', async ({
+  page,
+  context,
+  baseURL,
+  api,
+  consoleErrors,
+}) => {
+  await page.setViewportSize(DESKTOP_VIEWPORT)
+  await signIn(context, baseURL)
+  respondWithList(api, EXPIRED_LIST)
+  api.respond(RESEND_INVITE_ROUTE, {
+    status: HTTP_CONFLICT,
+    body: errorBody('COLLAB_ALREADY_MEMBER'),
+  })
+  await page.goto(`/lists/${LIST_ID}`)
+
+  const panel = page.getByRole('complementary', { name: 'Share' })
+  await panel.getByRole('button', { name: `Options for ${CAMILLE_EMAIL}` }).click()
+  await page.getByRole('menuitem', { name: 'Send the invitation again' }).click()
+
+  await expect(
+    page.getByText(/Someone else is already editing this list or has a pending invitation/),
+  ).toBeVisible()
   expectOnlyFailedResourceErrors(consoleErrors)
 })
 

@@ -6,9 +6,9 @@ import type { CollaboratorDetailParsed } from '@keimelion/sdk/schemas'
 import { resendListInvite } from '@/data-access/collaborators/collaborators.api'
 import {
   readResendWaitMinutes,
-  resolveMemberActionErrorId,
+  resolveResendErrorId,
 } from '@/features/collaboration/collaboration-errors'
-import type { PendingInvite } from '@/features/collaboration/list-members'
+import type { OpenInvite } from '@/features/collaboration/list-members'
 import { buildListDetailQueryKey } from '@/features/lists/lists-query-keys'
 import { isSessionEnded } from '@/lib/api-errors'
 import { translate } from '@/lib/i18n/translate'
@@ -16,16 +16,17 @@ import { notifyError, notifySuccess, notifyWarning } from '@/lib/notify'
 
 export function useResendInvite(
   listId: string,
-): UseMutationResult<CollaboratorDetailParsed, Error, PendingInvite> {
+): UseMutationResult<CollaboratorDetailParsed, Error, OpenInvite> {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: ({ inviteId }: PendingInvite) => resendListInvite({ listId, inviteId }),
+    mutationFn: ({ inviteId }: OpenInvite) => resendListInvite({ listId, inviteId }),
     meta: { silent: true },
-    onSuccess: (_invite, { email }) => {
+    onSuccess: async (_invite, { email }) => {
       notifySuccess({
         title: translate('collaboration.resend.sent', { email }),
         description: translate('collaboration.resend.previous_link'),
       })
+      await queryClient.invalidateQueries({ queryKey: buildListDetailQueryKey(listId) })
     },
     onError: async (error) => {
       if (isSessionEnded(error)) return
@@ -39,7 +40,7 @@ export function useResendInvite(
       }
       notifyError({
         title: translate('collaboration.resend.failed'),
-        description: translate(resolveMemberActionErrorId(error)),
+        description: translate(resolveResendErrorId(error)),
       })
       await queryClient.invalidateQueries({ queryKey: buildListDetailQueryKey(listId) })
     },

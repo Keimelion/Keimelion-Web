@@ -45,6 +45,7 @@ const WEDDING_LIST: ListFixture = {
       invitedEmail: null,
       status: 'accepted',
       role: 'editor',
+      expiresAt: null,
     },
   ],
   tags: [],

@@ -196,6 +196,7 @@ function membership(role: 'editor' | 'viewer'): MyList['collaborators'][number] 
     invitedEmail: null,
     status: 'accepted',
     role,
+    expiresAt: null,
   }
 }
 

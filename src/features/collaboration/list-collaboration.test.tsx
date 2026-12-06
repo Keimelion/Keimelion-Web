@@ -7,7 +7,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { AXEL_ID, buildEditorList, LEA_ID, WEDDING_LIST_ID } from '@/test/list-fixtures'
 import { renderWithQueryClient } from '@/test/test-utils'
 import { ListCollaboration } from './components/list-collaboration'
-import { hasFreeEditorSeat } from './list-members'
+import { getInviteExpiry, getListMembers, hasFreeEditorSeat } from './list-members'
 
 const collaboratorsApi = vi.hoisted(() => ({
   inviteListEditor:
@@ -28,6 +28,8 @@ vi.mock('@/lib/notify', () => notify)
 
 const INVITE_ID = '9a9a9a9a-9a9a-4a9a-8a9a-9a9a9a9a9a9a'
 const CAMILLE_EMAIL = 'camille@example.com'
+const HOUR_MS = 60 * 60 * 1000
+const DAY_MS = 24 * HOUR_MS
 
 const OWNER_ONLY_LIST = buildEditorList({ collaborators: [] })
 
@@ -39,9 +41,43 @@ const PENDING_LIST = buildEditorList({
       invitedEmail: CAMILLE_EMAIL,
       status: 'pending',
       role: 'editor',
+      expiresAt: new Date(Date.now() + 6 * DAY_MS + HOUR_MS),
     },
   ],
 })
+
+const EXPIRED_LIST = buildEditorList({
+  collaborators: [
+    {
+      inviteId: INVITE_ID,
+      user: null,
+      invitedEmail: CAMILLE_EMAIL,
+      status: 'expired',
+      role: 'editor',
+      expiresAt: new Date(Date.now() - HOUR_MS),
+    },
+  ],
+})
+
+function buildPendingList(expiresAt: Date | null): ListDetailParsed {
+  return buildEditorList({
+    collaborators: [
+      {
+        inviteId: INVITE_ID,
+        user: null,
+        invitedEmail: CAMILLE_EMAIL,
+        status: 'pending',
+        role: 'editor',
+        expiresAt,
+      },
+    ],
+  })
+}
+
+function readInviteExpiry(list: ListDetailParsed, now: number): ReturnType<typeof getInviteExpiry> {
+  const invite = getListMembers(list).find(({ inviteId }) => inviteId === INVITE_ID)
+  return invite === undefined ? null : getInviteExpiry(invite, now)
+}
 
 function apiError(status: number, code: string, metadata: Record<string, unknown> = {}): ApiError {
   return new ApiError({ status, code, message: code, metadata })
@@ -71,6 +107,38 @@ describe('hasFreeEditorSeat', () => {
     expect(hasFreeEditorSeat(PENDING_LIST)).toBe(false)
     expect(hasFreeEditorSeat(buildEditorList())).toBe(false)
   })
+
+  it('frees the seat when the only invitation has expired', () => {
+    expect(hasFreeEditorSeat(EXPIRED_LIST)).toBe(true)
+  })
+})
+
+describe('getInviteExpiry', () => {
+  it('counts the days left on a pending invitation, rounded to the nearest day', () => {
+    const now = Date.now()
+    expect(
+      readInviteExpiry(buildPendingList(new Date(now + 6 * DAY_MS + 20 * HOUR_MS)), now),
+    ).toEqual({ kind: 'in_days', days: 7 })
+    expect(readInviteExpiry(buildPendingList(new Date(now + DAY_MS + HOUR_MS)), now)).toEqual({
+      kind: 'in_days',
+      days: 1,
+    })
+  })
+
+  it('says less than a day is left, then expired once the date has passed', () => {
+    const now = Date.now()
+    expect(readInviteExpiry(buildPendingList(new Date(now + 5 * HOUR_MS)), now)).toEqual({
+      kind: 'under_a_day',
+    })
+    expect(readInviteExpiry(buildPendingList(new Date(now - HOUR_MS)), now)).toEqual({
+      kind: 'expired',
+    })
+    expect(readInviteExpiry(EXPIRED_LIST, now)).toEqual({ kind: 'expired' })
+  })
+
+  it('has nothing to say without an expiry date', () => {
+    expect(readInviteExpiry(buildPendingList(null), Date.now())).toBeNull()
+  })
 })
 
 describe('ListCollaboration', () => {
@@ -80,9 +148,18 @@ describe('ListCollaboration', () => {
     const members = within(screen.getByRole('list', { name: 'Members' })).getAllByRole('listitem')
     expect(members.map((member) => member.textContent)).toEqual([
       expect.stringContaining('Léa (you)') as string,
-      expect.stringContaining(`${CAMILLE_EMAIL}invited, waiting for an answerpending`) as string,
+      expect.stringContaining(`${CAMILLE_EMAIL}invited · expires in 6 dayspending`) as string,
     ])
     expect(members[0]).toHaveTextContent('owner')
+  })
+
+  it('marks an expired invitation and keeps the invite form open', () => {
+    renderCollaboration(EXPIRED_LIST, 'owner')
+
+    const members = within(screen.getByRole('list', { name: 'Members' })).getAllByRole('listitem')
+    expect(members[1]).toHaveTextContent(`${CAMILLE_EMAIL}invited · the link has expiredexpired`)
+    expect(screen.getByRole('textbox', { name: 'Invite someone to edit' })).toBeInTheDocument()
+    expect(screen.queryByText(/A list has one editor at a time/)).toBeNull()
   })
 
   it('lets the owner invite someone by email, then clears the field', async () => {
@@ -185,6 +262,62 @@ describe('ListCollaboration', () => {
       })
     })
     expect(notify.notifyError).not.toHaveBeenCalled()
+  })
+
+  it('resends an expired invitation and says the previous link stops working', async () => {
+    const user = userEvent.setup()
+    renderCollaboration(EXPIRED_LIST, 'owner')
+
+    await user.click(screen.getByRole('button', { name: `Options for ${CAMILLE_EMAIL}` }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Send the invitation again' }))
+
+    await waitFor(() => {
+      expect(notify.notifySuccess).toHaveBeenCalledWith({
+        title: `Invitation sent again to ${CAMILLE_EMAIL}`,
+        description: 'The link from the previous email no longer works.',
+      })
+    })
+    expect(collaboratorsApi.resendListInvite).toHaveBeenCalledWith({
+      listId: WEDDING_LIST_ID,
+      inviteId: INVITE_ID,
+    })
+  })
+
+  it('explains that the seat is taken when an expired invitation cannot come back', async () => {
+    collaboratorsApi.resendListInvite.mockRejectedValue(
+      apiError(HttpStatus.CONFLICT, ErrorCode.COLLAB_ALREADY_MEMBER),
+    )
+    const user = userEvent.setup()
+    renderCollaboration(EXPIRED_LIST, 'owner')
+
+    await user.click(screen.getByRole('button', { name: `Options for ${CAMILLE_EMAIL}` }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Send the invitation again' }))
+
+    await waitFor(() => {
+      expect(notify.notifyError).toHaveBeenCalledWith({
+        title: "We couldn't send the invitation again",
+        description:
+          'Someone else is already editing this list or has a pending invitation. Remove them or withdraw that invitation first.',
+      })
+    })
+  })
+
+  it('withdraws an expired invitation after a confirmation', async () => {
+    const user = userEvent.setup()
+    renderCollaboration(EXPIRED_LIST, 'owner')
+
+    await user.click(screen.getByRole('button', { name: `Options for ${CAMILLE_EMAIL}` }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Withdraw the invitation' }))
+    await user.click(
+      within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Withdraw' }),
+    )
+
+    await waitFor(() => {
+      expect(collaboratorsApi.revokeListInvite).toHaveBeenCalledWith({
+        listId: WEDDING_LIST_ID,
+        inviteId: INVITE_ID,
+      })
+    })
   })
 
   it('withdraws a pending invitation after a confirmation', async () => {

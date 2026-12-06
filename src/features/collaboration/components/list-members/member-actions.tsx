@@ -8,8 +8,8 @@ import type { MoreMenuItem } from '@/components/shared/more-menu'
 import { useRemoveEditor } from '@/features/collaboration/hooks/use-remove-editor'
 import { useResendInvite } from '@/features/collaboration/hooks/use-resend-invite'
 import { useRevokeInvite } from '@/features/collaboration/hooks/use-revoke-invite'
-import { toListEditor, toPendingInvite } from '@/features/collaboration/list-members'
-import type { ListEditor, ListMember, PendingInvite } from '@/features/collaboration/list-members'
+import { toListEditor, toOpenInvite } from '@/features/collaboration/list-members'
+import type { ListEditor, ListMember, OpenInvite } from '@/features/collaboration/list-members'
 import { useTranslate } from '@/lib/i18n/use-translate'
 
 interface MemberActionsProps {
@@ -18,19 +18,19 @@ interface MemberActionsProps {
 }
 
 export function MemberActions({ listId, member }: MemberActionsProps): React.JSX.Element | null {
-  const pendingInvite = toPendingInvite(member)
-  if (pendingInvite !== null) return <PendingInviteActions listId={listId} invite={pendingInvite} />
+  const openInvite = toOpenInvite(member)
+  if (openInvite !== null) return <OpenInviteActions listId={listId} invite={openInvite} />
   const editor = toListEditor(member)
   if (editor !== null) return <EditorActions listId={listId} editor={editor} />
   return null
 }
 
-interface PendingInviteActionsProps {
+interface OpenInviteActionsProps {
   listId: string
-  invite: PendingInvite
+  invite: OpenInvite
 }
 
-function PendingInviteActions({ listId, invite }: PendingInviteActionsProps): React.JSX.Element {
+function OpenInviteActions({ listId, invite }: OpenInviteActionsProps): React.JSX.Element {
   const t = useTranslate()
   const [isConfirming, setIsConfirming] = useState(false)
   const resend = useResendInvite(listId)

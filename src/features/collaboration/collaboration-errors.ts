@@ -60,8 +60,6 @@ export function resolveMemberActionErrorId(error: Error): MessageId {
       return 'collaboration.errors.slot_taken'
     case ErrorCode.COLLAB_INVITE_NOT_FOUND:
       return 'collaboration.errors.invite_gone'
-    case ErrorCode.COLLAB_INVITE_EXPIRED:
-      return 'collaboration.errors.resend_expired'
     case ErrorCode.COLLAB_INVITE_ALREADY_RESOLVED:
       return 'collaboration.errors.invite_already_resolved'
     case ErrorCode.COLLAB_INVITE_RESEND_TOO_SOON:
@@ -77,6 +75,13 @@ export function resolveMemberActionErrorId(error: Error): MessageId {
     default:
       return resolveCommonErrorId(error)
   }
+}
+
+export function resolveResendErrorId(error: Error): MessageId {
+  if (error instanceof ApiError && error.code === ErrorCode.COLLAB_ALREADY_MEMBER) {
+    return 'collaboration.errors.resend_slot_taken'
+  }
+  return resolveMemberActionErrorId(error)
 }
 
 export function readResendWaitMinutes(error: Error): number | null {
