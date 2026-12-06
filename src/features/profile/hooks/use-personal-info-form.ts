@@ -98,7 +98,7 @@ function useLocaleSwitch(currentLocale: Locale): (nextLocale: Locale) => void {
 
 function resolvePersonalInfoError(error: Error): AuthFormError<PersonalInfoField> {
   if (findRejectedField(error, PERSONAL_INFO_FIELDS) === 'username') {
-    return { field: 'username', message: translate('auth.fields.first_name_invalid') }
+    return { field: 'username', message: translate('auth.fields.username_invalid') }
   }
   return { field: AUTH_FORM_ROOT_ERROR, message: translate(resolveRequestErrorId(error)) }
 }

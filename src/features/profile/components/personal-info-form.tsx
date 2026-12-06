@@ -65,9 +65,9 @@ export function PersonalInfoForm({
             control={form.control}
             name="username"
             type="text"
-            label={t('auth.fields.first_name_label')}
+            label={t('auth.fields.username_label')}
             description={null}
-            inputProps={{ autoComplete: 'given-name', disabled: isPending }}
+            inputProps={{ autoComplete: 'username', disabled: isPending }}
           />
           <ReadOnlyEmailField email={user.email} />
           <LanguageField control={form.control} isDisabled={isPending} />

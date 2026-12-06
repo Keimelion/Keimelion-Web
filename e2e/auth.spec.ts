@@ -185,7 +185,7 @@ test('signing up keeps the form while reading the terms, then opens the onboardi
   api.respond(REGISTER_ROUTE, { status: HTTP_CREATED, body: REGISTER_RESPONSE })
   api.respond(CURRENT_USER_ROUTE, { status: HTTP_OK, body: { user: REGISTER_RESPONSE.user } })
   await page.goto('/auth/signup')
-  await page.getByLabel('First name').fill('Léa')
+  await page.getByLabel('Username').fill('Léa')
   await page.getByLabel('Email').fill('lea@example.com')
   await page.getByLabel('Password', { exact: true }).fill(PASSWORD)
 
@@ -194,7 +194,7 @@ test('signing up keeps the form while reading the terms, then opens the onboardi
   await page.keyboard.press('Escape')
   await expect(page.getByRole('dialog')).toBeHidden()
   await expect(page).toHaveURL('/auth/signup')
-  await expect(page.getByLabel('First name')).toHaveValue('Léa')
+  await expect(page.getByLabel('Username')).toHaveValue('Léa')
 
   await page.getByRole('button', { name: 'Create my account' }).click()
 

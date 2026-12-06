@@ -418,11 +418,11 @@ describe('PersonalInfoForm', () => {
     expect(screen.getByRole('textbox', { name: 'Email' })).toHaveAttribute('readonly')
   })
 
-  it('rejects a first name with a space inline, without calling the API', async () => {
+  it('rejects a username with a space inline, without calling the API', async () => {
     const user = userEvent.setup()
     renderForm()
 
-    const firstName = screen.getByRole('textbox', { name: 'First name' })
+    const firstName = screen.getByRole('textbox', { name: 'Username' })
     await user.clear(firstName)
     await user.type(firstName, 'Léa Martin')
     await user.click(screen.getByRole('button', { name: 'Save changes' }))
@@ -432,12 +432,12 @@ describe('PersonalInfoForm', () => {
     expect(usersApi.updateCurrentUser).not.toHaveBeenCalled()
   })
 
-  it('saves a new first name and confirms inline', async () => {
+  it('saves a new username and confirms inline', async () => {
     usersApi.updateCurrentUser.mockResolvedValue({ ...LEA, username: 'Lea_M' })
     const user = userEvent.setup()
     renderForm()
 
-    const firstName = screen.getByRole('textbox', { name: 'First name' })
+    const firstName = screen.getByRole('textbox', { name: 'Username' })
     await user.clear(firstName)
     await user.type(firstName, 'Lea_M')
     await user.click(screen.getByRole('button', { name: 'Save changes' }))
@@ -479,7 +479,7 @@ describe('PersonalInfoForm', () => {
     expect(router.refresh).not.toHaveBeenCalled()
   })
 
-  it('follows a language switched elsewhere and stores it with the first name', async () => {
+  it('follows a language switched elsewhere and stores it with the username', async () => {
     usersApi.updateCurrentUser.mockResolvedValue({ ...LEA, username: 'Lea_M', locale: 'fr' })
     const user = userEvent.setup()
     renderWithQueryClient(
@@ -492,7 +492,7 @@ describe('PersonalInfoForm', () => {
       useLocaleStore.getState().setLocale('fr')
     })
     expect(await screen.findByRole('combobox', { name: 'Langue' })).toHaveTextContent('Français')
-    const firstName = screen.getByRole('textbox', { name: 'Prénom' })
+    const firstName = screen.getByRole('textbox', { name: "Nom d'utilisateur" })
     await user.clear(firstName)
     await user.type(firstName, 'Lea_M')
     await user.click(screen.getByRole('button', { name: 'Enregistrer' }))
@@ -507,7 +507,7 @@ describe('PersonalInfoForm', () => {
     const user = userEvent.setup()
     renderForm()
 
-    await user.type(screen.getByRole('textbox', { name: 'First name' }), '2')
+    await user.type(screen.getByRole('textbox', { name: 'Username' }), '2')
     await user.click(screen.getByRole('button', { name: 'Save changes' }))
 
     expect(await screen.findByRole('alert')).toHaveTextContent(

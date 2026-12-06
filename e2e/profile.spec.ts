@@ -111,13 +111,13 @@ for (const colorScheme of COLOR_SCHEMES) {
       await expect(menu.getByRole('link', { name: 'Send feedback' })).toBeVisible()
     })
 
-    test('the personal info page shows the first name, the language and a read-only email', async ({
+    test('the personal info page shows the username, the language and a read-only email', async ({
       page,
     }) => {
       await page.setViewportSize(MOBILE_VIEWPORT)
       await page.goto('/profile/info')
 
-      await expect(page.getByRole('textbox', { name: 'First name' })).toHaveValue('Léa')
+      await expect(page.getByRole('textbox', { name: 'Username' })).toHaveValue('Léa')
       await expect(page.getByRole('textbox', { name: 'Email' })).toHaveAttribute('readonly', '')
       await expect(page.getByRole('combobox', { name: 'Language' })).toHaveText('English')
       await expectNoAccessibilityViolations(page)

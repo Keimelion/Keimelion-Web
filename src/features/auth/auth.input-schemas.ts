@@ -2,6 +2,7 @@ import { z } from 'zod'
 import {
   MAX_PASSWORD_LENGTH,
   MIN_PASSWORD_LENGTH,
+  USERNAME_MAX_LENGTH,
   USERNAME_REGEX,
   resetPasswordRequestSchema,
   verifyEmailRequestSchema,
@@ -24,10 +25,13 @@ export const newPasswordInputSchema = z
     error: () => translate('auth.fields.password_too_long', { max: MAX_PASSWORD_LENGTH }),
   })
 
-export const firstNameInputSchema = z
+export const usernameInputSchema = z
   .string()
   .trim()
-  .regex(USERNAME_REGEX, { error: () => translate('auth.fields.first_name_invalid') })
+  .max(USERNAME_MAX_LENGTH, {
+    error: () => translate('auth.fields.username_too_long', { max: USERNAME_MAX_LENGTH }),
+  })
+  .regex(USERNAME_REGEX, { error: () => translate('auth.fields.username_invalid') })
 
 export const resendVerificationInputSchema = z.object({ email: emailInputSchema })
 
@@ -41,7 +45,7 @@ export const loginInputSchema = z.object({
 export type LoginInput = z.infer<typeof loginInputSchema>
 
 export const signupInputSchema = z.object({
-  username: firstNameInputSchema,
+  username: usernameInputSchema,
   email: emailInputSchema,
   password: newPasswordInputSchema,
 })
