@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { toast } from 'sonner'
-import { notifyError, notifyInfo, notifySuccess, notifyWarning } from './notify'
+import { notifyError, notifyHighlight, notifyInfo, notifySuccess, notifyWarning } from './notify'
 
 vi.mock('sonner', () => ({
   toast: {
@@ -84,6 +84,18 @@ describe('notifyInfo', () => {
     expect(toast.info).toHaveBeenCalledWith('Update available', {
       description: 'Refresh to get the latest version.',
       action: undefined,
+    })
+  })
+})
+
+describe('notifyHighlight', () => {
+  it('shows a larger brand toast for longer, without an action', () => {
+    notifyHighlight({ title: 'Teacup added', description: 'Now on Léa turns 30' })
+    expect(toast.success).toHaveBeenCalledWith('Teacup added', {
+      description: 'Now on Léa turns 30',
+      className: 'toast-highlight',
+      duration: 6000,
+      style: { '--toast-lifetime': '6000ms' },
     })
   })
 })

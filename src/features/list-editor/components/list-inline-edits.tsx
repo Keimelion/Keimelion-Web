@@ -1,0 +1,70 @@
+'use client'
+
+import type { ZodSafeParseResult } from 'zod'
+import { DatePicker, DatePickerAppearances } from '@/components/shared/date-picker'
+import { InlineEdit } from '@/components/shared/inline-edit'
+import { useEditListInline } from '@/features/list-editor/hooks/use-edit-list-inline'
+import type { EditorList } from '@/features/list-editor/list-editor'
+import { listFormInputSchema, toListEventDate } from '@/features/lists/lists.input-schemas'
+import { useTranslate } from '@/lib/i18n/use-translate'
+
+interface ListInlineEditProps {
+  list: EditorList
+}
+
+export function TitleEdit({ list }: ListInlineEditProps): React.JSX.Element {
+  const t = useTranslate()
+  const editList = useEditListInline(list.id)
+  return (
+    <InlineEdit
+      value={list.title}
+      label={t('lists.editor.inline.edit_title')}
+      placeholder={t('lists.form.title_label')}
+      isMultiline={false}
+      validate={(value) => readSchemaError(listFormInputSchema.shape.title.safeParse(value))}
+      onSave={(title) => {
+        editList.mutate({ title })
+      }}
+    />
+  )
+}
+
+export function DescriptionEdit({ list }: ListInlineEditProps): React.JSX.Element {
+  const t = useTranslate()
+  const editList = useEditListInline(list.id)
+  return (
+    <InlineEdit
+      value={list.description ?? ''}
+      label={t('lists.editor.inline.edit_description')}
+      placeholder={t('lists.editor.inline.description_placeholder')}
+      isMultiline
+      validate={(value) => readSchemaError(listFormInputSchema.shape.description.safeParse(value))}
+      onSave={(description) => {
+        editList.mutate({ description: description === '' ? null : description })
+      }}
+      className="text-[15px] leading-[22px]"
+    />
+  )
+}
+
+export function EventDateEdit({ list }: ListInlineEditProps): React.JSX.Element {
+  const t = useTranslate()
+  const editList = useEditListInline(list.id)
+  return (
+    <DatePicker
+      value={list.eventDate === null ? null : new Date(list.eventDate)}
+      onValueChange={(eventDate) => {
+        editList.mutate({ eventDate: eventDate === null ? null : toListEventDate(eventDate) })
+      }}
+      label={t('lists.form.date_label')}
+      placeholder={t('lists.editor.inline.add_date')}
+      appearance={DatePickerAppearances.INLINE}
+      className="font-mono text-label uppercase"
+    />
+  )
+}
+
+function readSchemaError(result: ZodSafeParseResult<string>): string | null {
+  if (result.success) return null
+  return result.error.issues[0]?.message ?? null
+}

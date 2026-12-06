@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { renderWithIntl } from '@/test/test-utils'
 import { mockDesktopViewport } from '@/test/viewport-mock'
-import { DatePicker } from './date-picker'
+import { DatePicker, DatePickerAppearances } from './date-picker'
 
 const EVENT_DATE = new Date(Date.UTC(2027, 5, 14))
 
@@ -19,6 +19,7 @@ function EventDateField({ initialValue, onValueChange }: EventDateFieldProps): R
     <>
       <label htmlFor="event-date">Event date</label>
       <DatePicker
+        appearance={DatePickerAppearances.FIELD}
         id="event-date"
         value={value}
         onValueChange={(nextValue) => {
@@ -94,6 +95,7 @@ describe('DatePicker', () => {
     mockDesktopViewport(true)
     renderWithIntl(
       <DatePicker
+        appearance={DatePickerAppearances.FIELD}
         disabled
         value={EVENT_DATE}
         onValueChange={vi.fn()}
@@ -125,5 +127,27 @@ describe('DatePicker on desktop', () => {
     await user.click(trigger)
 
     expect(screen.queryByRole('grid')).not.toBeInTheDocument()
+  })
+
+  it('shows an inline date as text that opens the calendar, with its own clear button', async () => {
+    mockDesktopViewport(true)
+    const onValueChange = vi.fn()
+    const user = userEvent.setup()
+    renderWithIntl(
+      <DatePicker
+        appearance={DatePickerAppearances.INLINE}
+        value={EVENT_DATE}
+        onValueChange={onValueChange}
+        label="Event date"
+        placeholder="Add a date"
+      />,
+    )
+
+    const trigger = screen.getByRole('button', { name: 'Monday, June 14, 2027' })
+    await user.click(trigger)
+    expect(await screen.findByRole('dialog', { name: 'Event date' })).toBeInTheDocument()
+    await user.keyboard('{Escape}')
+    await user.click(screen.getByRole('button', { name: 'Clear the date' }))
+    expect(onValueChange).toHaveBeenCalledWith(null)
   })
 })

@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider, type UseQueryResult } from '@tanstack
 import type { ComponentType, ReactElement, ReactNode } from 'react'
 import { IntlProvider } from 'react-intl'
 import { vi } from 'vitest'
+import { TooltipProvider } from '@/components/ui/tooltip'
 import { enMessages } from '@/lib/i18n/messages/en'
 
 export function createTestQueryClient(): QueryClient {
@@ -22,7 +23,7 @@ export function createIntlWrapper(): ComponentType<WrapperProps> {
   return function IntlWrapper({ children }: WrapperProps): React.JSX.Element {
     return (
       <IntlProvider locale="en" messages={enMessages} defaultLocale="en">
-        {children}
+        <TooltipProvider>{children}</TooltipProvider>
       </IntlProvider>
     )
   }
@@ -40,7 +41,9 @@ export function createQueryClientWrapper(): ComponentType<WrapperProps> {
   return function QueryClientWrapper({ children }: WrapperProps): React.JSX.Element {
     return (
       <IntlProvider locale="en" messages={enMessages} defaultLocale="en">
-        <QueryClientProvider client={client}>{children}</QueryClientProvider>
+        <QueryClientProvider client={client}>
+          <TooltipProvider>{children}</TooltipProvider>
+        </QueryClientProvider>
       </IntlProvider>
     )
   }

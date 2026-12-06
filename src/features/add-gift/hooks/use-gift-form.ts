@@ -10,6 +10,7 @@ import {
   readAlreadyInList,
   resolveGiftFormError,
   toAddGiftRequest,
+  toListItemChanges,
 } from '@/features/add-gift/add-gift'
 import type { AlreadyInListMatch, GiftFormMode } from '@/features/add-gift/add-gift'
 import { giftFormInputSchema } from '@/features/add-gift/add-gift.input-schemas'
@@ -17,54 +18,79 @@ import type { GiftFormOutput, GiftFormValues } from '@/features/add-gift/add-gif
 import { useAddGift } from '@/features/add-gift/hooks/use-add-gift'
 import { useCurrentUser } from '@/features/auth/hooks/use-current-user'
 import { askAboutMoment } from '@/features/feedback/feedback-moments'
+import { useUpdateListItem } from '@/features/item-sheet/hooks/use-update-list-item'
+import { hasListItemChanges } from '@/features/item-sheet/item-sheet'
 import { FeedbackMoments } from '@/lib/feedback'
 import { translate } from '@/lib/i18n/translate'
-import { notifySuccess } from '@/lib/notify'
+import { notifyHighlight } from '@/lib/notify'
 
 export interface GiftFormTarget {
   listId: string
-  onAdded: () => void
-  onAlreadyInList: (match: AlreadyInListMatch) => void
+  listTitle: string
+  onDone: () => void
 }
 
+type GiftForm = UseFormReturn<GiftFormValues, unknown, GiftFormOutput>
+
 interface GiftFormState {
-  form: UseFormReturn<GiftFormValues, unknown, GiftFormOutput>
+  form: GiftForm
   submit: (values: GiftFormOutput) => void
   isPending: boolean
 }
 
 export function useGiftForm(mode: GiftFormMode, target: GiftFormTarget): GiftFormState {
-  const addGift = useAddGift(target.listId)
   const defaultCurrency = useCurrentUser().data?.defaultCurrency ?? SupportedCurrencies.EUR
   const form = useForm<GiftFormValues, unknown, GiftFormOutput>({
     resolver: zodResolver(giftFormInputSchema),
     mode: 'onTouched',
     defaultValues: buildGiftFormDefaults(mode, defaultCurrency),
   })
-  const handleError = (error: Error, values: GiftFormOutput): void => {
-    const existing = readAlreadyInList(error)
-    if (existing !== null) {
-      target.onAlreadyInList({
-        existing,
-        name: values.name,
-        requestedQuantity: values.quantityDesired,
-      })
+  const createGift = useCreateGift(form, target)
+  const updateListItem = useUpdateListItem(target.listId)
+  const submit = (values: GiftFormOutput): void => {
+    if (mode.type === GiftFormModes.CREATE) {
+      createGift.mutate(values, mode.onAlreadyInList)
       return
     }
-    const { field, message } = resolveGiftFormError(error)
-    form.setError(field, { message }, { shouldFocus: true })
+    target.onDone()
+    const changes = toListItemChanges(values, mode.listItem)
+    if (!hasListItemChanges(mode.listItem, changes)) return
+    updateListItem.mutate({ listItem: mode.listItem, changes })
   }
-  const submit = (values: GiftFormOutput): void => {
+  return { form, submit, isPending: createGift.isPending }
+}
+
+interface CreateGift {
+  mutate: (values: GiftFormOutput, onAlreadyInList: (match: AlreadyInListMatch) => void) => void
+  isPending: boolean
+}
+
+function useCreateGift(form: GiftForm, target: GiftFormTarget): CreateGift {
+  const addGift = useAddGift(target.listId)
+  const mutate: CreateGift['mutate'] = (values, onAlreadyInList) => {
     addGift.mutate(toAddGiftRequest(values), {
       onSuccess: () => {
-        notifySuccess({ title: translate('add_gift.added', { name: values.name }) })
-        if (mode.type === GiftFormModes.LINK) askAboutMoment(FeedbackMoments.FIRST_GIFT_FROM_LINK)
-        target.onAdded()
+        notifyHighlight({
+          title: translate('add_gift.added', { name: values.name }),
+          description: translate('add_gift.added_to', { title: target.listTitle }),
+        })
+        if (values.sourceUrl !== '') askAboutMoment(FeedbackMoments.FIRST_GIFT_FROM_LINK)
+        target.onDone()
       },
       onError: (error) => {
-        handleError(error, values)
+        const existing = readAlreadyInList(error)
+        if (existing !== null) {
+          onAlreadyInList({
+            existing,
+            name: values.name,
+            requestedQuantity: values.quantityDesired,
+          })
+          return
+        }
+        const { field, message } = resolveGiftFormError(error)
+        form.setError(field, { message }, { shouldFocus: true })
       },
     })
   }
-  return { form, submit, isPending: addGift.isPending || addGift.isSuccess }
+  return { mutate, isPending: addGift.isPending || addGift.isSuccess }
 }

@@ -12,8 +12,10 @@ import {
   resolveRequestErrorId,
 } from '@/features/auth/auth-form-errors'
 import type { AuthFormError } from '@/features/auth/auth-form-errors'
-import { MIN_QUANTITY_DESIRED } from '@/features/add-gift/add-gift.input-schemas'
+import { MIN_QUANTITY_DESIRED, parseProductUrl } from '@/features/add-gift/add-gift.input-schemas'
 import type { GiftFormOutput, GiftFormValues } from '@/features/add-gift/add-gift.input-schemas'
+import type { ListItemChanges } from '@/features/item-sheet/item-sheet'
+import type { PublicListItem } from '@/features/public-list/public-list'
 import { hasErrorCode } from '@/lib/api-errors'
 import { translate } from '@/lib/i18n/translate'
 import type { MessageId } from '@/lib/i18n/messages'
@@ -30,63 +32,16 @@ export interface AlreadyInListMatch {
 
 export const AddGiftIntents = {
   DEFAULT: 'default',
-  BY_HAND: 'by-hand',
   LINK: 'link',
 } as const
 
 export type AddGiftIntent =
-  | { type: typeof AddGiftIntents.DEFAULT }
-  | { type: typeof AddGiftIntents.BY_HAND }
-  | { type: typeof AddGiftIntents.LINK; sourceUrl: string }
+  { type: typeof AddGiftIntents.DEFAULT } | { type: typeof AddGiftIntents.LINK; sourceUrl: string }
 
 export const DEFAULT_ADD_GIFT_INTENT: AddGiftIntent = { type: AddGiftIntents.DEFAULT }
 
-export const BY_HAND_ADD_GIFT_INTENT: AddGiftIntent = { type: AddGiftIntents.BY_HAND }
-
-export const AddGiftSteps = {
-  CHOOSE: 'choose',
-  LINK: 'link',
-  READING: 'reading',
-  PREVIEW: 'preview',
-  BY_HAND: 'by-hand',
-  ALREADY_IN_LIST: 'already-in-list',
-} as const
-
-export type AddGiftStep =
-  | { type: typeof AddGiftSteps.CHOOSE }
-  | { type: typeof AddGiftSteps.LINK }
-  | { type: typeof AddGiftSteps.READING; sourceUrl: string }
-  | { type: typeof AddGiftSteps.PREVIEW; draft: ItemDraft }
-  | { type: typeof AddGiftSteps.BY_HAND; sourceUrl: string | null; hasReadFailed: boolean }
-  | ({ type: typeof AddGiftSteps.ALREADY_IN_LIST } & AlreadyInListMatch)
-
-export const AddGiftTabs = {
-  LINK: 'link',
-  BY_HAND: 'by-hand',
-} as const
-
-export type AddGiftTab = (typeof AddGiftTabs)[keyof typeof AddGiftTabs]
-
-export function resolveInitialStep(intent: AddGiftIntent, isDesktop: boolean): AddGiftStep {
-  if (intent.type === AddGiftIntents.LINK)
-    return { type: AddGiftSteps.READING, sourceUrl: intent.sourceUrl }
-  if (intent.type === AddGiftIntents.BY_HAND) {
-    return { type: AddGiftSteps.BY_HAND, sourceUrl: null, hasReadFailed: false }
-  }
-  return isDesktop ? { type: AddGiftSteps.LINK } : { type: AddGiftSteps.CHOOSE }
-}
-
-export function resolveStepTab(step: AddGiftStep): AddGiftTab | null {
-  switch (step.type) {
-    case AddGiftSteps.LINK:
-    case AddGiftSteps.READING:
-    case AddGiftSteps.PREVIEW:
-      return AddGiftTabs.LINK
-    case AddGiftSteps.BY_HAND:
-      return AddGiftTabs.BY_HAND
-    default:
-      return null
-  }
+export function readIntentLink(intent: AddGiftIntent): string | null {
+  return intent.type === AddGiftIntents.LINK ? intent.sourceUrl : null
 }
 
 const WWW_PREFIX = 'www.'
@@ -102,31 +57,44 @@ export function getShopHost(sourceUrl: string): string {
 }
 
 export const GiftFormModes = {
-  LINK: 'link',
-  BY_HAND: 'by-hand',
+  CREATE: 'create',
+  EDIT: 'edit',
 } as const
 
 export type GiftFormMode =
-  | { type: typeof GiftFormModes.LINK; draft: ItemDraft }
-  | { type: typeof GiftFormModes.BY_HAND; sourceUrl: string | null; hasReadFailed: boolean }
+  | {
+      type: typeof GiftFormModes.CREATE
+      initialLink: string | null
+      onAlreadyInList: (match: AlreadyInListMatch) => void
+    }
+  | { type: typeof GiftFormModes.EDIT; listItem: PublicListItem; onRemove: () => void }
 
 export function buildGiftFormDefaults(
   mode: GiftFormMode,
   defaultCurrency: SupportedCurrency,
 ): GiftFormValues {
-  if (mode.type === GiftFormModes.BY_HAND) {
-    return { ...EMPTY_GIFT_FORM, currency: defaultCurrency, sourceUrl: mode.sourceUrl ?? '' }
-  }
-  const { draft } = mode
+  if (mode.type === GiftFormModes.CREATE) return { ...EMPTY_GIFT_FORM, currency: defaultCurrency }
+  const { listItem } = mode
   return {
     ...EMPTY_GIFT_FORM,
+    currency: defaultCurrency,
+    name: listItem.name,
+    quantityDesired: listItem.quantityDesired,
+    creatorNote: listItem.creatorNote ?? '',
+    sourceUrl: listItem.customUrl ?? '',
+  }
+}
+
+export function fillFromDraft(values: GiftFormValues, draft: ItemDraft): GiftFormValues {
+  return {
+    ...values,
     name: draft.name,
     price: draft.price ?? '',
     currency: draft.currency,
-    sourceUrl: draft.sourceUrl ?? '',
+    sourceUrl: draft.sourceUrl ?? values.sourceUrl,
     imageUrl: draft.imageUrl ?? null,
+    photo: null,
     gtin: draft.gtin ?? null,
-    quantityDesired: draft.quantityDesired ?? MIN_QUANTITY_DESIRED,
     categories: draft.categories ?? [],
     tags: draft.tags ?? [],
     description: draft.description ?? '',
@@ -168,6 +136,18 @@ export function toAddGiftRequest(values: GiftFormOutput): AddGiftRequest {
     ...(values.categories.length === 0 ? {} : { categories: values.categories }),
   }
   return { product, photo: values.photo }
+}
+
+export function toListItemChanges(
+  values: GiftFormOutput,
+  listItem: PublicListItem,
+): ListItemChanges {
+  return {
+    customName: values.name === listItem.item.name ? null : values.name,
+    quantityDesired: values.quantityDesired,
+    creatorNote: values.creatorNote === '' ? null : values.creatorNote,
+    customUrl: parseProductUrl(values.sourceUrl),
+  }
 }
 
 export function readAlreadyInList(error: unknown): AlreadyInList | null {

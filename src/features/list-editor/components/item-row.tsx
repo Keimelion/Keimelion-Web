@@ -3,12 +3,11 @@
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { motion } from 'motion/react'
-import { DragHandleIcon } from '@/components/icons'
+import { ExternalLink } from 'lucide-react'
+import { DragHandleIcon, EditIcon, TrashIcon } from '@/components/icons'
 import { ThumbSizes } from '@/components/shared/thumb'
 import { Button } from '@/components/ui/button'
-import { ItemChangeBadge } from '@/features/item-sheet/components/item-change-badge'
-import { findItemChange, ItemChangeKinds, needsFixing } from '@/features/item-sheet/item-changes'
-import type { ItemChange } from '@/features/item-sheet/item-changes'
+import { findShopUrl } from '@/features/item-sheet/item-sheet'
 import { GivenBadge } from '@/features/list-editor/components/given-badge'
 import { getGivenProgress, isSingleGift } from '@/features/list-editor/given-progress'
 import type { GivenProgress } from '@/features/list-editor/given-progress'
@@ -18,6 +17,7 @@ import type { PublicListItem } from '@/features/public-list/public-list'
 import { useFormatPrice } from '@/lib/i18n/use-format-price'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { land, landGlow, useShouldReduceMotion } from '@/lib/motion'
+import { NEW_TAB_TARGET, SHOP_LINK_REL } from '@/lib/shop-link'
 import { cn } from '@/lib/utils'
 
 interface ItemRowProps {
@@ -25,15 +25,17 @@ interface ItemRowProps {
   isGivenShown: boolean
   hasJustArrived: boolean
   onOpen: () => void
-  onFix: () => void
+  onRemove: () => void
 }
+
+const LUCIDE_BRAND_STROKE_WIDTH = 1.75
 
 export function ItemRow({
   listItem,
   isGivenShown,
   hasJustArrived,
   onOpen,
-  onFix,
+  onRemove,
 }: ItemRowProps): React.JSX.Element {
   const t = useTranslate()
   const sortable = useSortable({ id: listItem.id })
@@ -57,13 +59,9 @@ export function ItemRow({
             />
           ) : null}
         </span>
-        <ItemDetails
-          listItem={listItem}
-          givenProgress={givenProgress}
-          onOpen={onOpen}
-          onFix={onFix}
-        />
+        <ItemDetails listItem={listItem} givenProgress={givenProgress} onOpen={onOpen} />
         <ItemColumns listItem={listItem} givenProgress={givenProgress} />
+        <ItemActions listItem={listItem} onEdit={onOpen} onRemove={onRemove} />
         <button
           ref={sortable.setActivatorNodeRef}
           type="button"
@@ -96,7 +94,7 @@ function ArrivingCard({
     <motion.div
       {...(isLanding ? land : {})}
       className={cn(
-        'relative flex min-w-0 items-center gap-3 rounded-[20px] bg-raised py-2.5 pr-2.5 pl-3 transition-[box-shadow,rotate] duration-200 ease-standard lg:grid lg:grid-cols-[28px_64px_minmax(0,1fr)_120px_70px_120px] lg:gap-4 lg:rounded-[18px] lg:px-4',
+        'relative flex min-w-0 items-center gap-3 rounded-[20px] bg-raised py-2.5 pr-2.5 pl-3 transition-[box-shadow,rotate] duration-200 ease-standard lg:grid lg:grid-cols-[28px_64px_minmax(0,1fr)_110px_60px_110px_auto] lg:gap-4 lg:rounded-[18px] lg:px-4',
         isDragging && 'rotate-1 shadow-float',
       )}
     >
@@ -119,17 +117,10 @@ interface ItemInfoProps {
 
 interface ItemDetailsProps extends ItemInfoProps {
   onOpen: () => void
-  onFix: () => void
 }
 
-function ItemDetails({
-  listItem,
-  givenProgress,
-  onOpen,
-  onFix,
-}: ItemDetailsProps): React.JSX.Element {
+function ItemDetails({ listItem, givenProgress, onOpen }: ItemDetailsProps): React.JSX.Element {
   const t = useTranslate()
-  const change = findItemChange(listItem)
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-0.5 lg:order-3">
       <p className="text-[15px] leading-[19px] font-bold lg:text-base">
@@ -142,9 +133,6 @@ function ItemDetails({
         </button>
       </p>
       <ItemMeta listItem={listItem} />
-      {change === null ? null : (
-        <ItemChangeRow change={change} itemName={listItem.name} onFix={onFix} />
-      )}
       {listItem.creatorNote === null ? null : (
         <p className="font-hand text-[19px] leading-[18px] font-semibold text-hand wrap-anywhere lg:text-xl lg:leading-5">
           {listItem.creatorNote}
@@ -219,27 +207,40 @@ function ItemColumns({ listItem, givenProgress }: ItemInfoProps): React.JSX.Elem
   )
 }
 
-interface ItemChangeRowProps {
-  change: ItemChange
-  itemName: string
-  onFix: () => void
+interface ItemActionsProps {
+  listItem: PublicListItem
+  onEdit: () => void
+  onRemove: () => void
 }
 
-function ItemChangeRow({ change, itemName, onFix }: ItemChangeRowProps): React.JSX.Element {
+function ItemActions({ listItem, onEdit, onRemove }: ItemActionsProps): React.JSX.Element {
   const t = useTranslate()
+  const shopUrl = findShopUrl(listItem)
   return (
-    <span className="mt-1 flex flex-wrap items-center gap-2">
-      <ItemChangeBadge change={change} />
-      {needsFixing(change) ? (
-        <Button variant="light" size="sm" onClick={onFix} className="relative z-10">
-          {t(
-            change.kind === ItemChangeKinds.BROKEN_LINK
-              ? 'item_sheet.changes.fix'
-              : 'item_sheet.changes.replace',
-          )}
-          <span className="sr-only"> {itemName}</span>
+    <span className="relative z-10 hidden items-center gap-1 lg:order-7 lg:flex">
+      <Button variant="ghost" size="icon-sm" className="shadow-none" onClick={onEdit}>
+        <EditIcon />
+        <span className="sr-only">{t('lists.editor.item_edit', { name: listItem.name })}</span>
+      </Button>
+      {shopUrl === null ? null : (
+        <Button asChild variant="ghost" size="icon-sm" className="shadow-none">
+          <a href={shopUrl} target={NEW_TAB_TARGET} rel={SHOP_LINK_REL}>
+            <ExternalLink aria-hidden="true" strokeWidth={LUCIDE_BRAND_STROKE_WIDTH} />
+            <span className="sr-only">
+              {t('lists.editor.item_open_shop', { name: listItem.name })}
+            </span>
+          </a>
         </Button>
-      ) : null}
+      )}
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        className="shadow-none hover:bg-danger-soft hover:text-danger"
+        onClick={onRemove}
+      >
+        <TrashIcon />
+        <span className="sr-only">{t('lists.editor.item_remove', { name: listItem.name })}</span>
+      </Button>
     </span>
   )
 }

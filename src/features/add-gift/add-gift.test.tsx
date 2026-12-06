@@ -9,10 +9,11 @@ import type {
   UserDetailParsed,
 } from '@keimelion/sdk/schemas'
 import { IntlProvider } from 'react-intl'
+import { TooltipProvider } from '@/components/ui/tooltip'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { AddListItemInput } from '@/data-access/lists/lists.api'
 import { enMessages } from '@/lib/i18n/messages/en'
-import { buildListItem, WEDDING_LIST_ID, WEDDING_SLUG } from '@/test/list-fixtures'
+import { buildListItem, WEDDING_LIST_ID } from '@/test/list-fixtures'
 import { reducedMotionPreference } from '@/test/reduced-motion-mock'
 import { createTestQueryClient } from '@/test/test-utils'
 import { mockDesktopViewport } from '@/test/viewport-mock'
@@ -48,7 +49,11 @@ const categoriesApi = vi.hoisted(() => ({
 const usersApi = vi.hoisted(() => ({
   fetchCurrentUser: vi.fn<() => Promise<UserDetailParsed>>(),
 }))
-const notifications = vi.hoisted(() => ({ notifyError: vi.fn(), notifySuccess: vi.fn() }))
+const notifications = vi.hoisted(() => ({
+  notifyError: vi.fn(),
+  notifySuccess: vi.fn(),
+  notifyHighlight: vi.fn(),
+}))
 
 vi.mock('@/data-access/items/items.api', () => itemsApi)
 vi.mock('@/data-access/lists/lists.api', () => listsApi)
@@ -57,6 +62,7 @@ vi.mock('@/data-access/categories/categories.api', () => categoriesApi)
 vi.mock('@/data-access/users/users.api', () => usersApi)
 vi.mock('@/lib/notify', () => notifications)
 
+const LIST_TITLE = "Léa & Axel's wedding"
 const PRODUCT_URL = 'https://sonora-audio.example/headphones-studio'
 const IMAGE_URL = 'https://cdn.sonora-audio.example/headphones.jpg'
 const EXISTING_LIST_ITEM_ID = '10000000-0000-4000-8000-000000000009'
@@ -94,11 +100,13 @@ function renderAddGift(intent: AddGiftIntent = { type: AddGiftIntents.DEFAULT })
   render(
     <IntlProvider locale="en" messages={enMessages} defaultLocale="en">
       <QueryClientProvider client={createTestQueryClient()}>
-        <AddGiftDialog
-          list={{ id: WEDDING_LIST_ID, slug: WEDDING_SLUG }}
-          intent={intent}
-          onClose={onClose}
-        />
+        <TooltipProvider>
+          <AddGiftDialog
+            list={{ id: WEDDING_LIST_ID, title: LIST_TITLE }}
+            intent={intent}
+            onClose={onClose}
+          />
+        </TooltipProvider>
       </QueryClientProvider>
     </IntlProvider>,
   )
@@ -240,15 +248,22 @@ describe('toAddGiftRequest', () => {
 })
 
 describe('AddGiftDialog', () => {
-  it('offers the clipboard, a paste field, by hand and Browse gifts on mobile, without reading the clipboard', () => {
+  it('shows one form, the link on top and the gift under it, without reading the clipboard', () => {
     const readText = vi.fn(() => Promise.resolve(PRODUCT_URL))
     stubClipboard({ readText })
     renderAddGift()
 
     expect(screen.getByText('Copied a link from a shop?')).toBeInTheDocument()
-    expect(screen.getByRole('textbox', { name: 'Product link' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Add it by hand' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Browse gifts' })).toHaveAttribute('href', '/browse')
+    const link = screen.getByRole('textbox', { name: 'Product link' })
+    const name = screen.getByRole('textbox', { name: 'Name' })
+    expect(link.compareDocumentPosition(name) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(screen.getByRole('textbox', { name: 'Description' })).toBeInTheDocument()
+    expect(screen.queryByRole('tab')).not.toBeInTheDocument()
+    expect(screen.queryByText(/optional/i)).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /More details/ })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    )
     expect(readText).not.toHaveBeenCalled()
   })
 
@@ -276,31 +291,35 @@ describe('AddGiftDialog', () => {
     expect(screen.getByRole('textbox', { name: 'Product link' })).toBeInTheDocument()
   })
 
-  it('shows the reading skeleton, then the editable preview with folded details', async () => {
+  it('reads a pasted link on Enter and fills the rest of the form, details folded', async () => {
+    const user = userEvent.setup()
     let resolveDraft: (draft: ItemDraft) => void = () => undefined
     itemsApi.previewItemFromUrl.mockReturnValue(
       new Promise((resolve) => {
         resolveDraft = resolve
       }),
     )
-    renderAddGift({ type: AddGiftIntents.LINK, sourceUrl: PRODUCT_URL })
+    renderAddGift()
 
+    await user.type(screen.getByRole('textbox', { name: 'Product link' }), `${PRODUCT_URL}{Enter}`)
     expect(await screen.findByText('unwrapping the page…')).toBeInTheDocument()
     resolveDraft(HEADPHONES_DRAFT)
 
     expect(await screen.findByDisplayValue('Studio Wireless Headphones')).toBeInTheDocument()
     expect(screen.getByDisplayValue('149.00')).toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: 'Description' })).toHaveValue(
+      'Over-ear, 40 hours of battery.',
+    )
     expect(screen.getByRole('img', { name: 'Photo of the gift' })).toBeInTheDocument()
     expect(screen.getByRole('spinbutton', { name: 'Quantity wanted' })).toHaveValue(1)
     const details = screen.getByRole('button', { name: /More details/ })
     expect(details).toHaveAttribute('aria-expanded', 'false')
     expect(await within(details).findByText('Tech')).toBeInTheDocument()
     expect(within(details).getByText('music')).toBeInTheDocument()
-    expect(within(details).getByText(/description filled/)).toBeInTheDocument()
-    expect(screen.getByRole('textbox', { name: /Note for your guests/ })).toBeInTheDocument()
+    expect(listsApi.addListItem).not.toHaveBeenCalled()
   })
 
-  it('adds the edited draft to the list, then closes with a toast', async () => {
+  it('adds the edited draft to the list, then closes with a highlighted toast', async () => {
     const user = userEvent.setup()
     itemsApi.previewItemFromUrl.mockResolvedValue(HEADPHONES_DRAFT)
     const { onClose } = renderAddGift({ type: AddGiftIntents.LINK, sourceUrl: PRODUCT_URL })
@@ -331,10 +350,13 @@ describe('AddGiftDialog', () => {
         creatorNote: 'the black one!',
       },
     })
-    expect(notifications.notifySuccess).toHaveBeenCalledWith({ title: 'Black headphones added' })
+    expect(notifications.notifyHighlight).toHaveBeenCalledWith({
+      title: 'Black headphones added',
+      description: `Now on ${LIST_TITLE}`,
+    })
   })
 
-  it('lands on By hand with the link kept when the page cannot be read', async () => {
+  it('keeps the link and lets the gift be filled by hand when the page cannot be read', async () => {
     itemsApi.previewItemFromUrl.mockResolvedValue({
       name: 'sonora-audio.example',
       sourceUrl: PRODUCT_URL,
@@ -343,11 +365,11 @@ describe('AddGiftDialog', () => {
     renderAddGift({ type: AddGiftIntents.LINK, sourceUrl: PRODUCT_URL })
 
     expect(await screen.findByText("We couldn't read this page")).toBeInTheDocument()
-    expect(screen.getByRole('tab', { name: 'By hand' })).toHaveAttribute('aria-selected', 'true')
-    expect(screen.getByRole('textbox', { name: /Link/ })).toHaveValue(PRODUCT_URL)
+    expect(screen.getByRole('textbox', { name: 'Product link' })).toHaveValue(PRODUCT_URL)
+    expect(screen.getByRole('textbox', { name: 'Name' })).toHaveValue('')
   })
 
-  it('lands on By hand when reading the page fails on the network or the rate limit', async () => {
+  it('says the same when reading the page fails on the network', async () => {
     itemsApi.previewItemFromUrl.mockRejectedValue(
       new ApiError({
         status: 0,
@@ -359,24 +381,20 @@ describe('AddGiftDialog', () => {
     renderAddGift({ type: AddGiftIntents.LINK, sourceUrl: PRODUCT_URL })
 
     expect(await screen.findByText("We couldn't read this page")).toBeInTheDocument()
-    expect(screen.getByRole('textbox', { name: /Link/ })).toHaveValue(PRODUCT_URL)
+    expect(screen.getByRole('textbox', { name: 'Product link' })).toHaveValue(PRODUCT_URL)
   })
 
-  it('asks only for a name by hand, with the details open, and sends a minimal product', async () => {
+  it('asks only for a name, and sends a minimal product', async () => {
     const user = userEvent.setup()
-    const { onClose } = renderAddGift({ type: AddGiftIntents.BY_HAND })
+    const { onClose } = renderAddGift()
 
-    expect(screen.getByRole('button', { name: /More details/ })).toHaveAttribute(
-      'aria-expanded',
-      'true',
-    )
-    expect(await screen.findByRole('group', { name: 'Category' })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Add to the list' }))
     expect(await screen.findByText('Give the gift a name.')).toBeInTheDocument()
     expect(listsApi.addListItem).not.toHaveBeenCalled()
 
     await user.type(screen.getByRole('textbox', { name: 'Name' }), 'A weekend in Lisbon')
-    await user.click(screen.getByRole('button', { name: 'Travel' }))
+    await user.click(screen.getByRole('button', { name: /More details/ }))
+    await user.click(await screen.findByRole('button', { name: 'Travel' }))
     await user.click(screen.getByRole('button', { name: 'Add to the list' }))
 
     await waitFor(() => {
@@ -393,8 +411,9 @@ describe('AddGiftDialog', () => {
 
   it('keeps at most two categories', async () => {
     const user = userEvent.setup()
-    renderAddGift({ type: AddGiftIntents.BY_HAND })
+    renderAddGift()
 
+    await user.click(screen.getByRole('button', { name: /More details/ }))
     await user.click(await screen.findByRole('button', { name: 'Tech' }))
     await user.click(screen.getByRole('button', { name: 'Kitchen' }))
     await user.click(screen.getByRole('button', { name: 'Travel' }))
@@ -406,7 +425,7 @@ describe('AddGiftDialog', () => {
 
   it('sends an uploaded photo as a file', async () => {
     const user = userEvent.setup()
-    renderAddGift({ type: AddGiftIntents.BY_HAND })
+    renderAddGift()
     const photo = new File(['photo'], 'gift.png', { type: 'image/png' })
 
     await user.type(screen.getByRole('textbox', { name: 'Name' }), 'Vase')
@@ -441,18 +460,15 @@ describe('AddGiftDialog', () => {
     expect(notifications.notifySuccess).toHaveBeenCalledWith({ title: 'Quantity updated: ×3' })
   })
 
-  it('shows tabs From a link and By hand on desktop', async () => {
+  it('keeps the same single form on desktop, with a Cancel button', async () => {
     const user = userEvent.setup()
     mockDesktopViewport(true)
-    renderAddGift()
+    const { onClose } = renderAddGift()
 
-    expect(screen.getByRole('tab', { name: 'From a link' })).toHaveAttribute(
-      'aria-selected',
-      'true',
-    )
-    expect(screen.queryByRole('button', { name: 'Check' })).not.toBeInTheDocument()
-    await user.click(screen.getByRole('tab', { name: 'By hand' }))
-    expect(await screen.findByRole('textbox', { name: 'Name' })).toBeInTheDocument()
+    expect(screen.queryByRole('tab')).not.toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: 'Product link' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Cancel' }))
+    expect(onClose).toHaveBeenCalledOnce()
   })
 
   it('rejects a pasted text that is not a link', async () => {

@@ -2,9 +2,9 @@
 
 import { motion } from 'motion/react'
 import Link from 'next/link'
-import { GiftIcon, LinkIcon, EditIcon } from '@/components/icons'
+import { GiftIcon, PlusIcon } from '@/components/icons'
 import { Button } from '@/components/ui/button'
-import { BY_HAND_ADD_GIFT_INTENT, DEFAULT_ADD_GIFT_INTENT } from '@/features/add-gift/add-gift'
+import { DEFAULT_ADD_GIFT_INTENT } from '@/features/add-gift/add-gift'
 import type { AddGiftIntent } from '@/features/add-gift/add-gift'
 import { AppPaths } from '@/lib/app-paths'
 import { useTranslate } from '@/lib/i18n/use-translate'
@@ -29,18 +29,8 @@ export function EditorEmptyState({ onAddGift }: EditorEmptyStateProps): React.JS
           onAddGift(DEFAULT_ADD_GIFT_INTENT)
         }}
       >
-        <LinkIcon />
-        {t('lists.editor.empty_paste_link')}
-      </Button>
-      <Button
-        variant="ghost"
-        className="w-full"
-        onClick={() => {
-          onAddGift(BY_HAND_ADD_GIFT_INTENT)
-        }}
-      >
-        <EditIcon />
-        {t('lists.editor.empty_by_hand')}
+        <PlusIcon />
+        {t('lists.editor.add_gift')}
       </Button>
       <Link
         href={AppPaths.BROWSE}

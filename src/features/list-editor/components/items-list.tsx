@@ -29,7 +29,7 @@ interface ItemsListProps {
   arrivedItemIds: ReadonlySet<string>
   onReorder: (orderedItems: readonly PublicListItem[], movedItemId: string) => void
   onOpenItem: (listItemId: string) => void
-  onFixItem: (listItemId: string) => void
+  onRemoveItem: (listItem: PublicListItem) => void
 }
 
 export function ItemsList({
@@ -38,7 +38,7 @@ export function ItemsList({
   arrivedItemIds,
   onReorder,
   onOpenItem,
-  onFixItem,
+  onRemoveItem,
 }: ItemsListProps): React.JSX.Element {
   const t = useTranslate()
   const dndContextId = useId()
@@ -80,8 +80,8 @@ export function ItemsList({
               onOpen={() => {
                 onOpenItem(listItem.id)
               }}
-              onFix={() => {
-                onFixItem(listItem.id)
+              onRemove={() => {
+                onRemoveItem(listItem)
               }}
             />
           ))}

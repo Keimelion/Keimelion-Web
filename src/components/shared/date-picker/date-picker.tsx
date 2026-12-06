@@ -11,6 +11,14 @@ import { useIsDesktopViewport } from '@/lib/use-is-desktop-viewport'
 import { cn } from '@/lib/utils'
 import { Calendar } from './calendar'
 
+export const DatePickerAppearances = {
+  FIELD: 'field',
+  INLINE: 'inline',
+} as const
+
+export type DatePickerAppearance =
+  (typeof DatePickerAppearances)[keyof typeof DatePickerAppearances]
+
 interface DatePickerProps extends Omit<
   React.ButtonHTMLAttributes<HTMLButtonElement>,
   'value' | 'onChange' | 'children'
@@ -19,10 +27,11 @@ interface DatePickerProps extends Omit<
   onValueChange: (value: Date | null) => void
   label: string
   placeholder: string
+  appearance: DatePickerAppearance
 }
 
 export const DatePicker = React.forwardRef<HTMLButtonElement, DatePickerProps>(
-  ({ value, onValueChange, label, placeholder, className, ...triggerProps }, ref) => {
+  ({ value, onValueChange, label, placeholder, appearance, className, ...triggerProps }, ref) => {
     const t = useTranslate()
     const isDesktop = useIsDesktopViewport()
     const [isOpen, setIsOpen] = React.useState(false)
@@ -31,11 +40,13 @@ export const DatePicker = React.forwardRef<HTMLButtonElement, DatePickerProps>(
       onValueChange(date === null ? null : toCalendarDate(date))
       setIsOpen(false)
     }
+    const isInline = appearance === DatePickerAppearances.INLINE
     const trigger = (
       <DateTrigger
         ref={ref}
         value={localDay}
         placeholder={placeholder}
+        isInline={isInline}
         className={className}
         onOpen={
           isDesktop
@@ -49,7 +60,9 @@ export const DatePicker = React.forwardRef<HTMLButtonElement, DatePickerProps>(
     )
     const calendar = <Calendar selected={localDay} onSelect={selectDate} />
     return (
-      <div className="relative w-full min-w-0">
+      <div
+        className={cn('min-w-0', isInline ? 'inline-flex items-center gap-1' : 'relative w-full')}
+      >
         {isDesktop ? (
           <Popover open={isOpen} onOpenChange={setIsOpen}>
             <PopoverTrigger asChild>{trigger}</PopoverTrigger>
@@ -71,7 +84,10 @@ export const DatePicker = React.forwardRef<HTMLButtonElement, DatePickerProps>(
             onClick={() => {
               onValueChange(null)
             }}
-            className="touch-target absolute top-1/2 right-2 inline-flex size-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-pill text-muted-foreground transition-press outline-none hover:bg-sunken hover:text-ink focus-ring"
+            className={cn(
+              'touch-target inline-flex cursor-pointer items-center justify-center rounded-pill text-muted-foreground transition-press outline-none hover:bg-sunken hover:text-ink focus-ring',
+              isInline ? 'size-7 text-current' : 'absolute top-1/2 right-2 size-9 -translate-y-1/2',
+            )}
           >
             <CloseIcon className="size-4" />
             <span className="sr-only">{t('common.date_picker.clear')}</span>
@@ -89,12 +105,22 @@ interface DateTriggerProps extends Omit<
 > {
   value: Date | null
   placeholder: string
+  isInline: boolean
   onOpen: (() => void) | null
 }
 
 const DateTrigger = React.forwardRef<HTMLButtonElement, DateTriggerProps>(
   (
-    { value, placeholder, onOpen, className, onClick, 'aria-describedby': describedBy, ...props },
+    {
+      value,
+      placeholder,
+      isInline,
+      onOpen,
+      className,
+      onClick,
+      'aria-describedby': describedBy,
+      ...props
+    },
     ref,
   ) => {
     const t = useTranslate()
@@ -110,14 +136,18 @@ const DateTrigger = React.forwardRef<HTMLButtonElement, DateTriggerProps>(
           onOpen?.()
         }}
         className={cn(
-          FIELD_CONTROL_CLASS_NAME,
-          'flex h-13 cursor-pointer items-center gap-2.5 pr-12 text-left',
-          value === null && 'text-muted-foreground',
+          isInline
+            ? 'touch-target inline-flex min-h-7 cursor-pointer items-center gap-1.5 rounded-lg px-1 text-left underline decoration-dotted underline-offset-4 outline-none hover:bg-ink/5 focus-ring'
+            : cn(
+                FIELD_CONTROL_CLASS_NAME,
+                'flex h-13 cursor-pointer items-center gap-2.5 pr-12 text-left',
+              ),
+          value === null && !isInline && 'text-muted-foreground',
           className,
         )}
         {...props}
       >
-        <CalendarIcon className="size-[18px] text-rule-strong" />
+        <CalendarIcon className={cn('size-[18px]', !isInline && 'text-rule-strong')} />
         <span id={valueId} className="min-w-0 truncate">
           {value === null ? placeholder : t('common.date_picker.value', { date: value.getTime() })}
         </span>

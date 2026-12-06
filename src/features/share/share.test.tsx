@@ -12,7 +12,7 @@ import { useList } from '@/features/list-editor/hooks/use-list'
 import { EditorRoles } from '@/features/list-editor/list-editor'
 import type { EditorRole } from '@/features/list-editor/list-editor'
 import { buildListDetailQueryKey } from '@/features/lists/lists-query-keys'
-import { QrCard } from '@/features/share/components/qr-card'
+import { QrCard, QrCardAppearances } from '@/features/share/components/qr-card'
 import { ShareLinkCard } from '@/features/share/components/share-link-card'
 import { useSetListVisibility } from '@/features/share/hooks/use-set-list-visibility'
 import { buildQrLayout } from '@/features/share/qr-layout'
@@ -227,7 +227,7 @@ describe('ShareLinkCard', () => {
     await renderCard(PRIVATE_LIST)
     const user = userEvent.setup()
 
-    await user.click(within(linkCard()).getByRole('button', { name: 'QR code for paper invites' }))
+    await user.click(within(linkCard()).getByRole('button', { name: 'QR code' }))
     const dialog = await screen.findByRole('alertdialog', { name: 'Make your list public?' })
     await user.click(within(dialog).getByRole('button', { name: 'Cancel' }))
 
@@ -243,7 +243,7 @@ describe('ShareLinkCard', () => {
     const { onOpenQrCode } = await renderCard(PRIVATE_LIST)
     const user = userEvent.setup()
 
-    await user.click(within(linkCard()).getByRole('button', { name: 'QR code for paper invites' }))
+    await user.click(within(linkCard()).getByRole('button', { name: 'QR code' }))
     await user.click(await screen.findByRole('button', { name: 'Make it public' }))
 
     expect(onOpenQrCode).toHaveBeenCalledTimes(1)
@@ -365,7 +365,7 @@ describe('QrCard', () => {
           listTitle={PUBLIC_LIST.title}
           occasionSlug="wedding"
           link={{ url: SHARE_URL, shortLabel: SHORT_LINK }}
-          className=""
+          appearance={QrCardAppearances.PRINTED}
           qrCodeRef={null}
         />
       </IntlProvider>,
@@ -378,5 +378,24 @@ describe('QrCard', () => {
     expect(screen.getByText(PUBLIC_LIST.title)).toBeInTheDocument()
     expect(screen.getByText(SHORT_LINK)).toHaveClass('font-mono')
     expect(container.querySelector('figure')).toHaveClass('light')
+  })
+
+  it('draws the code large and flat on screen, without the printed card shadow', () => {
+    const { container } = render(
+      <IntlProvider locale="en" messages={enMessages} defaultLocale="en">
+        <QrCard
+          listTitle={PUBLIC_LIST.title}
+          occasionSlug="wedding"
+          link={{ url: SHARE_URL, shortLabel: SHORT_LINK }}
+          appearance={QrCardAppearances.ON_SCREEN}
+          qrCodeRef={null}
+        />
+      </IntlProvider>,
+    )
+
+    expect(container.querySelector('figure')).not.toHaveClass('shadow-float')
+    expect(screen.getByRole('img', { name: `QR code that opens ${SHORT_LINK}` })).toHaveClass(
+      'size-[220px]',
+    )
   })
 })

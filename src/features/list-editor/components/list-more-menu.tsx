@@ -12,7 +12,6 @@ import type { EditorList, EditorRole } from '@/features/list-editor/list-editor'
 import { DuplicateListDialog } from '@/features/lists/components/duplicate-list-dialog'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import type { TranslateFn } from '@/lib/i18n/use-translate'
-import { useIsDesktopViewport } from '@/lib/use-is-desktop-viewport'
 
 const ListMenuDialogs = {
   DUPLICATE: 'duplicate',
@@ -24,12 +23,11 @@ type ListMenuDialog = (typeof ListMenuDialogs)[keyof typeof ListMenuDialogs]
 interface ListMoreMenuProps {
   list: EditorList
   role: EditorRole
-  onEditDetails: () => void
+  onOpenSettings: () => void
 }
 
-export function ListMoreMenu({ list, role, onEditDetails }: ListMoreMenuProps): React.JSX.Element {
+export function ListMoreMenu({ list, role, onOpenSettings }: ListMoreMenuProps): React.JSX.Element {
   const t = useTranslate()
-  const isDesktop = useIsDesktopViewport()
   const [openDialog, setOpenDialog] = useState<ListMenuDialog | null>(null)
   const feedbackItem = useFeedbackMenuItem()
   const closeDialog = (): void => {
@@ -45,7 +43,7 @@ export function ListMoreMenu({ list, role, onEditDetails }: ListMoreMenuProps): 
             <span className="sr-only">{t('lists.editor.more_options')}</span>
           </Button>
         }
-        items={buildMenuItems({ role, isDesktop, onEditDetails, openDialog: setOpenDialog, t })}
+        items={buildMenuItems({ role, onOpenSettings, openDialog: setOpenDialog, t })}
         footerItem={feedbackItem}
       />
       {openDialog === ListMenuDialogs.DUPLICATE ? (
@@ -60,25 +58,23 @@ export function ListMoreMenu({ list, role, onEditDetails }: ListMoreMenuProps): 
 
 interface ListMenuItemsInput {
   role: EditorRole
-  isDesktop: boolean
-  onEditDetails: () => void
+  onOpenSettings: () => void
   openDialog: (dialog: ListMenuDialog) => void
   t: TranslateFn
 }
 
 function buildMenuItems({
   role,
-  isDesktop,
-  onEditDetails,
+  onOpenSettings,
   openDialog,
   t,
 }: ListMenuItemsInput): MoreMenuItem[] {
-  const editDetailsItem: MoreMenuItem = {
-    id: 'edit-details',
-    label: t('lists.editor.edit_details'),
+  const settingsItem: MoreMenuItem = {
+    id: 'settings',
+    label: t('lists.editor.settings'),
     icon: EditIcon,
     tone: MoreMenuTones.DEFAULT,
-    onSelect: onEditDetails,
+    onSelect: onOpenSettings,
   }
   const duplicateItem: MoreMenuItem = {
     id: ListMenuDialogs.DUPLICATE,
@@ -98,9 +94,5 @@ function buildMenuItems({
       openDialog(ListMenuDialogs.LEAVE)
     },
   }
-  return [
-    ...(isDesktop ? [] : [editDetailsItem]),
-    duplicateItem,
-    ...(role === EditorRoles.EDITOR ? [leaveItem] : []),
-  ]
+  return [settingsItem, duplicateItem, ...(role === EditorRoles.EDITOR ? [leaveItem] : [])]
 }
