@@ -33,7 +33,6 @@
   "collaboration.remove.confirm": "Retirer",
   "collaboration.remove.done": "{name} ne peut plus modifier cette liste",
   "collaboration.remove.failed": "Impossible de retirer {name}",
-  "collaboration.leave.menu": "Plus d'options",
   "collaboration.leave.action": "Quitter cette liste",
   "collaboration.leave.title": "Quitter « {list} » ?",
   "collaboration.leave.description": "Vous ne pourrez plus la modifier. Les cadeaux que vous avez ajoutés restent sur la liste, et la personne qui l'a créée pourra vous inviter à nouveau.",

@@ -205,6 +205,7 @@
   "dev.kit.overlays.toast_warning": "Le prix a augmenté depuis votre ajout",
   "dev.kit.motion.replay_context": "l'animation « {name} »",
   "dev.kit.fields.quantity_help": "Jusqu'à 3, les autres sont déjà pris.",
+  "dev.kit.fields.root_error": "Impossible de joindre Keimêlion pour le moment. Vérifiez votre connexion et réessayez.",
   "dev.kit.form_controls.title": "Autres contrôles de formulaire",
   "dev.kit.form_controls.kicker": "liste, étiquettes, puces",
   "dev.kit.form_controls.language": "Langue",

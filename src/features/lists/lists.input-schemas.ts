@@ -54,3 +54,9 @@ export const listFormInputSchema = z.object({
 })
 
 export type ListFormInput = z.infer<typeof listFormInputSchema>
+
+export const duplicateListFormInputSchema = z.object({
+  title: listFormInputSchema.shape.title,
+})
+
+export type DuplicateListFormInput = z.infer<typeof duplicateListFormInputSchema>

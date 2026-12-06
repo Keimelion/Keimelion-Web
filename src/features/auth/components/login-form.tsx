@@ -5,7 +5,7 @@ import { INLINE_LINK_CLASS_NAME } from '@/components/shared/inline-link-styles'
 import { Button } from '@/components/ui/button'
 import { Form } from '@/components/ui/form'
 import { AuthPasswordField, AuthTextField } from '@/features/auth/components/auth-fields'
-import { AuthFormRootError } from '@/features/auth/components/auth-form-root-error'
+import { FormRootError } from '@/components/shared/form-root-error'
 import { STANDALONE_AUTH_LINK_CLASS_NAME } from '@/features/auth/components/auth-link-styles'
 import { useLoginForm } from '@/features/auth/hooks/use-login-form'
 import { AppPaths } from '@/lib/app-paths'
@@ -47,7 +47,7 @@ export function LoginForm({ returnPath, signupHref }: LoginFormProps): React.JSX
             {t('auth.login.forgot_password')}
           </Link>
         </AuthPasswordField>
-        <AuthFormRootError message={form.formState.errors.root?.server?.message} />
+        <FormRootError message={form.formState.errors.root?.server?.message} />
         <Button type="submit" className="w-full" isLoading={isPending}>
           {t('auth.login.submit')}
         </Button>

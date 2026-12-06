@@ -4,7 +4,7 @@ import type { ListDetailParsed } from '@keimelion/sdk/schemas'
 import { useId } from 'react'
 import { Button } from '@/components/ui/button'
 import { Form } from '@/components/ui/form'
-import { AuthFormRootError } from '@/features/auth/components/auth-form-root-error'
+import { FormRootError } from '@/components/shared/form-root-error'
 import { ListTitleField, OccasionField } from '@/features/lists/components/list-form'
 import { useListForm } from '@/features/lists/hooks/use-list-form'
 import { ListFormModes } from '@/features/lists/list-form'
@@ -55,7 +55,7 @@ export function NewListInline({
         </div>
         <ListTitleField control={form.control} isDisabled={isBusy} />
         <OccasionField control={form.control} isDisabled={isBusy} />
-        <AuthFormRootError message={form.formState.errors.root?.server?.message} />
+        <FormRootError message={form.formState.errors.root?.server?.message} />
         <Button type="submit" className="mt-1 w-full" isLoading={isBusy}>
           {submitLabel}
         </Button>

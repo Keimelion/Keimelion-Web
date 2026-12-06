@@ -33,7 +33,6 @@
   "collaboration.remove.confirm": "Remove",
   "collaboration.remove.done": "{name} can no longer edit this list",
   "collaboration.remove.failed": "We couldn't remove {name}",
-  "collaboration.leave.menu": "More options",
   "collaboration.leave.action": "Leave this list",
   "collaboration.leave.title": "Leave “{list}”?",
   "collaboration.leave.description": "You won't be able to edit it anymore. The gifts you added stay on the list, and the owner can invite you again.",

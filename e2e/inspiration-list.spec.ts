@@ -1,8 +1,16 @@
 import type { Page } from '@playwright/test'
-import type { ListsAddItemResponseInput } from '@keimelion/sdk/schemas'
-import { OWNER_LIST, OWNER_LIST_ID, OWNER_LISTS_RESPONSE } from './support/a11y-fixtures'
+import type { ListsAddItemResponseInput, ListsDuplicateResponseInput } from '@keimelion/sdk/schemas'
+import {
+  OWNER_LIST,
+  OWNER_LIST_ID,
+  OWNER_LIST_ITEMS_RESPONSE,
+  OWNER_LIST_ITEMS_ROUTE,
+  OWNER_LIST_ROUTE,
+  OWNER_LISTS_RESPONSE,
+} from './support/a11y-fixtures'
 import { CURRENT_USER_RESPONSE, LISTS_ROUTE } from './support/api-fixtures'
 import {
+  INSPIRATION_LIST_RESPONSE,
   INSPIRATION_SLUG,
   INSPIRATION_TITLE,
   STROLLER_CUSTOM_URL,
@@ -20,7 +28,10 @@ const HTTP_CREATED = 201
 const FIXTURE_TIMESTAMP = '2026-11-01T00:00:00.000Z'
 const INSPIRATION_PATH = `/l/${INSPIRATION_SLUG}`
 const ADD_ITEM_ROUTE = `POST /v1/lists/${OWNER_LIST_ID}/items`
-const BANNER_TEXT = /Just an example, to give you ideas/
+const INSPIRATION_LIST_ID = INSPIRATION_LIST_RESPONSE.list.id
+const DUPLICATE_ROUTE = `POST /v1/lists/${INSPIRATION_LIST_ID}/duplicate`
+const USE_AS_START = 'Use as a start'
+const BANNER_TEXT = 'Like it? Start yours from it.'
 
 const STROLLER_ADDED: ListsAddItemResponseInput = {
   listItem: {
@@ -49,6 +60,10 @@ const STROLLER_ADDED: ListsAddItemResponseInput = {
     },
     source: null,
   },
+}
+
+function useAsStart(page: Page): ReturnType<Page['getByRole']> {
+  return page.getByRole('button', { name: USE_AS_START }).locator('visible=true')
 }
 
 function addStroller(page: Page): ReturnType<Page['getByRole']> {
@@ -93,6 +108,25 @@ for (const colorScheme of COLOR_SCHEMES) {
           `/auth/signup?next=${returnPath}`,
         )
       })
+
+      test(`a visitor who wants to start from the example gets the sign-up gate at ${size}`, async ({
+        page,
+      }) => {
+        await page.setViewportSize(viewport)
+        await page.goto(INSPIRATION_PATH)
+
+        await useAsStart(page).click()
+        const dialog = page.getByRole('dialog')
+        await expect(
+          dialog.getByText('Create your free account to start your list from this one'),
+        ).toBeVisible()
+        const returnPath = encodeURIComponent(`${INSPIRATION_PATH}?start=${INSPIRATION_LIST_ID}`)
+        await expect(dialog.getByRole('link', { name: 'Sign up with email' })).toHaveAttribute(
+          'href',
+          `/auth/signup?next=${returnPath}`,
+        )
+        await expectNoAccessibilityViolations(page)
+      })
     }
   })
 }
@@ -103,7 +137,8 @@ test('the example list is rendered on the server', async ({ request }) => {
 
   expect(html).toContain(INSPIRATION_TITLE)
   expect(html).toContain(STROLLER_NAME)
-  expect(html).toContain('Just an example, to give you ideas.')
+  expect(html).toContain(BANNER_TEXT)
+  expect(html).toContain(USE_AS_START)
 })
 
 test('a signed-in user adds a copy of an example gift to one of their lists', async ({
@@ -145,5 +180,38 @@ test('after signing up the add sheet reopens on the example gift', async ({
 
   const dialog = page.getByRole('dialog')
   await expect(dialog.getByText(STROLLER_NAME)).toBeVisible()
+  await expect(page).toHaveURL(INSPIRATION_PATH)
+})
+
+test('a signed-in user starts a list from the example and lands in its copy', async ({
+  page,
+  baseURL,
+  api,
+}) => {
+  await signIn(page, baseURL)
+  api.respond(DUPLICATE_ROUTE, {
+    status: HTTP_CREATED,
+    body: { list: OWNER_LIST } satisfies ListsDuplicateResponseInput,
+  })
+  api.respond(OWNER_LIST_ROUTE, { status: HTTP_OK, body: { list: OWNER_LIST } })
+  api.respond(OWNER_LIST_ITEMS_ROUTE, { status: HTTP_OK, body: OWNER_LIST_ITEMS_RESPONSE })
+  await page.goto(INSPIRATION_PATH)
+
+  const duplicated = page.waitForRequest(
+    (request) => request.method() === 'POST' && request.url().endsWith('/duplicate'),
+  )
+  await useAsStart(page).click()
+
+  expect((await duplicated).postDataJSON()).toEqual({})
+  await expect(page).toHaveURL(`/lists/${OWNER_LIST_ID}`)
+  await expect(page.getByRole('heading', { level: 1, name: OWNER_LIST.title })).toBeVisible()
+})
+
+test('after signing up the start sheet reopens on the example', async ({ page, baseURL }) => {
+  await signIn(page, baseURL)
+  await page.goto(`${INSPIRATION_PATH}?start=${INSPIRATION_LIST_ID}`)
+
+  const dialog = page.getByRole('dialog', { name: 'Start your list from this one?' })
+  await expect(dialog.getByRole('button', { name: USE_AS_START })).toBeVisible()
   await expect(page).toHaveURL(INSPIRATION_PATH)
 })

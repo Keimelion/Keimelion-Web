@@ -10,7 +10,7 @@ import { GiftFormModes, getShopHost } from '@/features/add-gift/add-gift'
 import type { GiftFormMode } from '@/features/add-gift/add-gift'
 import { useGiftForm } from '@/features/add-gift/hooks/use-gift-form'
 import type { GiftFormTarget } from '@/features/add-gift/hooks/use-gift-form'
-import { AuthFormRootError } from '@/features/auth/components/auth-form-root-error'
+import { FormRootError } from '@/components/shared/form-root-error'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { cn } from '@/lib/utils'
 import { LinkField, NameField, NoteField, PriceField, QuantityField } from './gift-form-fields'
@@ -59,7 +59,7 @@ export function GiftForm({
         <QuantityField control={form.control} isDisabled={isPending} />
         <MoreDetails control={form.control} isInitiallyOpen={isByHand} isDisabled={isPending} />
         <NoteField control={form.control} isDisabled={isPending} />
-        <AuthFormRootError message={form.formState.errors.root?.server?.message} />
+        <FormRootError message={form.formState.errors.root?.server?.message} />
         <GiftFormFooter isPending={isPending} onCancel={onCancel} onFillByHand={onFillByHand} />
       </form>
     </Form>

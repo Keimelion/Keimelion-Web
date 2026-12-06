@@ -23,7 +23,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { AuthTextField } from '@/features/auth/components/auth-fields'
-import { AuthFormRootError } from '@/features/auth/components/auth-form-root-error'
+import { FormRootError } from '@/components/shared/form-root-error'
 import { usePersonalInfoForm } from '@/features/profile/hooks/use-personal-info-form'
 import type { PersonalInfoInput } from '@/features/profile/profile.input-schemas'
 import { LOCALES, LOCALE_NATIVE_NAMES } from '@/lib/i18n/locale'
@@ -72,7 +72,7 @@ export function PersonalInfoForm({
           <ReadOnlyEmailField email={user.email} />
           <LanguageField control={form.control} isDisabled={isPending} />
         </div>
-        <AuthFormRootError message={form.formState.errors.root?.server?.message} />
+        <FormRootError message={form.formState.errors.root?.server?.message} />
         <div
           className={cn('flex flex-wrap items-center gap-2.5', !isGrid && 'flex-col items-stretch')}
         >

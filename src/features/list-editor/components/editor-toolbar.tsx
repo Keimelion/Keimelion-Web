@@ -6,7 +6,6 @@ import { Button } from '@/components/ui/button'
 import { ModeSwitch } from '@/features/list-editor/components/mode-switch'
 import { AppPaths } from '@/lib/app-paths'
 import { useTranslate } from '@/lib/i18n/use-translate'
-import { cn } from '@/lib/utils'
 
 interface EditorToolbarProps {
   listTitle: string
@@ -23,7 +22,7 @@ export function EditorToolbar({
 }: EditorToolbarProps): React.JSX.Element {
   const t = useTranslate()
   return (
-    <div className="grid min-h-12 grid-cols-[1fr_auto_1fr] items-center gap-2 lg:flex lg:justify-between lg:gap-4">
+    <div className="grid min-h-12 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 lg:flex lg:justify-between lg:gap-4">
       <Link
         href={AppPaths.LISTS}
         className="touch-target inline-flex size-10 justify-self-start items-center justify-center rounded-pill text-ink transition-press outline-none hover:bg-sunken focus-ring lg:hidden"
@@ -50,25 +49,14 @@ export function EditorToolbar({
           </li>
         </ol>
       </nav>
-      <div className="flex items-center gap-2.5">
+      <div className="flex items-center gap-2.5 justify-self-center">
         <ModeSwitch />
         <Button variant="light" size="sm" className="hidden lg:inline-flex" onClick={onEditDetails}>
           <EditIcon />
           {t('lists.editor.edit_details')}
         </Button>
       </div>
-      <div
-        className={cn('flex items-center gap-2 justify-self-end', moreMenu === null && 'lg:hidden')}
-      >
-        <Button
-          variant="light"
-          size="icon-sm"
-          className="size-10 lg:hidden"
-          onClick={onEditDetails}
-        >
-          <EditIcon />
-          <span className="sr-only">{t('lists.editor.edit_details')}</span>
-        </Button>
+      <div className="flex items-center gap-2 justify-self-end">
         <Button variant="light" size="icon-sm" className="size-10 lg:hidden" onClick={onShare}>
           <ShareIcon />
           <span className="sr-only">{t('share.open')}</span>

@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Form } from '@/components/ui/form'
 import type { SignupInput } from '@/features/auth/auth.input-schemas'
 import { AuthPasswordField, AuthTextField } from '@/features/auth/components/auth-fields'
-import { AuthFormRootError } from '@/features/auth/components/auth-form-root-error'
+import { FormRootError } from '@/components/shared/form-root-error'
 import { INLINE_LINK_CLASS_NAME } from '@/components/shared/inline-link-styles'
 import { SignupTerms } from '@/features/auth/components/signup-terms'
 import type { SignupLegalDocuments } from '@/features/auth/components/signup-terms'
@@ -42,7 +42,7 @@ export function SignupForm({
       >
         <SignupFields form={form} isPending={isPending} />
         <SignupTerms legalDocuments={legalDocuments} onOpenDocument={setOpenLegalDocument} />
-        <AuthFormRootError message={form.formState.errors.root?.server?.message} />
+        <FormRootError message={form.formState.errors.root?.server?.message} />
         <Button type="submit" className="w-full" isLoading={isPending}>
           {t('auth.signup.submit')}
         </Button>

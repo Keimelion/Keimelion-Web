@@ -3,6 +3,7 @@ import type {
   ApiErrorBodyInput,
   ListItemsUpdateResponseInput,
   ListsGetItemsResponseInput,
+  ListsDuplicateResponseInput,
   ListsGetResponseInput,
   PublicListsGetResponseInput,
 } from '@keimelion/sdk/schemas'
@@ -35,6 +36,11 @@ const CASSEROLE_ID = '10000000-0000-4000-8000-000000000001'
 const PLATES_ID = '10000000-0000-4000-8000-000000000002'
 const MONSTERA_ID = '10000000-0000-4000-8000-000000000003'
 const SORT_ORDER_STEP = 1024
+const HTTP_CREATED = 201
+const HTTP_TOO_MANY_REQUESTS = 429
+const COPY_ID = 'f6f6f6f6-f6f6-4f6f-8f6f-f6f6f6f6f6f6'
+const COPY_TITLE = `${TITLE} (copy)`
+const DUPLICATE_ROUTE = `POST /v1/lists/${LIST_ID}/duplicate`
 
 function member(id: string, username: string): NonNullable<ListFixture['owner']> {
   return { id, email: `${username.toLowerCase()}@example.com`, username, avatar: null }
@@ -163,6 +169,35 @@ function respondWithList(api: MockApi, items: PublicItemFixture[]): void {
   api.respond(ITEMS_ROUTE, { status: HTTP_OK, body: editorItems(items) })
 }
 
+function respondWithCopy(api: MockApi): void {
+  const copy: ListFixture = {
+    ...LIST,
+    id: COPY_ID,
+    title: COPY_TITLE,
+    slug: 'lea-axel-wedding-copy',
+    visibility: 'private',
+    eventDate: null,
+    collaborators: [],
+  }
+  api.respond(DUPLICATE_ROUTE, {
+    status: HTTP_CREATED,
+    body: { list: copy } satisfies ListsDuplicateResponseInput,
+  })
+  api.respond(`GET /v1/lists/${COPY_ID}`, {
+    status: HTTP_OK,
+    body: { list: copy } satisfies ListsGetResponseInput,
+  })
+  api.respond(`GET /v1/lists/${COPY_ID}/items`, { status: HTTP_OK, body: editorItems(ITEMS) })
+}
+
+async function openDuplicateDialog(page: Page): Promise<ReturnType<Page['getByRole']>> {
+  await page.getByRole('button', { name: 'More options' }).click()
+  await page.getByRole('menuitem', { name: 'Duplicate' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Duplicate this list' })
+  await expect(dialog).toBeVisible()
+  return dialog
+}
+
 async function waitForKeyboardSensorListeners(page: Page): Promise<void> {
   await page.evaluate(
     () =>
@@ -280,6 +315,35 @@ for (const colorScheme of COLOR_SCHEMES) {
       })
     }
 
+    for (const viewport of [MOBILE_VIEWPORT, DESKTOP_VIEWPORT]) {
+      const size = `${String(viewport.width)} px`
+
+      test(`the owner duplicates the list from the … menu, then lands in the copy at ${size}`, async ({
+        page,
+        api,
+      }) => {
+        await page.setViewportSize(viewport)
+        respondWithList(api, ITEMS)
+        respondWithCopy(api)
+        await page.goto(`/lists/${LIST_ID}`)
+
+        const dialog = await openDuplicateDialog(page)
+        await expect(dialog.getByRole('textbox', { name: 'Name of the copy' })).toHaveValue(
+          COPY_TITLE,
+        )
+        await expectNoAccessibilityViolations(page)
+        const duplicated = page.waitForRequest(
+          (request) => request.method() === 'POST' && request.url().endsWith('/duplicate'),
+        )
+        await dialog.getByRole('button', { name: 'Duplicate' }).click()
+
+        expect((await duplicated).postDataJSON()).toEqual({ title: COPY_TITLE })
+        await expect(page).toHaveURL(`/lists/${COPY_ID}`)
+        await expect(page.getByRole('heading', { level: 1, name: COPY_TITLE })).toBeVisible()
+        await expect(page.getByText(`“${COPY_TITLE}” is ready in your lists`)).toBeVisible()
+      })
+    }
+
     test('a failed load shows the error state, then Try again loads the list', async ({
       page,
       api,
@@ -301,6 +365,29 @@ for (const colorScheme of COLOR_SCHEMES) {
     })
   })
 }
+
+test('a duplicate refused by the rate limit is explained in the dialog', async ({
+  page,
+  api,
+  consoleErrors,
+}) => {
+  respondWithList(api, ITEMS)
+  api.respond(DUPLICATE_ROUTE, {
+    status: HTTP_TOO_MANY_REQUESTS,
+    body: { message: 'Too many requests', code: 'RATE_LIMIT_EXCEEDED', metadata: {} },
+  })
+  await page.goto(`/lists/${LIST_ID}`)
+
+  const dialog = await openDuplicateDialog(page)
+  await dialog.getByRole('button', { name: 'Duplicate' }).click()
+
+  await expect(dialog.getByRole('alert')).toHaveText(
+    "You've made several copies in a row. Wait a minute, then try again.",
+  )
+  await expect(page).toHaveURL(`/lists/${LIST_ID}`)
+  expect(consoleErrors.every((message) => message.startsWith(FAILED_RESOURCE_ERROR))).toBe(true)
+  consoleErrors.length = 0
+})
 
 test('a gift moves with the keyboard and its new place is saved', async ({ page, api }) => {
   await page.setViewportSize(DESKTOP_VIEWPORT)

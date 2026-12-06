@@ -31,6 +31,7 @@
   "lists.editor.title": "Votre liste",
   "lists.editor.loading": "Chargement de votre liste",
   "lists.editor.breadcrumb": "Fil d'Ariane",
+  "lists.editor.more_options": "Plus d'options",
   "lists.editor.role_owner": "vous · propriétaire",
   "lists.editor.role_editor": "vous · co-auteur",
   "lists.editor.people": "Les personnes de cette liste",
@@ -131,5 +132,17 @@
   "lists.form.delete_confirm_description": "Ses cadeaux et son lien de partage disparaîtront avec elle, et votre co-auteur n'y aura plus accès. C'est définitif.",
   "lists.form.delete_confirm_action": "Supprimer la liste",
   "lists.form.deleted": "« {title} » a été supprimée.",
-  "lists.form.delete_error": "Impossible de supprimer la liste. Réessayez dans un instant."
+  "lists.form.delete_error": "Impossible de supprimer la liste. Réessayez dans un instant.",
+  "lists.duplicate.menu": "Dupliquer",
+  "lists.duplicate.title": "Dupliquer cette liste",
+  "lists.duplicate.description": "Vous obtenez une copie privée, avec les mêmes cadeaux, la même occasion et la même description. La date, les réservations, votre co-auteur et le lien de partage restent sur l'originale.",
+  "lists.duplicate.title_label": "Nom de la copie",
+  "lists.duplicate.copy_title": "{title} (copie)",
+  "lists.duplicate.submit": "Dupliquer",
+  "lists.duplicate.done": "« {title} » vous attend dans vos listes",
+  "lists.duplicate.failed": "La liste n'a pas pu être copiée",
+  "lists.duplicate.error_not_found": "Cette liste n'est plus disponible, impossible de la copier.",
+  "lists.duplicate.error_rate_limit": "Vous avez fait plusieurs copies d'affilée. Patientez une minute, puis réessayez.",
+  "lists.duplicate.error_connection": "Impossible de joindre Keimêlion pour le moment. Vérifiez votre connexion et réessayez.",
+  "lists.duplicate.error_unexpected": "Un souci de notre côté. Réessayez dans un instant."
 }

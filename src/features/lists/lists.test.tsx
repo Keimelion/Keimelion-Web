@@ -1,6 +1,7 @@
 import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { ApiError, ClientErrorCode } from '@keimelion/sdk/client'
+import { MAX_LIST_TITLE_LENGTH } from '@keimelion/sdk/schemas'
 import type {
   ListsListQueryInput,
   ListsListResponseParsed,
@@ -10,8 +11,10 @@ import type {
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { OccasionPapers } from '@/lib/occasions/occasion-paper'
 import { reducedMotionPreference } from '@/test/reduced-motion-mock'
+import { createEnglishServerTranslate } from '@/test/server-translate-mock'
 import { renderWithQueryClient } from '@/test/test-utils'
 import { MyLists } from './components/my-lists'
+import { buildCopyTitle, resolveDuplicateListErrorId } from './duplicate-list'
 import { parseCreatedListId } from './lists.input-schemas'
 import { getListPeople, splitListsByOwnership } from './my-lists'
 import type { MyList } from './my-lists'
@@ -463,6 +466,39 @@ describe('MyLists', () => {
 
     await screen.findByRole('link', { name: "Léa & Axel's wedding" })
     expect(router.replace).toHaveBeenCalledWith('/lists', { scroll: false })
+  })
+})
+
+describe('buildCopyTitle', () => {
+  const t = createEnglishServerTranslate()
+
+  it('suffixes the title of the copy', () => {
+    expect(buildCopyTitle('Ben turns 6', t)).toBe('Ben turns 6 (copy)')
+  })
+
+  it('shortens a long title so the copy stays within the limit', () => {
+    const copyTitle = buildCopyTitle('a'.repeat(MAX_LIST_TITLE_LENGTH), t)
+
+    expect(copyTitle).toHaveLength(MAX_LIST_TITLE_LENGTH)
+    expect(copyTitle.endsWith(' (copy)')).toBe(true)
+  })
+})
+
+describe('resolveDuplicateListErrorId', () => {
+  it('tells a gone list, the rate limit and the connection apart', () => {
+    const buildError = (code: string): ApiError =>
+      new ApiError({ status: 400, code, message: 'nope', metadata: {} })
+
+    expect(resolveDuplicateListErrorId(buildError('NOT_FOUND'))).toBe(
+      'lists.duplicate.error_not_found',
+    )
+    expect(resolveDuplicateListErrorId(buildError('RATE_LIMIT_EXCEEDED'))).toBe(
+      'lists.duplicate.error_rate_limit',
+    )
+    expect(resolveDuplicateListErrorId(buildError(ClientErrorCode.NETWORK_ERROR))).toBe(
+      'lists.duplicate.error_connection',
+    )
+    expect(resolveDuplicateListErrorId(new Error('boom'))).toBe('lists.duplicate.error_unexpected')
   })
 })
 

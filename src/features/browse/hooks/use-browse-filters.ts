@@ -2,9 +2,10 @@
 
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useCallback, useEffect, useMemo, useRef } from 'react'
-import { appendSearch, buildBrowseSearch } from '@/features/browse/browse'
+import { buildBrowseSearch } from '@/features/browse/browse'
 import type { BrowseFilters } from '@/features/browse/browse'
 import { parseCategoryParam, parseSearchQueryParam } from '@/features/browse/browse.input-schemas'
+import { appendSearch } from '@/lib/append-search'
 import { BROWSE_CATEGORY_PARAM, BROWSE_QUERY_PARAM } from '@/lib/app-paths'
 
 export interface BrowseFiltersState {

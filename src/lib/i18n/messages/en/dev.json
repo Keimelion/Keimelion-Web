@@ -205,6 +205,7 @@
   "dev.kit.overlays.toast_warning": "The price went up since you added it",
   "dev.kit.motion.replay_context": "the {name} animation",
   "dev.kit.fields.quantity_help": "Up to 3, the others are already taken.",
+  "dev.kit.fields.root_error": "We couldn't reach Keimêlion. Check your connection, then try again.",
   "dev.kit.form_controls.title": "More form controls",
   "dev.kit.form_controls.kicker": "select, tags, chips",
   "dev.kit.form_controls.language": "Language",

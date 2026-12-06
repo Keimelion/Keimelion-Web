@@ -7,7 +7,7 @@ import { LockIcon } from '@/components/icons'
 import { FormDialog } from '@/components/shared/form-dialog'
 import { Button } from '@/components/ui/button'
 import { Form } from '@/components/ui/form'
-import { AuthFormRootError } from '@/features/auth/components/auth-form-root-error'
+import { FormRootError } from '@/components/shared/form-root-error'
 import { useListForm } from '@/features/lists/hooks/use-list-form'
 import { useOccasionTypes } from '@/features/lists/hooks/use-occasion-types'
 import { ListFormModes } from '@/features/lists/list-form'
@@ -59,7 +59,7 @@ export function ListForm({ mode, onClose }: ListFormProps): React.JSX.Element {
             isDisabled={isPending}
           />
           {isEdit ? null : <PrivacyNote />}
-          <AuthFormRootError message={form.formState.errors.root?.server?.message} />
+          <FormRootError message={form.formState.errors.root?.server?.message} />
         </form>
       </Form>
       <ListFormFooter

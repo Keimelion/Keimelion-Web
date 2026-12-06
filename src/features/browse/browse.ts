@@ -132,10 +132,6 @@ export function listTopLevelCategories(
     .map(({ slug, name }) => ({ slug, name }))
 }
 
-export function appendSearch(pathname: string, search: string): string {
-  return search === '' ? pathname : `${pathname}?${search}`
-}
-
 function setOrDeleteParam(params: URLSearchParams, name: string, value: string | null): void {
   if (value === null) {
     params.delete(name)

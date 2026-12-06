@@ -45,7 +45,7 @@ export default async function PublicListPage({
   return (
     <>
       {page.list.isInspiration ? (
-        <InspirationListView list={page.list} occasion={page.occasion} isSignedIn={isSignedIn} />
+        <InspirationListView list={page.list} occasion={page.occasion} />
       ) : (
         <PublicListView list={page.list} occasion={page.occasion} isSignedIn={isSignedIn} />
       )}
