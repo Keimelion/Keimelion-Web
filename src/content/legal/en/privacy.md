@@ -14,7 +14,7 @@ As long as your account exists. Guest details are deleted 6 months after the eve
 
 ## Who sees it
 
-You and the people you invite. Our host and email provider process it for us, in the EU. Nobody else.
+You and the people you invite. Our server is at home, in France, and our email provider processes your email address for us, in the EU. Nobody else.
 
 ## Your rights
 

@@ -1,16 +1,16 @@
-> Keimêlion est édité par [COMPANY_NAME], une société française. Pour toute question, écrivez à hello@keimelion.app.
+> Keimêlion est un projet personnel, édité et hébergé par un particulier, en France. Pour toute question, écrivez à hello@keimelion.app.
 
 ## Éditeur
 
-[COMPANY_NAME], [LEGAL_FORM] au capital de [SHARE_CAPITAL] €, immatriculée au RCS de [RCS_CITY] sous le numéro [RCS_NUMBER]. Siège social : [HEAD_OFFICE_ADDRESS]. Numéro de TVA : [VAT_NUMBER].
+Keimêlion est édité par un particulier, à titre non professionnel. Conformément à la loi (LCEN, article 6, III, 2), son identité et son adresse ont été communiquées à l'hébergeur, qui les conserve.
 
 ## Directeur de la publication
 
-[PUBLICATION_DIRECTOR], [PUBLICATION_DIRECTOR_ROLE].
+L'éditeur, un particulier.
 
 ## Hébergement
 
-[HOST_NAME], [HOST_ADDRESS], [HOST_PHONE]. Les données sont stockées dans l'Union européenne.
+Keimêlion est hébergé par ce même particulier, sur un serveur installé chez lui, en France. Les données sont stockées dans l'Union européenne.
 
 ## Contact
 
