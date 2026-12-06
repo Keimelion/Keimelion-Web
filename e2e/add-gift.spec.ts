@@ -2,8 +2,8 @@ import type { Page } from '@playwright/test'
 import type {
   ApiErrorBodyInput,
   CategoriesListResponseInput,
+  ItemsPreviewFromUrlResponseInput,
   ListItemsUpdateResponseInput,
-  ListsAddItemFromUrlResponseInput,
   ListsAddItemResponseInput,
   ListsGetItemsResponseInput,
   ListsGetResponseInput,
@@ -29,7 +29,7 @@ const SLUG = 'kei-206-smoke'
 const TITLE = 'Our first flat'
 const LIST_ROUTE = `GET /v1/lists/${LIST_ID}`
 const ITEMS_ROUTE = `GET /v1/lists/${LIST_ID}/items`
-const PREVIEW_ROUTE = `POST /v1/lists/${LIST_ID}/items/from-url`
+const PREVIEW_ROUTE = 'POST /v1/items/from-url'
 const ADD_ROUTE = `POST /v1/lists/${LIST_ID}/items`
 const CATEGORIES_ROUTE = 'GET /v1/categories'
 const PRODUCT_URL = 'https://sonora-audio.example/headphones-studio'
@@ -87,7 +87,7 @@ const CATEGORIES: CategoriesListResponseInput = {
   ],
 }
 
-const DRAFT: ListsAddItemFromUrlResponseInput = {
+const DRAFT: ItemsPreviewFromUrlResponseInput = {
   draft: {
     name: HEADPHONES,
     sourceUrl: PRODUCT_URL,
