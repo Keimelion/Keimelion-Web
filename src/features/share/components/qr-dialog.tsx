@@ -5,7 +5,7 @@ import { DownloadIcon } from '@/components/icons'
 import { ResponsiveDialog, ResponsiveDialogSizes } from '@/components/shared/responsive-dialog'
 import { Button } from '@/components/ui/button'
 import type { EditorList } from '@/features/list-editor/list-editor'
-import { QrCard } from '@/features/share/components/qr-card'
+import { QrCard, QrCardAppearances } from '@/features/share/components/qr-card'
 import { downloadQrPng } from '@/features/share/qr-png'
 import { buildShareLink } from '@/features/share/share'
 import { buildListPrintPath } from '@/lib/app-paths'
@@ -37,15 +37,13 @@ export function QrDialog({ list, occasionSlug, onClose }: QrDialogProps): React.
       footer={null}
       size={ResponsiveDialogSizes.DEFAULT}
     >
-      <div className="flex justify-center py-2">
-        <QrCard
-          listTitle={list.title}
-          occasionSlug={occasionSlug}
-          link={link}
-          className=""
-          qrCodeRef={qrCodeRef}
-        />
-      </div>
+      <QrCard
+        listTitle={list.title}
+        occasionSlug={occasionSlug}
+        link={link}
+        appearance={QrCardAppearances.ON_SCREEN}
+        qrCodeRef={qrCodeRef}
+      />
       <QrDownloads
         listId={list.id}
         pngFileName={`${list.slug}${PNG_FILE_SUFFIX}`}

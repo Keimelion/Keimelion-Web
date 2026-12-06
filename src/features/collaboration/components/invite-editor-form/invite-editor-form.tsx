@@ -36,18 +36,23 @@ export function InviteEditorForm({ listId }: InviteEditorFormProps): React.JSX.E
               <FormLabel className="text-[15px] font-bold text-ink lg:text-sm">
                 {t('collaboration.invite.label')}
               </FormLabel>
-              <div className="flex items-start gap-2">
+              <div className="relative">
                 <FormControl>
                   <Input
                     type="email"
                     autoComplete="off"
                     placeholder={t('collaboration.invite.placeholder')}
                     readOnly={isPending}
-                    className="min-w-0 flex-1"
+                    className="rounded-pill pr-28"
                     {...field}
                   />
                 </FormControl>
-                <Button type="submit" isLoading={isPending} className="shrink-0">
+                <Button
+                  type="submit"
+                  size="sm"
+                  isLoading={isPending}
+                  className="absolute top-1/2 right-1.5 h-10 -translate-y-1/2"
+                >
                   {t('collaboration.invite.submit')}
                 </Button>
               </div>
