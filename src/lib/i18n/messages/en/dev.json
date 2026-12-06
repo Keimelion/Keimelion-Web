@@ -216,6 +216,7 @@
   "dev.kit.form_controls.categories_help": "Press Enter or type a comma to add one, up to 5.",
   "dev.kit.form_controls.single": "One choice",
   "dev.kit.form_controls.multiple": "Several choices",
+  "dev.kit.form_controls.scrolling": "One row that scrolls below desktop",
   "dev.kit.form_controls.filter": "Show",
   "dev.kit.form_controls.all": "All",
   "dev.kit.form_controls.reserved": "Reserved",

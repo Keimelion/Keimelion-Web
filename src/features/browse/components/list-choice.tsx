@@ -24,6 +24,7 @@ import { PickerError } from './picker-error'
 
 interface ListChoiceProps {
   lists: readonly MyList[]
+  alreadyInListIds: ReadonlySet<string>
   userId: string
   preferredListId: string | null
   isAdding: boolean
@@ -34,6 +35,7 @@ interface ListChoiceProps {
 
 export function ListChoice({
   lists,
+  alreadyInListIds,
   userId,
   preferredListId,
   isAdding,
@@ -46,10 +48,14 @@ export function ListChoice({
   const lastUsedListId = useLastUsedListId(userId)
   const [chosenListId, setChosenListId] = useState<string | null>(null)
   const [quantity, setQuantity] = useState(DEFAULT_QUANTITY_DESIRED)
-  const defaultListId = lists.some(({ id }) => id === preferredListId)
+  const addableLists = lists.filter(({ id }) => !alreadyInListIds.has(id))
+  const defaultListId = addableLists.some(({ id }) => id === preferredListId)
     ? preferredListId
-    : resolvePreselectedListId(lists, lastUsedListId)
-  const selectedList = lists.find(({ id }) => id === (chosenListId ?? defaultListId)) ?? null
+    : resolvePreselectedListId(addableLists, lastUsedListId)
+  const selectedList =
+    addableLists.find(({ id }) => id === chosenListId) ??
+    addableLists.find(({ id }) => id === defaultListId) ??
+    null
   return (
     <div className="flex min-w-0 flex-col gap-3.5">
       <p id={labelId} className="sr-only">
@@ -68,9 +74,13 @@ export function ListChoice({
             list={list}
             isLastUsed={list.id === lastUsedListId}
             isShared={list.owner?.id !== userId}
+            isAlreadyIn={alreadyInListIds.has(list.id)}
           />
         ))}
       </RadioGroup>
+      {addableLists.length === 0 ? (
+        <p className="text-small text-muted-foreground">{t('browse.picker.in_every_list')}</p>
+      ) : null}
       <button
         type="button"
         onClick={onNewList}
@@ -114,20 +124,31 @@ interface ListOptionProps {
   list: MyList
   isLastUsed: boolean
   isShared: boolean
+  isAlreadyIn: boolean
 }
 
-function ListOption({ list, isLastUsed, isShared }: ListOptionProps): React.JSX.Element {
+function ListOption({
+  list,
+  isLastUsed,
+  isShared,
+  isAlreadyIn,
+}: ListOptionProps): React.JSX.Element {
   const t = useTranslate()
   const occasionTypesQuery = useOccasionTypes()
   const occasionSlug =
     occasionTypesQuery.data?.find(({ id }) => id === list.occasionTypeId)?.slug ?? null
   const paper = getOccasionPaper(occasionSlug)
   const details = [
+    isAlreadyIn ? t('browse.picker.already_in') : null,
     isLastUsed ? t('browse.picker.last_used') : null,
     isShared ? t('browse.picker.shared') : null,
   ].filter((detail) => detail !== null)
   return (
-    <RadioGroupCard value={list.id} className="flex-row items-center gap-3 rounded-[18px]">
+    <RadioGroupCard
+      value={list.id}
+      disabled={isAlreadyIn}
+      className="flex-row items-center gap-3 rounded-[18px]"
+    >
       <span
         aria-hidden="true"
         className={cn(

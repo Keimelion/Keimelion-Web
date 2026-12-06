@@ -35,9 +35,10 @@ vi.mock('@/lib/notify', () => notifications)
 const HTTP_FORBIDDEN = 403
 const COPIED_FEEDBACK_MS = 2000
 const MAX_BOW_AREA_RATIO = 0.2
-const PUBLIC_LIST = buildEditorList({ visibility: ListVisibilities.PUBLIC })
-const PRIVATE_LIST = buildEditorList({ visibility: ListVisibilities.PRIVATE })
-const SHARE_URL = new URL(`/l/${WEDDING_SLUG}`, window.location.origin).href
+const SHARE_CODE = '3c9sq8vk'
+const PUBLIC_LIST = buildEditorList({ visibility: ListVisibilities.PUBLIC, slug: SHARE_CODE })
+const PRIVATE_LIST = buildEditorList({ visibility: ListVisibilities.PRIVATE, slug: SHARE_CODE })
+const SHARE_URL = new URL(`/l/${SHARE_CODE}`, window.location.origin).href
 const SHORT_LINK = SHARE_URL.replace(/^https?:\/\//, '')
 
 function wrapperFor(queryClient: QueryClient): React.ComponentType<{ children: React.ReactNode }> {
@@ -99,8 +100,14 @@ afterEach(() => {
 })
 
 describe('buildShareLink', () => {
-  it('builds the absolute public link and its short form without the protocol', () => {
-    expect(buildShareLink(WEDDING_SLUG)).toEqual({ url: SHARE_URL, shortLabel: SHORT_LINK })
+  it('builds the absolute public link from the short share code, and its form without the protocol', () => {
+    expect(buildShareLink(SHARE_CODE)).toEqual({ url: SHARE_URL, shortLabel: SHORT_LINK })
+  })
+
+  it('keeps the links of lists that still carry an older, title-based slug', () => {
+    expect(buildShareLink(WEDDING_SLUG).url).toBe(
+      new URL(`/l/${WEDDING_SLUG}`, window.location.origin).href,
+    )
   })
 })
 

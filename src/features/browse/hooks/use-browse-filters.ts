@@ -4,14 +4,20 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { buildBrowseSearch } from '@/features/browse/browse'
 import type { BrowseFilters } from '@/features/browse/browse'
-import { parseCategoryParam, parseSearchQueryParam } from '@/features/browse/browse.input-schemas'
+import {
+  parseCategoryParam,
+  parseSearchQueryParam,
+  parseTagParam,
+} from '@/features/browse/browse.input-schemas'
 import { appendSearch } from '@/lib/append-search'
-import { BROWSE_CATEGORY_PARAM, BROWSE_QUERY_PARAM } from '@/lib/app-paths'
+import { BROWSE_CATEGORY_PARAM, BROWSE_QUERY_PARAM, BROWSE_TAG_PARAM } from '@/lib/app-paths'
 
 export interface BrowseFiltersState {
   filters: BrowseFilters
   setCategorySlug: (categorySlug: string | null) => void
+  setTagSlug: (tagSlug: string | null) => void
   clearQuery: () => void
+  clearFilters: () => void
 }
 
 export function useBrowseFilters(): BrowseFiltersState {
@@ -20,7 +26,8 @@ export function useBrowseFilters(): BrowseFiltersState {
   const searchParams = useSearchParams()
   const query = parseSearchQueryParam(searchParams.get(BROWSE_QUERY_PARAM))
   const categorySlug = parseCategoryParam(searchParams.get(BROWSE_CATEGORY_PARAM))
-  const filters = useMemo(() => ({ query, categorySlug }), [query, categorySlug])
+  const tagSlug = parseTagParam(searchParams.get(BROWSE_TAG_PARAM))
+  const filters = useMemo(() => ({ query, categorySlug, tagSlug }), [query, categorySlug, tagSlug])
   const latestFiltersRef = useRef<BrowseFilters>(filters)
 
   useEffect(() => {
@@ -43,9 +50,18 @@ export function useBrowseFilters(): BrowseFiltersState {
     },
     [applyFilters],
   )
+  const setTagSlug = useCallback(
+    (nextTagSlug: string | null): void => {
+      applyFilters({ tagSlug: nextTagSlug })
+    },
+    [applyFilters],
+  )
   const clearQuery = useCallback((): void => {
     applyFilters({ query: '' })
   }, [applyFilters])
+  const clearFilters = useCallback((): void => {
+    applyFilters({ categorySlug: null, tagSlug: null })
+  }, [applyFilters])
 
-  return { filters, setCategorySlug, clearQuery }
+  return { filters, setCategorySlug, setTagSlug, clearQuery, clearFilters }
 }

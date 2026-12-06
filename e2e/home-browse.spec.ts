@@ -12,6 +12,7 @@ import {
   HEADPHONES_ITEM,
   HEADPHONES_ITEM_ID,
   LISTS_ROUTE,
+  MUSIC_TAG,
   OCCASION_TYPES_RESPONSE,
   OUTDOORS_CATEGORY,
 } from './support/api-fixtures'
@@ -164,6 +165,50 @@ for (const colorScheme of COLOR_SCHEMES) {
         await expect(page).toHaveURL('/browse?category=tech')
         await expect(page.getByRole('button', { name: HEADPHONES_NAME, exact: true })).toBeVisible()
         await expect(page.getByRole('button', { name: CANDLES_NAME, exact: true })).toBeHidden()
+        await expectNoAccessibilityViolations(page)
+      })
+
+      test(`browse narrows the gifts by tag, next to the category at ${size}`, async ({ page }) => {
+        await page.setViewportSize(viewport)
+        await page.goto('/browse?category=tech')
+
+        const tags = page.getByRole('radiogroup', { name: 'Tags' })
+        await expect(tags.getByRole('radio', { name: 'Any' })).toBeChecked()
+        await tags.getByRole('radio', { name: MUSIC_TAG.name }).click()
+        await expect(page).toHaveURL(`/browse?category=tech&tag=${MUSIC_TAG.slug}`)
+        await expect(page.getByRole('button', { name: HEADPHONES_NAME, exact: true })).toBeVisible()
+        await expect(page.getByRole('button', { name: CANDLES_NAME, exact: true })).toBeHidden()
+        await expectNoAccessibilityViolations(page)
+      })
+
+      test(`a gift already in a list shows it on its button and in the picker at ${size}`, async ({
+        page,
+        context,
+        baseURL,
+        api,
+      }) => {
+        await signIn(context, baseURL)
+        await page.setViewportSize(viewport)
+        api.respond(LISTS_ROUTE, { status: HTTP_OK, body: TWO_LISTS_RESPONSE })
+        api.respond(CATALOG_ROUTE, {
+          status: HTTP_OK,
+          body: {
+            ...CATALOG_RESPONSE,
+            items: [{ ...HEADPHONES_ITEM, inMyListIds: [WEDDING_LIST_ID] }],
+          },
+        })
+        await page.goto('/browse')
+
+        await page
+          .getByRole('button', {
+            name: `${HEADPHONES_NAME} is already in your lists. Add it to another list`,
+          })
+          .click()
+        const dialog = page.getByRole('dialog')
+        const weddingList = dialog.getByRole('radio', { name: new RegExp(WEDDING_TITLE) })
+        await expect(weddingList).toBeDisabled()
+        await expect(weddingList).toContainText('already in it')
+        await expect(dialog.getByRole('radio', { name: new RegExp(PARTY_TITLE) })).toBeChecked()
         await expectNoAccessibilityViolations(page)
       })
 

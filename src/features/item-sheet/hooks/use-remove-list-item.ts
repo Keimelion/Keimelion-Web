@@ -9,6 +9,7 @@ import {
   ItemRemovalUndoneError,
   resolveItemErrorId,
 } from '@/features/item-sheet/item-sheet'
+import { CATALOG_QUERY_KEY } from '@/features/browse/browse-query-keys'
 import type { EditorItems } from '@/features/list-editor/list-editor'
 import { buildListItemsQueryKey } from '@/features/lists/lists-query-keys'
 import type { PublicListItem } from '@/features/public-list/public-list'
@@ -30,6 +31,7 @@ export function useRemoveListItem(listId: string): (listItem: PublicListItem) =>
         ? listItems
         : { ...listItems, items: listItems.items.filter(({ id }) => id !== listItemId) },
     )
+    void queryClient.invalidateQueries({ queryKey: CATALOG_QUERY_KEY })
     await queryClient.invalidateQueries({ queryKey })
   }
 

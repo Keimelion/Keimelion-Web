@@ -68,7 +68,10 @@ export function CopyField({
         onFocus={(event) => {
           event.currentTarget.select()
         }}
-        className={cn(FIELD_CONTROL_CLASS_NAME, 'h-13 flex-1 truncate font-mono text-sm')}
+        className={cn(
+          FIELD_CONTROL_CLASS_NAME,
+          'h-13 flex-1 truncate text-left font-mono text-sm [direction:rtl]',
+        )}
       />
       <Button
         variant={isCopied ? 'primary' : 'ghost'}

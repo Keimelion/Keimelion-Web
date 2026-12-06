@@ -216,6 +216,7 @@
   "dev.kit.form_controls.categories_help": "Appuyez sur Entrée ou tapez une virgule pour en ajouter, jusqu'à 5.",
   "dev.kit.form_controls.single": "Un seul choix",
   "dev.kit.form_controls.multiple": "Plusieurs choix",
+  "dev.kit.form_controls.scrolling": "Une seule ligne qui défile sur mobile",
   "dev.kit.form_controls.filter": "Afficher",
   "dev.kit.form_controls.all": "Tout",
   "dev.kit.form_controls.reserved": "Réservés",

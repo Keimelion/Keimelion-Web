@@ -4,6 +4,8 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import type { UseMutationResult } from '@tanstack/react-query'
 import type { ListItemDetailParsed, ListsAddItemByIdRequestInput } from '@keimelion/sdk/schemas'
 import { addCatalogItemToList } from '@/data-access/lists/lists.api'
+import { isAlreadyInListError } from '@/features/browse/browse'
+import { CATALOG_QUERY_KEY } from '@/features/browse/browse-query-keys'
 import { rememberLastUsedList } from '@/features/lists/last-used-list'
 import { buildListItemsQueryKey } from '@/features/lists/lists-query-keys'
 
@@ -30,7 +32,14 @@ export function useAddToList(
     meta: { silent: true },
     onSuccess: async (_listItem, { list }) => {
       rememberLastUsedList(userId, list.id)
-      await queryClient.invalidateQueries({ queryKey: buildListItemsQueryKey(list.id) })
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: buildListItemsQueryKey(list.id) }),
+        queryClient.invalidateQueries({ queryKey: CATALOG_QUERY_KEY }),
+      ])
+    },
+    onError: (error) => {
+      if (isAlreadyInListError(error))
+        void queryClient.invalidateQueries({ queryKey: CATALOG_QUERY_KEY })
     },
   })
 }

@@ -21,6 +21,7 @@ import { ProductCard } from './product-card'
 import { ProductGrid } from './product-grid'
 import { ProductGridSkeleton } from './product-grid-skeleton'
 import { ProductSheet } from './product-sheet'
+import { TagFilter } from './tag-filter'
 
 const SKELETON_CARD_COUNT = 6
 const NEXT_PAGE_SKELETON_COUNT = 3
@@ -33,28 +34,23 @@ interface BrowseCatalogProps {
 
 export function BrowseCatalog({ heading }: BrowseCatalogProps): React.JSX.Element {
   const sheet = useProductSheet()
-  const { filters, setCategorySlug, clearQuery } = useBrowseFilters()
+  const { filters, setCategorySlug, setTagSlug, clearQuery, clearFilters } = useBrowseFilters()
   useResumeAdd(sheet)
   return (
-    <div className="grid gap-4 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-x-9 lg:gap-y-5">
+    <div className="grid gap-4 lg:grid-cols-[240px_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-9 lg:gap-y-5">
       <div className="lg:col-start-2 lg:row-start-1">{heading}</div>
       <BrowseFiltersPanel>
         <CategoryFilter
           categorySlug={filters.categorySlug}
           onCategorySlugChange={setCategorySlug}
         />
+        <TagFilter tagSlug={filters.tagSlug} onTagSlugChange={setTagSlug} />
       </BrowseFiltersPanel>
       <div className="min-w-0 lg:col-start-2">
         <CatalogResults
           sheet={sheet}
           filters={filters}
-          onClearFilters={
-            filters.query === ''
-              ? () => {
-                  setCategorySlug(null)
-                }
-              : clearQuery
-          }
+          onClearFilters={filters.query === '' ? clearFilters : clearQuery}
         />
       </div>
       <ProductSheet sheet={sheet} />

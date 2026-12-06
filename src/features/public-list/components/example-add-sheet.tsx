@@ -10,6 +10,8 @@ import { toItemCopy } from '@/features/public-list/public-list'
 import type { PublicListItem } from '@/features/public-list/public-list'
 import { buildPublicListAddItemPath } from '@/lib/app-paths'
 
+const NO_LIST_IDS: readonly string[] = []
+
 interface ExampleAddSheetProps {
   listItem: PublicListItem
   slug: string
@@ -41,6 +43,7 @@ export function ExampleAddSheet({
     >
       <AddToListView
         item={toItemCopy(listItem)}
+        alreadyInListIds={NO_LIST_IDS}
         addAccess={addAccess}
         signupReturnPath={buildPublicListAddItemPath(slug, listItem.id)}
         onAdded={onClose}

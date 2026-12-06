@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import {
   DEFAULT_QUANTITY_DESIRED,
   filterAddableLists,
+  isAlreadyInListError,
   resolveAddToListErrorId,
 } from '@/features/browse/browse'
 import { useAddToList } from '@/features/browse/hooks/use-add-to-list'
@@ -19,22 +20,32 @@ import { PickerSkeleton } from './picker-skeleton'
 
 interface ListPickerProps {
   item: ItemToAdd
+  alreadyInListIds: readonly string[]
   userId: string
   onAdded: (list: AddToListTarget) => void
 }
 
-export function ListPicker({ item, userId, onAdded }: ListPickerProps): React.JSX.Element {
+export function ListPicker({
+  item,
+  alreadyInListIds,
+  userId,
+  onAdded,
+}: ListPickerProps): React.JSX.Element {
   const t = useTranslate()
   const listsQuery = useMyLists()
   const addToList = useAddToList(userId)
   const [isCreating, setIsCreating] = useState(false)
   const [createdListId, setCreatedListId] = useState<string | null>(null)
+  const [discoveredListIds, setDiscoveredListIds] = useState<readonly string[]>([])
   const add = (list: AddToListTarget, quantityDesired: number): void => {
     addToList.mutate(
       { list, item, quantityDesired },
       {
         onSuccess: () => {
           onAdded(list)
+        },
+        onError: (error) => {
+          if (isAlreadyInListError(error)) setDiscoveredListIds((ids) => [...ids, list.id])
         },
       },
     )
@@ -74,7 +85,10 @@ export function ListPicker({ item, userId, onAdded }: ListPickerProps): React.JS
       <PickerLoadError isRetrying={false} onRetry={() => void listsQuery.refetch()} />
     )
   }
-  const errorMessage = addToList.isError ? t(resolveAddToListErrorId(addToList.error)) : null
+  const errorMessage =
+    addToList.isError && !isAlreadyInListError(addToList.error)
+      ? t(resolveAddToListErrorId(addToList.error))
+      : null
   if (lists.length === 0 || isCreating) {
     return (
       <>
@@ -101,6 +115,7 @@ export function ListPicker({ item, userId, onAdded }: ListPickerProps): React.JS
   return (
     <ListChoice
       lists={lists}
+      alreadyInListIds={new Set([...alreadyInListIds, ...discoveredListIds])}
       userId={userId}
       preferredListId={createdListId}
       isAdding={addToList.isPending || addToList.isSuccess}

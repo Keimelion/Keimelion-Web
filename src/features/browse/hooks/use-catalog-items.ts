@@ -17,7 +17,14 @@ export function useCatalogItems(
 ): UseInfiniteQueryResult<InfiniteData<ItemsListResponseParsed>> {
   const locale = useLocale()
   return useInfiniteQuery({
-    queryKey: [...CATALOG_QUERY_KEY, 'list', locale, filters.query, filters.categorySlug],
+    queryKey: [
+      ...CATALOG_QUERY_KEY,
+      'list',
+      locale,
+      filters.query,
+      filters.categorySlug,
+      filters.tagSlug,
+    ],
     queryFn: ({ pageParam }) =>
       fetchCatalogItems(buildCatalogListQuery(filters, pageParam, CATALOG_PAGE_SIZE)),
     initialPageParam: FIRST_PAGE,
