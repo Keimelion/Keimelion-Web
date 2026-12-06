@@ -1,6 +1,12 @@
-import { act, screen, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import type { OccasionTypeSummaryParsed } from '@keimelion/sdk/schemas'
+import type {
+  ListItemDetailParsed,
+  ListsListResponseParsed,
+  OccasionTypeSummaryParsed,
+  UserDetailParsed,
+} from '@keimelion/sdk/schemas'
+import type { AddCatalogItemInput } from '@/data-access/lists/lists.api'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   DEVICE_RESERVATIONS_KEY,
@@ -14,10 +20,16 @@ import {
   buildPublicList,
   buildShopSource,
   buildSource,
+  buildEditorList,
+  LEA_ID,
+  WEDDING_LIST_ID,
   WEDDING_TYPE_ID,
 } from '@/test/list-fixtures'
 import { renderWithIntl, renderWithQueryClient } from '@/test/test-utils'
+import { createEnglishServerTranslate } from '@/test/server-translate-mock'
+import { mockDesktopViewport } from '@/test/viewport-mock'
 import { GiftGrid } from './components/gift-grid'
+import { InspirationListView } from './components/inspiration-list-view'
 import { PublicListView } from './components/public-list-view'
 import type { GiftCardMode } from './gift-card-view'
 import {
@@ -27,6 +39,7 @@ import {
   getRemainingQuantity,
   getShopUrl,
   isAddedByHand,
+  translateListKicker,
 } from './public-list'
 import type { PublicListItem } from './public-list'
 import { countCategories, filterGifts, getBudget, GiftFilters } from './public-list-filters'
@@ -36,7 +49,25 @@ vi.mock('motion/react', async (importOriginal) => {
   return mockMotionWithReducedMotionPreference(importOriginal)
 })
 
-vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn() }) }))
+const router = vi.hoisted(() => ({ refresh: vi.fn(), push: vi.fn(), replace: vi.fn() }))
+const navigation = vi.hoisted(() => ({ search: '' }))
+const session = vi.hoisted(() => ({ state: 'none' }))
+const listsApi = vi.hoisted(() => ({
+  fetchLists: vi.fn<() => Promise<ListsListResponseParsed>>(),
+  addCatalogItemToList: vi.fn<(input: AddCatalogItemInput) => Promise<ListItemDetailParsed>>(),
+}))
+const usersApi = vi.hoisted(() => ({ fetchCurrentUser: vi.fn<() => Promise<UserDetailParsed>>() }))
+
+vi.mock('next/navigation', () => ({
+  useRouter: () => router,
+  usePathname: () => '/l/first-year-essentials',
+  useSearchParams: () => new URLSearchParams(navigation.search),
+}))
+vi.mock('@/features/auth/hooks/use-session-state', () => ({
+  useSessionState: () => session.state,
+}))
+vi.mock('@/data-access/lists/lists.api', () => listsApi)
+vi.mock('@/data-access/users/users.api', () => usersApi)
 
 const ITEM_ID = '9a9a9a9a-9a9a-4a9a-8a9a-9a9a9a9a9a9a'
 const TEA_SET_ID = '10000000-0000-4000-8000-000000000001'
@@ -106,10 +137,13 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(TODAY)
   localStorage.clear()
+  navigation.search = ''
+  session.state = 'none'
 })
 
 afterEach(() => {
   vi.useRealTimers()
+  vi.clearAllMocks()
 })
 
 describe('getCheapestPrice', () => {
@@ -155,6 +189,22 @@ describe('getOccasionKickerId', () => {
     expect(getOccasionKickerId('wedding')).toBe('public_list.header.kicker_wedding')
     expect(getOccasionKickerId('retirement')).toBe('public_list.header.kicker_other')
     expect(getOccasionKickerId(null)).toBe('public_list.header.kicker_other')
+  })
+})
+
+describe('translateListKicker', () => {
+  const t = createEnglishServerTranslate()
+
+  it('names an inspiration list as such, with its occasion when it has one', () => {
+    expect(translateListKicker({ isInspiration: true, occasion: WEDDING }, t)).toBe(
+      'inspiration · Wedding',
+    )
+    expect(translateListKicker({ isInspiration: true, occasion: null }, t)).toBe(
+      'an inspiration list',
+    )
+    expect(translateListKicker({ isInspiration: false, occasion: WEDDING }, t)).toBe(
+      "we're getting married!",
+    )
   })
 })
 
@@ -392,5 +442,111 @@ describe('PublicListView', () => {
 
     expect(screen.getByRole('heading', { name: 'No gifts yet' })).toBeInTheDocument()
     expect(screen.queryByRole('radiogroup')).not.toBeInTheDocument()
+  })
+})
+
+describe('InspirationListView', () => {
+  const INSPIRATION_SLUG = 'first-year-essentials'
+  const CATALOG_ITEM_ID = '50000000-0000-4000-8000-000000000009'
+  const STROLLER = {
+    ...buildListItem({
+      id: ITEM_ID,
+      name: 'Convertible stroller',
+      quantityDesired: 2,
+      creatorNote: 'our favourite',
+      sources: [buildShopSource('349.00')],
+    }),
+    itemId: CATALOG_ITEM_ID,
+    customName: 'Convertible stroller',
+    customUrl: 'https://shop.example/stroller',
+  }
+
+  const ADD_STROLLER = /^Add ?Convertible stroller$/
+
+  beforeEach(() => {
+    mockDesktopViewport(false)
+  })
+
+  function renderInspirationList(isSignedIn: boolean): void {
+    renderWithQueryClient(
+      <InspirationListView
+        list={{
+          ...buildPublicList([STROLLER, TEA_SET]),
+          slug: INSPIRATION_SLUG,
+          title: 'The first-year essentials',
+          isInspiration: true,
+        }}
+        occasion={WEDDING}
+        isSignedIn={isSignedIn}
+      />,
+    )
+  }
+
+  it('shows the example with Add buttons, without Reserve, progress or availability', () => {
+    renderInspirationList(false)
+
+    expect(screen.getByRole('heading', { level: 1, name: 'The first-year essentials' }))
+    expect(screen.getByText('inspiration · Wedding')).toBeInTheDocument()
+    expect(screen.queryByRole('progressbar')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Reserve/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('radio', { name: /^Available/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('img', { name: /given/ })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: ADD_STROLLER })).toBeInTheDocument()
+    expect(screen.getAllByText(/Just an example, to give you ideas/)).not.toHaveLength(0)
+    expect(screen.getAllByRole('link', { name: 'Start my list' })[0]).toHaveAttribute(
+      'href',
+      `/auth/signup?next=%2Flists%2Fnew%3Foccasion%3D${WEDDING_TYPE_ID}`,
+    )
+  })
+
+  it('opens the sign-up gate for a visitor and brings them back to the gift', async () => {
+    renderInspirationList(false)
+
+    await userEvent.click(screen.getByRole('button', { name: ADD_STROLLER }))
+
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByRole('link', { name: 'Sign up with email' })).toHaveAttribute(
+      'href',
+      `/auth/signup?next=%2Fl%2F${INSPIRATION_SLUG}%3Fadd%3D${ITEM_ID}`,
+    )
+  })
+
+  it('adds a copy of the gift to a list of the signed-in user', async () => {
+    session.state = 'active'
+    usersApi.fetchCurrentUser.mockResolvedValue({ id: LEA_ID, username: 'Léa' } as UserDetailParsed)
+    listsApi.fetchLists.mockResolvedValue({
+      items: [buildEditorList()],
+      pagination: { page: 1, limit: 20, total: 1, totalPages: 1 },
+    })
+    listsApi.addCatalogItemToList.mockResolvedValue({} as ListItemDetailParsed)
+    renderInspirationList(true)
+
+    await userEvent.click(screen.getByRole('button', { name: ADD_STROLLER }))
+    const dialog = await screen.findByRole('dialog')
+    await userEvent.click(
+      await within(dialog).findByRole('button', { name: "Add to Léa & Axel's wedding" }),
+    )
+
+    await waitFor(() => {
+      expect(listsApi.addCatalogItemToList).toHaveBeenCalledWith({
+        listId: WEDDING_LIST_ID,
+        item: {
+          itemId: CATALOG_ITEM_ID,
+          customName: 'Convertible stroller',
+          customUrl: 'https://shop.example/stroller',
+          quantityDesired: 1,
+        },
+      })
+    })
+  })
+
+  it('reopens the add sheet on the gift named in the URL after signing up', async () => {
+    session.state = 'email_not_verified'
+    navigation.search = `add=${ITEM_ID}`
+    renderInspirationList(true)
+
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByText('Convertible stroller')).toBeInTheDocument()
+    expect(router.replace).toHaveBeenCalledWith('/l/first-year-essentials', { scroll: false })
   })
 })

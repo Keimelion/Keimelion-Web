@@ -19,7 +19,13 @@ import {
 } from './support/a11y-fixtures'
 import { LISTS_ROUTE } from './support/api-fixtures'
 import type { MockApi } from './support/mock-api'
-import { TEA_SET_ID, WEDDING_LIST_RESPONSE, WEDDING_SLUG } from './support/public-list-fixtures'
+import {
+  INSPIRATION_SLUG,
+  STROLLER_NAME,
+  TEA_SET_ID,
+  WEDDING_LIST_RESPONSE,
+  WEDDING_SLUG,
+} from './support/public-list-fixtures'
 import {
   acknowledgeConsoleErrors,
   expect,
@@ -41,6 +47,7 @@ const DOCUMENT_NOT_FOUND_ERROR =
 const MAX_TAB_STOPS = 30
 const TABS_INSIDE_DIALOG = 12
 const WEDDING_PATH = `/l/${WEDDING_SLUG}`
+const INSPIRATION_PATH = `/l/${INSPIRATION_SLUG}`
 const RESERVATION_TOKEN = 'rsv_e2e_a11y_token'
 const RESERVATION_PATH = `/r/${GUEST_RESERVATION_ID}#token=${RESERVATION_TOKEN}`
 const PUBLIC_LIST_ROUTE = `GET /v1/public/lists/${WEDDING_SLUG}`
@@ -123,6 +130,22 @@ const SCREENS: readonly A11yScreen[] = [
     },
   },
   {
+    name: 'inspiration list',
+    isSignedIn: false,
+    open: async ({ page }) => {
+      await openInspirationList(page)
+    },
+  },
+  {
+    name: 'add from an inspiration list',
+    isSignedIn: false,
+    open: async ({ page }) => {
+      await openInspirationList(page)
+      await exampleAddTrigger(page).click()
+      await expect(page.getByRole('dialog')).toBeVisible()
+    },
+  },
+  {
     name: 'manage reservation',
     isSignedIn: false,
     open: async ({ page, api }) => {
@@ -177,6 +200,15 @@ function reserveTrigger(page: Page): Locator {
 async function openPublicList(page: Page): Promise<void> {
   await page.goto(WEDDING_PATH)
   await expect(reserveTrigger(page)).toBeVisible()
+}
+
+function exampleAddTrigger(page: Page): Locator {
+  return page.getByRole('button', { name: `Add ${STROLLER_NAME}` })
+}
+
+async function openInspirationList(page: Page): Promise<void> {
+  await page.goto(INSPIRATION_PATH)
+  await expect(exampleAddTrigger(page)).toBeVisible()
 }
 
 async function openManageReservation(page: Page, api: MockApi): Promise<void> {
@@ -294,6 +326,23 @@ test.describe('keyboard', () => {
       await page.keyboard.press('Escape')
       await expect(dialog).toBeHidden()
       await expect(reserveTrigger(page)).toBeFocused()
+    })
+
+    test(`the add sheet of an inspiration list traps focus, closes on Esc and gives focus back at ${size}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(viewport)
+      await openInspirationList(page)
+
+      await exampleAddTrigger(page).focus()
+      await page.keyboard.press('Enter')
+      const dialog = page.getByRole('dialog')
+      await expect(dialog).toBeVisible()
+      await expectFocusTrappedIn(page, dialog, TABS_INSIDE_DIALOG)
+
+      await page.keyboard.press('Escape')
+      await expect(dialog).toBeHidden()
+      await expect(exampleAddTrigger(page)).toBeFocused()
     })
 
     test(`the add a gift dialog traps focus, closes on Esc and gives focus back at ${size}`, async ({

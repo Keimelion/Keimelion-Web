@@ -6,6 +6,9 @@ import {
   BROKEN_LIST_SLUG,
   EMPTY_LIST_RESPONSE,
   EMPTY_LIST_SLUG,
+  INSPIRATION_LIST_RESPONSE,
+  INSPIRATION_LISTS_RESPONSE,
+  INSPIRATION_SLUG,
   WEDDING_LIST_RESPONSE,
   WEDDING_SLUG,
 } from './public-list-fixtures'
@@ -30,6 +33,11 @@ const SERVER_RESPONSES: ReadonlyMap<string, MockResponse> = new Map([
   ['GET /v1/occasion-types', { status: HTTP_OK, body: OCCASION_TYPES_RESPONSE }],
   [`GET /v1/public/lists/${WEDDING_SLUG}`, { status: HTTP_OK, body: WEDDING_LIST_RESPONSE }],
   [`GET /v1/public/lists/${EMPTY_LIST_SLUG}`, { status: HTTP_OK, body: EMPTY_LIST_RESPONSE }],
+  [
+    `GET /v1/public/lists/${INSPIRATION_SLUG}`,
+    { status: HTTP_OK, body: INSPIRATION_LIST_RESPONSE },
+  ],
+  ['GET /v1/public/inspiration-lists', { status: HTTP_OK, body: INSPIRATION_LISTS_RESPONSE }],
   [
     `GET /v1/public/lists/${BROKEN_LIST_SLUG}`,
     {

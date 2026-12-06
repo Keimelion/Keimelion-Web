@@ -41,6 +41,7 @@
   "reserve.errors.too_many_attempts": "Too many tries. Try again in a minute.",
   "reserve.errors.unreachable": "We couldn't reach Keimêlion. Check your connection and try again.",
   "reserve.errors.signed_in_elsewhere": "You're logged in on this device. Reload the page to reserve with your account.",
+  "reserve.errors.example_list": "This list is just an example: its gifts can't be reserved. Add them to one of your lists instead.",
   "reserve.errors.session_expired": "Your session has expired. <login>Log in again</login> to reserve this gift.",
   "reserve.errors.unexpected": "Something went wrong. Please try again."
 }

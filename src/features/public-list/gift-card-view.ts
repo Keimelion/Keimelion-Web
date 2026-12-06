@@ -16,12 +16,18 @@ interface GiftCardLiveMode {
   onReserve: (listItem: PublicListItem) => void
 }
 
-export type GiftCardMode = GiftCardPreviewMode | GiftCardLiveMode
+interface GiftCardExampleMode {
+  kind: 'example'
+  onAdd: (listItem: PublicListItem) => void
+}
+
+export type GiftCardMode = GiftCardPreviewMode | GiftCardLiveMode | GiftCardExampleMode
 
 export const GiftStatuses = {
   AVAILABLE: 'available',
   RESERVED: 'reserved',
   YOURS: 'yours',
+  EXAMPLE: 'example',
 } as const
 
 interface GiftViewBase {
@@ -42,6 +48,14 @@ export function resolveGiftView(listItem: PublicListItem, mode: GiftCardMode): G
       status: GiftStatuses.AVAILABLE,
       remaining: listItem.quantityDesired,
       shopUrl: null,
+      isJustReserved: false,
+    }
+  }
+  if (mode.kind === 'example') {
+    return {
+      status: GiftStatuses.EXAMPLE,
+      remaining: listItem.quantityDesired,
+      shopUrl: getShopUrl(listItem),
       isJustReserved: false,
     }
   }

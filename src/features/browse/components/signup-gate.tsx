@@ -2,17 +2,16 @@
 
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
-import { AppPaths, buildBrowseAddItemPath } from '@/lib/app-paths'
+import { AppPaths } from '@/lib/app-paths'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { buildAuthPathKeepingReturn } from '@/lib/login-return-path'
 
 interface SignupGateProps {
-  itemId: string
+  returnPath: string
 }
 
-export function SignupGate({ itemId }: SignupGateProps): React.JSX.Element {
+export function SignupGate({ returnPath }: SignupGateProps): React.JSX.Element {
   const t = useTranslate()
-  const returnPath = buildBrowseAddItemPath(itemId)
   return (
     <div className="flex flex-col gap-2.5">
       <Button asChild className="w-full">

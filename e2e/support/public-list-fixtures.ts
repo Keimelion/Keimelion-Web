@@ -1,4 +1,7 @@
-import type { PublicListsGetResponseInput } from '@keimelion/sdk/schemas'
+import type {
+  InspirationListsListResponseInput,
+  PublicListsGetResponseInput,
+} from '@keimelion/sdk/schemas'
 import { OCCASION_TYPES_RESPONSE } from './api-fixtures'
 
 type PublicListFixture = PublicListsGetResponseInput['list']
@@ -16,6 +19,11 @@ export const LAMP_ID = '10000000-0000-4000-8000-000000000003'
 export const MONSTERA_ID = '10000000-0000-4000-8000-000000000004'
 export const TEA_SET_SHOP_SOURCE_ID = '20000000-0000-4000-8000-000000000001'
 export const TEA_SET_RAW_SHOP_URL = 'https://shop.example/tea-set?ref=raw'
+export const INSPIRATION_SLUG = 'first-year-essentials'
+export const INSPIRATION_TITLE = 'The first-year essentials'
+export const STROLLER_ID = '10000000-0000-4000-8000-000000000011'
+export const STROLLER_NAME = 'Convertible stroller'
+export const STROLLER_CUSTOM_URL = 'https://shop.example/stroller'
 
 const FIXTURE_TIMESTAMP = '2026-11-01T00:00:00.000Z'
 const MS_PER_DAY = 24 * 60 * 60 * 1000
@@ -95,7 +103,7 @@ function item(input: ItemInput): PublicItemFixture {
 function publicList(
   input: Pick<
     PublicListFixture,
-    'slug' | 'title' | 'description' | 'occasionTypeId' | 'eventDate' | 'items'
+    'slug' | 'title' | 'description' | 'occasionTypeId' | 'eventDate' | 'isInspiration' | 'items'
   >,
 ): PublicListsGetResponseInput {
   return {
@@ -117,6 +125,7 @@ export const WEDDING_LIST_RESPONSE = publicList({
   description: 'Thank you for being part of it. Reserve a gift so nobody buys it twice.',
   occasionTypeId: occasionTypeId('wedding'),
   eventDate: calendarDateIn(WEDDING_IN_DAYS),
+  isInspiration: false,
   items: [
     item({
       id: TEA_SET_ID,
@@ -163,5 +172,60 @@ export const EMPTY_LIST_RESPONSE = publicList({
   description: null,
   occasionTypeId: occasionTypeId('first-apartment'),
   eventDate: null,
+  isInspiration: false,
   items: [],
 })
+
+export const INSPIRATION_LIST_RESPONSE = publicList({
+  slug: INSPIRATION_SLUG,
+  title: INSPIRATION_TITLE,
+  description: 'A calm, useful starter list. Take what you like.',
+  occasionTypeId: occasionTypeId('birth'),
+  eventDate: null,
+  isInspiration: true,
+  items: [
+    {
+      ...item({
+        id: STROLLER_ID,
+        name: STROLLER_NAME,
+        quantityDesired: 1,
+        quantityReservedTotal: 0,
+        creatorNote: null,
+        sources: [source('20000000-0000-4000-8000-000000000011', '349.00', null)],
+        categories: [],
+      }),
+      customName: STROLLER_NAME,
+      customUrl: STROLLER_CUSTOM_URL,
+    },
+    item({
+      id: '10000000-0000-4000-8000-000000000012',
+      name: 'Picture books, set of 5',
+      quantityDesired: 2,
+      quantityReservedTotal: 0,
+      creatorNote: 'our favourite bedtime ones',
+      sources: [source('20000000-0000-4000-8000-000000000012', '45.00', null)],
+      categories: [],
+    }),
+  ],
+})
+
+export const INSPIRATION_LISTS_RESPONSE: InspirationListsListResponseInput = {
+  lists: [
+    {
+      id: '50000000-0000-4000-8000-000000000011',
+      slug: INSPIRATION_SLUG,
+      title: INSPIRATION_TITLE,
+      description: 'A calm, useful starter list. Take what you like.',
+      occasionType: {
+        id: occasionTypeId('birth') ?? '',
+        slug: 'birth',
+        label: 'Birth',
+        emoji: null,
+      },
+      itemCount: 2,
+      cover: null,
+      createdAt: FIXTURE_TIMESTAMP,
+      updatedAt: FIXTURE_TIMESTAMP,
+    },
+  ],
+}

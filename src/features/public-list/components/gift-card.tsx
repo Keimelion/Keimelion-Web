@@ -1,6 +1,7 @@
 'use client'
 
 import { motion } from 'motion/react'
+import { PlusIcon } from '@/components/icons'
 import { WrappedGiftModes } from '@/components/shared/wrapped-gift'
 import type { WrappedGiftMode } from '@/components/shared/wrapped-gift'
 import { Button } from '@/components/ui/button'
@@ -9,7 +10,7 @@ import { GiftThumb } from '@/features/public-list/components/gift-thumb'
 import { NoLongerSoldNote } from '@/features/public-list/components/no-longer-sold-note'
 import { QuantityTags } from '@/features/public-list/components/quantity-tags'
 import { GiftStatuses, resolveGiftView } from '@/features/public-list/gift-card-view'
-import type { GiftCardMode, GiftView } from '@/features/public-list/gift-card-view'
+import type { GiftCardMode, GiftStatus, GiftView } from '@/features/public-list/gift-card-view'
 import type { PublicListItem } from '@/features/public-list/public-list'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import type { OccasionPaper } from '@/lib/occasions/occasion-paper'
@@ -61,8 +62,13 @@ export function GiftCard({ listItem, paper, mode }: GiftCardProps): React.JSX.El
   )
 }
 
+const UNWRAPPED_STATUSES: ReadonlySet<GiftStatus> = new Set([
+  GiftStatuses.AVAILABLE,
+  GiftStatuses.EXAMPLE,
+])
+
 function resolveWrapMode(view: GiftView): WrappedGiftMode | null {
-  if (view.status === GiftStatuses.AVAILABLE) return null
+  if (UNWRAPPED_STATUSES.has(view.status)) return null
   return view.isJustReserved ? WrappedGiftModes.WRAP : WrappedGiftModes.STATIC
 }
 
@@ -94,7 +100,7 @@ function GiftDetails({ listItem, view }: GiftDetailsProps): React.JSX.Element {
           {t('public_list.item.note', { note: listItem.creatorNote })}
         </p>
       )}
-      {listItem.quantityDesired > 1 ? (
+      {listItem.quantityDesired > 1 && view.status !== GiftStatuses.EXAMPLE ? (
         <QuantityTags
           wanted={listItem.quantityDesired}
           remaining={view.remaining}
@@ -128,17 +134,36 @@ function GiftAction({ listItem, view, mode }: GiftActionProps): React.JSX.Elemen
           {t('public_list.item.you_reserved')}
         </motion.p>
       )
+    case GiftStatuses.EXAMPLE:
+      return (
+        <Button
+          variant="light"
+          size="sm"
+          onClick={
+            mode.kind === 'example'
+              ? () => {
+                  mode.onAdd(listItem)
+                }
+              : undefined
+          }
+          className="shadow-[inset_0_0_0_1.5px_var(--brand)]"
+        >
+          <PlusIcon />
+          {t('public_list.example.add')}
+          <span className="sr-only"> {listItem.name}</span>
+        </Button>
+      )
     case GiftStatuses.AVAILABLE:
       return (
         <Button
           size="sm"
-          disabled={mode.kind === 'preview'}
+          disabled={mode.kind !== 'live'}
           onClick={
-            mode.kind === 'preview'
-              ? undefined
-              : () => {
+            mode.kind === 'live'
+              ? () => {
                   mode.onReserve(listItem)
                 }
+              : undefined
           }
           className="disabled:bg-brand disabled:text-on-brand disabled:opacity-55"
         >

@@ -1,7 +1,9 @@
 import { ItemStatuses } from '@keimelion/sdk/enums'
-import type { PublicListDetailParsed } from '@keimelion/sdk/schemas'
+import type { OccasionTypeSummaryParsed, PublicListDetailParsed } from '@keimelion/sdk/schemas'
 import { buildItemSourceClickUrl } from '@/data-access/item-sources/item-sources.api'
+import type { ItemToAdd } from '@/features/browse/hooks/use-add-to-list'
 import type { MessageId } from '@/lib/i18n/messages'
+import type { TranslateFn } from '@/lib/i18n/use-translate'
 import { getCheapestSourcePrice } from '@/lib/item-price'
 import type { ItemPrice } from '@/lib/item-price'
 import { OccasionSlugs } from '@/lib/occasions/occasion-paper'
@@ -50,6 +52,14 @@ export function isAddedByHand(listItem: PublicListItem): boolean {
   return listItem.item.sources.length === 0
 }
 
+export function toItemCopy(listItem: PublicListItem): ItemToAdd {
+  return {
+    itemId: listItem.itemId,
+    customName: listItem.customName,
+    customUrl: listItem.customUrl,
+  }
+}
+
 const OCCASION_KICKER_IDS: ReadonlyMap<string, MessageId> = new Map<string, MessageId>([
   [OccasionSlugs.WEDDING, 'public_list.header.kicker_wedding'],
   [OccasionSlugs.BIRTH, 'public_list.header.kicker_birth'],
@@ -60,6 +70,20 @@ const OCCASION_KICKER_IDS: ReadonlyMap<string, MessageId> = new Map<string, Mess
 export function getOccasionKickerId(occasionSlug: string | null): MessageId {
   if (occasionSlug === null) return 'public_list.header.kicker_other'
   return OCCASION_KICKER_IDS.get(occasionSlug) ?? 'public_list.header.kicker_other'
+}
+
+interface ListKickerInput {
+  isInspiration: boolean
+  occasion: OccasionTypeSummaryParsed | null
+}
+
+export function translateListKicker(
+  { isInspiration, occasion }: ListKickerInput,
+  t: TranslateFn,
+): string {
+  if (!isInspiration) return t(getOccasionKickerId(occasion?.slug ?? null))
+  if (occasion === null) return t('public_list.example.kicker_no_occasion')
+  return t('public_list.example.kicker', { occasion: occasion.label })
 }
 
 function findShopSource(sources: readonly ItemSource[]): ItemSource | null {

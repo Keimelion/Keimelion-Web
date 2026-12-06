@@ -122,6 +122,7 @@ export function buildPublicList(items: PublicListItemFixture[]): PublicListDetai
     listStatus: list.listStatus,
     occasionTypeId: list.occasionTypeId,
     eventDate: list.eventDate,
+    isInspiration: false,
     owner: { id: LEA_ID, username: 'Léa', avatar: null },
     tags: [],
     items,
