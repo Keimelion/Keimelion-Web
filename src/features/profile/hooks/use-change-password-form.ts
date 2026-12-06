@@ -31,7 +31,7 @@ type ChangePasswordField = (typeof CHANGE_PASSWORD_FIELDS)[number]
 
 interface ChangePasswordFormInput {
   email: string
-  onChanged: () => void
+  onChanged: (() => void) | null
 }
 
 interface ChangePasswordForm {
@@ -62,7 +62,7 @@ export function useChangePasswordForm({
             return
           }
           notifySuccess({ title: translate('profile.password.saved') })
-          onChanged()
+          onChanged?.()
         },
         onError: (error) => {
           const { field, message } = resolveChangePasswordError(error)

@@ -40,14 +40,9 @@ type PersonalInfoLayout = (typeof PersonalInfoLayouts)[keyof typeof PersonalInfo
 interface PersonalInfoFormProps {
   user: UserDetailParsed
   layout: PersonalInfoLayout
-  secondaryAction: React.ReactNode
 }
 
-export function PersonalInfoForm({
-  user,
-  layout,
-  secondaryAction,
-}: PersonalInfoFormProps): React.JSX.Element {
+export function PersonalInfoForm({ user, layout }: PersonalInfoFormProps): React.JSX.Element {
   const t = useTranslate()
   const { form, submit, isPending, isDirty, isSaved } = usePersonalInfoForm(user)
   const isGrid = layout === PersonalInfoLayouts.GRID
@@ -84,7 +79,6 @@ export function PersonalInfoForm({
           >
             {t('profile.personal_info.save')}
           </Button>
-          {secondaryAction}
           <SavedStatus isSaved={isSaved} />
         </div>
       </form>

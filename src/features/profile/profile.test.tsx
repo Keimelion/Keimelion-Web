@@ -36,6 +36,7 @@ const usersApi = vi.hoisted(() => ({
 const authApi = vi.hoisted(() => ({
   login: vi.fn<(input: LoginRequestInput) => Promise<LoginResponseParsed>>(),
   logout: vi.fn<() => Promise<void>>(),
+  requestPasswordReset: vi.fn<(email: string) => Promise<{ message: string }>>(),
 }))
 
 vi.mock('next/navigation', () => ({ useRouter: () => router }))
@@ -162,6 +163,7 @@ describe('ProfileScreen on mobile', () => {
       AppPaths.LEGAL,
     )
     expect(within(privacy).getByRole('button', { name: /Send feedback/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Log out' })).toBeInTheDocument()
   })
 
   it('sums up both email preferences on the Emails row', async () => {
@@ -224,7 +226,7 @@ describe('ProfileScreen on desktop', () => {
     mockDesktopViewport(true)
   })
 
-  it('shows every section as a card with the sticky menu and the feedback link', async () => {
+  it('shows every section as a card with the sticky menu, Legal as a link out and Log out', async () => {
     renderWithQueryClient(<ProfileScreen />)
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Profile' })).toBeInTheDocument()
@@ -240,7 +242,6 @@ describe('ProfileScreen on desktop', () => {
       'Appearance',
       'Privacy',
       'Legal',
-      'Send feedback',
     ])
     expect(within(menu).getByRole('link', { name: 'Legal' })).toHaveAttribute('href', '/legal')
     expect(within(menu).getByRole('link', { name: 'Appearance' })).toHaveAttribute(
@@ -250,8 +251,40 @@ describe('ProfileScreen on desktop', () => {
     expect(document.getElementById('appearance')).toHaveAccessibleName('Appearance')
     expect(document.getElementById('reservations')).toHaveAccessibleName('My reservations')
     expect(await screen.findByRole('button', { name: 'Show more reservations' })).toBeVisible()
-    expect(screen.getByRole('button', { name: 'Change password' })).toBeInTheDocument()
-    expect(screen.getByText('required')).toBeInTheDocument()
+    expect(within(menu).getByRole('button', { name: 'Log out' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /Send feedback/ })).not.toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 3, name: 'Change password' })).toBeInTheDocument()
+    expect(screen.getByLabelText(/Current password/)).toBeInTheDocument()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('sends a reset link to the account email from Reset my password', async () => {
+    authApi.requestPasswordReset.mockResolvedValue({ message: 'sent' })
+    const user = userEvent.setup()
+    renderWithQueryClient(<ProfileScreen />)
+
+    await user.click(await screen.findByRole('button', { name: 'Reset my password' }))
+
+    await waitFor(() => {
+      expect(notify.notifySuccess).toHaveBeenCalledWith({
+        title: `We sent a link to ${LEA.email} to choose a new password.`,
+      })
+    })
+    expect(authApi.requestPasswordReset).toHaveBeenCalledWith(LEA.email)
+  })
+
+  it('says so when the reset link cannot be sent', async () => {
+    authApi.requestPasswordReset.mockRejectedValue(new Error('boom'))
+    const user = userEvent.setup()
+    renderWithQueryClient(<ProfileScreen />)
+
+    await user.click(await screen.findByRole('button', { name: 'Reset my password' }))
+
+    await waitFor(() => {
+      expect(notify.notifyError).toHaveBeenCalledWith({
+        title: "The link wasn't sent. Try again in a moment.",
+      })
+    })
   })
 
   it('shows the empty state when nothing is reserved', async () => {
@@ -407,9 +440,7 @@ describe('Gift reserved email preference', () => {
 
 describe('PersonalInfoForm', () => {
   function renderForm(): void {
-    renderWithQueryClient(
-      <PersonalInfoForm user={LEA} layout={PersonalInfoLayouts.STACKED} secondaryAction={null} />,
-    )
+    renderWithQueryClient(<PersonalInfoForm user={LEA} layout={PersonalInfoLayouts.STACKED} />)
   }
 
   it('keeps the email read-only', () => {
@@ -484,7 +515,7 @@ describe('PersonalInfoForm', () => {
     const user = userEvent.setup()
     renderWithQueryClient(
       <I18nProvider requestLocale="en">
-        <PersonalInfoForm user={LEA} layout={PersonalInfoLayouts.GRID} secondaryAction={null} />
+        <PersonalInfoForm user={LEA} layout={PersonalInfoLayouts.GRID} />
       </I18nProvider>,
     )
 

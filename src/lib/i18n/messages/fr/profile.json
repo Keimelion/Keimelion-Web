@@ -48,5 +48,9 @@
   "profile.privacy.legal_title": "Informations légales",
   "profile.privacy.legal_summary": "Conditions, confidentialité, cookies",
   "profile.privacy.feedback_summary": "Une idée, un bug, ou autre chose",
-  "profile.privacy.delete_title": "Supprimer mon compte"
+  "profile.privacy.delete_title": "Supprimer mon compte",
+  "profile.password.forgotten": "Vous avez oublié votre mot de passe actuel ?",
+  "profile.password.reset": "Réinitialiser mon mot de passe",
+  "profile.password.reset_sent": "Nous avons envoyé à {email} un lien pour choisir un nouveau mot de passe.",
+  "profile.password.reset_failed": "Le lien n'est pas parti. Réessayez dans un instant."
 }

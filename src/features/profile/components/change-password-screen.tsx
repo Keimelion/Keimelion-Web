@@ -6,6 +6,7 @@ import { AppPaths } from '@/lib/app-paths'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { CurrentUserBoundary } from './current-user-boundary'
 import { ProfileFormSkeleton } from './profile-form-skeleton'
+import { ResetPasswordButton } from './reset-password-button'
 
 export function ChangePasswordScreen(): React.JSX.Element {
   const t = useTranslate()
@@ -13,12 +14,15 @@ export function ChangePasswordScreen(): React.JSX.Element {
   return (
     <CurrentUserBoundary skeleton={<ProfileFormSkeleton loadingLabel={t('profile.loading')} />}>
       {(user) => (
-        <ChangePasswordForm
-          email={user.email}
-          onChanged={() => {
-            router.push(AppPaths.PROFILE)
-          }}
-        />
+        <div className="flex flex-col gap-5">
+          <ChangePasswordForm
+            email={user.email}
+            onChanged={() => {
+              router.push(AppPaths.PROFILE)
+            }}
+          />
+          <ResetPasswordButton email={user.email} />
+        </div>
       )}
     </CurrentUserBoundary>
   )

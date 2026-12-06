@@ -12,9 +12,7 @@ export function PersonalInfoScreen(): React.JSX.Element {
   const t = useTranslate()
   return (
     <CurrentUserBoundary skeleton={<ProfileFormSkeleton loadingLabel={t('profile.loading')} />}>
-      {(user) => (
-        <PersonalInfoForm user={user} layout={PersonalInfoLayouts.STACKED} secondaryAction={null} />
-      )}
+      {(user) => <PersonalInfoForm user={user} layout={PersonalInfoLayouts.STACKED} />}
     </CurrentUserBoundary>
   )
 }

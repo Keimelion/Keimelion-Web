@@ -19,6 +19,7 @@ import {
   THEME_LABEL_IDS,
   resolveThemeSetting,
 } from '@/components/shared/theme-picker/theme-settings'
+import { LogOutButton } from '@/features/account/components/log-out-button'
 import { InvitationsRow } from '@/features/collaboration/components/invitations-row'
 import { ReservationsCountDetail } from '@/features/profile/components/reservations-count-detail'
 import { hasPassword } from '@/features/profile/profile-user'
@@ -57,6 +58,7 @@ export function ProfileMobile({ user }: ProfileMobileProps): React.JSX.Element {
       </RowGroup>
       <AccountGroup user={user} />
       <PrivacyGroup />
+      <LogOutButton className="self-center text-danger shadow-none hover:bg-danger-soft" />
     </div>
   )
 }
