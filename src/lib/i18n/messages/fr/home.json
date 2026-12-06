@@ -13,6 +13,8 @@
   "home.inspiration.title": "Vos inspirations",
   "home.inspiration.kicker": "des listes pour bien démarrer",
   "home.inspiration.start": "Commencer cette liste",
+  "home.inspiration.list_label": "Inspiration",
+  "home.inspiration.gift_count": "{count, plural, =0 {Pas encore de cadeau} one {# cadeau} other {# cadeaux}}",
   "home.inspiration.wedding_title": "Un mariage inoubliable",
   "home.inspiration.birth_title": "L'essentiel de la première année",
   "home.inspiration.first_home_title": "Notre premier chez-nous",

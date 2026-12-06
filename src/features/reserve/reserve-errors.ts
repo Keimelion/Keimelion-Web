@@ -51,6 +51,8 @@ export function resolveReserveError(error: unknown): ReserveError {
       return fieldError('reserverName')
     case ErrorCode.RESERVATION_INCONSISTENT_INTENT:
       return rootError('reserve.errors.signed_in_elsewhere')
+    case ErrorCode.INSPIRATION_LIST_NOT_RESERVABLE:
+      return rootError('reserve.errors.example_list')
     case ErrorCode.NOT_FOUND:
       return {
         kind: ReserveErrorKinds.ROOT,

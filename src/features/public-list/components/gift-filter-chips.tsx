@@ -14,6 +14,7 @@ import { useTranslate } from '@/lib/i18n/use-translate'
 
 interface GiftFilterChipsProps {
   items: readonly PublicListItem[]
+  hasAvailableFilter: boolean
   budget: Budget
   value: string
   onValueChange: (filter: string) => void
@@ -21,12 +22,15 @@ interface GiftFilterChipsProps {
 
 export function GiftFilterChips({
   items,
+  hasAvailableFilter,
   budget,
   value,
   onValueChange,
 }: GiftFilterChipsProps): React.JSX.Element {
   const t = useTranslate()
-  const options = useGiftFilterOptions(items, budget)
+  const options = useGiftFilterOptions(items, budget).filter(
+    (option) => hasAvailableFilter || option.value !== GiftFilters.AVAILABLE,
+  )
   return (
     <ChipGroup
       selectionMode="single"

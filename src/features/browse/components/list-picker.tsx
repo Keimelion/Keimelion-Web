@@ -7,9 +7,8 @@ import {
   filterAddableLists,
   resolveAddToListErrorId,
 } from '@/features/browse/browse'
-import type { CatalogItem } from '@/features/browse/browse'
 import { useAddToList } from '@/features/browse/hooks/use-add-to-list'
-import type { AddToListTarget } from '@/features/browse/hooks/use-add-to-list'
+import type { AddToListTarget, ItemToAdd } from '@/features/browse/hooks/use-add-to-list'
 import { useMyLists } from '@/features/lists/hooks/use-my-lists'
 import { collectVisibleLists } from '@/features/lists/my-lists'
 import { useTranslate } from '@/lib/i18n/use-translate'
@@ -19,7 +18,7 @@ import { PickerError } from './picker-error'
 import { PickerSkeleton } from './picker-skeleton'
 
 interface ListPickerProps {
-  item: CatalogItem
+  item: ItemToAdd
   userId: string
   onAdded: (list: AddToListTarget) => void
 }
@@ -32,7 +31,7 @@ export function ListPicker({ item, userId, onAdded }: ListPickerProps): React.JS
   const [createdListId, setCreatedListId] = useState<string | null>(null)
   const add = (list: AddToListTarget, quantityDesired: number): void => {
     addToList.mutate(
-      { list, itemId: item.id, quantityDesired },
+      { list, item, quantityDesired },
       {
         onSuccess: () => {
           onAdded(list)
@@ -42,7 +41,7 @@ export function ListPicker({ item, userId, onAdded }: ListPickerProps): React.JS
   }
   const addToCreatedList = (list: AddToListTarget): void => {
     addToList.mutate(
-      { list, itemId: item.id, quantityDesired: DEFAULT_QUANTITY_DESIRED },
+      { list, item, quantityDesired: DEFAULT_QUANTITY_DESIRED },
       {
         onSuccess: () => {
           onAdded(list)

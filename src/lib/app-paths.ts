@@ -41,7 +41,7 @@ export const CREATED_LIST_PARAM = 'created'
 
 export const NEW_LIST_OCCASION_PARAM = 'occasion'
 
-export const BROWSE_ADD_ITEM_PARAM = 'add'
+export const ADD_ITEM_PARAM = 'add'
 
 export const BROWSE_QUERY_PARAM = 'q'
 
@@ -66,7 +66,7 @@ export function buildNewListPath(occasionTypeId: string): string {
 }
 
 export function buildBrowseAddItemPath(itemId: string): string {
-  const query = new URLSearchParams({ [BROWSE_ADD_ITEM_PARAM]: itemId })
+  const query = new URLSearchParams({ [ADD_ITEM_PARAM]: itemId })
   return `${AppPaths.BROWSE}?${query.toString()}`
 }
 
@@ -77,6 +77,11 @@ export function buildBrowseSearchPath(searchQuery: string): string {
 
 export function buildPublicListPath(slug: string): string {
   return `${AppPaths.PUBLIC_LIST}/${encodeURIComponent(slug)}`
+}
+
+export function buildPublicListAddItemPath(slug: string, listItemId: string): string {
+  const query = new URLSearchParams({ [ADD_ITEM_PARAM]: listItemId })
+  return `${buildPublicListPath(slug)}?${query.toString()}`
 }
 
 export function buildReservationPath(reservationId: string): string {

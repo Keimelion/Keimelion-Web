@@ -15,6 +15,7 @@ import {
   OCCASION_TYPES_RESPONSE,
   OUTDOORS_CATEGORY,
 } from './support/api-fixtures'
+import { INSPIRATION_SLUG, INSPIRATION_TITLE } from './support/public-list-fixtures'
 import { expect, expectNoAccessibilityViolations, test } from './support/test'
 
 type ListFixture = ListsListResponseInput['items'][number]
@@ -130,10 +131,12 @@ for (const colorScheme of COLOR_SCHEMES) {
 
         await expect(page.getByRole('heading', { level: 1, name: /you keep/ })).toBeVisible()
         await expect(page.getByRole('link', { name: 'Create my list' }).first()).toBeVisible()
-        await expect(page.getByRole('link', { name: 'A wedding to remember' })).toHaveAttribute(
+        const inspiration = page.getByRole('region', { name: 'Your inspiration' })
+        await expect(inspiration.getByRole('link', { name: INSPIRATION_TITLE })).toHaveAttribute(
           'href',
-          /^\/auth\/signup\?next=%2Flists%2Fnew%3Foccasion%3D/,
+          `/l/${INSPIRATION_SLUG}`,
         )
+        await expect(inspiration.getByText('2 gifts')).toBeVisible()
         await expect(page.getByRole('button', { name: HEADPHONES_NAME, exact: true })).toBeVisible()
         await expectNoAccessibilityViolations(page)
       })

@@ -5,7 +5,7 @@ import {
   PUBLIC_LIST_OG_IMAGE_SIZE,
   PublicListOgImage,
 } from '@/features/public-list/og-image/public-list-og-image'
-import { getOccasionKickerId } from '@/features/public-list/public-list'
+import { translateListKicker } from '@/features/public-list/public-list'
 import { getServerTranslate } from '@/lib/i18n/server-translate'
 import { getOccasionPaper } from '@/lib/occasions/occasion-paper'
 
@@ -26,7 +26,10 @@ export default async function PublicListImage({
   return new ImageResponse(
     <PublicListOgImage
       title={page.list.title}
-      kicker={t(getOccasionKickerId(occasionSlug))}
+      kicker={translateListKicker(
+        { isInspiration: page.list.isInspiration, occasion: page.occasion },
+        t,
+      )}
       appName={t('common.app_name')}
       paper={getOccasionPaper(occasionSlug)}
     />,

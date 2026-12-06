@@ -478,4 +478,16 @@ describe('resolveReserveError', () => {
       messageId: 'reserve.errors.unexpected',
     })
   })
+
+  it('explains that the gifts of an inspiration list cannot be reserved', () => {
+    expect(
+      resolveReserveError(
+        apiError(HttpStatus.CONFLICT, ErrorCode.INSPIRATION_LIST_NOT_RESERVABLE, null),
+      ),
+    ).toEqual({
+      kind: ReserveErrorKinds.ROOT,
+      messageId: 'reserve.errors.example_list',
+      isListOutdated: false,
+    })
+  })
 })

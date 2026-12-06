@@ -4,7 +4,6 @@ import type { OccasionTypeSummaryParsed } from '@keimelion/sdk/schemas'
 import { Countdown } from '@/components/shared/countdown'
 import { PaperEdge } from '@/components/shared/paper-edge'
 import { Progress } from '@/components/shared/progress'
-import { getOccasionKickerId } from '@/features/public-list/public-list'
 import type { PublicList } from '@/features/public-list/public-list'
 import { fromCalendarDate } from '@/lib/calendar-date'
 import { useTranslate } from '@/lib/i18n/use-translate'
@@ -19,7 +18,8 @@ export interface ReservedProgress {
 interface PublicListHeaderProps {
   list: Pick<PublicList, 'title' | 'description' | 'eventDate'>
   occasion: OccasionTypeSummaryParsed | null
-  progress: ReservedProgress
+  kicker: string
+  progress: ReservedProgress | null
   titleLevel: 'h1' | 'h2'
   filters: React.ReactNode
   className: string
@@ -28,6 +28,7 @@ interface PublicListHeaderProps {
 export function PublicListHeader({
   list,
   occasion,
+  kicker,
   progress,
   titleLevel: Title,
   filters,
@@ -47,7 +48,7 @@ export function PublicListHeader({
       <Countdown
         date={eventDate}
         today={null}
-        occasionKicker={t(getOccasionKickerId(occasionSlug))}
+        occasionKicker={kicker}
         aside={eventDate === null ? null : <EventDayAside eventDate={eventDate} />}
       >
         <Title className="text-[30px] leading-8 wrap-anywhere lg:text-[38px] lg:leading-10">
@@ -55,15 +56,17 @@ export function PublicListHeader({
         </Title>
       </Countdown>
       <OwnersLine description={list.description} eventDate={eventDate} />
-      <Progress
-        value={progress.reserved}
-        max={progress.total}
-        label={t('public_list.header.progress_label')}
-        valueText={t('public_list.header.progress', {
-          reserved: progress.reserved,
-          total: progress.total,
-        })}
-      />
+      {progress === null ? null : (
+        <Progress
+          value={progress.reserved}
+          max={progress.total}
+          label={t('public_list.header.progress_label')}
+          valueText={t('public_list.header.progress', {
+            reserved: progress.reserved,
+            total: progress.total,
+          })}
+        />
+      )}
       {filters}
       <PaperEdge occasionSlug={occasionSlug} />
     </header>

@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { hasServerSession } from '@/data-access/_shared/auth-storage/server-session'
 import { AffiliateNote } from '@/features/public-list/components/affiliate-note'
+import { InspirationListView } from '@/features/public-list/components/inspiration-list-view'
 import { PublicListView } from '@/features/public-list/components/public-list-view'
 import { loadPublicListPage } from '@/features/public-list/load-public-list-page'
 import type { LoadedPublicList } from '@/features/public-list/load-public-list-page'
@@ -43,7 +44,11 @@ export default async function PublicListPage({
   if (page === null) notFound()
   return (
     <>
-      <PublicListView list={page.list} occasion={page.occasion} isSignedIn={isSignedIn} />
+      {page.list.isInspiration ? (
+        <InspirationListView list={page.list} occasion={page.occasion} isSignedIn={isSignedIn} />
+      ) : (
+        <PublicListView list={page.list} occasion={page.occasion} isSignedIn={isSignedIn} />
+      )}
       {hasShopLinks(page.list.items) ? <AffiliateNote /> : null}
     </>
   )
