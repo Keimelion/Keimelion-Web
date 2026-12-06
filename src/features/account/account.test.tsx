@@ -2,10 +2,10 @@ import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { UserDetailParsed } from '@keimelion/sdk/schemas'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { closeFeedback, useFeedbackLauncher } from '@/lib/feedback'
 import { readPendingInviteToken, savePendingInviteToken } from '@/lib/pending-invite'
 import { renderWithQueryClient } from '@/test/test-utils'
-import { AccountMenu } from './components/account-menu'
+import { AccountLink } from './components/account-link'
+import { LogOutButton } from './components/log-out-button'
 
 const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }))
 const authStorage = vi.hoisted(() => ({
@@ -17,7 +17,12 @@ const authApi = vi.hoisted(() => ({
   logout: vi.fn<(refreshToken: string | null) => Promise<void>>(),
 }))
 
-vi.mock('next/navigation', () => ({ useRouter: () => router }))
+const navigation = vi.hoisted(() => ({ pathname: '/' }))
+
+vi.mock('next/navigation', () => ({
+  useRouter: () => router,
+  usePathname: () => navigation.pathname,
+}))
 vi.mock('@/data-access/_shared/auth-storage', () => authStorage)
 vi.mock('@/data-access/auth/auth.api', () => authApi)
 
@@ -26,53 +31,47 @@ beforeEach(() => {
   authStorage.getStoredUser.mockReturnValue({ username: 'léa', email: 'lea@example.com' })
   authStorage.getRefreshToken.mockReturnValue('refresh-token')
   authApi.logout.mockResolvedValue(undefined)
+  navigation.pathname = '/'
 })
 
-async function openAccountMenu(): Promise<ReturnType<typeof userEvent.setup>> {
+async function logOut(): Promise<void> {
   const user = userEvent.setup()
-  renderWithQueryClient(<AccountMenu />)
-  await user.click(screen.getByRole('button', { name: 'Your account' }))
-  return user
+  renderWithQueryClient(<LogOutButton />)
+  await user.click(screen.getByRole('button', { name: 'Log out' }))
 }
 
-describe('AccountMenu', () => {
-  it('shows the initial of the signed-in user on the avatar', () => {
-    renderWithQueryClient(<AccountMenu />)
+describe('AccountLink', () => {
+  it('shows the initial of the signed-in user and opens the profile', () => {
+    renderWithQueryClient(<AccountLink />)
 
-    expect(screen.getByRole('button', { name: 'Your account' })).toHaveTextContent('L')
+    const link = screen.getByRole('link', { name: 'Your profile' })
+    expect(link).toHaveTextContent('L')
+    expect(link).toHaveAttribute('href', '/profile')
+    expect(link).not.toHaveAttribute('aria-current')
   })
 
   it('falls back to the email initial when the user has no username', () => {
     authStorage.getStoredUser.mockReturnValue({ username: null, email: 'axel@example.com' })
-    renderWithQueryClient(<AccountMenu />)
+    renderWithQueryClient(<AccountLink />)
 
-    expect(screen.getByRole('button', { name: 'Your account' })).toHaveTextContent('A')
+    expect(screen.getByRole('link', { name: 'Your profile' })).toHaveTextContent('A')
   })
 
-  it('opens the profile, the legal pages and the feedback form', async () => {
-    const user = await openAccountMenu()
+  it('marks itself as the current page on the profile', () => {
+    navigation.pathname = '/profile/info'
+    renderWithQueryClient(<AccountLink />)
 
-    await user.click(screen.getByRole('menuitem', { name: 'Profile' }))
-    expect(router.push).toHaveBeenCalledWith('/profile')
-
-    await user.click(screen.getByRole('button', { name: 'Your account' }))
-    await user.click(screen.getByRole('menuitem', { name: 'Legal' }))
-    expect(router.push).toHaveBeenCalledWith('/legal')
-
-    await user.click(screen.getByRole('button', { name: 'Your account' }))
-    await user.click(screen.getByRole('menuitem', { name: 'Send feedback' }))
-    expect(useFeedbackLauncher.getState()).toMatchObject({
-      isOpen: true,
-      latest: { request: { type: 'idea', error: null } },
-    })
-    closeFeedback()
+    expect(screen.getByRole('link', { name: 'Your profile' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    )
   })
+})
 
+describe('LogOutButton', () => {
   it('logs out: revokes the session, forgets it locally and goes home', async () => {
     savePendingInviteToken('b'.repeat(64), null)
-    const user = await openAccountMenu()
-
-    await user.click(screen.getByRole('menuitem', { name: 'Log out' }))
+    await logOut()
 
     await waitFor(() => {
       expect(router.replace).toHaveBeenCalledWith('/')
@@ -85,9 +84,7 @@ describe('AccountMenu', () => {
 
   it('still logs out locally when the API cannot be reached', async () => {
     authApi.logout.mockRejectedValue(new Error('offline'))
-    const user = await openAccountMenu()
-
-    await user.click(screen.getByRole('menuitem', { name: 'Log out' }))
+    await logOut()
 
     await waitFor(() => {
       expect(authStorage.clearSession).toHaveBeenCalledTimes(1)

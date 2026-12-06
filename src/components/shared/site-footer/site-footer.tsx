@@ -13,11 +13,7 @@ interface FooterLink {
 }
 
 const FOOTER_LINKS: readonly FooterLink[] = [
-  { href: AppPaths.LEGAL_NOTICE, labelId: 'common.footer.legal_notice' },
-  { href: AppPaths.TERMS_OF_USE, labelId: 'common.footer.terms_of_use' },
-  { href: AppPaths.PRIVACY, labelId: 'common.footer.privacy' },
-  { href: AppPaths.AFFILIATE_LINKS, labelId: 'common.footer.affiliate_links' },
-  { href: AppPaths.COOKIES, labelId: 'common.footer.cookies' },
+  { href: AppPaths.LEGAL, labelId: 'common.footer.legal' },
 ]
 
 const FOOTER_LINK_CLASS_NAME = 'touch-target underline-offset-4 hover:underline'

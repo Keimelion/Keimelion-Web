@@ -3,8 +3,7 @@
 import * as React from 'react'
 import * as DialogPrimitive from '@radix-ui/react-dialog'
 
-import { CloseIcon } from '@/components/icons'
-import { useTranslate } from '@/lib/i18n/use-translate'
+import { CloseButton } from '@/components/ui/close-button'
 import { useReturnFocusToOpener } from '@/components/ui/use-return-focus-to-opener'
 import { cn } from '@/lib/utils'
 
@@ -35,7 +34,6 @@ const DialogContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>
 >(({ className, children, onOpenAutoFocus, onCloseAutoFocus, ...props }, ref) => {
-  const t = useTranslate()
   const returnFocus = useReturnFocusToOpener()
   return (
     <DialogPortal>
@@ -57,9 +55,8 @@ const DialogContent = React.forwardRef<
         {...props}
       >
         {children}
-        <DialogPrimitive.Close className="touch-target absolute top-3 right-3 inline-flex size-9 cursor-pointer items-center justify-center rounded-pill text-muted-foreground transition-colors hover:bg-sunken hover:text-ink outline-none focus-ring">
-          <CloseIcon className="size-4" />
-          <span className="sr-only">{t('common.dialog.close')}</span>
+        <DialogPrimitive.Close asChild>
+          <CloseButton label={null} className="absolute top-3 right-3" />
         </DialogPrimitive.Close>
       </DialogPrimitive.Content>
     </DialogPortal>

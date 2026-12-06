@@ -1,8 +1,7 @@
 'use client'
 
 import { useId } from 'react'
-import { CloseIcon } from '@/components/icons'
-import { Button } from '@/components/ui/button'
+import { CloseButton } from '@/components/ui/close-button'
 import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover'
 import { useReturnFocusToOpener } from '@/components/ui/use-return-focus-to-opener'
 import { FeedbackForm, FeedbackSubmitLayouts } from '@/features/feedback/components/feedback-form'
@@ -37,11 +36,11 @@ export function FeedbackPopover({
       }}
     >
       <PopoverAnchor asChild>
-        <span aria-hidden="true" className="pointer-events-none fixed bottom-6 left-6 size-0" />
+        <span aria-hidden="true" className="pointer-events-none fixed right-6 bottom-6 size-0" />
       </PopoverAnchor>
       <PopoverContent
         side="top"
-        align="start"
+        align="end"
         sideOffset={TAB_STACK_OFFSET_PX}
         avoidCollisions={false}
         aria-labelledby={headingId}
@@ -59,10 +58,7 @@ export function FeedbackPopover({
               t('feedback.sent.dialog_title')
             )}
           </h2>
-          <Button variant="ghost" size="icon-sm" className="ml-auto shrink-0" onClick={onClose}>
-            <CloseIcon />
-            <span className="sr-only">{t('common.dialog.close')}</span>
-          </Button>
+          <CloseButton label={null} className="ml-auto" onClick={onClose} />
         </div>
         {receipt === null ? (
           <FeedbackForm

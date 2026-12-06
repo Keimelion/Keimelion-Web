@@ -7,6 +7,7 @@ import { FormDialog } from '@/components/shared/form-dialog'
 import { ResponsiveDialog, ResponsiveDialogSizes } from '@/components/shared/responsive-dialog'
 import type { ResponsiveDialogSize } from '@/components/shared/responsive-dialog'
 import { Button } from '@/components/ui/button'
+import { CloseButton } from '@/components/ui/close-button'
 import {
   Dialog,
   DialogClose,
@@ -60,6 +61,7 @@ export function OverlaySection(): React.JSX.Element {
         >
           {t('dev.kit.overlays.open_sheet')}
         </Button>
+        <CloseButton label={null} />
         <Popover>
           <PopoverTrigger asChild>
             <Button variant="ghost">{t('dev.kit.overlays.open_popover')}</Button>

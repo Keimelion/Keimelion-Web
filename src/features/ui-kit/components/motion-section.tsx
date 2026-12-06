@@ -12,6 +12,7 @@ import {
   flip,
   land,
   landGlow,
+  pageIn,
   press,
   scrim,
   seq,
@@ -120,6 +121,14 @@ export function MotionSection(): React.JSX.Element {
             {...shake}
           >
             {t('dev.kit.motion.delete_everything')}
+          </motion.span>
+        </MotionCard>
+        <MotionCard name="pageIn" descriptionId="dev.kit.motion.page_in">
+          <motion.span
+            className="block w-full rounded-card bg-raised p-4 font-display text-title text-ink"
+            {...pageIn}
+          >
+            {t('dev.kit.motion.new_list')}
           </motion.span>
         </MotionCard>
         <MotionCard name="bob" descriptionId="dev.kit.motion.bob">

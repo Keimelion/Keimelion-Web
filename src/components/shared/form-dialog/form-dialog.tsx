@@ -2,10 +2,9 @@
 
 import * as DialogPrimitive from '@radix-ui/react-dialog'
 import { AnimatePresence, motion } from 'motion/react'
-import { CloseIcon } from '@/components/icons'
+import { CloseButton } from '@/components/ui/close-button'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { useReturnFocusToOpener } from '@/components/ui/use-return-focus-to-opener'
-import { useTranslate } from '@/lib/i18n/use-translate'
 import { scrim, sheetUp } from '@/lib/motion'
 import { useIsDesktopViewport } from '@/lib/use-is-desktop-viewport'
 import { cn } from '@/lib/utils'
@@ -60,7 +59,6 @@ function FullScreenFormSheet({
   aside,
   children,
 }: FormDialogProps): React.JSX.Element {
-  const t = useTranslate()
   const returnFocus = useReturnFocusToOpener()
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
@@ -81,9 +79,8 @@ function FullScreenFormSheet({
                 {...sheetUp}
               >
                 <div className="sticky top-0 z-10 grid min-h-12 grid-cols-[1fr_auto_1fr] items-center gap-2 bg-surface px-4 py-1">
-                  <DialogPrimitive.Close className="touch-target inline-flex size-10 cursor-pointer items-center justify-center justify-self-start rounded-pill text-ink transition-press outline-none hover:bg-sunken focus-ring">
-                    <CloseIcon className="size-5" />
-                    <span className="sr-only">{t('common.dialog.close')}</span>
+                  <DialogPrimitive.Close asChild>
+                    <CloseButton label={null} className="justify-self-start" />
                   </DialogPrimitive.Close>
                   <DialogPrimitive.Title className="truncate font-sans text-base font-bold tracking-normal">
                     {title}

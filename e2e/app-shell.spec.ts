@@ -76,7 +76,7 @@ test.describe('desktop', () => {
     await expect(header.getByRole('link', { name: 'Create my list' })).toBeVisible()
   })
 
-  test('a signed-in user gets My lists underlined, New list and the account menu', async ({
+  test('a signed-in user gets My lists underlined, New list and the avatar linking to the profile', async ({
     page,
     context,
     baseURL,
@@ -92,22 +92,16 @@ test.describe('desktop', () => {
     await expect(page.getByRole('link', { name: 'New list' })).toBeVisible()
     await expect(page.getByRole('button', { name: 'Select language' })).toHaveCount(0)
     await expect(page.getByRole('button', { name: 'Choose theme' })).toHaveCount(0)
-    await page.getByRole('button', { name: 'Your account' }).click()
-    await expect(page.getByRole('menuitem', { name: 'Log out' })).toBeVisible()
+    await page.getByRole('link', { name: 'Your profile' }).click()
+    await expect(page).toHaveURL('/profile')
   })
 
-  test('the footer carries the five legal links, Feedback, © and the app version', async ({
-    page,
-  }) => {
+  test('the footer carries one Legal link, Feedback, © and the app version', async ({ page }) => {
     await page.goto('/')
 
     const footer = page.getByRole('contentinfo')
     expect(await footer.getByRole('navigation').getByRole('link').allInnerTexts()).toEqual([
-      'Legal notice',
-      'Terms of use',
-      'Privacy',
-      'Affiliate links',
-      'Cookies',
+      'Legal information',
       'Feedback',
     ])
     await expect(footer).toContainText(/© \d{4} Keimêlion · v\d+\.\d+\.\d+/)

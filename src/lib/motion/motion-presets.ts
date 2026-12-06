@@ -129,3 +129,9 @@ export const stamp: MotionPreset = {
   animate: { opacity: 1, scale: 1 },
   transition: { duration: MotionDurations.M, ease: MotionEasings.POP, delay: STAMP_DELAY_S },
 }
+
+export const pageIn: MotionPreset = {
+  initial: { opacity: 0 },
+  animate: { opacity: 1 },
+  transition: { duration: MotionDurations.M, ease: MotionEasings.SOFT_OUT },
+}

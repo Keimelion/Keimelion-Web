@@ -130,6 +130,7 @@
   "dev.kit.motion.wiggle": "Le nœud frétille pour dire que c'est fait.",
   "dev.kit.motion.shake": "Un petit tremblement quand un bouton destructeur s'active.",
   "dev.kit.motion.bob": "Un léger flottement pour les états vides.",
+  "dev.kit.motion.page_in": "Chaque page apparaît en fondu une fois après une navigation, jamais au premier chargement.",
   "dev.kit.motion.delete_everything": "Tout supprimer",
   "dev.kit.motion.saved": "Enregistré",
   "dev.kit.motion.press_me": "Appuyez",

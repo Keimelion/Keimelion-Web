@@ -11,16 +11,16 @@ import { TopNavLink } from './top-nav-link'
 
 interface TopNavProps {
   isSignedIn: boolean
-  accountMenu: React.ReactNode
+  accountLink: React.ReactNode
 }
 
-export async function TopNav({ isSignedIn, accountMenu }: TopNavProps): Promise<React.JSX.Element> {
+export async function TopNav({ isSignedIn, accountLink }: TopNavProps): Promise<React.JSX.Element> {
   const t = await getServerTranslate()
   return (
     <header className="hidden border-b border-rule lg:block">
       <div className="mx-auto flex h-top-nav w-full max-w-desktop items-center justify-between gap-6 px-12">
         <div className="flex items-center gap-10">
-          <Link href={AppPaths.HOME} className="rounded-pill text-[22px]">
+          <Link href={AppPaths.HOME} className="flex items-center rounded-pill text-[22px]">
             <BowLogo tone={BowLogoTones.BRAND} hasWordmark />
             <span className="sr-only">{t('common.nav.home_link')}</span>
           </Link>
@@ -39,7 +39,7 @@ export async function TopNav({ isSignedIn, accountMenu }: TopNavProps): Promise<
             </>
           )}
           {isSignedIn ? (
-            <SignedInActions t={t} accountMenu={accountMenu} />
+            <SignedInActions t={t} accountLink={accountLink} />
           ) : (
             <GuestActions t={t} />
           )}
@@ -51,10 +51,10 @@ export async function TopNav({ isSignedIn, accountMenu }: TopNavProps): Promise<
 
 interface SignedInActionsProps {
   t: TranslateFn
-  accountMenu: React.ReactNode
+  accountLink: React.ReactNode
 }
 
-function SignedInActions({ t, accountMenu }: SignedInActionsProps): React.JSX.Element {
+function SignedInActions({ t, accountLink }: SignedInActionsProps): React.JSX.Element {
   return (
     <>
       <Button asChild size="sm">
@@ -63,7 +63,7 @@ function SignedInActions({ t, accountMenu }: SignedInActionsProps): React.JSX.El
           {t('common.nav.new_list')}
         </Link>
       </Button>
-      {accountMenu}
+      {accountLink}
     </>
   )
 }

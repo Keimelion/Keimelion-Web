@@ -1,9 +1,9 @@
 'use client'
 
 import { useId } from 'react'
-import { BowIcon, CloseIcon } from '@/components/icons'
+import { BowIcon } from '@/components/icons'
 import type { LineIconProps } from '@/components/icons'
-import { Button } from '@/components/ui/button'
+import { CloseButton } from '@/components/ui/close-button'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { cn } from '@/lib/utils'
 import { CalloutTones } from './callout-tones'
@@ -82,15 +82,11 @@ export function Callout({
         {action}
       </div>
       {onDismiss === null ? null : (
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          className="absolute top-2.5 right-2.5 shadow-none"
+        <CloseButton
+          label={t('common.callout.dismiss')}
+          className="absolute top-2.5 right-2.5"
           onClick={onDismiss}
-        >
-          <CloseIcon />
-          <span className="sr-only">{t('common.callout.dismiss')}</span>
-        </Button>
+        />
       )}
     </aside>
   )
