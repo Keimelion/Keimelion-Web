@@ -41,7 +41,7 @@ export function FeedbackTab(): React.JSX.Element {
       }}
       {...(isFirstWeek ? wiggle : {})}
       whileHover={HOVER_LIFT}
-      className="fixed right-6 bottom-6 z-40 hidden h-[42px] cursor-pointer items-center gap-2 rounded-pill bg-brand pr-4 pl-3 text-sm font-bold text-on-brand shadow-float transition-press outline-none focus-ring hover:bg-brand-deep active:scale-[0.96] lg:inline-flex"
+      className="fixed right-6 bottom-6 z-40 hidden h-[42px] cursor-pointer items-center gap-2 rounded-pill bg-brand pr-4 pl-3 text-sm font-bold text-on-brand shadow-float transition-press outline-none focus-ring hover:shadow-card active:scale-[0.96] lg:inline-flex"
     >
       <FeedbackIcon />
       {t('feedback.tab')}

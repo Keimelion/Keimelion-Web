@@ -306,5 +306,14 @@
   "dev.kit.form_controls.idea": "Idée",
   "dev.kit.form_controls.bug": "Bug",
   "dev.kit.form_controls.frustration": "Agacement",
-  "dev.kit.form_controls.other": "Autre"
+  "dev.kit.form_controls.other": "Autre",
+  "dev.kit.fields.inline_edit": "Édition en place",
+  "dev.kit.fields.inline_title": "Modifier le nom de la liste",
+  "dev.kit.fields.inline_title_value": "Les 30 ans de Léa",
+  "dev.kit.fields.inline_title_error": "{max} caractères maximum.",
+  "dev.kit.fields.inline_date_placeholder": "Ajouter une date",
+  "dev.kit.feedback.highlight_toast": "Toast mis en avant",
+  "dev.kit.feedback.highlight_toast_title": "Tasse à thé ajoutée",
+  "dev.kit.feedback.highlight_toast_description": "Désormais dans « Les 30 ans de Léa »",
+  "dev.kit.feedback.highlight_toast_show": "Afficher le toast"
 }

@@ -306,5 +306,14 @@
   "dev.kit.form_controls.idea": "Idea",
   "dev.kit.form_controls.bug": "Bug",
   "dev.kit.form_controls.frustration": "Frustration",
-  "dev.kit.form_controls.other": "Other"
+  "dev.kit.form_controls.other": "Other",
+  "dev.kit.fields.inline_edit": "Inline edit",
+  "dev.kit.fields.inline_title": "Edit the list name",
+  "dev.kit.fields.inline_title_value": "Léa turns 30",
+  "dev.kit.fields.inline_title_error": "{max} characters at most.",
+  "dev.kit.fields.inline_date_placeholder": "Add a date",
+  "dev.kit.feedback.highlight_toast": "Highlight toast",
+  "dev.kit.feedback.highlight_toast_title": "Teacup added",
+  "dev.kit.feedback.highlight_toast_description": "Now on Léa turns 30",
+  "dev.kit.feedback.highlight_toast_show": "Show the toast"
 }

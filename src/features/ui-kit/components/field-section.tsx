@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import type { UseFormReturn } from 'react-hook-form'
 import {
@@ -13,8 +13,9 @@ import {
   FormMessage,
 } from '@/components/ui/form'
 import { SearchIcon } from '@/components/icons'
-import { DatePicker } from '@/components/shared/date-picker'
+import { DatePicker, DatePickerAppearances } from '@/components/shared/date-picker'
 import { FormRootError } from '@/components/shared/form-root-error'
+import { InlineEdit } from '@/components/shared/inline-edit'
 import { IconInput } from '@/components/shared/icon-input'
 import { PasswordInput } from '@/components/shared/password-input'
 import { Stepper } from '@/components/shared/stepper'
@@ -142,6 +143,7 @@ export function FieldSection(): React.JSX.Element {
                 <FormLabel>{t('dev.kit.fields.event_date')}</FormLabel>
                 <FormControl>
                   <DatePicker
+                    appearance={DatePickerAppearances.FIELD}
                     ref={field.ref}
                     value={field.value}
                     onValueChange={field.onChange}
@@ -194,7 +196,46 @@ export function FieldSection(): React.JSX.Element {
           </div>
         </form>
       </Form>
+      <InlineEditSpecimen />
     </KitSection>
+  )
+}
+
+const INLINE_TITLE_MAX_LENGTH = 40
+
+function InlineEditSpecimen(): React.JSX.Element {
+  const t = useTranslate()
+  const [title, setTitle] = useState(t('dev.kit.fields.inline_title_value'))
+  const [eventDate, setEventDate] = useState<Date | null>(null)
+  return (
+    <div className="flex flex-col gap-2 rounded-card bg-raised p-4">
+      <p className="font-mono text-label text-muted-foreground uppercase">
+        {t('dev.kit.fields.inline_edit')}
+      </p>
+      <h3 className="text-title">
+        <InlineEdit
+          value={title}
+          label={t('dev.kit.fields.inline_title')}
+          placeholder={t('dev.kit.fields.inline_title')}
+          isMultiline={false}
+          validate={(value) =>
+            value.trim().length > INLINE_TITLE_MAX_LENGTH || value.trim() === ''
+              ? t('dev.kit.fields.inline_title_error', { max: INLINE_TITLE_MAX_LENGTH })
+              : null
+          }
+          onSave={setTitle}
+        />
+      </h3>
+      <div className="font-mono text-label uppercase">
+        <DatePicker
+          appearance={DatePickerAppearances.INLINE}
+          value={eventDate}
+          onValueChange={setEventDate}
+          label={t('dev.kit.fields.event_date')}
+          placeholder={t('dev.kit.fields.inline_date_placeholder')}
+        />
+      </div>
+    </div>
   )
 }
 
