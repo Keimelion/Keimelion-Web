@@ -10,7 +10,6 @@ import { BROWSE_CATEGORY_PARAM, BROWSE_QUERY_PARAM } from '@/lib/app-paths'
 
 export interface BrowseFiltersState {
   filters: BrowseFilters
-  setQuery: (query: string) => void
   setCategorySlug: (categorySlug: string | null) => void
   clearQuery: () => void
 }
@@ -38,12 +37,6 @@ export function useBrowseFilters(): BrowseFiltersState {
     [router, pathname, searchParams],
   )
 
-  const setQuery = useCallback(
-    (nextQuery: string): void => {
-      applyFilters({ query: parseSearchQueryParam(nextQuery) })
-    },
-    [applyFilters],
-  )
   const setCategorySlug = useCallback(
     (nextCategorySlug: string | null): void => {
       applyFilters({ categorySlug: nextCategorySlug })
@@ -54,5 +47,5 @@ export function useBrowseFilters(): BrowseFiltersState {
     applyFilters({ query: '' })
   }, [applyFilters])
 
-  return { filters, setQuery, setCategorySlug, clearQuery }
+  return { filters, setCategorySlug, clearQuery }
 }

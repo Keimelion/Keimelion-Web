@@ -152,16 +152,14 @@ for (const colorScheme of COLOR_SCHEMES) {
         await expectNoAccessibilityViolations(page)
       })
 
-      test(`browse narrows the gifts by search and category at ${size}`, async ({ page }) => {
+      test(`browse narrows the gifts by category, without a search bar at ${size}`, async ({
+        page,
+      }) => {
         await page.setViewportSize(viewport)
         await page.goto('/browse')
 
-        await page.getByRole('searchbox', { name: 'Search the catalog' }).fill('candles')
-        await expect(page).toHaveURL('/browse?q=candles')
         await expect(page.getByRole('button', { name: CANDLES_NAME, exact: true })).toBeVisible()
-        await expect(page.getByRole('button', { name: HEADPHONES_NAME, exact: true })).toBeHidden()
-
-        await page.getByRole('searchbox', { name: 'Search the catalog' }).fill('')
+        await expect(page.getByRole('searchbox')).toHaveCount(0)
         await page.getByRole('radio', { name: 'Tech' }).click()
         await expect(page).toHaveURL('/browse?category=tech')
         await expect(page.getByRole('button', { name: HEADPHONES_NAME, exact: true })).toBeVisible()
@@ -185,7 +183,6 @@ for (const colorScheme of COLOR_SCHEMES) {
 
         await page.getByRole('button', { name: 'Clear search' }).click()
         await expect(page).toHaveURL('/browse')
-        await expect(page.getByRole('searchbox', { name: 'Search the catalog' })).toHaveValue('')
         await expect(page.getByRole('button', { name: HEADPHONES_NAME, exact: true })).toBeVisible()
       })
 
@@ -219,7 +216,7 @@ for (const colorScheme of COLOR_SCHEMES) {
   })
 }
 
-test('a signed-in home shows the lists and the way back to the last one', async ({
+test('a signed-in home goes straight to the list cards', async ({
   page,
   context,
   baseURL,
@@ -237,10 +234,7 @@ test('a signed-in home shows the lists and the way back to the last one', async 
 
   await expect(page.getByText('hi Léa!')).toBeVisible()
   await expect(page.getByRole('link', { name: PARTY_TITLE })).toBeVisible()
-  await expect(page.getByRole('link', { name: /Pick up where you left off/ })).toHaveAttribute(
-    'href',
-    `/lists/${WEDDING_LIST_ID}`,
-  )
+  await expect(page.getByText('Pick up where you left off')).toHaveCount(0)
   await expectNoAccessibilityViolations(page)
 })
 

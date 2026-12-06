@@ -103,11 +103,11 @@ describe('SignedInHome', () => {
     expect(screen.queryByText('Pick up where you left off')).not.toBeInTheDocument()
   })
 
-  it('offers to continue on the last used list', async () => {
+  it('goes straight to the list cards, without a pick-up row, even after a list was used', async () => {
     rememberLastUsedList(LEA_ID, WEDDING_LIST_ID)
     renderWithQueryClient(<SignedInHome />)
-    const continueLink = await screen.findByRole('link', { name: /Pick up where you left off/ })
-    expect(continueLink).toHaveAttribute('href', `/lists/${WEDDING_LIST_ID}`)
+    expect(await screen.findByRole('link', { name: "Léa & Axel's wedding" })).toBeInTheDocument()
+    expect(screen.queryByText('Pick up where you left off')).not.toBeInTheDocument()
   })
 
   it('invites to create a first list when there is none', async () => {

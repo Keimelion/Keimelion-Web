@@ -16,14 +16,14 @@ interface ProductCardProps {
 export function ProductCard({ item, onOpen, onAdd }: ProductCardProps): React.JSX.Element {
   const t = useTranslate()
   return (
-    <li className="relative flex min-w-0 flex-col gap-2 rounded-card bg-raised p-2 shadow-card">
+    <li className="relative flex min-w-0 flex-col gap-2 rounded-card bg-raised p-2 shadow-card transition-[translate,box-shadow] duration-200 ease-soft-out hover:-translate-y-1 hover:shadow-float">
       <CatalogThumb item={item} size={ThumbSizes.PRODUCT} />
       <div className="flex min-w-0 flex-col gap-0.5 px-1.5 pb-1.5">
-        <h3 className="font-sans text-sm leading-[18px] font-bold tracking-normal wrap-anywhere">
+        <h3 className="font-sans text-sm leading-[18px] font-bold tracking-normal">
           <button
             type="button"
             onClick={onOpen}
-            className="text-left outline-none after:absolute after:inset-0 after:rounded-card focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-focus"
+            className="block w-full cursor-pointer truncate text-left outline-none after:absolute after:inset-0 after:rounded-card focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-focus"
           >
             {item.name}
           </button>

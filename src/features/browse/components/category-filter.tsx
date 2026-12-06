@@ -50,10 +50,10 @@ export function CategoryFilter({
     })),
   ]
   return (
-    <div className="flex flex-col gap-2">
-      <span className="hidden font-mono text-label text-muted-foreground uppercase lg:block">
+    <div className="flex flex-col gap-2 lg:border-t lg:border-rule lg:pt-4">
+      <h3 className="hidden font-mono text-label tracking-normal text-muted-foreground uppercase lg:block">
         {t('browse.filters.category')}
-      </span>
+      </h3>
       <ChipGroup
         selectionMode="single"
         label={t('browse.filters.category')}

@@ -8,10 +8,7 @@
   "browse.catalog.error_server": "Something went wrong on our side. Try again in a moment.",
   "browse.catalog.empty_title": "The shelves are still empty",
   "browse.catalog.empty_description": "Gift ideas will show up here soon. Meanwhile, add gifts to your lists from any shop link.",
-  "browse.catalog.show_more": "Show more gifts",
   "browse.catalog.show_more_error": "More gifts didn't load. Try again.",
-  "browse.filters.search_label": "Search the catalog",
-  "browse.filters.search_placeholder": "Gifts, brands, ideas…",
   "browse.filters.category": "Category",
   "browse.filters.all_categories": "All",
   "browse.filters.categories_loading": "Loading categories…",
@@ -56,5 +53,8 @@
   "browse.gate.log_in": "I already have an account",
   "browse.gate.note": "After signing up you come straight back here.",
   "browse.resume.error_title": "We couldn't bring your gift back",
-  "browse.resume.error_not_found": "This gift is no longer in the catalog."
+  "browse.resume.error_not_found": "This gift is no longer in the catalog.",
+  "browse.catalog.loading_more": "Loading more gifts…",
+  "browse.catalog.retry_more": "Try again",
+  "browse.filters.title": "Filters"
 }
