@@ -76,6 +76,7 @@ const BIRTH_LIST: ListFixture = {
       invitedEmail: null,
       status: 'accepted',
       role: 'editor',
+      expiresAt: null,
     },
   ],
 }

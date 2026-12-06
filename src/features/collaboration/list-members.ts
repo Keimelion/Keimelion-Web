@@ -17,9 +17,10 @@ export interface ListMember {
   initial: string
   role: ListUserRole
   status: InviteStatus
+  expiresAt: Date | null
 }
 
-export interface PendingInvite {
+export interface OpenInvite {
   inviteId: string
   email: string
 }
@@ -29,7 +30,29 @@ export interface ListEditor {
   name: string
 }
 
-const VISIBLE_STATUSES: readonly InviteStatus[] = [InviteStatuses.ACCEPTED, InviteStatuses.PENDING]
+export const InviteExpiryKinds = {
+  EXPIRED: 'expired',
+  UNDER_A_DAY: 'under_a_day',
+  IN_DAYS: 'in_days',
+} as const
+
+export type InviteExpiry =
+  | { kind: typeof InviteExpiryKinds.EXPIRED }
+  | { kind: typeof InviteExpiryKinds.UNDER_A_DAY }
+  | { kind: typeof InviteExpiryKinds.IN_DAYS; days: number }
+
+const VISIBLE_STATUSES: readonly InviteStatus[] = [
+  InviteStatuses.ACCEPTED,
+  InviteStatuses.PENDING,
+  InviteStatuses.EXPIRED,
+]
+
+const OPEN_INVITE_STATUSES: readonly InviteStatus[] = [
+  InviteStatuses.PENDING,
+  InviteStatuses.EXPIRED,
+]
+
+const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1000
 
 export function getListMembers(list: EditorList): ListMember[] {
   const ownerId = list.owner?.id ?? null
@@ -50,12 +73,26 @@ export function countEditors(list: EditorList): number {
 }
 
 export function hasFreeEditorSeat(list: EditorList): boolean {
-  return getListMembers(list).every(({ role }) => role === ListUserRoles.OWNER)
+  return getListMembers(list).every(
+    ({ role, status }) => role === ListUserRoles.OWNER || status === InviteStatuses.EXPIRED,
+  )
 }
 
-export function toPendingInvite(member: ListMember): PendingInvite | null {
-  if (member.status !== InviteStatuses.PENDING || member.inviteId === null) return null
+export function toOpenInvite(member: ListMember): OpenInvite | null {
+  if (!OPEN_INVITE_STATUSES.includes(member.status) || member.inviteId === null) return null
   return { inviteId: member.inviteId, email: member.invitedEmail ?? member.name }
+}
+
+export function getInviteExpiry(member: ListMember, now: number): InviteExpiry | null {
+  if (member.status === InviteStatuses.EXPIRED) return { kind: InviteExpiryKinds.EXPIRED }
+  if (member.status !== InviteStatuses.PENDING || member.expiresAt === null) return null
+  const remainingMilliseconds = member.expiresAt.getTime() - now
+  if (remainingMilliseconds <= 0) return { kind: InviteExpiryKinds.EXPIRED }
+  if (remainingMilliseconds < MILLISECONDS_PER_DAY) return { kind: InviteExpiryKinds.UNDER_A_DAY }
+  return {
+    kind: InviteExpiryKinds.IN_DAYS,
+    days: Math.round(remainingMilliseconds / MILLISECONDS_PER_DAY),
+  }
 }
 
 export function toListEditor(member: ListMember): ListEditor | null {
@@ -75,6 +112,7 @@ function collaboratorToMember(collaborator: Collaborator): ListMember {
       ...personToMember(collaborator.user, collaborator.role, collaborator.status),
       inviteId: collaborator.inviteId,
       invitedEmail: collaborator.invitedEmail,
+      expiresAt: collaborator.expiresAt,
     }
   }
   const email = collaborator.invitedEmail ?? ''
@@ -88,6 +126,7 @@ function collaboratorToMember(collaborator: Collaborator): ListMember {
     initial: getInitial(email),
     role: collaborator.role,
     status: collaborator.status,
+    expiresAt: collaborator.expiresAt,
   }
 }
 
@@ -103,5 +142,6 @@ function personToMember(person: Person, role: ListUserRole, status: InviteStatus
     initial: getInitial(name),
     role,
     status,
+    expiresAt: null,
   }
 }

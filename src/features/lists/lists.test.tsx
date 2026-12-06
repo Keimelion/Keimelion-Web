@@ -116,6 +116,7 @@ const WEDDING_LIST = buildList({
       invitedEmail: null,
       status: 'accepted',
       role: 'editor',
+      expiresAt: null,
     },
     {
       inviteId: SAM_ID,
@@ -123,6 +124,7 @@ const WEDDING_LIST = buildList({
       invitedEmail: 'pending@example.com',
       status: 'pending',
       role: 'editor',
+      expiresAt: null,
     },
   ],
 })
@@ -531,6 +533,7 @@ describe('getListPeople', () => {
           invitedEmail: null,
           status: 'accepted',
           role: 'owner',
+          expiresAt: null,
         },
         ...WEDDING_LIST.collaborators,
       ],

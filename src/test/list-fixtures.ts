@@ -39,6 +39,7 @@ export function buildEditorList(overrides: Partial<ListDetailParsed> = {}): List
         invitedEmail: null,
         status: 'accepted',
         role: 'editor',
+        expiresAt: null,
       },
     ],
     tags: [],
