@@ -88,13 +88,13 @@ function VisibilityRadios(): React.JSX.Element {
   )
 }
 
-const NOTIFICATIONS = ['reservations', 'price_drops', 'news'] as const
+const NOTIFICATIONS = ['reservations', 'editor_joins', 'news'] as const
 
 type Notification = (typeof NOTIFICATIONS)[number]
 
 const NOTIFICATION_LABEL_IDS: Readonly<Record<Notification, MessageId>> = {
   reservations: 'dev.kit.choices.notify_reservations',
-  price_drops: 'dev.kit.choices.notify_price_drops',
+  editor_joins: 'dev.kit.choices.notify_editor_joins',
   news: 'dev.kit.choices.notify_news',
 }
 

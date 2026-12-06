@@ -8,14 +8,14 @@ describe('Checkbox', () => {
     const user = userEvent.setup()
     render(
       <>
-        <Checkbox id="price-drops" />
-        <label htmlFor="price-drops">A price drops</label>
+        <Checkbox id="editor-joins" />
+        <label htmlFor="editor-joins">An editor joins my list</label>
       </>,
     )
-    const checkbox = screen.getByRole('checkbox', { name: 'A price drops' })
+    const checkbox = screen.getByRole('checkbox', { name: 'An editor joins my list' })
 
     expect(checkbox).not.toBeChecked()
-    await user.click(screen.getByText('A price drops'))
+    await user.click(screen.getByText('An editor joins my list'))
     expect(checkbox).toBeChecked()
   })
 })

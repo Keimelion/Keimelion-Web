@@ -48,8 +48,6 @@ export const productUrlInputSchema = z.object({
   }),
 })
 
-export type ProductUrlInput = z.infer<typeof productUrlInputSchema>
-
 const priceSchema = z
   .string()
   .trim()
