@@ -3,7 +3,6 @@ import type {
   ListsAddItemByIdRequestInput,
   ListItemDetailParsed,
   ListsAddProductRequestInput,
-  ListsAddProductRequestParsed,
   ListsCreateRequestInput,
   ListsListQueryInput,
   ListsGetItemsResponseParsed,
@@ -59,14 +58,6 @@ export async function deleteList(listId: string): Promise<void> {
 }
 
 const IMAGE_FIELD = 'image'
-
-export async function previewItemFromUrl(
-  listId: string,
-  sourceUrl: string,
-): Promise<ListsAddProductRequestParsed> {
-  const { draft } = await apiClient.lists.previewItemFromUrl(listId, { sourceUrl })
-  return draft
-}
 
 export interface AddListItemInput {
   listId: string

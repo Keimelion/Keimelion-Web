@@ -2,12 +2,12 @@
 
 import { useMutation } from '@tanstack/react-query'
 import type { UseMutationResult } from '@tanstack/react-query'
-import { previewItemFromUrl } from '@/data-access/lists/lists.api'
+import { previewItemFromUrl } from '@/data-access/items/items.api'
 import type { ItemDraft } from '@/features/add-gift/add-gift'
 
-export function useItemDraft(listId: string): UseMutationResult<ItemDraft, Error, string> {
+export function useItemDraft(): UseMutationResult<ItemDraft, Error, string> {
   return useMutation({
-    mutationFn: (sourceUrl: string) => previewItemFromUrl(listId, sourceUrl),
+    mutationFn: (sourceUrl: string) => previewItemFromUrl(sourceUrl),
     meta: { silent: true },
   })
 }

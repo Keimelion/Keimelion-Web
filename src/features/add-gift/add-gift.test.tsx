@@ -32,8 +32,10 @@ vi.mock('motion/react', async (importOriginal) => {
   return mockMotionWithReducedMotionPreference(importOriginal)
 })
 
+const itemsApi = vi.hoisted(() => ({
+  previewItemFromUrl: vi.fn<(sourceUrl: string) => Promise<ItemDraft>>(),
+}))
 const listsApi = vi.hoisted(() => ({
-  previewItemFromUrl: vi.fn<(listId: string, sourceUrl: string) => Promise<ItemDraft>>(),
   addListItem: vi.fn<(input: AddListItemInput) => Promise<ListItemDetailParsed>>(),
 }))
 const listItemsApi = vi.hoisted(() => ({
@@ -48,6 +50,7 @@ const usersApi = vi.hoisted(() => ({
 }))
 const notifications = vi.hoisted(() => ({ notifyError: vi.fn(), notifySuccess: vi.fn() }))
 
+vi.mock('@/data-access/items/items.api', () => itemsApi)
 vi.mock('@/data-access/lists/lists.api', () => listsApi)
 vi.mock('@/data-access/list-items/list-items.api', () => listItemsApi)
 vi.mock('@/data-access/categories/categories.api', () => categoriesApi)
@@ -253,7 +256,7 @@ describe('AddGiftDialog', () => {
     const user = userEvent.setup()
     const readText = vi.fn(() => Promise.resolve(PRODUCT_URL))
     stubClipboard({ readText })
-    listsApi.previewItemFromUrl.mockResolvedValue(HEADPHONES_DRAFT)
+    itemsApi.previewItemFromUrl.mockResolvedValue(HEADPHONES_DRAFT)
     renderAddGift()
 
     await user.click(screen.getByRole('button', { name: 'Check' }))
@@ -262,7 +265,7 @@ describe('AddGiftDialog', () => {
     await user.click(screen.getByRole('button', { name: 'Use it' }))
 
     expect(await screen.findByDisplayValue('Studio Wireless Headphones')).toBeInTheDocument()
-    expect(listsApi.previewItemFromUrl).toHaveBeenCalledWith(WEDDING_LIST_ID, PRODUCT_URL)
+    expect(itemsApi.previewItemFromUrl).toHaveBeenCalledWith(PRODUCT_URL)
   })
 
   it('hides the clipboard card when the browser cannot read it', () => {
@@ -275,7 +278,7 @@ describe('AddGiftDialog', () => {
 
   it('shows the reading skeleton, then the editable preview with folded details', async () => {
     let resolveDraft: (draft: ItemDraft) => void = () => undefined
-    listsApi.previewItemFromUrl.mockReturnValue(
+    itemsApi.previewItemFromUrl.mockReturnValue(
       new Promise((resolve) => {
         resolveDraft = resolve
       }),
@@ -299,7 +302,7 @@ describe('AddGiftDialog', () => {
 
   it('adds the edited draft to the list, then closes with a toast', async () => {
     const user = userEvent.setup()
-    listsApi.previewItemFromUrl.mockResolvedValue(HEADPHONES_DRAFT)
+    itemsApi.previewItemFromUrl.mockResolvedValue(HEADPHONES_DRAFT)
     const { onClose } = renderAddGift({ type: AddGiftIntents.LINK, sourceUrl: PRODUCT_URL })
 
     const name = await screen.findByDisplayValue('Studio Wireless Headphones')
@@ -332,7 +335,7 @@ describe('AddGiftDialog', () => {
   })
 
   it('lands on By hand with the link kept when the page cannot be read', async () => {
-    listsApi.previewItemFromUrl.mockResolvedValue({
+    itemsApi.previewItemFromUrl.mockResolvedValue({
       name: 'sonora-audio.example',
       sourceUrl: PRODUCT_URL,
       currency: 'EUR',
@@ -345,7 +348,7 @@ describe('AddGiftDialog', () => {
   })
 
   it('lands on By hand when reading the page fails on the network or the rate limit', async () => {
-    listsApi.previewItemFromUrl.mockRejectedValue(
+    itemsApi.previewItemFromUrl.mockRejectedValue(
       new ApiError({
         status: 0,
         code: ClientErrorCode.NETWORK_ERROR,
@@ -420,7 +423,7 @@ describe('AddGiftDialog', () => {
 
   it('offers to change the quantity when the gift is already on the list', async () => {
     const user = userEvent.setup()
-    listsApi.previewItemFromUrl.mockResolvedValue(HEADPHONES_DRAFT)
+    itemsApi.previewItemFromUrl.mockResolvedValue(HEADPHONES_DRAFT)
     listsApi.addListItem.mockRejectedValue(alreadyInListError())
     const { onClose } = renderAddGift({ type: AddGiftIntents.LINK, sourceUrl: PRODUCT_URL })
 
@@ -460,7 +463,7 @@ describe('AddGiftDialog', () => {
     await user.click(screen.getByRole('button', { name: 'Read the page' }))
 
     expect(await screen.findByText(/doesn't look like a product link/)).toBeInTheDocument()
-    expect(listsApi.previewItemFromUrl).not.toHaveBeenCalled()
+    expect(itemsApi.previewItemFromUrl).not.toHaveBeenCalled()
   })
 })
 

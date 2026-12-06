@@ -32,7 +32,7 @@ interface AddGiftDialogProps {
 
 export function AddGiftDialog({ list, intent, onClose }: AddGiftDialogProps): React.JSX.Element {
   const t = useTranslate()
-  const flow = useAddGiftFlow(list.id, intent)
+  const flow = useAddGiftFlow(intent)
   const isAlreadyInList = flow.step.type === AddGiftSteps.ALREADY_IN_LIST
   return (
     <ResponsiveDialog

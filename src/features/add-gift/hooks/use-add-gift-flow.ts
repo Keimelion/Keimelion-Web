@@ -25,10 +25,10 @@ export interface AddGiftFlow {
   showAlreadyInList: (match: AlreadyInListMatch) => void
 }
 
-export function useAddGiftFlow(listId: string, intent: AddGiftIntent): AddGiftFlow {
+export function useAddGiftFlow(intent: AddGiftIntent): AddGiftFlow {
   const isDesktop = useIsDesktopViewport()
   const [step, setStep] = useState<AddGiftStep>(() => resolveInitialStep(intent, isDesktop))
-  useLinkReading({ listId, step, setStep })
+  useLinkReading({ step, setStep })
   return {
     step,
     readLink: (sourceUrl) => {
@@ -47,13 +47,12 @@ export function useAddGiftFlow(listId: string, intent: AddGiftIntent): AddGiftFl
 }
 
 interface LinkReadingInput {
-  listId: string
   step: AddGiftStep
   setStep: React.Dispatch<React.SetStateAction<AddGiftStep>>
 }
 
-function useLinkReading({ listId, step, setStep }: LinkReadingInput): void {
-  const itemDraft = useItemDraft(listId)
+function useLinkReading({ step, setStep }: LinkReadingInput): void {
+  const itemDraft = useItemDraft()
   const readingUrl = step.type === AddGiftSteps.READING ? step.sourceUrl : null
   const settleReading = (sourceUrl: string, nextStep: AddGiftStep): void => {
     setStep((current) =>
