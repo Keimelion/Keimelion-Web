@@ -11,7 +11,7 @@ import { useTranslate } from '@/lib/i18n/use-translate'
 const DAY_PICKER_LOCALES = { en: enUS, fr } as const satisfies Record<Locale, unknown>
 
 const DAY_CELL_CLASS_NAME =
-  'touch-target inline-flex size-11 cursor-pointer items-center justify-center rounded-pill text-sm font-semibold transition-press outline-none hover:bg-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus'
+  'touch-target inline-flex size-11 cursor-pointer items-center justify-center rounded-pill text-sm font-semibold transition-press outline-none hover:bg-sunken focus-ring'
 
 const CALENDAR_CLASS_NAMES: Partial<ClassNames> = {
   root: 'text-ink',

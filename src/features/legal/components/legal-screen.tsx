@@ -60,7 +60,7 @@ function BackToIndexLink({ label }: BackToIndexLinkProps): React.JSX.Element {
   return (
     <Link
       href={AppPaths.LEGAL}
-      className="touch-target -ml-2 inline-flex w-fit items-center gap-1 rounded-pill py-1.5 pr-3 pl-1 text-sm font-bold text-ink transition-press outline-none hover:bg-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus lg:hidden"
+      className="touch-target -ml-2 inline-flex w-fit items-center gap-1 rounded-pill py-1.5 pr-3 pl-1 text-sm font-bold text-ink transition-press outline-none hover:bg-sunken focus-ring lg:hidden"
     >
       <ChevronLeftIcon className="size-[22px]" />
       {label}

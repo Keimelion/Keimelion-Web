@@ -1,5 +1,6 @@
-import { screen } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { renderWithIntl } from '@/test/test-utils'
 import { ConfirmDialog, ConfirmTones } from './confirm-dialog'
@@ -80,4 +81,45 @@ describe('ConfirmDialog', () => {
     expect(onOpenChange).not.toHaveBeenCalled()
     expect(onConfirm).not.toHaveBeenCalled()
   })
+
+  it('gives focus back to the control that opened it once closed', async () => {
+    const user = userEvent.setup()
+    renderWithIntl(<ConfirmOpener />)
+
+    await user.click(screen.getByRole('button', { name: 'Delete' }))
+    expect(await screen.findByRole('alertdialog')).toBeInTheDocument()
+    await user.keyboard('{Escape}')
+
+    await waitFor(() => {
+      expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    })
+    expect(screen.getByRole('button', { name: 'Delete' })).toHaveFocus()
+  })
 })
+
+function ConfirmOpener(): React.JSX.Element {
+  const [isOpen, setIsOpen] = useState(false)
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => {
+          setIsOpen(true)
+        }}
+      >
+        Delete
+      </button>
+      <ConfirmDialog
+        open={isOpen}
+        onOpenChange={setIsOpen}
+        title="Delete the list?"
+        description="This can't be undone."
+        confirmLabel="Yes, delete it"
+        cancelLabel={null}
+        tone={ConfirmTones.DANGER}
+        isPending={false}
+        onConfirm={vi.fn()}
+      />
+    </>
+  )
+}

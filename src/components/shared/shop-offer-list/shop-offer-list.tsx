@@ -57,10 +57,7 @@ function ShopOfferRow({ offer }: ShopOfferRowProps): React.JSX.Element {
         href={offer.href}
         target={NEW_TAB_TARGET}
         rel={SHOP_LINK_REL}
-        className={cn(
-          OFFER_ROW_CLASS_NAME,
-          'outline-none hover:text-brand focus-visible:outline-2 focus-visible:outline-focus',
-        )}
+        className={cn(OFFER_ROW_CLASS_NAME, 'outline-none hover:text-brand focus-ring')}
       >
         {content}
         <span className="sr-only">{offer.linkLabel}</span>

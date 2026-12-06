@@ -8,7 +8,12 @@ import {
   WEDDING_SLUG,
   WEDDING_TITLE,
 } from './support/public-list-fixtures'
-import { expect, expectNoAccessibilityViolations, test } from './support/test'
+import {
+  acknowledgeConsoleErrors,
+  expect,
+  expectNoAccessibilityViolations,
+  test,
+} from './support/test'
 
 const MOBILE_VIEWPORT = { width: 390, height: 844 }
 const DESKTOP_VIEWPORT = { width: 1440, height: 900 }
@@ -159,6 +164,5 @@ test('a link that no longer works says so and points to the list', async ({
     `/l/${WEDDING_SLUG}`,
   )
   await expectNoAccessibilityViolations(page)
-  expect(consoleErrors).toEqual([FORBIDDEN_RESOURCE_ERROR])
-  consoleErrors.length = 0
+  acknowledgeConsoleErrors(consoleErrors, [FORBIDDEN_RESOURCE_ERROR])
 })

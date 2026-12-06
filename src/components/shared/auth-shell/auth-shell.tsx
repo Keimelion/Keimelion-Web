@@ -143,7 +143,7 @@ function AuthShellHeader({ backHref }: AuthShellHeaderProps): React.JSX.Element 
       ) : (
         <Link
           href={backHref}
-          className="touch-target inline-flex size-9 items-center justify-center rounded-pill text-ink transition-press outline-none hover:bg-raised/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus lg:hidden"
+          className="touch-target inline-flex size-9 items-center justify-center rounded-pill text-ink transition-press outline-none hover:bg-raised/40 focus-ring lg:hidden"
         >
           <ChevronLeftIcon className="size-[22px]" />
           <span className="sr-only">{t('common.nav.back')}</span>

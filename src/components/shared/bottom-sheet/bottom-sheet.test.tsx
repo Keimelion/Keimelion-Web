@@ -1,5 +1,6 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { BottomSheet } from './bottom-sheet'
 
@@ -44,4 +45,37 @@ describe('BottomSheet', () => {
 
     expect(onOpenChange).toHaveBeenCalledWith(false)
   })
+
+  it('gives focus back to the control that opened it once closed', async () => {
+    const user = userEvent.setup()
+    render(<SheetOpener />)
+
+    await user.click(screen.getByRole('button', { name: 'Reserve' }))
+    expect(await screen.findByRole('dialog')).toBeInTheDocument()
+    await user.keyboard('{Escape}')
+
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    })
+    expect(screen.getByRole('button', { name: 'Reserve' })).toHaveFocus()
+  })
 })
+
+function SheetOpener(): React.JSX.Element {
+  const [isOpen, setIsOpen] = useState(false)
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => {
+          setIsOpen(true)
+        }}
+      >
+        Reserve
+      </button>
+      <BottomSheet open={isOpen} onOpenChange={setIsOpen} title="Reserve it" description={null}>
+        <button type="button">Continue</button>
+      </BottomSheet>
+    </>
+  )
+}

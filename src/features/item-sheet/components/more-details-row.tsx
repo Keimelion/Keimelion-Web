@@ -35,7 +35,7 @@ export function MoreDetailsRow({ listItem, control }: MoreDetailsRowProps): Reac
         onClick={() => {
           setIsShown(!isShown)
         }}
-        className="flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-xl text-left outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        className="flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-xl text-left outline-none focus-ring"
       >
         <span className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
           <span className="mr-1 text-sm font-bold">{t('item_sheet.details.title')}</span>

@@ -33,7 +33,7 @@ export function ProductCard({ item, onOpen, onAdd }: ProductCardProps): React.JS
       <button
         type="button"
         onClick={onAdd}
-        className="absolute top-[94px] right-4 z-10 inline-flex size-9 items-center justify-center rounded-pill bg-raised text-ink shadow-float transition-press outline-none hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:scale-95"
+        className="touch-target absolute top-[94px] right-4 z-10 inline-flex size-9 items-center justify-center rounded-pill bg-raised text-ink shadow-float transition-press outline-none hover:text-brand focus-ring active:scale-95"
       >
         <PlusIcon className="size-[18px]" />
         <span className="sr-only">{t('browse.card.add', { name: item.name })}</span>

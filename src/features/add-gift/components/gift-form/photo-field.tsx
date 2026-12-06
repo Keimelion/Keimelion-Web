@@ -109,7 +109,7 @@ function PickPhotoButton({
         type="button"
         disabled={isDisabled}
         onClick={onPick}
-        className="absolute inset-0 cursor-pointer rounded-[inherit] outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        className="absolute inset-0 cursor-pointer rounded-[inherit] outline-none focus-ring"
         {...controlProps}
       >
         <span className="sr-only">{t('add_gift.photo.change')}</span>
@@ -121,7 +121,7 @@ function PickPhotoButton({
       type="button"
       disabled={isDisabled}
       onClick={onPick}
-      className="flex size-full cursor-pointer flex-col items-center justify-center gap-1 rounded-[inherit] border-2 border-dashed border-rule-strong px-2 text-center text-xs font-semibold text-muted-foreground transition-press outline-none hover:bg-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus aria-invalid:border-danger"
+      className="flex size-full cursor-pointer flex-col items-center justify-center gap-1 rounded-[inherit] border-2 border-dashed border-rule-strong px-2 text-center text-xs font-semibold text-muted-foreground transition-press outline-none hover:bg-raised focus-ring aria-invalid:border-danger"
       {...controlProps}
     >
       <CameraIcon className="size-6" />

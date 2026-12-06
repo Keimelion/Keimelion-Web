@@ -42,7 +42,7 @@ export function MoreDetails({
         onClick={() => {
           setIsOpen(!isShown)
         }}
-        className="flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-xl text-left outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        className="flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-xl text-left outline-none focus-ring"
       >
         <span className="flex min-w-0 flex-1 flex-col gap-1.5">
           <span className="text-sm font-bold">

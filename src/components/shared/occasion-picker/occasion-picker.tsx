@@ -57,7 +57,7 @@ function OccasionTile({ option, isSelected }: OccasionTileProps): React.JSX.Elem
   return (
     <RadioGroupPrimitive.Item
       value={option.value}
-      className="flex w-[66px] cursor-pointer flex-col items-center gap-1.5 rounded-[18px] text-ink outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-50"
+      className="flex w-[66px] cursor-pointer flex-col items-center gap-1.5 rounded-[18px] text-ink outline-none focus-ring disabled:cursor-not-allowed disabled:opacity-50"
     >
       <motion.span
         initial={false}

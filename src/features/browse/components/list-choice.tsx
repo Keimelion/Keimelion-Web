@@ -75,7 +75,7 @@ export function ListChoice({
         type="button"
         onClick={onNewList}
         disabled={isAdding}
-        className="flex min-h-11 items-center gap-2 rounded-[18px] border-[1.5px] border-dashed border-rule-strong p-3 text-[15px] font-bold text-brand transition-press outline-none hover:bg-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-50"
+        className="flex min-h-11 items-center gap-2 rounded-[18px] border-[1.5px] border-dashed border-rule-strong p-3 text-[15px] font-bold text-brand transition-press outline-none hover:bg-raised focus-ring disabled:opacity-50"
       >
         <PlusIcon className="size-5" />
         {t('common.nav.new_list')}

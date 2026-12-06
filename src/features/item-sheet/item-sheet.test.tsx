@@ -524,7 +524,7 @@ describe('useRemoveListItem', () => {
     await waitFor(() => {
       expect(notifications.notifyError).toHaveBeenCalledWith({
         title: "Cast-iron casserole, 24 cm wasn't removed",
-        description: "We couldn't reach Keimelion. Check your connection and try again.",
+        description: "We couldn't reach Keimêlion. Check your connection and try again.",
       })
     })
     expect(result.current.visibleItems).toHaveLength(2)

@@ -91,7 +91,7 @@ function PrintToolbar({ list }: PrintToolbarProps): React.JSX.Element {
     <header className="flex w-full max-w-[620px] flex-col gap-4 print:hidden">
       <Link
         href={buildListPath(list.id)}
-        className="inline-flex h-9 w-fit items-center gap-1.5 rounded-pill bg-raised pr-3.5 pl-2 text-[15px] font-bold text-ink shadow-card transition-press outline-none hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        className="inline-flex h-9 w-fit items-center gap-1.5 rounded-pill bg-raised pr-3.5 pl-2 text-[15px] font-bold text-ink shadow-card transition-press outline-none hover:bg-surface focus-ring"
       >
         <ChevronLeftIcon className="size-[18px]" />
         {t('share.print.back')}

@@ -4,6 +4,7 @@ import * as DialogPrimitive from '@radix-ui/react-dialog'
 import { AnimatePresence, motion } from 'motion/react'
 import { CloseIcon } from '@/components/icons'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
+import { useReturnFocusToOpener } from '@/components/ui/use-return-focus-to-opener'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { scrim, sheetUp } from '@/lib/motion'
 import { useIsDesktopViewport } from '@/lib/use-is-desktop-viewport'
@@ -60,6 +61,7 @@ function FullScreenFormSheet({
   children,
 }: FormDialogProps): React.JSX.Element {
   const t = useTranslate()
+  const returnFocus = useReturnFocusToOpener()
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <AnimatePresence>
@@ -68,13 +70,18 @@ function FullScreenFormSheet({
             <DialogPrimitive.Overlay asChild forceMount>
               <motion.div className="fixed inset-0 z-50 bg-scrim" {...scrim} />
             </DialogPrimitive.Overlay>
-            <DialogPrimitive.Content asChild forceMount aria-describedby={undefined}>
+            <DialogPrimitive.Content
+              asChild
+              forceMount
+              aria-describedby={undefined}
+              {...returnFocus}
+            >
               <motion.div
                 className="fixed inset-0 z-50 mx-auto flex w-full flex-col overflow-y-auto bg-surface text-ink outline-none md:max-w-tablet"
                 {...sheetUp}
               >
                 <div className="sticky top-0 z-10 grid min-h-12 grid-cols-[1fr_auto_1fr] items-center gap-2 bg-surface px-4 py-1">
-                  <DialogPrimitive.Close className="touch-target inline-flex size-10 cursor-pointer items-center justify-center justify-self-start rounded-pill text-ink transition-press outline-none hover:bg-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+                  <DialogPrimitive.Close className="touch-target inline-flex size-10 cursor-pointer items-center justify-center justify-self-start rounded-pill text-ink transition-press outline-none hover:bg-sunken focus-ring">
                     <CloseIcon className="size-5" />
                     <span className="sr-only">{t('common.dialog.close')}</span>
                   </DialogPrimitive.Close>

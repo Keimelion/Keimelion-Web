@@ -61,7 +61,7 @@ const TabsTrigger = React.forwardRef<
       ref={ref}
       value={value}
       className={cn(
-        'touch-target inline-flex h-[30px] min-w-0 cursor-pointer items-center justify-center rounded-pill px-[13px] text-[13px] font-bold whitespace-nowrap text-muted-foreground transition-colors duration-200 outline-none hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:pointer-events-none disabled:opacity-50 data-[state=active]:text-on-brand [&_svg]:size-3.5',
+        'touch-target inline-flex h-[30px] min-w-0 cursor-pointer items-center justify-center rounded-pill px-[13px] text-[13px] font-bold whitespace-nowrap text-muted-foreground transition-colors duration-200 outline-none hover:text-ink focus-ring disabled:pointer-events-none disabled:opacity-50 data-[state=active]:text-on-brand [&_svg]:size-3.5',
         className,
       )}
       {...props}
@@ -85,10 +85,7 @@ const TabsContent = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <TabsPrimitive.Content
     ref={ref}
-    className={cn(
-      'mt-4 min-w-0 rounded-field outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus',
-      className,
-    )}
+    className={cn('mt-4 min-w-0 rounded-field outline-none focus-ring', className)}
     {...props}
   />
 ))
