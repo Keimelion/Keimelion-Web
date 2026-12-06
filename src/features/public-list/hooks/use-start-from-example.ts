@@ -5,7 +5,7 @@ import { useState } from 'react'
 import type { ListDetailParsed } from '@keimelion/sdk/schemas'
 import { AddAccesses, useAddAccess } from '@/features/browse/hooks/use-add-access'
 import type { AddAccess } from '@/features/browse/hooks/use-add-access'
-import { useConsumedSearchParam } from '@/features/browse/hooks/use-consumed-search-param'
+import { useConsumedSearchParam } from '@/lib/use-consumed-search-param'
 import { resolveDuplicateListErrorId } from '@/features/lists/duplicate-list'
 import { useDuplicateList } from '@/features/lists/hooks/use-duplicate-list'
 import { isSessionEnded } from '@/lib/api-errors'
@@ -26,7 +26,13 @@ export function useStartFromExample(listId: string): StartFromExampleState {
   const router = useRouter()
   const duplicate = useDuplicateList()
   const resumedListId = useConsumedSearchParam(START_FROM_LIST_PARAM)
-  const [isSheetOpen, setIsSheetOpen] = useState(resumedListId === listId)
+  const [isResumePending, setIsResumePending] = useState(resumedListId === listId)
+  const [isOpenedByVisitor, setIsOpenedByVisitor] = useState(false)
+  const isSheetOpen = isOpenedByVisitor || (isResumePending && access !== AddAccesses.SIGNUP_GATE)
+  const closeSheet = (): void => {
+    setIsResumePending(false)
+    setIsOpenedByVisitor(false)
+  }
   const openCopy = (copy: ListDetailParsed): void => {
     notifySuccess({ title: translate('lists.duplicate.done', { title: copy.title }) })
     router.push(buildCreatedListPath(copy.id))
@@ -37,7 +43,7 @@ export function useStartFromExample(listId: string): StartFromExampleState {
       {
         onSuccess: openCopy,
         onError: (error) => {
-          setIsSheetOpen(false)
+          closeSheet()
           if (isSessionEnded(error)) return
           notifyError({
             title: translate('lists.duplicate.failed'),
@@ -56,10 +62,8 @@ export function useStartFromExample(listId: string): StartFromExampleState {
         duplicateExample()
         return
       }
-      setIsSheetOpen(true)
+      setIsOpenedByVisitor(true)
     },
-    closeSheet: () => {
-      setIsSheetOpen(false)
-    },
+    closeSheet,
   }
 }

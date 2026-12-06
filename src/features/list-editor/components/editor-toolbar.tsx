@@ -49,7 +49,7 @@ export function EditorToolbar({
           </li>
         </ol>
       </nav>
-      <div className="flex items-center gap-2.5">
+      <div className="flex items-center gap-2.5 justify-self-center">
         <ModeSwitch />
         <Button variant="light" size="sm" className="hidden lg:inline-flex" onClick={onEditDetails}>
           <EditIcon />

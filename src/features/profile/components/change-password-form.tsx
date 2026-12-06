@@ -4,7 +4,7 @@ import { useWatch } from 'react-hook-form'
 import { Button } from '@/components/ui/button'
 import { Form } from '@/components/ui/form'
 import { AuthPasswordField } from '@/features/auth/components/auth-fields'
-import { AuthFormRootError } from '@/features/auth/components/auth-form-root-error'
+import { FormRootError } from '@/components/shared/form-root-error'
 import { PasswordStrengthMeter } from '@/features/auth/components/password-strength-meter'
 import { useChangePasswordForm } from '@/features/profile/hooks/use-change-password-form'
 import { useTranslate } from '@/lib/i18n/use-translate'
@@ -51,7 +51,7 @@ export function ChangePasswordForm({
           description={null}
           inputProps={{ autoComplete: 'new-password', disabled: isPending }}
         />
-        <AuthFormRootError message={form.formState.errors.root?.server?.message} />
+        <FormRootError message={form.formState.errors.root?.server?.message} />
         <Button type="submit" className="w-full" isLoading={isPending}>
           {t('profile.password.submit')}
         </Button>

@@ -37,7 +37,7 @@
   "public_list.example.kicker_no_occasion": "une liste pour s'inspirer",
   "public_list.example.banner": "Elle vous plaît ? Faites-en la vôtre.",
   "public_list.example.use_as_start": "Partir de cette liste",
-  "public_list.example.start_gate_kicker": "bon goût ! on vous la copie",
+  "public_list.example.start_gate_kicker": "bon goût !",
   "public_list.example.start_gate_title": "Créez votre compte gratuit pour partir de cette liste",
   "public_list.example.start_title": "Partir de cette liste ?",
   "public_list.example.start_description": "Vous obtenez une copie privée {count, plural, =0 {de cette liste} one {de son cadeau} other {de ses # cadeaux}}, à personnaliser comme vous voulez.",

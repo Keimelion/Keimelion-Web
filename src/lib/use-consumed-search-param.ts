@@ -2,7 +2,7 @@
 
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useEffect, useState } from 'react'
-import { appendSearch } from '@/features/browse/browse'
+import { appendSearch } from '@/lib/append-search'
 
 export function useConsumedSearchParam(name: string): string | null {
   const router = useRouter()

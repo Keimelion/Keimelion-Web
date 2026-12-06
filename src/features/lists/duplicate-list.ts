@@ -15,7 +15,16 @@ const DUPLICATE_LIST_FORM_FIELDS: readonly DuplicateListFormField[] = ['title']
 export function buildCopyTitle(title: string, t: TranslateFn): string {
   const suffixLength = t('lists.duplicate.copy_title', { title: '' }).length
   const titleRoom = MAX_LIST_TITLE_LENGTH - suffixLength
-  return t('lists.duplicate.copy_title', { title: title.slice(0, titleRoom).trimEnd() })
+  return t('lists.duplicate.copy_title', { title: shortenWithinLength(title, titleRoom).trimEnd() })
+}
+
+function shortenWithinLength(text: string, maxLength: number): string {
+  const characters = Array.from(text)
+  const firstOverflowIndex = characters.findIndex(
+    (_, index) => characters.slice(0, index + 1).join('').length > maxLength,
+  )
+  if (firstOverflowIndex === -1) return text
+  return characters.slice(0, firstOverflowIndex).join('')
 }
 
 export function resolveDuplicateListErrorId(error: Error): MessageId {

@@ -591,6 +591,13 @@ describe('InspirationListView', () => {
     })
   })
 
+  it('does not reopen the sign-up gate for a visitor who comes back without signing in', () => {
+    navigation.search = `start=${WEDDING_LIST_ID}`
+    renderInspirationList()
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
   it('says why the example could not be copied', async () => {
     session.state = 'active'
     listsApi.duplicateList.mockRejectedValue(

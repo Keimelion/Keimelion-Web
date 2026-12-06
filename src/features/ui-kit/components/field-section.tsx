@@ -14,6 +14,7 @@ import {
 } from '@/components/ui/form'
 import { SearchIcon } from '@/components/icons'
 import { DatePicker } from '@/components/shared/date-picker'
+import { FormRootError } from '@/components/shared/form-root-error'
 import { IconInput } from '@/components/shared/icon-input'
 import { PasswordInput } from '@/components/shared/password-input'
 import { Stepper } from '@/components/shared/stepper'
@@ -188,6 +189,9 @@ export function FieldSection(): React.JSX.Element {
               </FormItem>
             )}
           />
+          <div className="md:col-span-2">
+            <FormRootError message={t('dev.kit.fields.root_error')} />
+          </div>
         </form>
       </Form>
     </KitSection>

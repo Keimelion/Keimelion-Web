@@ -14,7 +14,7 @@ import {
   FormMessage,
 } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
-import { AuthFormRootError } from '@/features/auth/components/auth-form-root-error'
+import { FormRootError } from '@/components/shared/form-root-error'
 import { useDuplicateListForm } from '@/features/lists/hooks/use-duplicate-list-form'
 import type { DuplicateListFormInput } from '@/features/lists/lists.input-schemas'
 import { buildCreatedListPath } from '@/lib/app-paths'
@@ -106,7 +106,7 @@ function CopyTitleForm({
             </FormItem>
           )}
         />
-        <AuthFormRootError message={form.formState.errors.root?.server?.message} />
+        <FormRootError message={form.formState.errors.root?.server?.message} />
       </form>
     </Form>
   )
