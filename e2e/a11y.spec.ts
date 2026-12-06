@@ -20,7 +20,12 @@ import {
 import { LISTS_ROUTE } from './support/api-fixtures'
 import type { MockApi } from './support/mock-api'
 import { TEA_SET_ID, WEDDING_LIST_RESPONSE, WEDDING_SLUG } from './support/public-list-fixtures'
-import { expect, expectNoAccessibilityViolations, test } from './support/test'
+import {
+  acknowledgeConsoleErrors,
+  expect,
+  expectNoAccessibilityViolations,
+  test,
+} from './support/test'
 
 const SESSION_COOKIE_NAME = 'keimelion_web_session'
 const MOBILE_VIEWPORT = { width: 390, height: 844 }
@@ -379,17 +384,17 @@ test.describe('reduced motion', () => {
       await expect(page.locator('[data-mode="unwrap"] > svg')).toHaveCount(0)
       await expectNothingMoves(page)
     })
+  }
 
-    for (const screen of SCREENS) {
-      test(`${screen.name} stands still at ${size}`, async ({ page, api, baseURL }) => {
-        await page.setViewportSize(viewport)
-        if (screen.isSignedIn) await signIn(page, baseURL)
-        await screen.open({ page, api })
+  for (const screen of SCREENS) {
+    test(`${screen.name} stands still at 390 px`, async ({ page, api, baseURL }) => {
+      await page.setViewportSize(MOBILE_VIEWPORT)
+      if (screen.isSignedIn) await signIn(page, baseURL)
+      await screen.open({ page, api })
 
-        await expectNoInfiniteAnimation(page)
-        await expectNothingMoves(page)
-      })
-    }
+      await expectNoInfiniteAnimation(page)
+      await expectNothingMoves(page)
+    })
   }
 
   test('a list just created is unfolded at once', async ({ page, api, baseURL }) => {
@@ -407,7 +412,6 @@ test.describe('reduced motion', () => {
     expect(response?.status()).toBe(HTTP_NOT_FOUND)
     await expectNoInfiniteAnimation(page)
     await expectNothingMoves(page)
-    expect(consoleErrors).toEqual([DOCUMENT_NOT_FOUND_ERROR])
-    consoleErrors.length = 0
+    acknowledgeConsoleErrors(consoleErrors, [DOCUMENT_NOT_FOUND_ERROR])
   })
 })

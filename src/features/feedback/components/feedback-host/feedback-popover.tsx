@@ -1,9 +1,10 @@
 'use client'
 
-import { useId, useRef } from 'react'
+import { useId } from 'react'
 import { CloseIcon } from '@/components/icons'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover'
+import { useReturnFocusToOpener } from '@/components/ui/use-return-focus-to-opener'
 import { FeedbackForm, FeedbackSubmitLayouts } from '@/features/feedback/components/feedback-form'
 import { FeedbackHeading } from '@/features/feedback/components/feedback-heading'
 import { FeedbackSent } from '@/features/feedback/components/feedback-sent'
@@ -24,7 +25,7 @@ export function FeedbackPopover({
 }: FeedbackSurfaceProps): React.JSX.Element {
   const t = useTranslate()
   const headingId = useId()
-  const returnFocusRef = useRef<HTMLElement | null>(null)
+  const returnFocus = useReturnFocusToOpener()
   const isOverModal = useIsPageLocked()
   const request = latest?.request ?? DEFAULT_FEEDBACK_REQUEST
   return (
@@ -44,13 +45,7 @@ export function FeedbackPopover({
         sideOffset={TAB_STACK_OFFSET_PX}
         avoidCollisions={false}
         aria-labelledby={headingId}
-        onOpenAutoFocus={() => {
-          returnFocusRef.current = readFocusedElement()
-        }}
-        onCloseAutoFocus={(event) => {
-          event.preventDefault()
-          returnFocusRef.current?.focus()
-        }}
+        {...returnFocus}
         onInteractOutside={(event) => {
           if (isFeedbackTab(event.target)) event.preventDefault()
         }}
@@ -86,10 +81,6 @@ export function FeedbackPopover({
       </PopoverContent>
     </Popover>
   )
-}
-
-function readFocusedElement(): HTMLElement | null {
-  return document.activeElement instanceof HTMLElement ? document.activeElement : null
 }
 
 function isFeedbackTab(target: EventTarget | null): boolean {

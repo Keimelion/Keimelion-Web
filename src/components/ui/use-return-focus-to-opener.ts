@@ -17,7 +17,7 @@ export function useReturnFocusToOpener(): ReturnFocusHandlers {
     onCloseAutoFocus: (event) => {
       const opener = openerRef.current
       openerRef.current = null
-      if (!opener?.isConnected) return
+      if (event.defaultPrevented || !opener?.isConnected) return
       event.preventDefault()
       opener.focus()
     },

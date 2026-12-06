@@ -1,6 +1,6 @@
 {
   "dev.tokens.title": "Design tokens",
-  "dev.tokens.description": "Toutes les couleurs, les papiers, les styles de texte, les arrondis et les effets du thème Keimelion, côte à côte, de jour comme de nuit. Disponible uniquement en développement.",
+  "dev.tokens.description": "Toutes les couleurs, les papiers, les styles de texte, les arrondis et les effets du thème Keimêlion, côte à côte, de jour comme de nuit. Disponible uniquement en développement.",
   "dev.tokens.day": "Jour",
   "dev.tokens.night": "Nuit",
   "dev.tokens.colors": "Couleurs",
@@ -243,8 +243,8 @@
   "dev.kit.navigation.section_body": "Faites défiler la page : la navigation suit la section affichée.",
   "dev.kit.activity.title": "Encadrés et vie de la liste",
   "dev.kit.activity.kicker": "le dire une fois, pouvoir annuler",
-  "dev.kit.activity.info_title": "Vous seul voyez cette liste",
-  "dev.kit.activity.info_body": "Partagez le lien quand vous êtes prêt.",
+  "dev.kit.activity.info_title": "Cette liste n'est visible que par vous",
+  "dev.kit.activity.info_body": "Partagez le lien dès que vous le souhaitez.",
   "dev.kit.activity.brand_title": "En bref",
   "dev.kit.activity.brand_kicker": "l'essentiel",
   "dev.kit.activity.brand_body": "Les invités réservent un cadeau, vous ne voyez jamais qui.",

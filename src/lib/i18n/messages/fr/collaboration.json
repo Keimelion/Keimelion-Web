@@ -5,7 +5,7 @@
   "collaboration.invite.email_invalid": "Saisissez une adresse e-mail valide, comme nom@exemple.fr.",
   "collaboration.invite.sent": "Invitation envoyée à {email}",
   "collaboration.invite.sent_description": "Le lien de l'e-mail reste valable 7 jours.",
-  "collaboration.invite.seat_taken": "Une liste se prépare à deux : vous et un seul co-auteur. Retirez-le ou annulez l'invitation pour inviter quelqu'un d'autre.",
+  "collaboration.invite.seat_taken": "Une liste se prépare à deux : vous et une seule autre personne. Retirez-la de la liste ou annulez l'invitation pour inviter quelqu'un d'autre.",
   "collaboration.invite.owner_only": "Seule la personne qui a créé la liste peut inviter quelqu'un à la modifier.",
   "collaboration.members.title": "Membres",
   "collaboration.members.you": "{name} (vous)",

@@ -7,7 +7,12 @@ import {
   OCCASION_TYPES_RESPONSE,
   SEND_FEEDBACK_ROUTE,
 } from './support/api-fixtures'
-import { expect, expectNoAccessibilityViolations, test } from './support/test'
+import {
+  acknowledgeConsoleErrors,
+  expect,
+  expectNoAccessibilityViolations,
+  test,
+} from './support/test'
 
 const SESSION_COOKIE_NAME = 'keimelion_web_session'
 const MOBILE_VIEWPORT = { width: 390, height: 844 }
@@ -140,8 +145,7 @@ for (const colorScheme of COLOR_SCHEMES) {
         context: { type: 'bug', error: { status: 404 }, answerByEmail: false },
       })
       await expect(page.getByText('Thank you!')).toBeVisible()
-      expect(consoleErrors).toEqual([DOCUMENT_NOT_FOUND_ERROR])
-      consoleErrors.length = 0
+      acknowledgeConsoleErrors(consoleErrors, [DOCUMENT_NOT_FOUND_ERROR])
     })
   })
 }

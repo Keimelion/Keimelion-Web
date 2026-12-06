@@ -36,6 +36,14 @@ export const test = base.extend<SmokeFixtures>({
 
 export { expect }
 
+export function acknowledgeConsoleErrors(
+  consoleErrors: string[],
+  expectedErrors: readonly string[],
+): void {
+  expect(consoleErrors, 'Expected browser errors').toEqual(expectedErrors)
+  consoleErrors.splice(0)
+}
+
 export async function expectNoAccessibilityViolations(
   page: Page,
   includedSelector: string | null = null,
