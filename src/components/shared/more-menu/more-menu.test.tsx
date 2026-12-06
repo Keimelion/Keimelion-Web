@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { EditIcon, TrashIcon } from '@/components/icons'
@@ -75,5 +75,36 @@ describe('MoreMenu', () => {
     await user.click(screen.getByRole('button', { name: 'Your account' }))
 
     expect(screen.getByRole('menuitem', { name: 'Profile' })).toBeInTheDocument()
+  })
+
+  it('runs the chosen item once focus is back on the trigger, so a dialog it opens can give focus back', async () => {
+    const user = userEvent.setup()
+    const focusedWhenRun: (Element | null)[] = []
+    renderWithIntl(
+      <MoreMenu
+        label="More actions"
+        trigger={null}
+        items={[
+          {
+            id: 'duplicate',
+            label: 'Duplicate',
+            icon: null,
+            tone: MoreMenuTones.DEFAULT,
+            onSelect: () => {
+              focusedWhenRun.push(document.activeElement)
+            },
+          },
+        ]}
+        footerItem={null}
+      />,
+    )
+
+    const trigger = screen.getByRole('button', { name: 'More actions' })
+    await user.click(trigger)
+    await user.click(screen.getByRole('menuitem', { name: 'Duplicate' }))
+
+    await waitFor(() => {
+      expect(focusedWhenRun).toEqual([trigger])
+    })
   })
 })

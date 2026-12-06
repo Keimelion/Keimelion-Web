@@ -31,6 +31,7 @@
   "lists.editor.title": "Your list",
   "lists.editor.loading": "Loading your list",
   "lists.editor.breadcrumb": "Breadcrumb",
+  "lists.editor.more_options": "More options",
   "lists.editor.role_owner": "you · owner",
   "lists.editor.role_editor": "you · editor",
   "lists.editor.people": "People on this list",
@@ -131,5 +132,17 @@
   "lists.form.delete_confirm_description": "Its gifts, editors and guest link go with it. This can't be undone.",
   "lists.form.delete_confirm_action": "Delete the list",
   "lists.form.deleted": "“{title}” has been deleted.",
-  "lists.form.delete_error": "We couldn't delete the list. Try again in a moment."
+  "lists.form.delete_error": "We couldn't delete the list. Try again in a moment.",
+  "lists.duplicate.menu": "Duplicate",
+  "lists.duplicate.title": "Duplicate this list",
+  "lists.duplicate.description": "You get a private copy with the same gifts, occasion and description. The date, reservations, editors and guest link stay with the original.",
+  "lists.duplicate.title_label": "Name of the copy",
+  "lists.duplicate.copy_title": "{title} (copy)",
+  "lists.duplicate.submit": "Duplicate",
+  "lists.duplicate.done": "“{title}” is ready in your lists",
+  "lists.duplicate.failed": "We couldn't copy this list",
+  "lists.duplicate.error_not_found": "This list is no longer available, so it can't be copied.",
+  "lists.duplicate.error_rate_limit": "You've made several copies in a row. Wait a minute, then try again.",
+  "lists.duplicate.error_connection": "We couldn't reach Keimêlion. Check your connection, then try again.",
+  "lists.duplicate.error_unexpected": "Something went wrong on our side. Try again in a moment."
 }

@@ -1,12 +1,14 @@
 import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type {
+  ListDetailParsed,
   ListItemDetailParsed,
   ListsListResponseParsed,
   OccasionTypeSummaryParsed,
   UserDetailParsed,
 } from '@keimelion/sdk/schemas'
-import type { AddCatalogItemInput } from '@/data-access/lists/lists.api'
+import type { AddCatalogItemInput, DuplicateListInput } from '@/data-access/lists/lists.api'
+import { ApiError } from '@keimelion/sdk/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   DEVICE_RESERVATIONS_KEY,
@@ -55,7 +57,9 @@ const session = vi.hoisted(() => ({ state: 'none' }))
 const listsApi = vi.hoisted(() => ({
   fetchLists: vi.fn<() => Promise<ListsListResponseParsed>>(),
   addCatalogItemToList: vi.fn<(input: AddCatalogItemInput) => Promise<ListItemDetailParsed>>(),
+  duplicateList: vi.fn<(input: DuplicateListInput) => Promise<ListDetailParsed>>(),
 }))
+const notifications = vi.hoisted(() => ({ notifyError: vi.fn(), notifySuccess: vi.fn() }))
 const usersApi = vi.hoisted(() => ({ fetchCurrentUser: vi.fn<() => Promise<UserDetailParsed>>() }))
 
 vi.mock('next/navigation', () => ({
@@ -68,6 +72,7 @@ vi.mock('@/features/auth/hooks/use-session-state', () => ({
 }))
 vi.mock('@/data-access/lists/lists.api', () => listsApi)
 vi.mock('@/data-access/users/users.api', () => usersApi)
+vi.mock('@/lib/notify', () => notifications)
 
 const ITEM_ID = '9a9a9a9a-9a9a-4a9a-8a9a-9a9a9a9a9a9a'
 const TEA_SET_ID = '10000000-0000-4000-8000-000000000001'
@@ -462,12 +467,19 @@ describe('InspirationListView', () => {
   }
 
   const ADD_STROLLER = /^Add ?Convertible stroller$/
+  const COPY_ID = 'f6f6f6f6-f6f6-4f6f-8f6f-f6f6f6f6f6f6'
+
+  function useAsStartButton(): HTMLElement {
+    const [button] = screen.getAllByRole('button', { name: 'Use as a start' })
+    if (button === undefined) throw new Error('Use as a start is missing')
+    return button
+  }
 
   beforeEach(() => {
     mockDesktopViewport(false)
   })
 
-  function renderInspirationList(isSignedIn: boolean): void {
+  function renderInspirationList(): void {
     renderWithQueryClient(
       <InspirationListView
         list={{
@@ -477,13 +489,12 @@ describe('InspirationListView', () => {
           isInspiration: true,
         }}
         occasion={WEDDING}
-        isSignedIn={isSignedIn}
       />,
     )
   }
 
   it('shows the example with Add buttons, without Reserve, progress or availability', () => {
-    renderInspirationList(false)
+    renderInspirationList()
 
     expect(screen.getByRole('heading', { level: 1, name: 'The first-year essentials' }))
     expect(screen.getByText('inspiration · Wedding')).toBeInTheDocument()
@@ -492,15 +503,12 @@ describe('InspirationListView', () => {
     expect(screen.queryByRole('radio', { name: /^Available/ })).not.toBeInTheDocument()
     expect(screen.queryByRole('img', { name: /given/ })).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: ADD_STROLLER })).toBeInTheDocument()
-    expect(screen.getAllByText(/Just an example, to give you ideas/)).not.toHaveLength(0)
-    expect(screen.getAllByRole('link', { name: 'Start my list' })[0]).toHaveAttribute(
-      'href',
-      `/auth/signup?next=%2Flists%2Fnew%3Foccasion%3D${WEDDING_TYPE_ID}`,
-    )
+    expect(screen.getAllByText('Like it? Start yours from it.')).not.toHaveLength(0)
+    expect(screen.getAllByRole('button', { name: 'Use as a start' })).not.toHaveLength(0)
   })
 
   it('opens the sign-up gate for a visitor and brings them back to the gift', async () => {
-    renderInspirationList(false)
+    renderInspirationList()
 
     await userEvent.click(screen.getByRole('button', { name: ADD_STROLLER }))
 
@@ -519,7 +527,7 @@ describe('InspirationListView', () => {
       pagination: { page: 1, limit: 20, total: 1, totalPages: 1 },
     })
     listsApi.addCatalogItemToList.mockResolvedValue({} as ListItemDetailParsed)
-    renderInspirationList(true)
+    renderInspirationList()
 
     await userEvent.click(screen.getByRole('button', { name: ADD_STROLLER }))
     const dialog = await screen.findByRole('dialog')
@@ -540,10 +548,71 @@ describe('InspirationListView', () => {
     })
   })
 
+  it('opens the sign-up gate for a visitor who wants to start from the example, and brings them back', async () => {
+    renderInspirationList()
+
+    await userEvent.click(useAsStartButton())
+
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByText('Create your free account to start your list from this one'))
+    expect(within(dialog).getByRole('link', { name: 'Sign up with email' })).toHaveAttribute(
+      'href',
+      `/auth/signup?next=%2Fl%2F${INSPIRATION_SLUG}%3Fstart%3D${WEDDING_LIST_ID}`,
+    )
+    expect(listsApi.duplicateList).not.toHaveBeenCalled()
+  })
+
+  it('duplicates the example for a signed-in user, then opens the copy in the editor', async () => {
+    session.state = 'active'
+    listsApi.duplicateList.mockResolvedValue(buildEditorList({ id: COPY_ID }))
+    renderInspirationList()
+
+    await userEvent.click(useAsStartButton())
+
+    await waitFor(() => {
+      expect(router.push).toHaveBeenCalledWith(`/lists/${COPY_ID}?created=${COPY_ID}`)
+    })
+    expect(listsApi.duplicateList).toHaveBeenCalledWith({ listId: WEDDING_LIST_ID, title: null })
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('offers to start from the example again after signing in', async () => {
+    session.state = 'active'
+    navigation.search = `start=${WEDDING_LIST_ID}`
+    listsApi.duplicateList.mockResolvedValue(buildEditorList({ id: COPY_ID }))
+    renderInspirationList()
+
+    const dialog = await screen.findByRole('dialog', { name: 'Start your list from this one?' })
+    expect(router.replace).toHaveBeenCalledWith('/l/first-year-essentials', { scroll: false })
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Use as a start' }))
+
+    await waitFor(() => {
+      expect(router.push).toHaveBeenCalledWith(`/lists/${COPY_ID}?created=${COPY_ID}`)
+    })
+  })
+
+  it('says why the example could not be copied', async () => {
+    session.state = 'active'
+    listsApi.duplicateList.mockRejectedValue(
+      new ApiError({ status: 429, code: 'RATE_LIMIT_EXCEEDED', message: 'slow', metadata: {} }),
+    )
+    renderInspirationList()
+
+    await userEvent.click(useAsStartButton())
+
+    await waitFor(() => {
+      expect(notifications.notifyError).toHaveBeenCalledWith({
+        title: "We couldn't copy this list",
+        description: "You've made several copies in a row. Wait a minute, then try again.",
+      })
+    })
+    expect(router.push).not.toHaveBeenCalled()
+  })
+
   it('reopens the add sheet on the gift named in the URL after signing up', async () => {
     session.state = 'email_not_verified'
     navigation.search = `add=${ITEM_ID}`
-    renderInspirationList(true)
+    renderInspirationList()
 
     const dialog = await screen.findByRole('dialog')
     expect(within(dialog).getByText('Convertible stroller')).toBeInTheDocument()

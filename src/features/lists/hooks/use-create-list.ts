@@ -3,10 +3,9 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import type { UseMutationResult } from '@tanstack/react-query'
 import type { ListDetailParsed, ListsCreateRequestInput } from '@keimelion/sdk/schemas'
-import { createList, fetchLists } from '@/data-access/lists/lists.api'
-import { askAboutMoment } from '@/features/feedback/feedback-moments'
+import { createList } from '@/data-access/lists/lists.api'
+import { askIfFirstList } from '@/features/lists/first-list-moment'
 import { buildListDetailQueryKey, MY_LISTS_QUERY_KEY } from '@/features/lists/lists-query-keys'
-import { FeedbackMoments } from '@/lib/feedback'
 
 export function useCreateList(): UseMutationResult<
   ListDetailParsed,
@@ -23,15 +22,4 @@ export function useCreateList(): UseMutationResult<
       void askIfFirstList()
     },
   })
-}
-
-const ONLY_ONE_LIST = 1
-
-async function askIfFirstList(): Promise<void> {
-  try {
-    const { pagination } = await fetchLists({ page: 1, limit: ONLY_ONE_LIST })
-    if (pagination.total === ONLY_ONE_LIST) askAboutMoment(FeedbackMoments.FIRST_LIST)
-  } catch {
-    return
-  }
 }

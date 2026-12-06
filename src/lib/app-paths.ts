@@ -43,6 +43,8 @@ export const NEW_LIST_OCCASION_PARAM = 'occasion'
 
 export const ADD_ITEM_PARAM = 'add'
 
+export const START_FROM_LIST_PARAM = 'start'
+
 export const BROWSE_QUERY_PARAM = 'q'
 
 export const BROWSE_CATEGORY_PARAM = 'category'
@@ -81,6 +83,11 @@ export function buildPublicListPath(slug: string): string {
 
 export function buildPublicListAddItemPath(slug: string, listItemId: string): string {
   const query = new URLSearchParams({ [ADD_ITEM_PARAM]: listItemId })
+  return `${buildPublicListPath(slug)}?${query.toString()}`
+}
+
+export function buildPublicListStartPath(slug: string, listId: string): string {
+  const query = new URLSearchParams({ [START_FROM_LIST_PARAM]: listId })
   return `${buildPublicListPath(slug)}?${query.toString()}`
 }
 

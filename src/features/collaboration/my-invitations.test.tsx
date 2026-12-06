@@ -12,7 +12,7 @@ import type {
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { renderWithQueryClient } from '@/test/test-utils'
 import { InvitationsLayouts, MyInvitations } from './components/my-invitations'
-import { LeaveListMenu } from './components/leave-list-menu'
+import { LeaveListDialog } from './components/leave-list-dialog'
 
 vi.mock('motion/react', async (importOriginal) => {
   const { mockMotionWithReducedMotionPreference } = await import('@/test/reduced-motion-mock')
@@ -210,13 +210,13 @@ describe('MyInvitations', () => {
   })
 })
 
-describe('LeaveListMenu', () => {
+describe('LeaveListDialog', () => {
   it('lets an editor leave the list after a confirmation', async () => {
     const user = userEvent.setup()
-    renderWithQueryClient(<LeaveListMenu listId={LIST_ID} listTitle={LIST_TITLE} />)
+    renderWithQueryClient(
+      <LeaveListDialog listId={LIST_ID} listTitle={LIST_TITLE} onClose={vi.fn()} />,
+    )
 
-    await user.click(screen.getByRole('button', { name: 'More options' }))
-    await user.click(await screen.findByRole('menuitem', { name: 'Leave this list' }))
     const confirm = screen.getByRole('alertdialog', { name: `Leave “${LIST_TITLE}”?` })
     await user.click(within(confirm).getByRole('button', { name: 'Leave the list' }))
 

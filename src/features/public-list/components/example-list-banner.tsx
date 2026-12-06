@@ -1,20 +1,18 @@
 'use client'
 
-import Link from 'next/link'
 import { Button } from '@/components/ui/button'
-import { buildStartListPath } from '@/features/lists/start-list-path'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { cn } from '@/lib/utils'
 
 interface ExampleListBannerProps {
-  occasionTypeId: string | null
-  isSignedIn: boolean
+  isStarting: boolean
+  onStart: () => void
   className: string
 }
 
 export function ExampleListBanner({
-  occasionTypeId,
-  isSignedIn,
+  isStarting,
+  onStart,
   className,
 }: ExampleListBannerProps): React.JSX.Element {
   const t = useTranslate()
@@ -26,10 +24,14 @@ export function ExampleListBanner({
       )}
     >
       <p className="min-w-0 text-sm leading-5 font-semibold">{t('public_list.example.banner')}</p>
-      <Button asChild variant="light" size="sm" className="shrink-0 shadow-none">
-        <Link href={buildStartListPath({ occasionTypeId, isSignedIn })}>
-          {t('public_list.example.start_list')}
-        </Link>
+      <Button
+        variant="light"
+        size="sm"
+        className="shrink-0 shadow-none"
+        isLoading={isStarting}
+        onClick={onStart}
+      >
+        {t('public_list.example.use_as_start')}
       </Button>
     </aside>
   )

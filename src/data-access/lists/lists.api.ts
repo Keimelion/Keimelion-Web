@@ -53,6 +53,19 @@ export async function updateList({ listId, changes }: UpdateListInput): Promise<
   return list
 }
 
+export interface DuplicateListInput {
+  listId: string
+  title: string | null
+}
+
+export async function duplicateList({
+  listId,
+  title,
+}: DuplicateListInput): Promise<ListDetailParsed> {
+  const { list } = await apiClient.lists.duplicate(listId, title === null ? {} : { title })
+  return list
+}
+
 export async function deleteList(listId: string): Promise<void> {
   await apiClient.lists.delete(listId)
 }

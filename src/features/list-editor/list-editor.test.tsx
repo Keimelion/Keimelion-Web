@@ -7,8 +7,10 @@ import type {
   ListItemDetailParsed,
   OccasionTypesListResponseParsed,
   ListsGetItemsResponseParsed,
+  ListsListResponseParsed,
   UserDetailParsed,
 } from '@keimelion/sdk/schemas'
+import type { DuplicateListInput } from '@/data-access/lists/lists.api'
 import { IntlProvider } from 'react-intl'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { enMessages } from '@/lib/i18n/messages/en'
@@ -56,6 +58,8 @@ const listsApi = vi.hoisted(() => ({
   fetchList: vi.fn<(listId: string) => Promise<ListDetailParsed>>(),
   fetchListItems: vi.fn<(listId: string) => Promise<ListsGetItemsResponseParsed>>(),
   updateList: vi.fn<(input: { listId: string }) => Promise<ListDetailParsed>>(),
+  duplicateList: vi.fn<(input: DuplicateListInput) => Promise<ListDetailParsed>>(),
+  fetchLists: vi.fn<() => Promise<ListsListResponseParsed>>(),
 }))
 const listItemsApi = vi.hoisted(() => ({
   updateListItemSortOrder:
@@ -664,6 +668,145 @@ describe('ListEditor', () => {
     ).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 1, name: "Léa & Axel's wedding" })).toBeVisible()
     expect(screen.getByText(/try again in a moment/)).toBeInTheDocument()
+  })
+})
+
+describe('List "…" menu', () => {
+  const COPY_ID = 'f6f6f6f6-f6f6-4f6f-8f6f-f6f6f6f6f6f6'
+  const COPY_TITLE = "Léa & Axel's wedding (copy)"
+
+  function rejectWith(status: number, code: string): void {
+    listsApi.duplicateList.mockRejectedValueOnce(
+      new ApiError({ status, code, message: 'nope', metadata: {} }),
+    )
+  }
+
+  async function openDuplicateDialog(): Promise<HTMLElement> {
+    const user = userEvent.setup()
+    await user.click(await screen.findByRole('button', { name: 'More options' }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Duplicate' }))
+    return screen.findByRole('dialog', { name: 'Duplicate this list' })
+  }
+
+  beforeEach(() => {
+    listsApi.fetchLists.mockResolvedValue({
+      items: [],
+      pagination: { page: 1, limit: 1, total: 2, totalPages: 2 },
+    })
+    listsApi.duplicateList.mockImplementation(({ title }) =>
+      Promise.resolve(buildEditorList({ id: COPY_ID, title: title ?? COPY_TITLE })),
+    )
+  })
+
+  it('offers Duplicate to the owner, without Leave, and ends with Send feedback', async () => {
+    mockDesktopViewport(true)
+    const user = userEvent.setup()
+    renderEditor()
+
+    await user.click(await screen.findByRole('button', { name: 'More options' }))
+
+    const items = await screen.findAllByRole('menuitem')
+    expect(items.map((item) => item.textContent)).toEqual(['Duplicate', 'Send feedback'])
+  })
+
+  it('moves Edit details into the menu on a phone, where it opens the list form', async () => {
+    const user = userEvent.setup()
+    renderEditor()
+
+    await user.click(await screen.findByRole('button', { name: 'More options' }))
+    const items = await screen.findAllByRole('menuitem')
+    expect(items.map((item) => item.textContent)).toEqual([
+      'Edit details',
+      'Duplicate',
+      'Send feedback',
+    ])
+    await user.click(screen.getByRole('menuitem', { name: 'Edit details' }))
+
+    expect(await screen.findByRole('dialog', { name: 'Edit list' })).toBeInTheDocument()
+  })
+
+  it('duplicates the list under the suggested name, then opens the copy', async () => {
+    const user = userEvent.setup()
+    renderEditor()
+
+    const dialog = await openDuplicateDialog()
+    expect(within(dialog).getByRole('textbox', { name: 'Name of the copy' })).toHaveValue(
+      COPY_TITLE,
+    )
+    await user.click(within(dialog).getByRole('button', { name: 'Duplicate' }))
+
+    await waitFor(() => {
+      expect(router.push).toHaveBeenCalledWith(`/lists/${COPY_ID}?created=${COPY_ID}`)
+    })
+    expect(listsApi.duplicateList).toHaveBeenCalledWith({
+      listId: WEDDING_LIST_ID,
+      title: COPY_TITLE,
+    })
+    expect(notifications.notifySuccess).toHaveBeenCalledWith({
+      title: `“${COPY_TITLE}” is ready in your lists`,
+    })
+  })
+
+  it('sends the name the owner typed, and asks for one when it is empty', async () => {
+    const user = userEvent.setup()
+    renderEditor()
+
+    const dialog = await openDuplicateDialog()
+    const name = within(dialog).getByRole('textbox', { name: 'Name of the copy' })
+    await user.clear(name)
+    await user.click(within(dialog).getByRole('button', { name: 'Duplicate' }))
+    expect(await within(dialog).findByText('Give your list a name.')).toBeInTheDocument()
+    expect(listsApi.duplicateList).not.toHaveBeenCalled()
+
+    await user.type(name, '  Ben turns 7  ')
+    await user.click(within(dialog).getByRole('button', { name: 'Duplicate' }))
+
+    await waitFor(() => {
+      expect(listsApi.duplicateList).toHaveBeenCalledWith({
+        listId: WEDDING_LIST_ID,
+        title: 'Ben turns 7',
+      })
+    })
+  })
+
+  it.each([
+    [404, 'NOT_FOUND', "This list is no longer available, so it can't be copied."],
+    [
+      429,
+      'RATE_LIMIT_EXCEEDED',
+      "You've made several copies in a row. Wait a minute, then try again.",
+    ],
+    [500, 'INTERNAL_ERROR', 'Something went wrong on our side. Try again in a moment.'],
+  ])('explains a %i %s in the dialog and keeps it open', async (status, code, message) => {
+    const user = userEvent.setup()
+    rejectWith(status, code)
+    renderEditor()
+
+    const dialog = await openDuplicateDialog()
+    await user.click(within(dialog).getByRole('button', { name: 'Duplicate' }))
+
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent(message)
+    expect(router.push).not.toHaveBeenCalled()
+  })
+
+  it('lets an editor duplicate the list or leave it', async () => {
+    const user = userEvent.setup()
+    usersApi.fetchCurrentUser.mockResolvedValue({ ...LEA, id: AXEL_ID, username: 'Axel' })
+    renderEditor()
+
+    await user.click(await screen.findByRole('button', { name: 'More options' }))
+    const items = await screen.findAllByRole('menuitem')
+    expect(items.map((item) => item.textContent)).toEqual([
+      'Edit details',
+      'Duplicate',
+      'Leave this list',
+      'Send feedback',
+    ])
+    await user.click(screen.getByRole('menuitem', { name: 'Leave this list' }))
+
+    expect(
+      await screen.findByRole('alertdialog', { name: "Leave “Léa & Axel's wedding”?" }),
+    ).toBeInTheDocument()
   })
 })
 
