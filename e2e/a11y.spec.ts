@@ -184,8 +184,6 @@ const SIGNED_IN_PAGES = [
   '/profile/info',
   '/profile/password',
   '/profile/emails',
-  '/profile/reservations',
-  '/profile/invitations',
   '/profile/privacy',
 ]
 

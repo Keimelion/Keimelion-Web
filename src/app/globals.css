@@ -98,6 +98,7 @@
 
   --shadow-card: var(--elevation-card);
   --shadow-float: var(--elevation-float);
+  --shadow-popover: var(--elevation-popover);
 
   --color-scrim: var(--scrim);
 

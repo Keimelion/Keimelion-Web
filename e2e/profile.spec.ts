@@ -1,14 +1,6 @@
 import type { BrowserContext } from '@playwright/test'
-import type {
-  ApiErrorBodyInput,
-  UsersListReservationsResponseInput,
-  UsersUpdateProfileResponseInput,
-} from '@keimelion/sdk/schemas'
-import {
-  CURRENT_USER_RESPONSE,
-  CURRENT_USER_ROUTE,
-  MY_RESERVATIONS_ROUTE,
-} from './support/api-fixtures'
+import type { ApiErrorBodyInput, UsersUpdateProfileResponseInput } from '@keimelion/sdk/schemas'
+import { CURRENT_USER_RESPONSE, CURRENT_USER_ROUTE } from './support/api-fixtures'
 import { expect, expectNoAccessibilityViolations, test } from './support/test'
 
 const SESSION_COOKIE_NAME = 'keimelion_web_session'
@@ -19,11 +11,6 @@ const HTTP_OK = 200
 const HTTP_SERVER_ERROR = 500
 const FAILED_RESOURCE_ERROR = 'Failed to load resource: the server responded with a status of'
 const UPDATE_PROFILE_ROUTE = 'PATCH /v1/users/me'
-
-const THREE_RESERVATIONS_RESPONSE: UsersListReservationsResponseInput = {
-  items: [],
-  pagination: { page: 1, limit: 1, total: 3, totalPages: 3 },
-}
 
 const NEWS_ON_RESPONSE: UsersUpdateProfileResponseInput = {
   user: {
@@ -69,14 +56,12 @@ for (const colorScheme of COLOR_SCHEMES) {
 
     test('the mobile profile groups its entries and opens the appearance sheet', async ({
       page,
-      api,
     }) => {
       await page.setViewportSize(MOBILE_VIEWPORT)
-      api.respond(MY_RESERVATIONS_ROUTE, { status: HTTP_OK, body: THREE_RESERVATIONS_RESPONSE })
       await page.goto('/profile')
 
       await expect(page.getByRole('heading', { level: 1, name: 'Léa' })).toBeVisible()
-      await expect(page.getByText('3 gifts reserved')).toBeVisible()
+      await expect(page.getByRole('link', { name: /My reservations/ })).toHaveCount(0)
       await expect(
         page.getByRole('link', { name: /Emails\s*News off · Gift reserved off/ }),
       ).toBeVisible()
@@ -98,7 +83,8 @@ for (const colorScheme of COLOR_SCHEMES) {
         'aria-current',
         'location',
       )
-      await expect(page.getByText('No gift reserved yet')).toBeVisible()
+      await expect(menu.getByRole('link', { name: 'My reservations' })).toHaveCount(0)
+      await expect(menu.getByRole('link', { name: 'Invitations' })).toHaveCount(0)
       await expectNoAccessibilityViolations(page)
 
       await menu.getByRole('link', { name: 'Privacy' }).click()

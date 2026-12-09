@@ -136,17 +136,13 @@ afterEach(() => {
 })
 
 describe('ProfileScreen on mobile', () => {
-  it('shows the header and the three groups with their summaries', async () => {
+  it('shows the header and the account and privacy groups, without reservations or invitations', async () => {
     renderWithQueryClient(<ProfileScreen />)
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Léa' })).toBeInTheDocument()
     expect(screen.getByText('lea@example.com')).toBeInTheDocument()
-    const gifts = screen.getByRole('region', { name: 'Gifts & invites' })
-    expect(within(gifts).getByRole('link', { name: /My reservations/ })).toHaveAttribute(
-      'href',
-      AppPaths.PROFILE_RESERVATIONS,
-    )
-    expect(await within(gifts).findByText('3 gifts reserved')).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Gifts & invites' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /My reservations/ })).not.toBeInTheDocument()
     const account = screen.getByRole('region', { name: 'Account' })
     expect(within(account).getByRole('link', { name: /Password/ })).toBeInTheDocument()
     expect(within(account).getByRole('button', { name: /Appearance\s*System/ })).toBeInTheDocument()
@@ -234,23 +230,15 @@ describe('ProfileScreen on desktop', () => {
     const menuLabels = within(menu)
       .getAllByRole('link')
       .map((link) => link.textContent)
-    expect(menuLabels).toEqual([
-      'Personal info',
-      'My reservations',
-      'Invitations',
-      'Emails',
-      'Appearance',
-      'Privacy',
-      'Legal',
-    ])
+    expect(menuLabels).toEqual(['Personal info', 'Emails', 'Appearance', 'Privacy', 'Legal'])
     expect(within(menu).getByRole('link', { name: 'Legal' })).toHaveAttribute('href', '/legal')
     expect(within(menu).getByRole('link', { name: 'Appearance' })).toHaveAttribute(
       'href',
       '#appearance',
     )
     expect(document.getElementById('appearance')).toHaveAccessibleName('Appearance')
-    expect(document.getElementById('reservations')).toHaveAccessibleName('My reservations')
-    expect(await screen.findByRole('button', { name: 'Show more reservations' })).toBeVisible()
+    expect(screen.queryByRole('region', { name: 'My reservations' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Invitations' })).not.toBeInTheDocument()
     expect(within(menu).queryByRole('button', { name: 'Log out' })).not.toBeInTheDocument()
     expect(
       within(screen.getByRole('region', { name: 'Personal info' })).getByRole('button', {
@@ -290,13 +278,6 @@ describe('ProfileScreen on desktop', () => {
         title: "The link wasn't sent. Try again in a moment.",
       })
     })
-  })
-
-  it('shows the empty state when nothing is reserved', async () => {
-    usersApi.fetchMyReservations.mockResolvedValue(reservationsPage(0))
-    renderWithQueryClient(<ProfileScreen />)
-
-    expect(await screen.findByText('No gift reserved yet')).toBeInTheDocument()
   })
 })
 

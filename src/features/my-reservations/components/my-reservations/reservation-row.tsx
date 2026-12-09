@@ -61,7 +61,7 @@ export function ReservationRow({
     <div
       className={cn(
         'flex items-center gap-3 rounded-[18px] py-2.5 pr-3 pl-2.5',
-        isSection ? 'gap-3.5 bg-surface' : 'bg-raised',
+        isSection ? 'bg-surface lg:gap-3.5' : 'bg-raised',
       )}
     >
       <WrappedGift
@@ -85,7 +85,9 @@ export function ReservationRow({
       <div
         className={cn(
           'flex shrink-0 items-center',
-          isSection ? 'gap-1' : 'flex-col items-end gap-1.5',
+          isSection
+            ? 'flex-col items-end gap-1.5 lg:flex-row lg:items-center lg:gap-1'
+            : 'flex-col items-end gap-1.5',
         )}
       >
         <ShopLink myReservation={myReservation} />
@@ -98,7 +100,7 @@ export function ReservationRow({
           }}
           className={cn(
             'touch-target cursor-pointer rounded-pill px-1.5 font-bold text-danger transition-press outline-none hover:underline focus-ring disabled:pointer-events-none disabled:opacity-50',
-            isSection ? 'text-sm' : 'text-[13px]',
+            isSection ? 'text-[13px] lg:text-sm' : 'text-[13px]',
           )}
         >
           {t('my_reservations.row.cancel')}{' '}

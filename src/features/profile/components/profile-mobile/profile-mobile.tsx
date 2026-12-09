@@ -8,7 +8,6 @@ import {
   DownloadIcon,
   EyeIcon,
   FeedbackIcon,
-  GiftIcon,
   LockIcon,
   MailIcon,
   TrashIcon,
@@ -20,8 +19,6 @@ import {
   resolveThemeSetting,
 } from '@/components/shared/theme-picker/theme-settings'
 import { LogOutButton } from '@/features/account/components/log-out-button'
-import { InvitationsRow } from '@/features/collaboration/components/invitations-row'
-import { ReservationsCountDetail } from '@/features/profile/components/reservations-count-detail'
 import { hasPassword } from '@/features/profile/profile-user'
 import { AppPaths } from '@/lib/app-paths'
 import { DEFAULT_FEEDBACK_REQUEST, openFeedback } from '@/lib/feedback'
@@ -41,24 +38,12 @@ interface ProfileMobileProps {
 }
 
 export function ProfileMobile({ user }: ProfileMobileProps): React.JSX.Element {
-  const t = useTranslate()
   return (
     <div className="flex flex-col gap-3.5 py-4">
       <ProfileHeader user={user} />
-      <RowGroup title={t('profile.groups.gifts')}>
-        <LinkRow
-          href={AppPaths.PROFILE_RESERVATIONS}
-          icon={GiftIcon}
-          label={t('profile.sections.reservations')}
-          detail={<ReservationsCountDetail />}
-          trailing={null}
-          isDanger={false}
-        />
-        <InvitationsRow isEmailVerified={user.emailVerifiedAt !== null} />
-      </RowGroup>
       <AccountGroup user={user} />
       <PrivacyGroup />
-      <LogOutButton className="self-center text-danger shadow-none hover:bg-danger-soft" />
+      <LogOutButton className="self-center" />
     </div>
   )
 }

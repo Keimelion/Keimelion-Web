@@ -61,6 +61,9 @@
 
   --elevation-card: 0 1px 2px rgb(28 26 51 / 0.06), 0 14px 28px -20px rgb(28 26 51 / 0.45);
   --elevation-float: 0 30px 60px -30px rgb(28 26 51 / 0.6);
+  --elevation-popover:
+    0 0 0 1px rgb(28 26 51 / 0.06), 0 4px 12px rgb(28 26 51 / 0.08),
+    0 24px 48px -12px rgb(28 26 51 / 0.32);
 
   --scrim: rgb(28 26 51 / 0.42);
 
@@ -138,6 +141,7 @@
 
   --elevation-card: none;
   --elevation-float: none;
+  --elevation-popover: 0 0 0 1px var(--rule-strong), 0 24px 48px -12px rgb(0 0 0 / 0.6);
 
   --scrim: rgb(0 0 0 / 0.6);
 

@@ -14,6 +14,10 @@ export async function EffectTokens(): Promise<React.JSX.Element> {
         <TokenName name="elevation-float" detail="shadow-float" />
       </li>
       <li className="flex flex-col gap-2">
+        <span aria-hidden="true" className="h-16 rounded-card bg-raised shadow-popover" />
+        <TokenName name="elevation-popover" detail="shadow-popover" />
+      </li>
+      <li className="flex flex-col gap-2">
         <span className="flex h-16 items-center justify-center rounded-card bg-raised text-small opacity-(--reserved-opacity)">
           {t('dev.tokens.reserved_sample')}
         </span>

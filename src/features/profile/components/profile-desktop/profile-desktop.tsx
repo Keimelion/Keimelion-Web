@@ -3,15 +3,11 @@
 import type { UserDetailParsed } from '@keimelion/sdk/schemas'
 import Link from 'next/link'
 import { ArrowUpRight } from 'lucide-react'
-import { EyeIcon, GiftIcon, LockIcon, MailIcon, UserIcon } from '@/components/icons'
+import { EyeIcon, LockIcon, MailIcon, UserIcon } from '@/components/icons'
 import { AppearancePicker } from '@/components/shared/appearance-picker'
 import { INLINE_LINK_CLASS_NAME } from '@/components/shared/inline-link-styles'
 import { ScrollSpyNav } from '@/components/shared/scroll-spy-nav'
 import type { ScrollSpySection } from '@/components/shared/scroll-spy-nav'
-import {
-  InvitationsLayouts,
-  MyInvitations,
-} from '@/features/collaboration/components/my-invitations'
 import { EmailPreferences } from '@/features/profile/components/email-preferences'
 import { ProfileSectionIds } from '@/features/profile/profile-sections'
 import { AppPaths } from '@/lib/app-paths'
@@ -20,7 +16,6 @@ import { cn } from '@/lib/utils'
 import { PersonalInfoCard } from './personal-info-card'
 import { PrivacyCard } from './privacy-card'
 import { ProfileSectionCard } from './profile-section-card'
-import { ReservationsCard } from './reservations-card'
 
 interface ProfileDesktopProps {
   user: UserDetailParsed
@@ -33,18 +28,6 @@ export function ProfileDesktop({ user }: ProfileDesktopProps): React.JSX.Element
       id: ProfileSectionIds.PERSONAL_INFO,
       label: t('profile.sections.personal_info'),
       icon: UserIcon,
-      path: null,
-    },
-    {
-      id: ProfileSectionIds.RESERVATIONS,
-      label: t('profile.sections.reservations'),
-      icon: GiftIcon,
-      path: null,
-    },
-    {
-      id: ProfileSectionIds.INVITATIONS,
-      label: t('profile.sections.invitations'),
-      icon: MailIcon,
       path: null,
     },
     {
@@ -83,17 +66,6 @@ export function ProfileDesktop({ user }: ProfileDesktopProps): React.JSX.Element
       </div>
       <div className="flex min-w-0 flex-col gap-5">
         <PersonalInfoCard user={user} />
-        <ReservationsCard />
-        <ProfileSectionCard
-          id={ProfileSectionIds.INVITATIONS}
-          title={t('profile.sections.invitations')}
-          kicker={t('profile.invitations.kicker')}
-        >
-          <MyInvitations
-            layout={InvitationsLayouts.SECTION}
-            isEmailVerified={user.emailVerifiedAt !== null}
-          />
-        </ProfileSectionCard>
         <ProfileSectionCard
           id={ProfileSectionIds.EMAILS}
           title={t('profile.sections.emails')}

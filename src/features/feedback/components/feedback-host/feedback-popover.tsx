@@ -48,7 +48,7 @@ export function FeedbackPopover({
         onInteractOutside={(event) => {
           if (isFeedbackTab(event.target)) event.preventDefault()
         }}
-        className="flex max-h-[calc(100dvh-6rem)] w-[400px] flex-col gap-3 overflow-y-auto rounded-[24px] border-0 p-[22px] shadow-float"
+        className="flex max-h-[calc(100dvh-6rem)] w-[400px] flex-col gap-3 overflow-y-auto rounded-[24px] border-0 p-[22px] shadow-popover"
       >
         <div className="flex items-start justify-between gap-3">
           <h2 id={headingId} className={receipt === null ? undefined : 'sr-only'}>
