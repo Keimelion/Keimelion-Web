@@ -20,7 +20,6 @@ interface PublicListHeaderProps {
   occasion: OccasionTypeSummaryParsed | null
   kicker: string
   progress: ReservedProgress | null
-  titleLevel: 'h1' | 'h2'
   filters: React.ReactNode
   className: string
 }
@@ -30,7 +29,6 @@ export function PublicListHeader({
   occasion,
   kicker,
   progress,
-  titleLevel: Title,
   filters,
   className,
 }: PublicListHeaderProps): React.JSX.Element {
@@ -51,9 +49,9 @@ export function PublicListHeader({
         occasionKicker={kicker}
         aside={eventDate === null ? null : <EventDayAside eventDate={eventDate} />}
       >
-        <Title className="text-[30px] leading-8 wrap-anywhere lg:text-[38px] lg:leading-10">
+        <h1 className="text-[30px] leading-8 wrap-anywhere lg:text-[38px] lg:leading-10">
           {list.title}
-        </Title>
+        </h1>
       </Countdown>
       <OwnersLine description={list.description} eventDate={eventDate} />
       {progress === null ? null : (

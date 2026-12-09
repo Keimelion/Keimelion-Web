@@ -18,7 +18,7 @@ export function ListsSection({ title, kicker, children }: ListsSectionProps): Re
           <p className="font-hand text-[22px] leading-none font-semibold text-hand">{kicker}</p>
         )}
       </div>
-      <ul className="grid gap-3 lg:grid-cols-4 lg:gap-5">{children}</ul>
+      <ul className="grid gap-3 lg:grid-cols-3 lg:gap-5">{children}</ul>
     </section>
   )
 }

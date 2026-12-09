@@ -1,20 +1,23 @@
 import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { ApiError, ClientErrorCode } from '@keimelion/sdk/client'
-import { MAX_LIST_TITLE_LENGTH } from '@keimelion/sdk/schemas'
 import type {
+  CollaboratorsListInvitesQueryInput,
+  CollaboratorsListInvitesResponseParsed,
   ListsListQueryInput,
   ListsListResponseParsed,
   OccasionTypesListResponseParsed,
   UserDetailParsed,
+  UsersListReservationsQueryInput,
+  UsersListReservationsResponseParsed,
 } from '@keimelion/sdk/schemas'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { OccasionPapers } from '@/lib/occasions/occasion-paper'
 import { reducedMotionPreference } from '@/test/reduced-motion-mock'
-import { createEnglishServerTranslate } from '@/test/server-translate-mock'
 import { renderWithQueryClient } from '@/test/test-utils'
+import { ListsOverviewAside } from './components/lists-overview-aside'
 import { MyLists } from './components/my-lists'
-import { buildCopyTitle, resolveDuplicateListErrorId } from './duplicate-list'
+import { resolveDuplicateListErrorId } from './duplicate-list'
 import { parseCreatedListId } from './lists.input-schemas'
 import { getListPeople, splitListsByOwnership } from './my-lists'
 import type { MyList } from './my-lists'
@@ -32,7 +35,19 @@ const listsApi = vi.hoisted(() => ({
 const occasionTypesApi = vi.hoisted(() => ({
   fetchOccasionTypes: vi.fn<() => Promise<OccasionTypesListResponseParsed>>(),
 }))
-const usersApi = vi.hoisted(() => ({ fetchCurrentUser: vi.fn<() => Promise<UserDetailParsed>>() }))
+const usersApi = vi.hoisted(() => ({
+  fetchCurrentUser: vi.fn<() => Promise<UserDetailParsed>>(),
+  fetchMyReservations:
+    vi.fn<
+      (query: UsersListReservationsQueryInput) => Promise<UsersListReservationsResponseParsed>
+    >(),
+}))
+const collaboratorsApi = vi.hoisted(() => ({
+  fetchMyListInvites:
+    vi.fn<
+      (query: CollaboratorsListInvitesQueryInput) => Promise<CollaboratorsListInvitesResponseParsed>
+    >(),
+}))
 
 vi.mock('next/navigation', () => ({
   useRouter: () => router,
@@ -42,6 +57,7 @@ vi.mock('next/navigation', () => ({
 vi.mock('@/data-access/lists/lists.api', () => listsApi)
 vi.mock('@/data-access/occasion-types/occasion-types.api', () => occasionTypesApi)
 vi.mock('@/data-access/users/users.api', () => usersApi)
+vi.mock('@/data-access/collaborators/collaborators.api', () => collaboratorsApi)
 
 const TODAY = new Date(2026, 10, 17, 9, 30)
 const LEA_ID = '6f1c2a4e-0b7d-4c35-9e21-3a8f5d6b7c90'
@@ -175,14 +191,18 @@ describe('MyLists', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Loading your lists')
   })
 
-  it('puts my lists under Mine and the others under Shared with me, with love', async () => {
+  it('puts my lists under My lists and the others under Shared with me, with love', async () => {
     renderWithQueryClient(<MyLists />)
 
-    const mine = await screen.findByRole('region', { name: 'Mine' })
+    const mine = await screen.findByRole('region', { name: 'My lists' })
     const shared = screen.getByRole('region', { name: 'Shared with me' })
     expect(within(mine).getByRole('link', { name: "Léa & Axel's wedding" })).toBeInTheDocument()
     expect(within(shared).getByRole('link', { name: 'Baby Nour' })).toBeInTheDocument()
     expect(within(shared).getByText('with love')).toBeInTheDocument()
+    expect(within(mine).getByRole('link', { name: 'New list' })).toHaveAttribute(
+      'href',
+      '/lists/new',
+    )
     expect(listsApi.fetchLists).toHaveBeenCalledWith({
       page: 1,
       limit: 20,
@@ -193,7 +213,7 @@ describe('MyLists', () => {
   it('shows the occasion, the date, the countdown and the people on a card', async () => {
     renderWithQueryClient(<MyLists />)
 
-    await screen.findByRole('region', { name: 'Mine' })
+    await screen.findByRole('region', { name: 'My lists' })
     const weddingCard = card("Léa & Axel's wedding")
     expect(weddingCard).toHaveTextContent('Wedding · June 14, 2027')
     expect(within(weddingCard).getByText('in 209 days')).toBeInTheDocument()
@@ -284,7 +304,7 @@ describe('MyLists', () => {
     unmount()
 
     renderWithQueryClient(<MyLists />)
-    await screen.findByRole('region', { name: 'Mine' })
+    await screen.findByRole('region', { name: 'My lists' })
     expect(screen.queryByRole('link', { name: 'Get it' })).not.toBeInTheDocument()
   })
 
@@ -305,7 +325,7 @@ describe('MyLists', () => {
     ).toBeInTheDocument()
     expect(screen.getByText(/it's only the connection/)).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Try again' }))
-    expect(await screen.findByRole('region', { name: 'Mine' })).toBeInTheDocument()
+    expect(await screen.findByRole('region', { name: 'My lists' })).toBeInTheDocument()
   })
 
   it('does not blame the connection when the server fails', async () => {
@@ -390,7 +410,7 @@ describe('MyLists', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Try again' }))
 
-    expect(await screen.findByRole('region', { name: 'Mine' })).toBeInTheDocument()
+    expect(await screen.findByRole('region', { name: 'My lists' })).toBeInTheDocument()
     expect(card("Léa & Axel's wedding")).toHaveTextContent('Wedding · June 14, 2027')
   })
 
@@ -402,7 +422,7 @@ describe('MyLists', () => {
     })
     renderWithQueryClient(<MyLists />)
 
-    expect(await screen.findByRole('region', { name: 'Mine' })).toBeInTheDocument()
+    expect(await screen.findByRole('region', { name: 'My lists' })).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Get it' })).not.toBeInTheDocument()
   })
 
@@ -415,18 +435,48 @@ describe('MyLists', () => {
   })
 })
 
-describe('buildCopyTitle', () => {
-  const t = createEnglishServerTranslate()
+describe('ListsOverviewAside', () => {
+  const NO_RESERVATIONS: UsersListReservationsResponseParsed = {
+    items: [],
+    pagination: { page: 1, limit: 20, total: 0, totalPages: 0 },
+  }
 
-  it('suffixes the title of the copy', () => {
-    expect(buildCopyTitle('Ben turns 6', t)).toBe('Ben turns 6 (copy)')
+  function invitesPage(total: number): CollaboratorsListInvitesResponseParsed {
+    const items = Array.from({ length: total }, (_, index) => ({
+      id: `9a9a9a9a-9a9a-4a9a-8a9a-9a9a9a9a9a9${String(index)}`,
+      list: { id: BIRTH_LIST_ID, title: 'Baby Nour', occasionTypeId: null },
+      inviter: { id: SAM_ID, username: 'Sam', avatar: null },
+      invitedEmail: 'lea@example.com',
+      role: 'editor' as const,
+      createdAt: CREATED_AT,
+      expiresAt: new Date(Date.now() + 5 * 24 * 60 * 60 * 1000),
+    }))
+    return { items, pagination: { page: 1, limit: 20, total, totalPages: 1 } }
+  }
+
+  beforeEach(() => {
+    usersApi.fetchMyReservations.mockResolvedValue(NO_RESERVATIONS)
   })
 
-  it('shortens a long title so the copy stays within the limit', () => {
-    const copyTitle = buildCopyTitle('a'.repeat(MAX_LIST_TITLE_LENGTH), t)
+  it('shows the reservations, and the pending invitations only when some are waiting', async () => {
+    collaboratorsApi.fetchMyListInvites.mockResolvedValue(invitesPage(1))
+    renderWithQueryClient(<ListsOverviewAside />)
 
-    expect(copyTitle).toHaveLength(MAX_LIST_TITLE_LENGTH)
-    expect(copyTitle.endsWith(' (copy)')).toBe(true)
+    expect(await screen.findByRole('region', { name: 'My reservations' })).toBeInTheDocument()
+    expect(await screen.findByText('No gift reserved yet')).toBeInTheDocument()
+    const invitations = await screen.findByRole('region', { name: 'Invitations' })
+    expect(await within(invitations).findByText('Baby Nour')).toBeInTheDocument()
+  })
+
+  it('leaves the invitations out when nothing is waiting', async () => {
+    collaboratorsApi.fetchMyListInvites.mockResolvedValue(invitesPage(0))
+    renderWithQueryClient(<ListsOverviewAside />)
+
+    expect(await screen.findByText('No gift reserved yet')).toBeInTheDocument()
+    await waitFor(() => {
+      expect(collaboratorsApi.fetchMyListInvites).toHaveBeenCalled()
+    })
+    expect(screen.queryByRole('region', { name: 'Invitations' })).not.toBeInTheDocument()
   })
 })
 

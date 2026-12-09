@@ -115,11 +115,13 @@ for (const colorScheme of COLOR_SCHEMES) {
         api.respond(LISTS_ROUTE, { status: HTTP_OK, body: TWO_LISTS_RESPONSE })
         await page.goto('/lists')
 
-        await expect(section(page, 'Mine').getByRole('link', { name: WEDDING_TITLE })).toBeVisible()
+        await expect(
+          section(page, 'My lists').getByRole('link', { name: WEDDING_TITLE }),
+        ).toBeVisible()
         await expect(
           section(page, 'Shared with me').getByRole('link', { name: BIRTH_TITLE }),
         ).toBeVisible()
-        await expect(section(page, 'Mine').getByText(/^in \d+ days$/)).toBeVisible()
+        await expect(section(page, 'My lists').getByText(/^in \d+ days$/)).toBeVisible()
         await expect(section(page, 'Shared with me').getByText(/^due in \w+$/)).toBeVisible()
         await expect(page.getByRole('link', { name: 'Get it' })).toBeVisible({
           visible: viewport === DESKTOP_VIEWPORT,
@@ -186,7 +188,7 @@ test.describe('desktop', () => {
     await page.getByRole('link', { name: BIRTH_TITLE }).click()
     await expect(page).toHaveURL(`/lists/${BIRTH_LIST_ID}`)
     await expect(page.getByRole('heading', { level: 1, name: BIRTH_TITLE })).toBeVisible()
-    await expect(page.getByText('you · editor')).toBeVisible()
+    await expect(page.getByText('you · editor').locator('visible=true')).toBeVisible()
   })
 
   test('a list just created unfolds, then the marker leaves the URL', async ({ page, api }) => {

@@ -47,7 +47,6 @@ export function PublicListView({
         occasion={occasion}
         kicker={translateListKicker({ isInspiration: false, occasion }, t)}
         progress={{ reserved: countReservedItems(list.items), total: list.items.length }}
-        titleLevel="h1"
         filters={
           filterChips === null ? null : <div className="mt-1.5 hidden lg:block">{filterChips}</div>
         }

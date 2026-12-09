@@ -15,6 +15,7 @@ import type { ListFormMode } from '@/features/lists/list-form'
 import type { ListFormInput } from '@/features/lists/lists.input-schemas'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { DeleteListSection } from './delete-list-section'
+import { LeaveListSection } from './leave-list-section'
 import { ListFormFields } from './list-form-fields'
 import { ListHeaderPreview } from './list-header-preview'
 
@@ -113,15 +114,7 @@ function ListFormFooter({ mode, onCancel, submitButton }: ListFormFooterProps): 
   const t = useTranslate()
   return (
     <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-      {mode.type === ListFormModes.EDIT && mode.isOwner ? (
-        <DeleteListSection
-          listId={mode.list.id}
-          listTitle={mode.list.title}
-          onDeleted={mode.onDeleted}
-        />
-      ) : (
-        <span aria-hidden="true" />
-      )}
+      <ListDangerZone mode={mode} />
       <div className="hidden gap-2.5 lg:flex">
         <Button variant="ghost" onClick={onCancel}>
           {t('lists.form.cancel')}
@@ -130,6 +123,24 @@ function ListFormFooter({ mode, onCancel, submitButton }: ListFormFooterProps): 
       </div>
     </div>
   )
+}
+
+interface ListDangerZoneProps {
+  mode: ListFormMode
+}
+
+function ListDangerZone({ mode }: ListDangerZoneProps): React.JSX.Element {
+  if (mode.type !== ListFormModes.EDIT) return <span aria-hidden="true" />
+  if (mode.isOwner) {
+    return (
+      <DeleteListSection
+        listId={mode.list.id}
+        listTitle={mode.list.title}
+        onDeleted={mode.onDeleted}
+      />
+    )
+  }
+  return <LeaveListSection listId={mode.list.id} listTitle={mode.list.title} />
 }
 
 interface LivePreviewProps {

@@ -44,7 +44,7 @@
   "common.nav.home": "Home",
   "common.nav.back": "Back",
   "common.nav.browse": "Browse",
-  "common.nav.my_lists": "My lists",
+  "common.nav.my_lists": "My space",
   "common.nav.profile": "Profile",
   "common.nav.log_in": "Log in",
   "common.nav.new_list": "New list",
@@ -68,5 +68,6 @@
   "common.separator": " · ",
   "common.mood_faces.sad": "Sad face",
   "common.mood_faces.meh": "Neutral face",
-  "common.mood_faces.happy": "Happy face"
+  "common.mood_faces.happy": "Happy face",
+  "common.date_picker.inline_value": "{date, date, ::yMMMMd}"
 }

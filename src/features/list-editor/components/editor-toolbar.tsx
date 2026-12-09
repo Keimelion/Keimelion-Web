@@ -3,27 +3,21 @@
 import Link from 'next/link'
 import { ChevronLeftIcon, ShareIcon } from '@/components/icons'
 import { Button } from '@/components/ui/button'
-import { ModeSwitch } from '@/features/list-editor/components/mode-switch'
 import { AppPaths } from '@/lib/app-paths'
 import { useTranslate } from '@/lib/i18n/use-translate'
 
 interface EditorToolbarProps {
   listTitle: string
-  moreMenu: React.ReactNode
   onShare: () => void
 }
 
-export function EditorToolbar({
-  listTitle,
-  moreMenu,
-  onShare,
-}: EditorToolbarProps): React.JSX.Element {
+export function EditorToolbar({ listTitle, onShare }: EditorToolbarProps): React.JSX.Element {
   const t = useTranslate()
   return (
-    <div className="grid min-h-12 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 lg:flex lg:justify-between lg:gap-4">
+    <div className="flex min-h-12 items-center justify-between gap-2 lg:gap-4">
       <Link
         href={AppPaths.LISTS}
-        className="touch-target inline-flex size-10 justify-self-start items-center justify-center rounded-pill text-ink transition-press outline-none hover:bg-sunken focus-ring lg:hidden"
+        className="touch-target inline-flex size-10 items-center justify-center rounded-pill text-ink transition-press outline-none hover:bg-sunken focus-ring lg:hidden"
       >
         <ChevronLeftIcon className="size-[22px]" />
         <span className="sr-only">{t('lists.overview.title')}</span>
@@ -47,16 +41,10 @@ export function EditorToolbar({
           </li>
         </ol>
       </nav>
-      <div className="flex items-center gap-2.5 justify-self-center">
-        <ModeSwitch />
-      </div>
-      <div className="flex items-center gap-2 justify-self-end">
-        <Button variant="light" size="icon-sm" className="size-10 lg:hidden" onClick={onShare}>
-          <ShareIcon />
-          <span className="sr-only">{t('share.open')}</span>
-        </Button>
-        {moreMenu}
-      </div>
+      <Button variant="light" size="icon-sm" className="size-10 lg:hidden" onClick={onShare}>
+        <ShareIcon />
+        <span className="sr-only">{t('share.open')}</span>
+      </Button>
     </div>
   )
 }

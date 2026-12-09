@@ -8,7 +8,6 @@ import { AppearancePicker } from '@/components/shared/appearance-picker'
 import { INLINE_LINK_CLASS_NAME } from '@/components/shared/inline-link-styles'
 import { ScrollSpyNav } from '@/components/shared/scroll-spy-nav'
 import type { ScrollSpySection } from '@/components/shared/scroll-spy-nav'
-import { LogOutButton } from '@/features/account/components/log-out-button'
 import {
   InvitationsLayouts,
   MyInvitations,
@@ -78,7 +77,6 @@ export function ProfileDesktop({ user }: ProfileDesktopProps): React.JSX.Element
           trailing={
             <div className="mt-2 flex flex-col items-start gap-1 border-t border-rule pt-3">
               <LegalLink />
-              <LogOutButton className="text-danger shadow-none hover:bg-danger-soft" />
             </div>
           }
         />

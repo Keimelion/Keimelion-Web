@@ -6,10 +6,10 @@ import { motion } from 'motion/react'
 import { ExternalLink } from 'lucide-react'
 import { DragHandleIcon, EditIcon, TrashIcon } from '@/components/icons'
 import { ThumbSizes } from '@/components/shared/thumb'
+import { WrappedGift, WrappedGiftModes } from '@/components/shared/wrapped-gift'
 import { Button } from '@/components/ui/button'
 import { findShopUrl } from '@/features/item-sheet/item-sheet'
-import { GivenBadge } from '@/features/list-editor/components/given-badge'
-import { getGivenProgress, isSingleGift } from '@/features/list-editor/given-progress'
+import { getGivenProgress, isFullyGiven } from '@/features/list-editor/given-progress'
 import type { GivenProgress } from '@/features/list-editor/given-progress'
 import { ItemThumb } from '@/features/public-list/components/item-thumb'
 import { countShops, getCheapestPrice } from '@/features/public-list/public-list'
@@ -17,11 +17,14 @@ import type { PublicListItem } from '@/features/public-list/public-list'
 import { useFormatPrice } from '@/lib/i18n/use-format-price'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { land, landGlow, useShouldReduceMotion } from '@/lib/motion'
+import { getGiftPattern } from '@/lib/occasions/gift-pattern'
+import type { OccasionPaper } from '@/lib/occasions/occasion-paper'
 import { NEW_TAB_TARGET, SHOP_LINK_REL } from '@/lib/shop-link'
 import { cn } from '@/lib/utils'
 
 interface ItemRowProps {
   listItem: PublicListItem
+  paper: OccasionPaper
   isGivenShown: boolean
   hasJustArrived: boolean
   onOpen: () => void
@@ -32,6 +35,7 @@ const LUCIDE_BRAND_STROKE_WIDTH = 1.75
 
 export function ItemRow({
   listItem,
+  paper,
   isGivenShown,
   hasJustArrived,
   onOpen,
@@ -50,15 +54,11 @@ export function ItemRow({
       className={cn('relative min-w-0', sortable.isDragging && 'z-10')}
     >
       <ArrivingCard hasJustArrived={hasJustArrived} isDragging={sortable.isDragging}>
-        <span className="relative shrink-0 lg:order-2">
-          <ItemThumb listItem={listItem} size={ThumbSizes.MD} />
-          {givenProgress !== null && isSingleGift(givenProgress) ? (
-            <GivenBadge
-              label={t('lists.editor.given')}
-              className="absolute -top-1.5 -right-1.5 shadow-[0_0_0_2px_var(--raised)] lg:hidden"
-            />
-          ) : null}
-        </span>
+        <ItemRowThumb
+          listItem={listItem}
+          paper={paper}
+          isWrapped={givenProgress !== null && isFullyGiven(givenProgress)}
+        />
         <ItemDetails listItem={listItem} givenProgress={givenProgress} onOpen={onOpen} />
         <ItemColumns listItem={listItem} givenProgress={givenProgress} />
         <ItemActions listItem={listItem} onEdit={onOpen} onRemove={onRemove} />
@@ -75,6 +75,32 @@ export function ItemRow({
       </ArrivingCard>
     </li>
   )
+}
+
+interface ItemRowThumbProps {
+  listItem: PublicListItem
+  paper: OccasionPaper
+  isWrapped: boolean
+}
+
+function ItemRowThumb({ listItem, paper, isWrapped }: ItemRowThumbProps): React.JSX.Element {
+  const thumb = <ItemThumb listItem={listItem} size={ThumbSizes.MD} />
+  if (!isWrapped) return <span className="shrink-0 lg:order-2">{thumb}</span>
+  return (
+    <WrappedGift
+      paper={paper}
+      pattern={getGiftPattern(listItem.id)}
+      mode={WrappedGiftModes.WRAP}
+      onDone={ignoreWrapDone}
+      className="size-16 shrink-0 rounded-[14px] lg:order-2"
+    >
+      {thumb}
+    </WrappedGift>
+  )
+}
+
+function ignoreWrapDone(): void {
+  return undefined
 }
 
 interface ArrivingCardProps {
@@ -120,7 +146,6 @@ interface ItemDetailsProps extends ItemInfoProps {
 }
 
 function ItemDetails({ listItem, givenProgress, onOpen }: ItemDetailsProps): React.JSX.Element {
-  const t = useTranslate()
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-0.5 lg:order-3">
       <p className="text-[15px] leading-[19px] font-bold lg:text-base">
@@ -138,12 +163,7 @@ function ItemDetails({ listItem, givenProgress, onOpen }: ItemDetailsProps): Rea
           {listItem.creatorNote}
         </p>
       )}
-      {givenProgress !== null && !isSingleGift(givenProgress) ? (
-        <GivenBadge
-          label={t('lists.editor.given_progress', { ...givenProgress })}
-          className="mt-1 lg:hidden"
-        />
-      ) : null}
+      <GivenNote givenProgress={givenProgress} className="lg:hidden" />
     </div>
   )
 }
@@ -193,15 +213,7 @@ function ItemColumns({ listItem, givenProgress }: ItemInfoProps): React.JSX.Elem
         </span>
       </p>
       <span className="hidden lg:order-6 lg:block">
-        {givenProgress === null ? null : (
-          <GivenBadge
-            label={
-              isSingleGift(givenProgress)
-                ? t('lists.editor.given')
-                : t('lists.editor.given_progress', { ...givenProgress })
-            }
-          />
-        )}
+        <GivenNote givenProgress={givenProgress} className={null} />
       </span>
     </>
   )
@@ -242,5 +254,28 @@ function ItemActions({ listItem, onEdit, onRemove }: ItemActionsProps): React.JS
         <span className="sr-only">{t('lists.editor.item_remove', { name: listItem.name })}</span>
       </Button>
     </span>
+  )
+}
+
+interface GivenNoteProps {
+  givenProgress: GivenProgress | null
+  className: string | null
+}
+
+function GivenNote({ givenProgress, className }: GivenNoteProps): React.JSX.Element | null {
+  const t = useTranslate()
+  if (givenProgress === null) return null
+  if (isFullyGiven(givenProgress)) {
+    return <span className={cn('sr-only', className)}>{t('lists.editor.given')}</span>
+  }
+  return (
+    <p
+      className={cn(
+        'font-hand text-[19px] leading-[18px] font-semibold text-hand lg:text-xl lg:leading-5',
+        className,
+      )}
+    >
+      {t('lists.editor.given_progress', { ...givenProgress })}
+    </p>
   )
 }

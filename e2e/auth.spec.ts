@@ -132,7 +132,7 @@ test('logging in returns to the page the user asked for', async ({ page, api }) 
   await logIn(page, 'lea@example.com')
 
   await expect(page).toHaveURL('/lists?tab=shared')
-  await expect(page.getByRole('heading', { level: 1, name: 'My lists' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'My space' })).toBeVisible()
 })
 
 test('logging in applies the language stored on the account', async ({ page, api, context }) => {
@@ -144,7 +144,7 @@ test('logging in applies the language stored on the account', async ({ page, api
 
   await logIn(page, 'lea@example.com')
 
-  await expect(page.getByRole('heading', { level: 1, name: 'Mes listes' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Mon espace' })).toBeVisible()
   await expect(page.locator('html')).toHaveAttribute('lang', 'fr')
   const cookies = await context.cookies()
   expect(cookies).toContainEqual(expect.objectContaining({ name: 'keimelion_locale', value: 'fr' }))

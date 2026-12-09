@@ -1,17 +1,19 @@
 import Link from 'next/link'
 import { PlusIcon } from '@/components/icons'
 import { AppPaths } from '@/lib/app-paths'
+import { cn } from '@/lib/utils'
 
 interface NewListTileProps {
   label: string
+  className: string | null
 }
 
-export function NewListTile({ label }: NewListTileProps): React.JSX.Element {
+export function NewListTile({ label, className }: NewListTileProps): React.JSX.Element {
   return (
-    <li className="hidden lg:flex">
+    <li className={cn('flex', className)}>
       <Link
         href={AppPaths.NEW_LIST}
-        className="flex w-full flex-col items-center justify-center gap-2 rounded-card border-2 border-dashed border-rule-strong font-bold text-brand transition-press hover:bg-raised focus-ring"
+        className="flex min-h-28 w-full flex-col items-center justify-center gap-2 rounded-card border-2 border-dashed border-rule-strong font-bold text-brand transition-press hover:bg-raised focus-ring"
       >
         <PlusIcon className="size-6" />
         {label}

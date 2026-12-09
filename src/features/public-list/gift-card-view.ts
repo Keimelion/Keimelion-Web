@@ -5,10 +5,6 @@ import {
 } from '@/features/public-list/public-list'
 import type { PublicListItem } from '@/features/public-list/public-list'
 
-interface GiftCardPreviewMode {
-  kind: 'preview'
-}
-
 interface GiftCardLiveMode {
   kind: 'live'
   reservedByMeIds: ReadonlySet<string>
@@ -21,7 +17,7 @@ interface GiftCardExampleMode {
   onAdd: (listItem: PublicListItem) => void
 }
 
-export type GiftCardMode = GiftCardPreviewMode | GiftCardLiveMode | GiftCardExampleMode
+export type GiftCardMode = GiftCardLiveMode | GiftCardExampleMode
 
 export const GiftStatuses = {
   AVAILABLE: 'available',
@@ -43,14 +39,6 @@ export interface GiftView extends GiftViewBase {
 }
 
 export function resolveGiftView(listItem: PublicListItem, mode: GiftCardMode): GiftView {
-  if (mode.kind === 'preview') {
-    return {
-      status: GiftStatuses.AVAILABLE,
-      remaining: listItem.quantityDesired,
-      shopUrl: null,
-      isJustReserved: false,
-    }
-  }
   if (mode.kind === 'example') {
     return {
       status: GiftStatuses.EXAMPLE,

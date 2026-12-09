@@ -40,7 +40,7 @@ export function ListsBoard({
         {mine.length === 0 ? (
           <li className="text-muted-foreground lg:hidden">{t('lists.overview.mine_empty')}</li>
         ) : null}
-        <NewListTile label={t('common.nav.new_list')} />
+        <NewListTile label={t('common.nav.new_list')} className={null} />
         <ExtensionTile />
       </ListsSection>
       {shared.length === 0 ? null : (

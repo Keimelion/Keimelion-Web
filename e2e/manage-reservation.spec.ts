@@ -130,6 +130,32 @@ for (const colorScheme of COLOR_SCHEMES) {
   })
 }
 
+for (const viewport of [MOBILE_VIEWPORT, DESKTOP_VIEWPORT]) {
+  test(`a signed-in visitor keeps the app navigation on the reservation page at ${String(viewport.width)} px`, async ({
+    page,
+    api,
+    context,
+    baseURL,
+  }) => {
+    await page.setViewportSize(viewport)
+    await context.addCookies([{ name: 'keimelion_web_session', value: 'user', url: baseURL ?? '' }])
+    api.respond(RESERVATION_ROUTE, { status: HTTP_OK, body: RESERVATION })
+    api.respond(PUBLIC_LIST_ROUTE, { status: HTTP_OK, body: WEDDING_LIST_RESPONSE })
+
+    await openManageLink(page)
+
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Stoneware tea set for six' }),
+    ).toBeVisible()
+    await expect(
+      page
+        .getByRole('navigation', { name: 'Main navigation' })
+        .getByRole('link', { name: 'My space' }),
+    ).toBeVisible()
+    await expectNoAccessibilityViolations(page)
+  })
+}
+
 test('a link that no longer works says so and points to the list', async ({
   page,
   api,

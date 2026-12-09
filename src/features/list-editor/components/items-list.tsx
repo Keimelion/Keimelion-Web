@@ -20,11 +20,13 @@ import { ItemRow } from '@/features/list-editor/components/item-row'
 import type { PublicListItem } from '@/features/public-list/public-list'
 import type { TranslateFn } from '@/lib/i18n/use-translate'
 import { useTranslate } from '@/lib/i18n/use-translate'
+import type { OccasionPaper } from '@/lib/occasions/occasion-paper'
 
 const POINTER_ACTIVATION_DISTANCE_PX = 4
 
 interface ItemsListProps {
   items: readonly PublicListItem[]
+  paper: OccasionPaper
   isGivenShown: boolean
   arrivedItemIds: ReadonlySet<string>
   onReorder: (orderedItems: readonly PublicListItem[], movedItemId: string) => void
@@ -34,6 +36,7 @@ interface ItemsListProps {
 
 export function ItemsList({
   items,
+  paper,
   isGivenShown,
   arrivedItemIds,
   onReorder,
@@ -75,6 +78,7 @@ export function ItemsList({
             <ItemRow
               key={listItem.id}
               listItem={listItem}
+              paper={paper}
               isGivenShown={isGivenShown}
               hasJustArrived={arrivedItemIds.has(listItem.id)}
               onOpen={() => {

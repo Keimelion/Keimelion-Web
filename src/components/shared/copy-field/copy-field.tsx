@@ -59,7 +59,7 @@ export function CopyField({
   const isCopied = copyState === CopyStates.COPIED
   const announcementId = ANNOUNCEMENT_IDS[copyState]
   return (
-    <div className="flex w-full min-w-0 items-center gap-2">
+    <div className="relative w-full min-w-0">
       <input
         ref={inputRef}
         readOnly
@@ -70,13 +70,13 @@ export function CopyField({
         }}
         className={cn(
           FIELD_CONTROL_CLASS_NAME,
-          'h-13 flex-1 truncate text-left font-mono text-sm [direction:rtl]',
+          'h-13 truncate rounded-pill pr-32 text-left font-mono text-sm [direction:rtl]',
         )}
       />
       <Button
-        variant={isCopied ? 'primary' : 'ghost'}
+        size="sm"
         className={cn(
-          'shrink-0',
+          'absolute top-1/2 right-1.5 h-10 -translate-y-1/2',
           isCopied && 'bg-success text-on-success shadow-none hover:bg-success',
         )}
         onClick={() => {

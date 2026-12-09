@@ -129,7 +129,7 @@ describe('DatePicker on desktop', () => {
     expect(screen.queryByRole('grid')).not.toBeInTheDocument()
   })
 
-  it('shows an inline date as text that opens the calendar, with its own clear button', async () => {
+  it('shows an inline date, without its weekday, as text that opens the calendar, with its own clear button', async () => {
     mockDesktopViewport(true)
     const onValueChange = vi.fn()
     const user = userEvent.setup()
@@ -143,7 +143,7 @@ describe('DatePicker on desktop', () => {
       />,
     )
 
-    const trigger = screen.getByRole('button', { name: 'Monday, June 14, 2027' })
+    const trigger = screen.getByRole('button', { name: 'June 14, 2027' })
     await user.click(trigger)
     expect(await screen.findByRole('dialog', { name: 'Event date' })).toBeInTheDocument()
     await user.keyboard('{Escape}')

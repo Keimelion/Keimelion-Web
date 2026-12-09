@@ -152,8 +152,7 @@ test.describe('desktop', () => {
     await expect(page.getByRole('heading', { level: 1, name: inlineTitle.title })).toBeVisible()
     await expectNoAccessibilityViolations(page)
 
-    await page.getByRole('button', { name: 'More options' }).click()
-    await page.getByRole('menuitem', { name: 'Occasion, tags and more' }).click()
+    await page.getByRole('button', { name: 'Edit the list details' }).click()
     const form = listForm(page, 'Edit list')
     await expect(form.getByRole('textbox', { name: 'Name' })).toHaveValue(inlineTitle.title)
     await expect(form.getByRole('radio', { name: 'Birthday' })).toBeChecked()
@@ -166,8 +165,7 @@ test.describe('desktop', () => {
     await expect(page.getByRole('heading', { level: 1, name: renamedList.title })).toBeVisible()
     await expect(page.getByText('Changes saved')).toBeVisible()
 
-    await page.getByRole('button', { name: 'More options' }).click()
-    await page.getByRole('menuitem', { name: 'Occasion, tags and more' }).click()
+    await page.getByRole('button', { name: 'Edit the list details' }).click()
     await listForm(page, 'Edit list')
       .getByRole('button', { name: /Delete this list/ })
       .click()

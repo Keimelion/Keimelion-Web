@@ -270,8 +270,8 @@ for (const colorScheme of COLOR_SCHEMES) {
       api.respond(LEAVE_ROUTE, { status: HTTP_NO_CONTENT, body: null })
       await page.goto(`/lists/${LIST_ID}`)
 
-      await page.getByRole('button', { name: 'More options' }).click()
-      await page.getByRole('menuitem', { name: 'Leave this list' }).click()
+      await page.getByRole('button', { name: 'Edit the list details' }).click()
+      await page.getByRole('button', { name: /Leave this list/ }).click()
       const confirm = page.getByRole('alertdialog', { name: `Leave “${TITLE}”?` })
       await expectNoAccessibilityViolations(page)
       await confirm.getByRole('button', { name: 'Leave the list' }).click()
