@@ -38,7 +38,7 @@ export function PersonalInfoCard({ user }: PersonalInfoCardProps): React.JSX.Ele
             {t('profile.personal_info.member_since', { date: user.createdAt.getTime() })}
           </p>
         </div>
-        <LogOutButton className="shrink-0 text-danger shadow-none hover:bg-danger-soft" />
+        <LogOutButton className="shrink-0" />
       </div>
       <PersonalInfoForm user={user} layout={PersonalInfoLayouts.GRID} />
       {hasPassword(user) ? <PasswordSection email={user.email} /> : null}
@@ -58,9 +58,7 @@ function PasswordSection({ email }: PasswordSectionProps): React.JSX.Element {
       <h3 id={titleId} className="font-sans text-lg font-bold tracking-normal">
         {t('profile.password.title')}
       </h3>
-      <div className="max-w-form">
-        <ChangePasswordForm email={email} onChanged={null} />
-      </div>
+      <ChangePasswordForm email={email} onChanged={null} />
       <ResetPasswordButton email={email} />
     </section>
   )

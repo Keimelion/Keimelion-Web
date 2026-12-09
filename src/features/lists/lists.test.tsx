@@ -15,7 +15,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { OccasionPapers } from '@/lib/occasions/occasion-paper'
 import { reducedMotionPreference } from '@/test/reduced-motion-mock'
 import { renderWithQueryClient } from '@/test/test-utils'
-import { ListsOverviewAside } from './components/lists-overview-aside'
+import {
+  PendingInvitationsSection,
+  ReservationsSection,
+} from './components/lists-overview-sections'
 import { MyLists } from './components/my-lists'
 import { resolveDuplicateListErrorId } from './duplicate-list'
 import { parseCreatedListId } from './lists.input-schemas'
@@ -191,11 +194,11 @@ describe('MyLists', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Loading your lists')
   })
 
-  it('puts my lists under My lists and the others under Shared with me, with love', async () => {
+  it('puts my lists under My lists and the others under Collaborative lists, with love', async () => {
     renderWithQueryClient(<MyLists />)
 
     const mine = await screen.findByRole('region', { name: 'My lists' })
-    const shared = screen.getByRole('region', { name: 'Shared with me' })
+    const shared = screen.getByRole('region', { name: 'Collaborative lists' })
     expect(within(mine).getByRole('link', { name: "Léa & Axel's wedding" })).toBeInTheDocument()
     expect(within(shared).getByRole('link', { name: 'Baby Nour' })).toBeInTheDocument()
     expect(within(shared).getByText('with love')).toBeInTheDocument()
@@ -226,7 +229,7 @@ describe('MyLists', () => {
   it('gives a birth its due month instead of a count', async () => {
     renderWithQueryClient(<MyLists />)
 
-    await screen.findByRole('region', { name: 'Shared with me' })
+    await screen.findByRole('region', { name: 'Collaborative lists' })
     const birthCard = card('Baby Nour')
     expect(birthCard).toHaveTextContent('Birth · Due in May')
     expect(within(birthCard).getByText('due in May')).toBeInTheDocument()
@@ -238,7 +241,11 @@ describe('MyLists', () => {
 
     await screen.findByRole('link', { name: 'Just because' })
     expect(card('Just because')).not.toHaveTextContent(/\bin \d+ (days|months)\b/)
-    expect(screen.queryByRole('region', { name: 'Shared with me' })).not.toBeInTheDocument()
+    expect(
+      within(screen.getByRole('region', { name: 'Collaborative lists' })).getByText(
+        /No shared list yet/,
+      ),
+    ).toBeInTheDocument()
   })
 
   it('opens the list editor from a card', async () => {
@@ -435,7 +442,16 @@ describe('MyLists', () => {
   })
 })
 
-describe('ListsOverviewAside', () => {
+function OverviewSections(): React.JSX.Element {
+  return (
+    <>
+      <PendingInvitationsSection />
+      <ReservationsSection />
+    </>
+  )
+}
+
+describe('My space sections', () => {
   const NO_RESERVATIONS: UsersListReservationsResponseParsed = {
     items: [],
     pagination: { page: 1, limit: 20, total: 0, totalPages: 0 },
@@ -460,7 +476,7 @@ describe('ListsOverviewAside', () => {
 
   it('shows the reservations, and the pending invitations only when some are waiting', async () => {
     collaboratorsApi.fetchMyListInvites.mockResolvedValue(invitesPage(1))
-    renderWithQueryClient(<ListsOverviewAside />)
+    renderWithQueryClient(<OverviewSections />)
 
     expect(await screen.findByRole('region', { name: 'My reservations' })).toBeInTheDocument()
     expect(await screen.findByText('No gift reserved yet')).toBeInTheDocument()
@@ -470,7 +486,7 @@ describe('ListsOverviewAside', () => {
 
   it('leaves the invitations out when nothing is waiting', async () => {
     collaboratorsApi.fetchMyListInvites.mockResolvedValue(invitesPage(0))
-    renderWithQueryClient(<ListsOverviewAside />)
+    renderWithQueryClient(<OverviewSections />)
 
     expect(await screen.findByText('No gift reserved yet')).toBeInTheDocument()
     await waitFor(() => {

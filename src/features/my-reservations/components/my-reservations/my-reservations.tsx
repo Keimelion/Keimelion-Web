@@ -78,7 +78,7 @@ export function MyReservations({ layout }: MyReservationsProps): React.JSX.Eleme
     <div className="flex flex-col gap-4">
       <AnimatedList
         label={t('profile.sections.reservations')}
-        className={cn('gap-4', isSection && 'grid grid-cols-2 items-start gap-[18px]')}
+        className={cn('gap-4', isSection && 'grid items-start gap-[18px] lg:grid-cols-2')}
       >
         {groupReservationsByList(reservations).map((group) => (
           <AnimatedListItem key={group.list.id}>

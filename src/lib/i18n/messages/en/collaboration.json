@@ -67,7 +67,6 @@
   "collaboration.invitations.show_more_error": "We couldn't load more invitations. Try again.",
   "collaboration.invitations.unverified_title": "Confirm your email to see your invitations",
   "collaboration.invitations.unverified_description": "Invitations are sent to your email address, so it needs to be confirmed first. Open the link we sent you.",
-  "collaboration.invitations.count": "{count, plural, =0 {Nothing waiting} one {# waiting for you} other {# waiting for you}}",
   "collaboration.errors.invite_not_found": "This invitation no longer exists: the list was deleted or the invitation withdrawn.",
   "collaboration.errors.invite_expired": "This invitation has expired. Invitations are valid for 7 days: ask the owner of the list to send a new one.",
   "collaboration.errors.invite_already_resolved": "This invitation has already been accepted or declined.",

@@ -364,7 +364,7 @@ for (const colorScheme of COLOR_SCHEMES) {
       })
     }
 
-    test('Profile › Invitations accepts an invitation and opens the list at 390 px', async ({
+    test('My space › Invitations accepts an invitation and opens the list at 390 px', async ({
       page,
       context,
       baseURL,
@@ -373,9 +373,7 @@ for (const colorScheme of COLOR_SCHEMES) {
       await page.setViewportSize(MOBILE_VIEWPORT)
       await signIn(context, baseURL)
       respondWithInvites(api, [RECEIVED_INVITE])
-      await page.goto('/profile')
-      await expect(page.getByRole('link', { name: /Invitations.*1 waiting for you/ })).toBeVisible()
-      await page.getByRole('link', { name: /Invitations/ }).click()
+      await page.goto('/lists')
 
       const card = page.getByRole('list', { name: 'Pending invitations' }).getByRole('listitem')
       await expect(card).toContainText('Axel invited you to edit')
@@ -398,7 +396,7 @@ for (const colorScheme of COLOR_SCHEMES) {
   })
 }
 
-test('Profile › Invitations declines an invitation at 1440 px', async ({
+test('My space › Invitations declines an invitation at 1440 px', async ({
   page,
   context,
   baseURL,
@@ -407,16 +405,16 @@ test('Profile › Invitations declines an invitation at 1440 px', async ({
   await page.setViewportSize(DESKTOP_VIEWPORT)
   await signIn(context, baseURL)
   respondWithInvites(api, [RECEIVED_INVITE])
-  await page.goto('/profile#invitations')
+  await page.goto('/lists')
 
-  const section = page.locator('#invitations')
+  const section = page.getByRole('region', { name: 'Invitations', exact: true })
   await expect(section.getByRole('listitem')).toContainText(TITLE)
   api.respond(DECLINE_BY_ID_ROUTE, { status: HTTP_NO_CONTENT, body: null })
   respondWithInvites(api, [])
   await section.getByRole('button', { name: `Decline the invitation to ${TITLE}` }).click()
 
   await expect(page.getByText(`Invitation to “${TITLE}” declined`)).toBeVisible()
-  await expect(section.getByText('No invitation for now')).toBeVisible()
+  await expect(section).toHaveCount(0)
   await expectNoAccessibilityViolations(page)
 })
 
@@ -516,7 +514,7 @@ test.describe('in French', () => {
 
     await signIn(context, baseURL)
     respondWithInvites(api, [RECEIVED_INVITE])
-    await page.goto('/profile/invitations')
+    await page.goto('/lists')
     await expect(
       page.getByRole('list', { name: 'Invitations en attente' }).getByRole('listitem'),
     ).toContainText('hier · expire dans 6 jours')

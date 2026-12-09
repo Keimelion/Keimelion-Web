@@ -30,27 +30,31 @@ export function ChangePasswordForm({
           void form.handleSubmit(submit)(event)
         }}
       >
-        <AuthPasswordField
-          control={form.control}
-          name="currentPassword"
-          label={t('profile.password.current_label')}
-          description={null}
-          inputProps={{ autoComplete: 'current-password', disabled: isPending }}
-        />
-        <AuthPasswordField
-          control={form.control}
-          name="newPassword"
-          label={t('profile.password.new_label')}
-          description={<PasswordStrengthMeter password={newPassword} />}
-          inputProps={{ autoComplete: 'new-password', disabled: isPending }}
-        />
-        <AuthPasswordField
-          control={form.control}
-          name="confirmation"
-          label={t('profile.password.confirmation_label')}
-          description={null}
-          inputProps={{ autoComplete: 'new-password', disabled: isPending }}
-        />
+        <div className="grid lg:grid-cols-2 lg:gap-4">
+          <AuthPasswordField
+            control={form.control}
+            name="currentPassword"
+            label={t('profile.password.current_label')}
+            description={null}
+            inputProps={{ autoComplete: 'current-password', disabled: isPending }}
+          />
+        </div>
+        <div className="grid gap-3.5 lg:grid-cols-2 lg:items-start lg:gap-4">
+          <AuthPasswordField
+            control={form.control}
+            name="newPassword"
+            label={t('profile.password.new_label')}
+            description={<PasswordStrengthMeter password={newPassword} />}
+            inputProps={{ autoComplete: 'new-password', disabled: isPending }}
+          />
+          <AuthPasswordField
+            control={form.control}
+            name="confirmation"
+            label={t('profile.password.confirmation_label')}
+            description={null}
+            inputProps={{ autoComplete: 'new-password', disabled: isPending }}
+          />
+        </div>
         <FormRootError message={form.formState.errors.root?.server?.message} />
         <Button type="submit" className="w-full lg:w-auto lg:self-start" isLoading={isPending}>
           {t('profile.password.submit')}

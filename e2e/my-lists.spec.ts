@@ -119,10 +119,10 @@ for (const colorScheme of COLOR_SCHEMES) {
           section(page, 'My lists').getByRole('link', { name: WEDDING_TITLE }),
         ).toBeVisible()
         await expect(
-          section(page, 'Shared with me').getByRole('link', { name: BIRTH_TITLE }),
+          section(page, 'Collaborative lists').getByRole('link', { name: BIRTH_TITLE }),
         ).toBeVisible()
         await expect(section(page, 'My lists').getByText(/^in \d+ days$/)).toBeVisible()
-        await expect(section(page, 'Shared with me').getByText(/^due in \w+$/)).toBeVisible()
+        await expect(section(page, 'Collaborative lists').getByText(/^due in \w+$/)).toBeVisible()
         await expect(page.getByRole('link', { name: 'Get it' })).toBeVisible({
           visible: viewport === DESKTOP_VIEWPORT,
         })

@@ -43,11 +43,14 @@ export function ListsBoard({
         <NewListTile label={t('common.nav.new_list')} className={null} />
         <ExtensionTile />
       </ListsSection>
-      {shared.length === 0 ? null : (
-        <ListsSection title={t('lists.overview.shared')} kicker={t('lists.overview.shared_kicker')}>
-          <ListCards lists={shared} occasionTypes={occasionTypes} createdListId={createdListId} />
-        </ListsSection>
-      )}
+      <ListsSection title={t('lists.overview.shared')} kicker={t('lists.overview.shared_kicker')}>
+        <ListCards lists={shared} occasionTypes={occasionTypes} createdListId={createdListId} />
+        {shared.length === 0 ? (
+          <li className="text-muted-foreground lg:col-span-3">
+            {t('lists.overview.shared_empty')}
+          </li>
+        ) : null}
+      </ListsSection>
       {hasMoreLists ? (
         <div className="flex flex-col items-center gap-2">
           <Button variant="ghost" isLoading={isLoadingMoreLists} onClick={onShowMoreLists}>

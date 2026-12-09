@@ -112,20 +112,16 @@ for (const colorScheme of COLOR_SCHEMES) {
   test.describe(`my reservations in the ${colorScheme} theme`, () => {
     test.use({ colorScheme })
 
-    test('the mobile screen groups the gifts by list and cancels with an undo', async ({
+    test('My space on mobile groups the gifts by list and cancels with an undo', async ({
       page,
       api,
     }) => {
       await page.setViewportSize(MOBILE_VIEWPORT)
       await page.emulateMedia({ reducedMotion: 'reduce' })
       api.respond(MY_RESERVATIONS_ROUTE, { status: HTTP_OK, body: THREE_RESERVATIONS })
-      await page.goto('/profile/reservations')
+      await page.goto('/lists')
 
-      await expect(page.getByRole('main').getByRole('link', { name: 'Profile' })).toHaveAttribute(
-        'href',
-        '/profile',
-      )
-      await expect(page.getByRole('heading', { level: 1, name: 'My reservations' })).toBeVisible()
+      await expect(page.getByRole('heading', { level: 2, name: 'My reservations' })).toBeVisible()
       const wedding = page.getByRole('region', { name: WEDDING_TITLE })
       await expect(wedding.getByRole('listitem')).toHaveCount(2)
       await expect(page.getByRole('region', { name: FLAT_TITLE })).toBeVisible()
@@ -163,15 +159,15 @@ for (const colorScheme of COLOR_SCHEMES) {
       expect(cancelRequests).toHaveLength(1)
     })
 
-    test('the desktop profile shows the reservations section in two columns', async ({
+    test('My space on desktop shows the reservations full width in two columns', async ({
       page,
       api,
     }) => {
       await page.setViewportSize(DESKTOP_VIEWPORT)
       api.respond(MY_RESERVATIONS_ROUTE, { status: HTTP_OK, body: THREE_RESERVATIONS })
-      await page.goto('/profile')
+      await page.goto('/lists')
 
-      const section = page.locator('#reservations')
+      const section = page.getByRole('region', { name: 'My reservations', exact: true })
       await expect(
         section.getByRole('heading', { level: 2, name: 'My reservations' }),
       ).toBeVisible()
@@ -185,9 +181,9 @@ for (const colorScheme of COLOR_SCHEMES) {
       await expectNoAccessibilityViolations(page)
     })
 
-    test('the empty screen shows the polka-dot gift', async ({ page }) => {
+    test('My space shows the polka-dot gift when nothing is reserved', async ({ page }) => {
       await page.setViewportSize(MOBILE_VIEWPORT)
-      await page.goto('/profile/reservations')
+      await page.goto('/lists')
 
       await expect(page.getByRole('heading', { name: 'No gift reserved yet' })).toBeVisible()
       await expect(
