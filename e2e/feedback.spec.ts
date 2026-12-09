@@ -30,7 +30,6 @@ const PUBLIC_LIST: ListsGetResponseInput['list'] = {
   title: "Léa's birthday",
   slug: 'lea-birthday',
   description: null,
-  listStatus: 'active',
   visibility: 'public',
   occasionTypeId: OCCASION_TYPES_RESPONSE.find(({ slug }) => slug === 'birthday')?.id ?? null,
   eventDate: null,

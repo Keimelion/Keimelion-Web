@@ -42,7 +42,6 @@ const LIST: ListsGetResponseInput['list'] = {
   title: TITLE,
   slug: SLUG,
   description: null,
-  listStatus: 'active',
   visibility: 'private',
   occasionTypeId: null,
   eventDate: null,

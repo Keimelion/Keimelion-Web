@@ -55,7 +55,6 @@ const OWNER_LIST: ListFixture = {
   title: TITLE,
   slug: 'lea-axel-wedding',
   description: null,
-  listStatus: 'active',
   visibility: 'public',
   occasionTypeId: OCCASION_TYPES_RESPONSE.find(({ slug }) => slug === 'wedding')?.id ?? null,
   eventDate: null,

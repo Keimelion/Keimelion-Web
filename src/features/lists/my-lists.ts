@@ -1,4 +1,4 @@
-import { InviteStatuses, ListStatuses } from '@keimelion/sdk/enums'
+import { InviteStatuses } from '@keimelion/sdk/enums'
 import type { ListsListResponseParsed } from '@keimelion/sdk/schemas'
 import type { AvatarPerson } from '@/components/shared/avatar-stack'
 import { getPersonPaper } from '@/lib/occasions/occasion-paper'
@@ -17,7 +17,7 @@ export function hasNewVisibleList(pages: readonly ListsListResponseParsed[]): bo
   const lastPage = pages.at(-1)
   if (lastPage === undefined) return false
   const shownListIds = new Set(collectVisibleLists(pages.slice(0, -1)).map(({ id }) => id))
-  return lastPage.items.some((list) => isVisibleList(list) && !shownListIds.has(list.id))
+  return lastPage.items.some((list) => !shownListIds.has(list.id))
 }
 
 export function collectVisibleLists(pages: readonly ListsListResponseParsed[]): MyList[] {
@@ -25,14 +25,10 @@ export function collectVisibleLists(pages: readonly ListsListResponseParsed[]): 
   return pages
     .flatMap((page) => page.items)
     .filter((list) => {
-      if (!isVisibleList(list) || seenListIds.has(list.id)) return false
+      if (seenListIds.has(list.id)) return false
       seenListIds.add(list.id)
       return true
     })
-}
-
-function isVisibleList(list: MyList): boolean {
-  return list.listStatus !== ListStatuses.DELETED
 }
 
 export function splitListsByOwnership(

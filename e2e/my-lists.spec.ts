@@ -50,7 +50,6 @@ const WEDDING_LIST: ListFixture = {
   title: WEDDING_TITLE,
   slug: 'lea-axel-wedding',
   description: null,
-  listStatus: 'active',
   visibility: 'private',
   occasionTypeId: occasionTypeId('wedding'),
   eventDate: calendarDateIn(WEDDING_IN_DAYS),
