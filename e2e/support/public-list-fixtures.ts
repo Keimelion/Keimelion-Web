@@ -109,7 +109,6 @@ function publicList(
   return {
     list: {
       id: '50000000-0000-4000-8000-000000000001',
-      listStatus: 'active',
       owner: { id: OWNER_ID, username: 'Léa', avatar: null },
       tags: [],
       createdAt: FIXTURE_TIMESTAMP,

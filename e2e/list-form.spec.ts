@@ -36,7 +36,6 @@ const LIST: ListFixture = {
   title: TITLE,
   slug: SLUG,
   description: null,
-  listStatus: 'active',
   visibility: 'private',
   occasionTypeId: BIRTHDAY_TYPE_ID,
   eventDate: null,

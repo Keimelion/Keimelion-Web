@@ -26,7 +26,6 @@ export const OWNER_LIST: ListsGetResponseInput['list'] = {
   title: WEDDING_TITLE,
   slug: WEDDING_SLUG,
   description: WEDDING.description,
-  listStatus: 'active',
   visibility: 'public',
   occasionTypeId: WEDDING.occasionTypeId,
   eventDate: WEDDING.eventDate,

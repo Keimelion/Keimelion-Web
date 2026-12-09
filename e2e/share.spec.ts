@@ -31,7 +31,6 @@ const PRIVATE_LIST: ListFixture = {
   title: TITLE,
   slug: SLUG,
   description: null,
-  listStatus: 'active',
   visibility: 'private',
   occasionTypeId: OCCASION_TYPES_RESPONSE.find(({ slug }) => slug === 'wedding')?.id ?? null,
   eventDate: null,

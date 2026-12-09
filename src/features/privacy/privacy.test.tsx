@@ -64,7 +64,6 @@ function buildList(overrides: Partial<MyList>): MyList {
     title: "Léa & Axel's wedding",
     slug: 'lea-axel-wedding',
     description: null,
-    listStatus: 'active',
     visibility: 'private',
     occasionTypeId: null,
     eventDate: null,
@@ -115,7 +114,6 @@ const WEDDING_LIST = buildList({
 })
 const BIRTHDAY_LIST = buildList({ id: BIRTHDAY_LIST_ID, title: 'Ben turns 6' })
 const KIM_LIST = buildList({ id: KIM_LIST_ID, title: "Kim's 40th", owner: member(KIM_ID, 'Kim') })
-const DELETED_LIST = buildList({ id: KIM_ID, title: 'Old list', listStatus: 'deleted' })
 
 function listsPage(items: MyList[], total: number): ListsListResponseParsed {
   return { items, pagination: { page: 1, limit: 100, total, totalPages: 1 } }
@@ -157,7 +155,7 @@ describe('isConfirmWordTyped', () => {
 describe('summariseAccountDeletionLists', () => {
   it('splits owned and shared lists and counts the people who lose an owned list', () => {
     const summary = summariseAccountDeletionLists(
-      listsPage([WEDDING_LIST, BIRTHDAY_LIST, KIM_LIST, DELETED_LIST], 4),
+      listsPage([WEDDING_LIST, BIRTHDAY_LIST, KIM_LIST], 3),
       LEA_ID,
     )
 

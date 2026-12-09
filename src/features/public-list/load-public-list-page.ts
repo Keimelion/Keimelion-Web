@@ -1,4 +1,3 @@
-import { ListStatuses } from '@keimelion/sdk/enums'
 import type {
   OccasionTypeSummaryParsed,
   OccasionTypesListResponseParsed,
@@ -18,7 +17,7 @@ export const loadPublicListPage = cache(async (slug: string): Promise<LoadedPubl
     fetchPublicListOnServer(slug),
     fetchOccasionTypesOrNone(),
   ])
-  if (list === null || list.listStatus === ListStatuses.DELETED) return null
+  if (list === null) return null
   return {
     list,
     occasion: occasionTypes.find(({ id }) => id === list.occasionTypeId) ?? null,
