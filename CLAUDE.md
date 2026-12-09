@@ -70,6 +70,7 @@ In short: restyled primitives live in `src/components/ui`, composed components i
 See `.claude/coding-standards.md` for the full standards. They are derived from the API's rules (universal TypeScript patterns) with a React/Next addendum at the end.
 
 Summary of rules that matter most in this codebase:
+
 - **Named exports only** — no default exports (except Next.js page/layout components, which require default exports)
 - **Explicit return types** on every function, including React components (`React.JSX.Element`)
 - **No `else`** — early return pattern everywhere
@@ -159,18 +160,19 @@ temp/                   # Git-ignored. temp/design/*.html = design exports (visu
 
 The API builds the account email links from `WebAppPaths` in `Keimelion-API/src/shared/mail/mail.links.ts`. These routes must keep existing here, with the token read from the URL **fragment** (`#token=…`, never sent to the server):
 
-| Path | Purpose |
-|---|---|
-| `/auth/verify-email` | Email verification link |
-| `/auth/reset-password` | Password reset link |
-| `/invites/accept` | List invitation link |
-| `/r/<reservationId>` | Manage (view, cancel) a guest reservation: reservation emails and the confirmation of the reserve sheet |
+| Path                   | Purpose                                                                                                 |
+| ---------------------- | ------------------------------------------------------------------------------------------------------- |
+| `/auth/verify-email`   | Email verification link                                                                                 |
+| `/auth/reset-password` | Password reset link                                                                                     |
+| `/invites/accept`      | List invitation link                                                                                    |
+| `/r/<reservationId>`   | Manage (view, cancel) a guest reservation: reservation emails and the confirmation of the reserve sheet |
 
 They are declared in `AppPaths` (`src/lib/app-paths.ts`). Renaming one is a cross-repo change: API first, then here.
 
 ### data-access/ layer
 
 `data-access/` is the direct equivalent of `db/entities/` in the API:
+
 - Each file exports plain async functions that call the API — no TanStack Query, no hooks
 - Functions return the parsed SDK response type
 - All API call logic lives here through `apiClient`; features never call `fetch` or the SDK directly
