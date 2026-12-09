@@ -1,6 +1,7 @@
 'use client'
 
 import type { UserDetailParsed } from '@keimelion/sdk/schemas'
+import { LogOutButton } from '@/features/account/components/log-out-button'
 import { getUserDisplayName } from '@/features/account/user-identity'
 import {
   PersonalInfoForm,
@@ -29,7 +30,7 @@ export function PersonalInfoCard({ user }: PersonalInfoCardProps): React.JSX.Ele
     >
       <div className="flex items-center gap-4">
         <UserAvatar user={user} className="size-16 text-[30px]" />
-        <div className="flex min-w-0 flex-col">
+        <div className="flex min-w-0 flex-1 flex-col">
           <p className="font-display text-2xl font-extrabold tracking-[-0.035em] wrap-anywhere">
             {getUserDisplayName(user)}
           </p>
@@ -37,6 +38,7 @@ export function PersonalInfoCard({ user }: PersonalInfoCardProps): React.JSX.Ele
             {t('profile.personal_info.member_since', { date: user.createdAt.getTime() })}
           </p>
         </div>
+        <LogOutButton className="shrink-0 text-danger shadow-none hover:bg-danger-soft" />
       </div>
       <PersonalInfoForm user={user} layout={PersonalInfoLayouts.GRID} />
       {hasPassword(user) ? <PasswordSection email={user.email} /> : null}

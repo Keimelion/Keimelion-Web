@@ -116,7 +116,7 @@ function HomeListCards({ lists, occasionTypes }: HomeListCardsProps): React.JSX.
           isJustCreated={false}
         />
       ))}
-      <NewListTile label={t('common.nav.new_list')} />
+      <NewListTile label={t('common.nav.new_list')} className="hidden lg:flex" />
     </ul>
   )
 }

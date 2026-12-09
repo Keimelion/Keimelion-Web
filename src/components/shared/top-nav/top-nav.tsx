@@ -1,5 +1,4 @@
 import Link from 'next/link'
-import { PlusIcon } from '@/components/icons'
 import { BowLogo, BowLogoTones } from '@/components/shared/bow-logo'
 import { LocalePicker } from '@/components/shared/locale-picker'
 import { ThemePicker } from '@/components/shared/theme-picker'
@@ -38,33 +37,10 @@ export async function TopNav({ isSignedIn, accountLink }: TopNavProps): Promise<
               <ThemePicker />
             </>
           )}
-          {isSignedIn ? (
-            <SignedInActions t={t} accountLink={accountLink} />
-          ) : (
-            <GuestActions t={t} />
-          )}
+          {isSignedIn ? accountLink : <GuestActions t={t} />}
         </div>
       </div>
     </header>
-  )
-}
-
-interface SignedInActionsProps {
-  t: TranslateFn
-  accountLink: React.ReactNode
-}
-
-function SignedInActions({ t, accountLink }: SignedInActionsProps): React.JSX.Element {
-  return (
-    <>
-      <Button asChild size="sm">
-        <Link href={AppPaths.NEW_LIST}>
-          <PlusIcon />
-          {t('common.nav.new_list')}
-        </Link>
-      </Button>
-      {accountLink}
-    </>
   )
 }
 

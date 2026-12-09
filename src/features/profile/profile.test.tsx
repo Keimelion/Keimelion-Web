@@ -226,7 +226,7 @@ describe('ProfileScreen on desktop', () => {
     mockDesktopViewport(true)
   })
 
-  it('shows every section as a card with the sticky menu, Legal as a link out and Log out', async () => {
+  it('shows every section as a card with the sticky menu, Legal as a link out and Log out on the personal info card', async () => {
     renderWithQueryClient(<ProfileScreen />)
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Profile' })).toBeInTheDocument()
@@ -251,7 +251,12 @@ describe('ProfileScreen on desktop', () => {
     expect(document.getElementById('appearance')).toHaveAccessibleName('Appearance')
     expect(document.getElementById('reservations')).toHaveAccessibleName('My reservations')
     expect(await screen.findByRole('button', { name: 'Show more reservations' })).toBeVisible()
-    expect(within(menu).getByRole('button', { name: 'Log out' })).toBeInTheDocument()
+    expect(within(menu).queryByRole('button', { name: 'Log out' })).not.toBeInTheDocument()
+    expect(
+      within(screen.getByRole('region', { name: 'Personal info' })).getByRole('button', {
+        name: 'Log out',
+      }),
+    ).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: /Send feedback/ })).not.toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 3, name: 'Change password' })).toBeInTheDocument()
     expect(screen.getByLabelText(/Current password/)).toBeInTheDocument()

@@ -13,13 +13,6 @@ export const EditorRoles = {
 
 export type EditorRole = (typeof EditorRoles)[keyof typeof EditorRoles]
 
-export const EditorModes = {
-  EDIT: 'edit',
-  GUEST_VIEW: 'guest-view',
-} as const
-
-export type EditorMode = (typeof EditorModes)[keyof typeof EditorModes]
-
 type ListMembership = Pick<EditorList, 'owner' | 'collaborators'>
 
 export function getEditorRole(list: ListMembership, currentUserId: string): EditorRole | null {

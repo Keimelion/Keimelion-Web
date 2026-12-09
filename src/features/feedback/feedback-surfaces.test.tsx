@@ -225,7 +225,7 @@ describe('feedback sheet', () => {
     expect(sheet).toHaveAccessibleName(/sorry about that\s*What happened\?/)
     expect(within(sheet).getByRole('radio', { name: 'Bug' })).toBeChecked()
     expect(within(sheet).getByPlaceholderText('What were you doing? (optional)')).toBeVisible()
-    expect(within(sheet).getByText('Error 503 · My lists · iPhone')).toBeInTheDocument()
+    expect(within(sheet).getByText('Error 503 · My space · iPhone')).toBeInTheDocument()
     await user.click(within(sheet).getByRole('button', { name: 'Send' }))
 
     await screen.findByText('Thank you!')

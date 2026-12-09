@@ -364,19 +364,6 @@ describe('GiftCard', () => {
     expect(within(card).queryByText('Already reserved')).not.toBeInTheDocument()
     expect(within(card).queryByRole('button', { name: /^Reserve/ })).not.toBeInTheDocument()
   })
-
-  it('previews every gift as available, with Reserve inactive and no shop link', () => {
-    renderGrid([TEA_SET, CASSEROLE, LAMP], { kind: 'preview' })
-
-    const reserveButtons = screen.getAllByRole('button', { name: /^Reserve/ })
-    expect(reserveButtons).toHaveLength(3)
-    reserveButtons.forEach((button) => {
-      expect(button).toBeDisabled()
-    })
-    expect(screen.queryByText('Already reserved')).not.toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: /^Shop/ })).not.toBeInTheDocument()
-    expect(screen.getByRole('img', { name: '0 of 6 given' })).toBeInTheDocument()
-  })
 })
 
 describe('PublicListView', () => {

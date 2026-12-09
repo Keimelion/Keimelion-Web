@@ -31,6 +31,8 @@ import { useExtensionTileDismissal } from '@/features/lists/hooks/use-extension-
 import { isAddedByHand } from '@/features/public-list/public-list'
 import type { PublicListItem } from '@/features/public-list/public-list'
 import { useTranslate } from '@/lib/i18n/use-translate'
+import { getOccasionPaper } from '@/lib/occasions/occasion-paper'
+import type { OccasionPaper } from '@/lib/occasions/occasion-paper'
 import { useIsDesktopViewport } from '@/lib/use-is-desktop-viewport'
 import { cn } from '@/lib/utils'
 
@@ -40,6 +42,7 @@ interface EditViewProps {
   role: EditorRole
   itemsQuery: UseQueryResult<EditorItems>
   isUnfolding: boolean
+  onEdit: () => void
   onAddGift: (intent: AddGiftIntent) => void
 }
 
@@ -49,6 +52,7 @@ export function EditView({
   role,
   itemsQuery,
   isUnfolding,
+  onEdit,
   onAddGift,
 }: EditViewProps): React.JSX.Element {
   const items = useVisibleListItems(list.id, itemsQuery.data?.items)
@@ -60,22 +64,36 @@ export function EditView({
         role={role}
         itemCount={items?.length ?? null}
         isUnfolding={isUnfolding}
+        onEdit={onEdit}
       />
-      <EditItems list={list} items={items} itemsQuery={itemsQuery} onAddGift={onAddGift} />
+      <EditItems
+        list={list}
+        paper={getOccasionPaper(occasion?.slug ?? null)}
+        items={items}
+        itemsQuery={itemsQuery}
+        onAddGift={onAddGift}
+      />
     </div>
   )
 }
 
 interface EditItemsProps {
   list: EditorList
+  paper: OccasionPaper
   items: readonly PublicListItem[] | undefined
   itemsQuery: UseQueryResult<EditorItems>
   onAddGift: (intent: AddGiftIntent) => void
 }
 
-function EditItems({ list, items, itemsQuery, onAddGift }: EditItemsProps): React.JSX.Element {
+function EditItems({
+  list,
+  paper,
+  items,
+  itemsQuery,
+  onAddGift,
+}: EditItemsProps): React.JSX.Element {
   if (items !== undefined) {
-    return <LoadedItems list={list} items={items} onAddGift={onAddGift} />
+    return <LoadedItems list={list} paper={paper} items={items} onAddGift={onAddGift} />
   }
   if (itemsQuery.isError) {
     return (
@@ -91,11 +109,12 @@ function EditItems({ list, items, itemsQuery, onAddGift }: EditItemsProps): Reac
 
 interface LoadedItemsProps {
   list: EditorList
+  paper: OccasionPaper
   items: readonly PublicListItem[]
   onAddGift: (intent: AddGiftIntent) => void
 }
 
-function LoadedItems({ list, items, onAddGift }: LoadedItemsProps): React.JSX.Element {
+function LoadedItems({ list, paper, items, onAddGift }: LoadedItemsProps): React.JSX.Element {
   const isDesktop = useIsDesktopViewport()
   const [isGivenShown, setIsGivenShown] = useState(false)
   const arrivedItemIds = useArrivedItemIds(items)
@@ -117,6 +136,7 @@ function LoadedItems({ list, items, onAddGift }: LoadedItemsProps): React.JSX.El
         <>
           <EditableItems
             list={list}
+            paper={paper}
             items={items}
             isGivenShown={isGivenShown}
             arrivedItemIds={arrivedItemIds}
@@ -131,6 +151,7 @@ function LoadedItems({ list, items, onAddGift }: LoadedItemsProps): React.JSX.El
 
 interface EditableItemsProps {
   list: EditorList
+  paper: OccasionPaper
   items: readonly PublicListItem[]
   isGivenShown: boolean
   arrivedItemIds: ReadonlySet<string>
@@ -138,6 +159,7 @@ interface EditableItemsProps {
 
 function EditableItems({
   list,
+  paper,
   items,
   isGivenShown,
   arrivedItemIds,
@@ -150,6 +172,7 @@ function EditableItems({
     <>
       <ItemsList
         items={items}
+        paper={paper}
         isGivenShown={isGivenShown}
         arrivedItemIds={arrivedItemIds}
         onReorder={reorderItems}

@@ -63,5 +63,6 @@
   "browse.resume.error_not_found": "Ce cadeau ne fait plus partie du catalogue.",
   "browse.catalog.loading_more": "Chargement d'autres cadeaux…",
   "browse.catalog.retry_more": "Réessayer",
-  "browse.filters.title": "Filtres"
+  "browse.filters.title": "Filtres",
+  "browse.card.wanted": "sur ma liste !"
 }

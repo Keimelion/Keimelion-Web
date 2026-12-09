@@ -149,7 +149,11 @@ const DateTrigger = React.forwardRef<HTMLButtonElement, DateTriggerProps>(
       >
         <CalendarIcon className={cn('size-[18px]', !isInline && 'text-rule-strong')} />
         <span id={valueId} className="min-w-0 truncate">
-          {value === null ? placeholder : t('common.date_picker.value', { date: value.getTime() })}
+          {value === null
+            ? placeholder
+            : t(isInline ? 'common.date_picker.inline_value' : 'common.date_picker.value', {
+                date: value.getTime(),
+              })}
         </span>
       </button>
     )

@@ -110,7 +110,12 @@ for (const colorScheme of COLOR_SCHEMES) {
       await expect(menu).toBeInViewport()
       await expect(menu.getByRole('link', { name: 'Send feedback' })).toHaveCount(0)
       await expect(menu.getByRole('link', { name: 'Legal' })).toHaveAttribute('href', '/legal')
-      await expect(menu.getByRole('button', { name: 'Log out' })).toBeVisible()
+      await expect(menu.getByRole('button', { name: 'Log out' })).toHaveCount(0)
+      await expect(
+        page
+          .getByRole('region', { name: 'Personal info' })
+          .getByRole('button', { name: 'Log out' }),
+      ).toBeVisible()
       await expect(page.getByRole('heading', { level: 3, name: 'Change password' })).toBeVisible()
       await expect(page.getByRole('button', { name: 'Reset my password' })).toBeVisible()
       await expectNoAccessibilityViolations(page)

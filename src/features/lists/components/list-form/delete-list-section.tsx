@@ -5,6 +5,7 @@ import { ConfirmDialog, ConfirmTones } from '@/components/shared/confirm-dialog'
 import { useDeleteList } from '@/features/lists/hooks/use-delete-list'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { notifyError } from '@/lib/notify'
+import { DangerZoneButton } from './danger-zone-button'
 
 interface DeleteListSectionProps {
   listId: string
@@ -33,18 +34,13 @@ export function DeleteListSection({
   }
   return (
     <>
-      <button
-        type="button"
+      <DangerZoneButton
+        label={t('lists.form.delete')}
+        hint={t('lists.form.delete_hint')}
         onClick={() => {
           setIsConfirmOpen(true)
         }}
-        className="flex w-full cursor-pointer flex-col gap-0.5 rounded-field border-[1.5px] border-danger/40 p-3.5 text-left transition-press outline-none hover:bg-sunken focus-ring lg:w-fit lg:border-0 lg:px-2 lg:py-1"
-      >
-        <span className="text-[15px] font-bold text-danger">{t('lists.form.delete')}</span>
-        <span className="text-[13px] leading-[18px] text-muted-foreground lg:sr-only">
-          {t('lists.form.delete_hint')}
-        </span>
-      </button>
+      />
       <ConfirmDialog
         open={isConfirmOpen}
         onOpenChange={setIsConfirmOpen}

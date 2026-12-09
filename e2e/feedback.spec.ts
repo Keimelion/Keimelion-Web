@@ -78,7 +78,7 @@ for (const colorScheme of COLOR_SCHEMES) {
       const popover = page.getByRole('dialog', { name: /Tell us anything/ })
       await expect(popover.getByRole('radio', { name: 'Idea' })).toBeChecked()
       await expect(popover.getByRole('switch', { name: 'Answer me by email' })).toBeChecked()
-      await expect(popover.getByText(/^My lists · Chrome · v/)).toBeVisible()
+      await expect(popover.getByText(/^My space · Chrome · v/)).toBeVisible()
       await expectNoAccessibilityViolations(page)
 
       await popover.getByRole('radio', { name: 'Bug' }).click()

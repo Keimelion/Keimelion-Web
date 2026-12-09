@@ -16,6 +16,6 @@ export function getGivenProgress(listItem: PublicListItem): GivenProgress | null
   return { given, wanted }
 }
 
-export function isSingleGift({ wanted }: GivenProgress): boolean {
-  return wanted === 1
+export function isFullyGiven({ given, wanted }: GivenProgress): boolean {
+  return given >= wanted
 }

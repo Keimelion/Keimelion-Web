@@ -2,11 +2,13 @@
 
 import type { OccasionTypeSummaryParsed } from '@keimelion/sdk/schemas'
 import { motion } from 'motion/react'
+import { EditIcon } from '@/components/icons'
 import { AvatarStack } from '@/components/shared/avatar-stack'
 import { getCountdownLabel, useClientToday } from '@/components/shared/countdown'
 import { OccasionIcon } from '@/components/shared/occasion-icon'
 import { PaperEdge } from '@/components/shared/paper-edge'
 import { Tag, TagTones } from '@/components/shared/tag'
+import { Button } from '@/components/ui/button'
 import { EditorRoles } from '@/features/list-editor/list-editor'
 import type { EditorList, EditorRole } from '@/features/list-editor/list-editor'
 import { countEditors } from '@/features/collaboration/list-members'
@@ -39,6 +41,7 @@ interface EditorHeaderProps {
   role: EditorRole
   itemCount: number | null
   isUnfolding: boolean
+  onEdit: () => void
 }
 
 export function EditorHeader({
@@ -47,6 +50,7 @@ export function EditorHeader({
   role,
   itemCount,
   isUnfolding,
+  onEdit,
 }: EditorHeaderProps): React.JSX.Element {
   const t = useTranslate()
   const shouldReduceMotion = useShouldReduceMotion()
@@ -63,8 +67,11 @@ export function EditorHeader({
       )}
     >
       <div className="flex min-w-0 items-start justify-between gap-3">
-        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 font-mono text-label uppercase">
-          <motion.span className="inline-flex shrink-0" {...whenUnfolding(isPlaying, shapePop)}>
+        <div className="flex min-h-10 min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 font-mono text-label leading-none uppercase">
+          <motion.span
+            className="mr-0.5 inline-flex shrink-0"
+            {...whenUnfolding(isPlaying, shapePop)}
+          >
             <OccasionIcon shape={OCCASION_SHAPE_BY_PAPER[paper]} className="size-[18px]" />
           </motion.span>
           <EditorKicker
@@ -73,10 +80,15 @@ export function EditorHeader({
             eventDay={eventDay}
             isDueDate={occasionSlug === OccasionSlugs.BIRTH}
           />
+          <RoleTag role={role} className="ml-1 lg:hidden" />
         </div>
-        <Tag tone={TagTones.NEUTRAL} className="shrink-0 bg-raised text-ink">
-          {t(role === EditorRoles.OWNER ? 'lists.editor.role_owner' : 'lists.editor.role_editor')}
-        </Tag>
+        <div className="flex shrink-0 items-center gap-2">
+          <RoleTag role={role} className="hidden lg:inline-flex" />
+          <Button variant="light" size="icon-sm" className="touch-target" onClick={onEdit}>
+            <EditIcon />
+            <span className="sr-only">{t('lists.editor.edit_details')}</span>
+          </Button>
+        </div>
       </div>
       <motion.h1
         {...whenUnfolding(isPlaying, titleFadeIn)}
@@ -94,6 +106,20 @@ export function EditorHeader({
         <PaperEdge occasionSlug={occasionSlug} />
       </motion.span>
     </motion.header>
+  )
+}
+
+interface RoleTagProps {
+  role: EditorRole
+  className: string
+}
+
+function RoleTag({ role, className }: RoleTagProps): React.JSX.Element {
+  const t = useTranslate()
+  return (
+    <Tag tone={TagTones.NEUTRAL} className={cn('bg-raised text-ink normal-case', className)}>
+      {t(role === EditorRoles.OWNER ? 'lists.editor.role_owner' : 'lists.editor.role_editor')}
+    </Tag>
   )
 }
 
@@ -116,12 +142,12 @@ function EditorKicker({
     eventDay === null || today === null || isDueDate
       ? null
       : getCountdownLabel({ eventDay, today, isDueDate })
-  const separator = <span aria-hidden="true">{t('common.separator')}</span>
+  const separator = <span aria-hidden="true">{t('common.separator').trim()}</span>
   return (
-    <div className="min-w-0">
+    <>
       {occasion === null ? null : (
         <>
-          {occasion.label}
+          <span>{occasion.label}</span>
           {separator}
         </>
       )}
@@ -129,10 +155,10 @@ function EditorKicker({
       {countdown === null ? null : (
         <>
           {separator}
-          {t(countdown.id, countdown.values)}
+          <span>{t(countdown.id, countdown.values)}</span>
         </>
       )}
-    </div>
+    </>
   )
 }
 

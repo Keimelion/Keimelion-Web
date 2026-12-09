@@ -559,11 +559,11 @@ describe('List picker', () => {
       catalogPage([{ ...HEADPHONES, inMyListIds: [WEDDING_LIST_ID] }, CANDLES]),
     )
     renderBrowse()
-    await userEvent.click(
-      await screen.findByRole('button', {
-        name: `${HEADPHONES_NAME} is already in your lists. Add it to another list`,
-      }),
-    )
+    const addAgain = await screen.findByRole('button', {
+      name: `${HEADPHONES_NAME} is already in your lists. Add it to another list`,
+    })
+    expect(screen.getAllByText('wanted!')).toHaveLength(1)
+    await userEvent.click(addAgain)
     const dialog = await screen.findByRole('dialog')
     const weddingList = await within(dialog).findByRole('radio', { name: /Léa & Axel's wedding/ })
     expect(weddingList).toBeDisabled()

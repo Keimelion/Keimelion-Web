@@ -50,7 +50,7 @@ test('a signed-in user reaches the signed-in pages', async ({ page, context, bas
   ])
   await page.goto('/lists')
 
-  await expect(page.getByRole('heading', { level: 1, name: 'My lists' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'My space' })).toBeVisible()
 })
 
 test('the theme picker switches between light, dark and system and keeps the choice', async ({

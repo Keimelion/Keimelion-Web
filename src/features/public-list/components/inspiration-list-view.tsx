@@ -47,7 +47,6 @@ export function InspirationListView({
           occasion={occasion}
           kicker={translateListKicker({ isInspiration: true, occasion }, t)}
           progress={null}
-          titleLevel="h1"
           filters={
             filterChips === null ? null : (
               <div className="mt-1.5 hidden lg:block">{filterChips}</div>

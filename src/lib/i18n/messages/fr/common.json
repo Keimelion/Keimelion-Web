@@ -44,7 +44,7 @@
   "common.nav.home": "Accueil",
   "common.nav.back": "Retour",
   "common.nav.browse": "Explorer",
-  "common.nav.my_lists": "Mes listes",
+  "common.nav.my_lists": "Mon espace",
   "common.nav.profile": "Profil",
   "common.nav.log_in": "Connexion",
   "common.nav.new_list": "Nouvelle liste",
@@ -68,5 +68,6 @@
   "common.separator": " · ",
   "common.mood_faces.sad": "Visage triste",
   "common.mood_faces.meh": "Visage neutre",
-  "common.mood_faces.happy": "Visage souriant"
+  "common.mood_faces.happy": "Visage souriant",
+  "common.date_picker.inline_value": "{date, date, ::yMMMMd}"
 }

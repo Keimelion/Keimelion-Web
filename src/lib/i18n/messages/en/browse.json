@@ -63,5 +63,6 @@
   "browse.resume.error_not_found": "This gift is no longer in the catalog.",
   "browse.catalog.loading_more": "Loading more gifts…",
   "browse.catalog.retry_more": "Try again",
-  "browse.filters.title": "Filters"
+  "browse.filters.title": "Filters",
+  "browse.card.wanted": "wanted!"
 }

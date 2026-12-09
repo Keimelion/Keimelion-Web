@@ -37,7 +37,7 @@ test.describe('mobile', () => {
     await expectNoAccessibilityViolations(page)
   })
 
-  test('a signed-in user gets Home, Browse, My lists and Profile, My lists active', async ({
+  test('a signed-in user gets Home, Browse, My space and Profile, My space active', async ({
     page,
     context,
     baseURL,
@@ -45,8 +45,8 @@ test.describe('mobile', () => {
     await signIn(context, baseURL)
     await page.goto('/lists')
 
-    expect(await mainNavigationLinks(page)).toEqual(['Home', 'Browse', 'My lists', 'Profile'])
-    await expect(page.getByRole('link', { name: 'My lists' })).toHaveAttribute(
+    expect(await mainNavigationLinks(page)).toEqual(['Home', 'Browse', 'My space', 'Profile'])
+    await expect(page.getByRole('link', { name: 'My space' })).toHaveAttribute(
       'aria-current',
       'page',
     )
@@ -78,7 +78,7 @@ test.describe('desktop', () => {
     await expect(header.getByRole('link', { name: 'Create my list' })).toBeVisible()
   })
 
-  test('a signed-in user gets My lists underlined, New list and the avatar linking to the profile', async ({
+  test('a signed-in user gets My space underlined, no New list and the avatar linking to the profile', async ({
     page,
     context,
     baseURL,
@@ -86,12 +86,12 @@ test.describe('desktop', () => {
     await signIn(context, baseURL)
     await page.goto('/lists')
 
-    expect(await mainNavigationLinks(page)).toEqual(['Browse', 'My lists'])
-    await expect(page.getByRole('link', { name: 'My lists' })).toHaveAttribute(
+    expect(await mainNavigationLinks(page)).toEqual(['Browse', 'My space'])
+    await expect(page.getByRole('link', { name: 'My space' })).toHaveAttribute(
       'aria-current',
       'page',
     )
-    await expect(page.getByRole('link', { name: 'New list' })).toBeVisible()
+    await expect(page.getByRole('banner').getByRole('link', { name: 'New list' })).toHaveCount(0)
     await expect(page.getByRole('button', { name: 'Select language' })).toHaveCount(0)
     await expect(page.getByRole('button', { name: 'Choose theme' })).toHaveCount(0)
     await page.getByRole('link', { name: 'Your profile' }).click()
