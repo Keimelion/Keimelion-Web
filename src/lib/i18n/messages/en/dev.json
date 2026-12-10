@@ -316,5 +316,6 @@
   "dev.kit.feedback.highlight_toast": "Highlight toast",
   "dev.kit.feedback.highlight_toast_title": "Teacup added",
   "dev.kit.feedback.highlight_toast_description": "Now on Léa turns 30",
-  "dev.kit.feedback.highlight_toast_show": "Show the toast"
+  "dev.kit.feedback.highlight_toast_show": "Show the toast",
+  "dev.kit.navigation.guest_login": "Guest log in"
 }
