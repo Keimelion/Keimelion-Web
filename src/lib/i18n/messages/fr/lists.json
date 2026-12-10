@@ -144,5 +144,8 @@
   "lists.form.leave_hint": "Vous ne pourrez plus la modifier. Vos cadeaux restent sur la liste.",
   "lists.overview.greeting": "coucou {name} !",
   "lists.overview.greeting_anonymous": "coucou !",
-  "lists.overview.ideas_link": "Explorer"
+  "lists.overview.ideas_link": "Explorer",
+  "lists.card.add_date": "Ajouter une date",
+  "lists.card.owner": "Propriétaire de la liste",
+  "lists.card.for_owner": "pour {name}"
 }

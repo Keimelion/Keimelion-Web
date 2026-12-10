@@ -212,6 +212,9 @@ describe('MyLists', () => {
     expect(within(mine).getByRole('link', { name: "Léa & Axel's wedding" })).toBeInTheDocument()
     expect(within(shared).getByRole('link', { name: 'Baby Nour' })).toBeInTheDocument()
     expect(within(shared).getByText('with love')).toBeInTheDocument()
+    expect(within(card('Baby Nour')).getByText(/^for /)).toBeInTheDocument()
+    expect(within(card("Léa & Axel's wedding")).queryByText(/^for /)).not.toBeInTheDocument()
+    expect(within(card("Léa & Axel's wedding")).getByText(/^(Private|Public)$/)).toBeInTheDocument()
     expect(within(mine).getByRole('link', { name: 'New list' })).toHaveAttribute(
       'href',
       '/lists/new',
@@ -251,6 +254,7 @@ describe('MyLists', () => {
 
     await screen.findByRole('link', { name: 'Just because' })
     expect(card('Just because')).not.toHaveTextContent(/\bin \d+ (days|months)\b/)
+    expect(within(card('Just because')).getByText('Add a date')).toBeInTheDocument()
     expect(
       within(screen.getByRole('region', { name: 'Shared with me' })).getByText(
         /No shared list yet/,

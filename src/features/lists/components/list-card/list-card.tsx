@@ -8,6 +8,7 @@ import { getCountdownLabel, useClientToday } from '@/components/shared/countdown
 import { OccasionIcon } from '@/components/shared/occasion-icon'
 import { PaperEdge } from '@/components/shared/paper-edge'
 import { ListKicker } from '@/features/lists/components/list-kicker'
+import { VisibilityTag } from '@/features/share/components/visibility-tag'
 import { getListPeople } from '@/features/lists/my-lists'
 import type { MyList } from '@/features/lists/my-lists'
 import { buildListPath } from '@/lib/app-paths'
@@ -30,9 +31,15 @@ interface ListCardProps {
   list: MyList
   occasion: OccasionTypeSummaryParsed | null
   isJustCreated: boolean
+  isShared: boolean
 }
 
-export function ListCard({ list, occasion, isJustCreated }: ListCardProps): React.JSX.Element {
+export function ListCard({
+  list,
+  occasion,
+  isJustCreated,
+  isShared,
+}: ListCardProps): React.JSX.Element {
   const shouldReduceMotion = useShouldReduceMotion()
   const isUnfolding = isJustCreated && !shouldReduceMotion
   const occasionSlug = occasion?.slug ?? null
@@ -46,13 +53,15 @@ export function ListCard({ list, occasion, isJustCreated }: ListCardProps): Reac
         OCCASION_PAPER_CLASS_NAMES[paper].paper,
       )}
     >
-      <p className="flex min-w-0 items-center gap-2 font-mono text-label uppercase">
+      <p className="relative z-10 flex min-w-0 items-center gap-2 font-mono text-label uppercase">
         <motion.span className="inline-flex shrink-0" {...whenUnfolding(isUnfolding, shapePop)}>
           <OccasionIcon shape={OCCASION_SHAPE_BY_PAPER[paper]} className="size-[22px]" />
         </motion.span>
-        <ListKicker occasion={occasion} eventDay={eventDay} trailing={null} />
+        <ListKicker occasion={occasion} eventDay={eventDay} trailing={null} className="flex-1" />
+        <VisibilityTag visibility={list.visibility} />
       </p>
       <ListCardTitle list={list} isUnfolding={isUnfolding} />
+      {isShared ? <ListCardOwner list={list} paper={paper} /> : null}
       <ListCardFooter
         list={list}
         paper={paper}
@@ -129,12 +138,36 @@ function ListCardCountdown({
 }: ListCardCountdownProps): React.JSX.Element | null {
   const t = useTranslate()
   const today = useClientToday(null)
-  if (eventDay === null || today === null) return null
+  if (eventDay === null) {
+    return (
+      <p className="font-hand text-[19px] leading-none font-semibold text-hand-on-paper">
+        {t('lists.card.add_date')}
+      </p>
+    )
+  }
+  if (today === null) return null
   const label = getCountdownLabel({ eventDay, today, isDueDate })
   if (label === null) return null
   return (
     <p className="font-hand text-[19px] leading-none font-semibold text-hand-on-paper">
       {t(label.id, label.values)}
+    </p>
+  )
+}
+
+interface ListCardOwnerProps {
+  list: MyList
+  paper: OccasionPaper
+}
+
+function ListCardOwner({ list, paper }: ListCardOwnerProps): React.JSX.Element | null {
+  const t = useTranslate()
+  const owner = getListPeople(list, paper)[0]
+  if (list.owner === null || owner === undefined) return null
+  return (
+    <p className="flex items-center gap-2 text-[13px] font-semibold">
+      <AvatarStack people={[owner]} maxVisible={1} label={t('lists.card.owner')} />
+      {t('lists.card.for_owner', { name: owner.name })}
     </p>
   )
 }

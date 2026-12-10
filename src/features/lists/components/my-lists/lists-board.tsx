@@ -37,7 +37,12 @@ export function ListsBoard({
     <div className="flex flex-col gap-8 lg:gap-10">
       <section aria-label={t('lists.overview.title')}>
         <ul className={LISTS_GRID_CLASS_NAME}>
-          <ListCards lists={mine} occasionTypes={occasionTypes} createdListId={createdListId} />
+          <ListCards
+            lists={mine}
+            occasionTypes={occasionTypes}
+            createdListId={createdListId}
+            isShared={false}
+          />
           {mine.length === 0 ? (
             <li className="text-muted-foreground lg:hidden">{t('lists.overview.mine_empty')}</li>
           ) : null}
@@ -46,7 +51,12 @@ export function ListsBoard({
         </ul>
       </section>
       <ListsSection title={t('lists.overview.shared')} kicker={t('lists.overview.shared_kicker')}>
-        <ListCards lists={shared} occasionTypes={occasionTypes} createdListId={createdListId} />
+        <ListCards
+          lists={shared}
+          occasionTypes={occasionTypes}
+          createdListId={createdListId}
+          isShared
+        />
         {shared.length === 0 ? (
           <li className="text-muted-foreground lg:col-span-3">
             {t('lists.overview.shared_empty')}
@@ -73,9 +83,15 @@ interface ListCardsProps {
   lists: readonly MyList[]
   occasionTypes: OccasionTypesListResponseParsed
   createdListId: string | null
+  isShared: boolean
 }
 
-function ListCards({ lists, occasionTypes, createdListId }: ListCardsProps): React.JSX.Element {
+function ListCards({
+  lists,
+  occasionTypes,
+  createdListId,
+  isShared,
+}: ListCardsProps): React.JSX.Element {
   return (
     <>
       {lists.map((list) => (
@@ -84,6 +100,7 @@ function ListCards({ lists, occasionTypes, createdListId }: ListCardsProps): Rea
           list={list}
           occasion={occasionTypes.find(({ id }) => id === list.occasionTypeId) ?? null}
           isJustCreated={list.id === createdListId}
+          isShared={isShared}
         />
       ))}
     </>

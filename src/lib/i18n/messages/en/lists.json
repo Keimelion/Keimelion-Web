@@ -144,5 +144,8 @@
   "lists.form.leave_hint": "You stop editing it. The gifts you added stay on the list.",
   "lists.overview.greeting": "hi {name}!",
   "lists.overview.greeting_anonymous": "hi there!",
-  "lists.overview.ideas_link": "Browse"
+  "lists.overview.ideas_link": "Browse",
+  "lists.card.add_date": "Add a date",
+  "lists.card.owner": "List owner",
+  "lists.card.for_owner": "for {name}"
 }
