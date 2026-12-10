@@ -165,9 +165,9 @@ function ListCardOwner({ list, paper }: ListCardOwnerProps): React.JSX.Element |
   const owner = getListPeople(list, paper)[0]
   if (list.owner === null || owner === undefined) return null
   return (
-    <p className="flex items-center gap-2 text-[13px] font-semibold">
+    <div className="flex items-center gap-2 text-[13px] font-semibold">
       <AvatarStack people={[owner]} maxVisible={1} label={t('lists.card.owner')} />
-      {t('lists.card.for_owner', { name: owner.name })}
-    </p>
+      <p>{t('lists.card.for_owner', { name: owner.name })}</p>
+    </div>
   )
 }

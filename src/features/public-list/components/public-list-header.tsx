@@ -132,15 +132,15 @@ function ListOwner({ owner, paper }: ListOwnerProps): React.JSX.Element | null {
   const { id, username } = owner
   if (username === null) return null
   return (
-    <p className="flex items-center gap-2 text-sm font-semibold lg:text-[15px]">
-      <span aria-hidden="true">
+    <div className="flex items-center gap-2 text-sm font-semibold lg:text-[15px]">
+      <div aria-hidden="true">
         <AvatarStack
           people={[{ id, name: username, paper: getPersonPaper(id, paper) }]}
           maxVisible={1}
           label={username}
         />
-      </span>
-      {t('public_list.header.owner', { name: username })}
-    </p>
+      </div>
+      <p>{t('public_list.header.owner', { name: username })}</p>
+    </div>
   )
 }
