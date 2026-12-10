@@ -18,7 +18,6 @@ import { useSetListVisibility } from '@/features/share/hooks/use-set-list-visibi
 import { buildQrLayout } from '@/features/share/qr-layout'
 import { buildShareLink } from '@/features/share/share'
 import { enMessages } from '@/lib/i18n/messages/en'
-import { OccasionPapers } from '@/lib/occasions/occasion-paper'
 import { buildEditorList, WEDDING_LIST_ID, WEDDING_SLUG } from '@/test/list-fixtures'
 import { createTestQueryClient } from '@/test/test-utils'
 
@@ -65,7 +64,6 @@ function CardHarness({ role, hasNativeShare, onOpenQrCode }: CardHarnessProps): 
     <ShareLinkCard
       list={listQuery.data}
       role={role}
-      paper={OccasionPapers.LILAC}
       hasNativeShare={hasNativeShare}
       onOpenQrCode={onOpenQrCode}
     />

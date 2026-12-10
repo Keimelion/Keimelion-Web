@@ -15,15 +15,11 @@ import { buildShareLink, copyShareLink, isListPublic, shareNatively } from '@/fe
 import { FeedbackMoments } from '@/lib/feedback'
 import { translate } from '@/lib/i18n/translate'
 import { useTranslate } from '@/lib/i18n/use-translate'
-import { OCCASION_PAPER_CLASS_NAMES } from '@/lib/occasions/occasion-paper'
-import type { OccasionPaper } from '@/lib/occasions/occasion-paper'
 import { notifySuccess } from '@/lib/notify'
-import { cn } from '@/lib/utils'
 
 interface ShareLinkCardProps {
   list: EditorList
   role: EditorRole
-  paper: OccasionPaper
   hasNativeShare: boolean
   onOpenQrCode: () => void
 }
@@ -31,7 +27,6 @@ interface ShareLinkCardProps {
 export function ShareLinkCard({
   list,
   role,
-  paper,
   hasNativeShare,
   onOpenQrCode,
 }: ShareLinkCardProps): React.JSX.Element {
@@ -40,10 +35,7 @@ export function ShareLinkCard({
   return (
     <section
       aria-labelledby={titleId}
-      className={cn(
-        'flex flex-col gap-2.5 rounded-field p-3.5 text-ink',
-        OCCASION_PAPER_CLASS_NAMES[paper].paper,
-      )}
+      className="flex flex-col gap-2.5 rounded-field bg-sunken p-3.5 text-ink"
     >
       {isListPublic(list.visibility) ? (
         <PublicLink
@@ -210,7 +202,7 @@ function MakePrivateLine({ listId }: MakePrivateLineProps): React.JSX.Element {
   const setVisibility = useSetListVisibility(listId)
   return (
     <>
-      <p className="text-[13px] leading-[18px]">
+      <p className="text-[13px] leading-[18px] text-muted-foreground">
         <button
           type="button"
           className="touch-target rounded-sm font-bold text-ink underline decoration-1 underline-offset-2 outline-none focus-ring"

@@ -19,7 +19,6 @@ import {
   EventDateEdit,
   TitleEdit,
 } from '@/features/list-editor/components/list-inline-edits'
-import { VisibilitySwitch } from '@/features/share/components/visibility-switch'
 import { VisibilityTag } from '@/features/share/components/visibility-tag'
 import { fromCalendarDate } from '@/lib/calendar-date'
 import { useTranslate } from '@/lib/i18n/use-translate'
@@ -98,7 +97,7 @@ export function EditorHeader({
       </motion.h1>
       <DescriptionEdit list={list} />
       <ListTags list={list} />
-      <EditorPeople list={list} role={role} paper={paper} itemCount={itemCount} />
+      <EditorPeople list={list} paper={paper} itemCount={itemCount} />
       <motion.span
         {...whenUnfolding(isPlaying, edgeRun)}
         className="absolute inset-x-0 bottom-0 h-[18px]"
@@ -183,12 +182,11 @@ function ListTags({ list }: ListTagsProps): React.JSX.Element | null {
 
 interface EditorPeopleProps {
   list: EditorList
-  role: EditorRole
   paper: OccasionPaper
   itemCount: number | null
 }
 
-function EditorPeople({ list, role, paper, itemCount }: EditorPeopleProps): React.JSX.Element {
+function EditorPeople({ list, paper, itemCount }: EditorPeopleProps): React.JSX.Element {
   const t = useTranslate()
   const people = getListPeople(list, paper)
   return (
@@ -205,11 +203,7 @@ function EditorPeople({ list, role, paper, itemCount }: EditorPeopleProps): Reac
           </p>
         )}
       </div>
-      {role === EditorRoles.OWNER ? (
-        <VisibilitySwitch listId={list.id} visibility={list.visibility} />
-      ) : (
-        <VisibilityTag visibility={list.visibility} />
-      )}
+      <VisibilityTag visibility={list.visibility} />
     </div>
   )
 }

@@ -31,13 +31,7 @@ export function SharePanelSlot({
         <h2 id={titleId} className="text-[22px] leading-7">
           {t('lists.editor.share_title')}
         </h2>
-        <ShareLinkCard
-          list={list}
-          role={role}
-          paper={paper}
-          hasNativeShare={false}
-          onOpenQrCode={onOpenQrCode}
-        />
+        <ShareLinkCard list={list} role={role} hasNativeShare={false} onOpenQrCode={onOpenQrCode} />
         <ListCollaboration list={list} role={role} currentUserId={currentUserId} paper={paper} />
       </Card>
     </aside>

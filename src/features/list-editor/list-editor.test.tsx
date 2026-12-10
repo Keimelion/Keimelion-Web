@@ -533,29 +533,12 @@ describe('ListEditor', () => {
     )
   })
 
-  it('asks before making the list public, and leaves it private on cancel', async () => {
-    listsApi.setListVisibility.mockResolvedValue(buildEditorList({ visibility: 'public' }))
-    const user = userEvent.setup()
+  it('shows the visibility as a single Private / Public pill, changed only from the Share panel', async () => {
     renderEditor()
 
-    const visibility = await screen.findByRole('switch', { name: 'Public' })
-    expect(visibility).not.toBeChecked()
-    await user.click(visibility)
-    const dialog = await screen.findByRole('alertdialog', { name: 'Make the list public?' })
-    await user.click(within(dialog).getByRole('button', { name: 'Cancel' }))
-    expect(listsApi.setListVisibility).not.toHaveBeenCalled()
-
-    await user.click(visibility)
-    await user.click(
-      within(await screen.findByRole('alertdialog', { name: 'Make the list public?' })).getByRole(
-        'button',
-        { name: 'Make it public' },
-      ),
-    )
-    expect(listsApi.setListVisibility).toHaveBeenCalledWith({
-      listId: WEDDING_LIST_ID,
-      visibility: 'public',
-    })
+    await screen.findAllByText('you · owner')
+    expect(screen.queryByRole('switch', { name: 'Public' })).not.toBeInTheDocument()
+    expect(screen.getAllByText('Private').length).toBeGreaterThan(0)
   })
 
   it('keeps the visibility as a tag for an editor', async () => {

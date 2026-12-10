@@ -41,13 +41,5 @@
   "share.print.back": "Back to the list",
   "share.print.loading": "Preparing your cards",
   "share.print.private_title": "Your list is still private",
-  "share.print.private_body": "Guests who scan these cards won't see it until you share it from the list.",
-  "share.visibility.public_hint": "Anyone with the link can see the list.",
-  "share.visibility.private_hint": "Only you and the editors of the list can see it.",
-  "share.visibility.confirm_public": "Make the list public?",
-  "share.visibility.confirm_private": "Make the list private?",
-  "share.visibility.confirm_public_description": "Anyone with the link will be able to see it and reserve a gift.",
-  "share.visibility.confirm_private_description": "Guests with the link will no longer be able to open it.",
-  "share.visibility.make_public": "Make it public",
-  "share.visibility.make_private": "Make it private"
+  "share.print.private_body": "Guests who scan these cards won't see it until you share it from the list."
 }
