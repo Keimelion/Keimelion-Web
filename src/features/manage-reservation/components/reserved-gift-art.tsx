@@ -5,10 +5,10 @@ import { Thumb, ThumbSizes } from '@/components/shared/thumb'
 import { WrappedGift } from '@/components/shared/wrapped-gift'
 import type { WrappedGiftMode } from '@/components/shared/wrapped-gift'
 import type { ReservedGiftContext } from '@/features/manage-reservation/hooks/use-reserved-gift-context'
-import { getCategoryIcon } from '@/features/public-list/category-icon'
+import { getGiftThumbStyle } from '@/lib/gift-thumb'
 import { ItemThumb } from '@/features/public-list/components/item-thumb'
 import { getGiftPattern } from '@/lib/occasions/gift-pattern'
-import { getItemPaper, getOccasionPaper } from '@/lib/occasions/occasion-paper'
+import { getOccasionPaper } from '@/lib/occasions/occasion-paper'
 
 const NO_CATEGORIES: readonly string[] = []
 
@@ -50,16 +50,9 @@ interface ReservationThumbProps {
 }
 
 function ReservationThumb({ reservation }: ReservationThumbProps): React.JSX.Element {
-  const { id, item } = reservation.listItem
+  const { item } = reservation.listItem
   if (item.image === null) {
-    return (
-      <Thumb
-        kind="drawing"
-        size={ThumbSizes.LG}
-        paper={getItemPaper(id)}
-        icon={getCategoryIcon(NO_CATEGORIES)}
-      />
-    )
+    return <Thumb kind="drawing" size={ThumbSizes.LG} {...getGiftThumbStyle(NO_CATEGORIES)} />
   }
   return <Thumb kind="photo" size={ThumbSizes.LG} src={item.image.urls.sm} alt={item.name} />
 }

@@ -22,6 +22,11 @@ export const COLOR_TOKENS: readonly ColorToken[] = [
   { name: 'surface', utility: 'bg-surface', swatchClassName: 'bg-surface' },
   { name: 'raised', utility: 'bg-raised', swatchClassName: 'bg-raised' },
   { name: 'sunken', utility: 'bg-sunken', swatchClassName: 'bg-sunken' },
+  {
+    name: 'photo-surface',
+    utility: 'bg-photo-surface',
+    swatchClassName: 'bg-photo-surface',
+  },
   { name: 'rule', utility: 'border-rule', swatchClassName: 'bg-rule' },
   { name: 'rule-strong', utility: 'border-rule-strong', swatchClassName: 'bg-rule-strong' },
   { name: 'ink', utility: 'text-ink', swatchClassName: 'bg-ink' },

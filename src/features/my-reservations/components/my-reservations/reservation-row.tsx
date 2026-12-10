@@ -11,7 +11,7 @@ import type {
   MyReservation,
   MyReservationsLayout,
 } from '@/features/my-reservations/my-reservations'
-import { getCategoryIcon } from '@/features/public-list/category-icon'
+import { getGiftThumbStyle } from '@/lib/gift-thumb'
 import { getSourcesShopUrl } from '@/features/public-list/public-list'
 import { buildReservationPath } from '@/lib/app-paths'
 import { getTimeAgo, useFormatTimeAgo } from '@/lib/i18n/use-format-time-ago'
@@ -19,7 +19,6 @@ import { useFormatPrice } from '@/lib/i18n/use-format-price'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { getCheapestSourcePrice } from '@/lib/item-price'
 import { getGiftPattern } from '@/lib/occasions/gift-pattern'
-import { getItemPaper } from '@/lib/occasions/occasion-paper'
 import type { OccasionPaper } from '@/lib/occasions/occasion-paper'
 import { NEW_TAB_TARGET, SHOP_LINK_REL } from '@/lib/shop-link'
 import { cn } from '@/lib/utils'
@@ -121,14 +120,7 @@ function ReservedThumb({ myReservation }: ReservedThumbProps): React.JSX.Element
   const { image, categories } = myReservation.listItem
   if (image === null) {
     const categorySlugs = categories.map(({ slug }) => slug)
-    return (
-      <Thumb
-        kind="drawing"
-        size={ThumbSizes.MD}
-        paper={getItemPaper(myReservation.listItem.id)}
-        icon={getCategoryIcon(categorySlugs)}
-      />
-    )
+    return <Thumb kind="drawing" size={ThumbSizes.MD} {...getGiftThumbStyle(categorySlugs)} />
   }
   return <Thumb kind="photo" size={ThumbSizes.MD} src={image.urls.sm} alt={DECORATIVE_ALT} />
 }

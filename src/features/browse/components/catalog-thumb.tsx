@@ -1,8 +1,7 @@
 import { Thumb, ThumbSizes } from '@/components/shared/thumb'
 import type { ThumbSize } from '@/components/shared/thumb'
 import type { CatalogItem } from '@/features/browse/browse'
-import { getCategoryIcon } from '@/features/public-list/category-icon'
-import { getItemPaper } from '@/lib/occasions/occasion-paper'
+import { getGiftThumbStyle } from '@/lib/gift-thumb'
 
 const LARGE_PHOTO_SIZES: ReadonlySet<ThumbSize> = new Set([ThumbSizes.PRODUCT_DETAIL])
 
@@ -17,8 +16,7 @@ export function CatalogThumb({ item, size }: CatalogThumbProps): React.JSX.Eleme
       <Thumb
         kind="drawing"
         size={size}
-        paper={getItemPaper(item.id)}
-        icon={getCategoryIcon(item.categories.map(({ slug }) => slug))}
+        {...getGiftThumbStyle(item.categories.map(({ slug }) => slug))}
       />
     )
   }

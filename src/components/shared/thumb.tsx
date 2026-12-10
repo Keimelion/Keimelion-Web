@@ -74,14 +74,19 @@ export function Thumb(props: ThumbProps): React.JSX.Element {
   const sizeStyle = THUMB_SIZE_STYLES[props.size]
   if (props.kind === 'photo') {
     return (
-      <span className={cn('relative block shrink-0 overflow-hidden bg-sunken', sizeStyle.box)}>
+      <span
+        className={cn(
+          'relative block shrink-0 overflow-hidden bg-photo-surface brightness-(--photo-brightness)',
+          sizeStyle.box,
+        )}
+      >
         <Image
           src={props.src}
           alt={props.alt}
           fill
           unoptimized
           sizes={sizeStyle.sizes}
-          className="object-cover brightness-(--photo-brightness)"
+          className="object-contain p-[8%]"
         />
       </span>
     )

@@ -73,6 +73,7 @@
 
   --reserved-opacity: 0.75;
   --photo-brightness: 1;
+  --photo-surface: #ffffff;
 
   --radius: 0.5rem;
 
@@ -147,6 +148,7 @@
 
   --reserved-opacity: 0.9;
   --photo-brightness: 0.9;
+  --photo-surface: #f4efe4;
 
   color-scheme: dark;
 }
