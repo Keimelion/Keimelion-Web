@@ -106,7 +106,7 @@ const FIRST_YEAR_LIST: InspirationListSummaryParsed = {
 describe('buildInspirationCards', () => {
   const t = createEnglishServerTranslate()
 
-  it('turns the inspiration lists into occasion cards linking to their public page', () => {
+  it('turns the inspiration lists into occasion cards linking to their example page', () => {
     const cards = buildInspirationCards({
       inspiration: {
         kind: HomeInspirationKinds.LISTS,
@@ -125,7 +125,7 @@ describe('buildInspirationCards', () => {
         label: 'Birth',
         title: 'The first-year essentials',
         detail: '24 gifts',
-        href: '/l/first-year-essentials',
+        href: '/examples/first-year-essentials',
       },
       expect.objectContaining({ occasionSlug: null, label: 'Inspiration', detail: '1 gift' }),
     ])

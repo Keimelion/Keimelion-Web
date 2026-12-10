@@ -3,7 +3,7 @@ import type {
   OccasionTypesListResponseParsed,
 } from '@keimelion/sdk/schemas'
 import { buildStartListPath } from '@/features/lists/start-list-path'
-import { buildPublicListPath } from '@/lib/app-paths'
+import { buildExamplePath } from '@/lib/app-paths'
 import type { MessageId } from '@/lib/i18n/messages'
 import type { TranslateFn } from '@/lib/i18n/use-translate'
 import { OccasionSlugs } from '@/lib/occasions/occasion-paper'
@@ -71,7 +71,7 @@ function toInspirationListCard(
     label: list.occasionType?.label ?? t('home.inspiration.list_label'),
     title: list.title,
     detail: t('home.inspiration.gift_count', { count: list.itemCount }),
-    href: buildPublicListPath(list.slug),
+    href: buildExamplePath(list.slug),
   }
 }
 

@@ -33,12 +33,9 @@
   "public_list.item.given": "{given} of {wanted} given",
   "public_list.example.kicker": "inspiration · {occasion}",
   "public_list.example.kicker_no_occasion": "an inspiration list",
-  "public_list.example.banner": "Like it? Start yours from it.",
-  "public_list.example.use_as_start": "Use as a start",
   "public_list.example.start_gate_kicker": "good taste!",
   "public_list.example.start_gate_title": "Create your free account to start your list from this one",
   "public_list.example.start_title": "Start your list from this one?",
-  "public_list.example.start_description": "You get a private copy of {count, plural, =0 {this list} one {its gift} other {its # gifts}}, ready to make your own.",
   "public_list.example.add": "Add",
   "public_list.affiliate.note": "Some shop links are affiliate links: Keimêlion may earn a small commission, at no extra cost to you.",
   "public_list.affiliate.learn_more": "About affiliate links"

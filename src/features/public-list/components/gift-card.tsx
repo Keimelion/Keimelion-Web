@@ -5,16 +5,23 @@ import { PlusIcon } from '@/components/icons'
 import { WrappedGiftModes } from '@/components/shared/wrapped-gift'
 import type { WrappedGiftMode } from '@/components/shared/wrapped-gift'
 import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
 import { GiftMeta } from '@/features/public-list/components/gift-meta'
 import { GiftThumb } from '@/features/public-list/components/gift-thumb'
 import { QuantityTags } from '@/features/public-list/components/quantity-tags'
 import { GiftStatuses, resolveGiftView } from '@/features/public-list/gift-card-view'
-import type { GiftCardMode, GiftStatus, GiftView } from '@/features/public-list/gift-card-view'
+import type {
+  GiftCardMode,
+  GiftSelectionMode,
+  GiftStatus,
+  GiftView,
+} from '@/features/public-list/gift-card-view'
 import type { PublicListItem } from '@/features/public-list/public-list'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import type { OccasionPaper } from '@/lib/occasions/occasion-paper'
 import { MotionDurations, MotionEasings, useShouldReduceMotion } from '@/lib/motion'
 import type { MotionPreset } from '@/lib/motion'
+import { useLongPress } from '@/lib/use-long-press'
 import { cn } from '@/lib/utils'
 
 const JUST_RESERVED_TEXT_DELAY_S = 0.9
@@ -38,11 +45,21 @@ interface GiftCardProps {
 
 export function GiftCard({ listItem, paper, mode }: GiftCardProps): React.JSX.Element {
   const view = resolveGiftView(listItem, mode)
+  const selection = mode.kind === 'example' ? mode.selection : null
+  const longPress = useLongPress(
+    mode.kind === 'example' && selection === null
+      ? () => {
+          mode.onLongPress(listItem)
+        }
+      : null,
+  )
   return (
     <li
+      {...longPress}
       className={cn(
         'flex min-w-0 items-center gap-3 rounded-[20px] bg-raised py-2.5 pr-3 pl-2.5 lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:content-start lg:gap-x-3 lg:gap-y-1 lg:rounded-card lg:p-2.5 lg:shadow-card',
         view.status === GiftStatuses.RESERVED && 'opacity-(--reserved-opacity)',
+        selection?.selectedIds.has(listItem.id) === true && 'outline-2 outline-ink',
       )}
     >
       <GiftThumb
@@ -133,6 +150,9 @@ function GiftAction({ listItem, view, mode }: GiftActionProps): React.JSX.Elemen
         </motion.p>
       )
     case GiftStatuses.EXAMPLE:
+      if (mode.kind === 'example' && mode.selection !== null) {
+        return <GiftSelectBox listItem={listItem} selection={mode.selection} />
+      }
       return (
         <Button
           variant="light"
@@ -172,4 +192,24 @@ function GiftAction({ listItem, view, mode }: GiftActionProps): React.JSX.Elemen
     default:
       return view.status satisfies never
   }
+}
+
+interface GiftSelectBoxProps {
+  listItem: PublicListItem
+  selection: GiftSelectionMode
+}
+
+function GiftSelectBox({ listItem, selection }: GiftSelectBoxProps): React.JSX.Element {
+  const t = useTranslate()
+  return (
+    <label className="touch-target inline-flex cursor-pointer items-center gap-2 text-sm font-bold">
+      <Checkbox
+        checked={selection.selectedIds.has(listItem.id)}
+        onCheckedChange={() => {
+          selection.onToggle(listItem)
+        }}
+      />
+      <span className="sr-only">{t('examples.selection.choose', { name: listItem.name })}</span>
+    </label>
+  )
 }

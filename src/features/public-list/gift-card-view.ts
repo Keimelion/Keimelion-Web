@@ -12,9 +12,16 @@ interface GiftCardLiveMode {
   onReserve: (listItem: PublicListItem) => void
 }
 
+export interface GiftSelectionMode {
+  selectedIds: ReadonlySet<string>
+  onToggle: (listItem: PublicListItem) => void
+}
+
 interface GiftCardExampleMode {
   kind: 'example'
+  selection: GiftSelectionMode | null
   onAdd: (listItem: PublicListItem) => void
+  onLongPress: (listItem: PublicListItem) => void
 }
 
 export type GiftCardMode = GiftCardLiveMode | GiftCardExampleMode

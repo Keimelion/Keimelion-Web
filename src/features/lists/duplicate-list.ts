@@ -2,7 +2,7 @@ import { ApiError, ClientErrorCode } from '@keimelion/sdk/client'
 import { ErrorCode } from '@keimelion/sdk/enums'
 import type { MessageId } from '@/lib/i18n/messages'
 
-export function resolveDuplicateListErrorId(error: Error): MessageId {
+export function resolveDuplicateListErrorId(error: unknown): MessageId {
   if (!(error instanceof ApiError)) return 'lists.duplicate.error_unexpected'
   switch (error.code) {
     case ErrorCode.NOT_FOUND:

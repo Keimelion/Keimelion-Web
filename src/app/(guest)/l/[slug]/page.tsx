@@ -1,19 +1,20 @@
 import type { Metadata } from 'next'
-import { notFound } from 'next/navigation'
+import { notFound, redirect } from 'next/navigation'
 import { hasServerSession } from '@/data-access/_shared/auth-storage/server-session'
 import { AffiliateNote } from '@/features/public-list/components/affiliate-note'
-import { InspirationListView } from '@/features/public-list/components/inspiration-list-view'
 import { PublicListView } from '@/features/public-list/components/public-list-view'
 import { loadPublicListPage } from '@/features/public-list/load-public-list-page'
 import type { LoadedPublicList } from '@/features/public-list/load-public-list-page'
 import { hasShopLinks } from '@/features/public-list/public-list'
-import { buildPublicListPath } from '@/lib/app-paths'
+import { appendSearch } from '@/lib/append-search'
+import { buildExamplePath, buildPublicListPath } from '@/lib/app-paths'
 import { getServerTranslate } from '@/lib/i18n/server-translate'
 
 const NOINDEX: Metadata['robots'] = { index: false, follow: false }
 
 interface PublicListPageProps {
   params: Promise<{ slug: string }>
+  searchParams: Promise<Record<string, string | string[] | undefined>>
 }
 
 export async function generateMetadata({ params }: PublicListPageProps): Promise<Metadata> {
@@ -38,20 +39,28 @@ export async function generateMetadata({ params }: PublicListPageProps): Promise
 
 export default async function PublicListPage({
   params,
+  searchParams,
 }: PublicListPageProps): Promise<React.JSX.Element> {
   const { slug } = await params
   const [page, isSignedIn] = await Promise.all([loadPublicListPage(slug), hasServerSession()])
   if (page === null) notFound()
+  if (page.list.isInspiration) {
+    redirect(appendSearch(buildExamplePath(slug), toSearch(await searchParams)))
+  }
   return (
     <>
-      {page.list.isInspiration ? (
-        <InspirationListView list={page.list} occasion={page.occasion} />
-      ) : (
-        <PublicListView list={page.list} occasion={page.occasion} isSignedIn={isSignedIn} />
-      )}
+      <PublicListView list={page.list} occasion={page.occasion} isSignedIn={isSignedIn} />
       {hasShopLinks(page.list.items) ? <AffiliateNote /> : null}
     </>
   )
+}
+
+function toSearch(searchParams: Record<string, string | string[] | undefined>): string {
+  const search = new URLSearchParams()
+  for (const [name, value] of Object.entries(searchParams)) {
+    if (typeof value === 'string') search.set(name, value)
+  }
+  return search.toString()
 }
 
 async function findPublicListPageForMetadata(slug: string): Promise<LoadedPublicList | null> {

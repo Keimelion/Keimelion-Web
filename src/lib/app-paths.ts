@@ -26,6 +26,7 @@ export const AppPaths = {
   COOKIES: '/legal/cookies',
   ACCEPT_LIST_INVITE: '/invites/accept',
   PUBLIC_LIST: '/l',
+  EXAMPLES: '/examples',
   MANAGE_RESERVATION: '/r',
   EXTENSION: '/extension',
   DEV_TOKENS: '/dev/tokens',
@@ -44,6 +45,8 @@ export const ADD_ITEM_PARAM = 'add'
 export const ADD_LINK_PARAM = 'link'
 
 export const START_FROM_LIST_PARAM = 'start'
+
+export const SELECTED_GIFTS_PARAM = 'gifts'
 
 export const BROWSE_QUERY_PARAM = 'q'
 
@@ -84,14 +87,26 @@ export function buildPublicListPath(slug: string): string {
   return `${AppPaths.PUBLIC_LIST}/${encodeURIComponent(slug)}`
 }
 
-export function buildPublicListAddItemPath(slug: string, listItemId: string): string {
-  const query = new URLSearchParams({ [ADD_ITEM_PARAM]: listItemId })
-  return `${buildPublicListPath(slug)}?${query.toString()}`
+export function buildExamplePath(slug: string): string {
+  return `${AppPaths.EXAMPLES}/${encodeURIComponent(slug)}`
 }
 
-export function buildPublicListStartPath(slug: string, listId: string): string {
-  const query = new URLSearchParams({ [START_FROM_LIST_PARAM]: listId })
-  return `${buildPublicListPath(slug)}?${query.toString()}`
+export function buildExampleAddItemPath(slug: string, listItemId: string): string {
+  const query = new URLSearchParams()
+  query.set(ADD_ITEM_PARAM, listItemId)
+  return `${buildExamplePath(slug)}?${query.toString()}`
+}
+
+export function buildExampleStartPath(slug: string, listId: string): string {
+  const query = new URLSearchParams()
+  query.set(START_FROM_LIST_PARAM, listId)
+  return `${buildExamplePath(slug)}?${query.toString()}`
+}
+
+export function buildExampleSelectionPath(slug: string, listItemIds: readonly string[]): string {
+  const query = new URLSearchParams()
+  query.set(SELECTED_GIFTS_PARAM, listItemIds.join(','))
+  return `${buildExamplePath(slug)}?${query.toString()}`
 }
 
 export function buildReservationPath(reservationId: string): string {

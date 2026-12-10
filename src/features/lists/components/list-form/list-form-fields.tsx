@@ -73,7 +73,7 @@ export function ListTitleField({ control, isDisabled }: FieldProps): React.JSX.E
   )
 }
 
-function EventDateField({ control, isDisabled }: FieldProps): React.JSX.Element {
+export function EventDateField({ control, isDisabled }: FieldProps): React.JSX.Element {
   const t = useTranslate()
   return (
     <FormField

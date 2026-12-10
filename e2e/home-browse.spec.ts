@@ -134,7 +134,7 @@ for (const colorScheme of COLOR_SCHEMES) {
         const inspiration = page.getByRole('region', { name: 'Need ideas?' })
         await expect(inspiration.getByRole('link', { name: INSPIRATION_TITLE })).toHaveAttribute(
           'href',
-          `/l/${INSPIRATION_SLUG}`,
+          `/examples/${INSPIRATION_SLUG}`,
         )
         await expect(inspiration.getByText('2 gifts')).toBeVisible()
         await expect(page.getByRole('button', { name: HEADPHONES_NAME, exact: true })).toBeVisible()
