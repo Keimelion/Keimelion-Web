@@ -50,5 +50,8 @@
   "profile.password.forgotten": "Forgot your current password?",
   "profile.password.reset": "Reset my password",
   "profile.password.reset_sent": "We sent a link to {email} to choose a new password.",
-  "profile.password.reset_failed": "The link wasn't sent. Try again in a moment."
+  "profile.password.reset_failed": "The link wasn't sent. Try again in a moment.",
+  "profile.password.row_title": "Password",
+  "profile.password.open": "Change",
+  "profile.password.close": "Close"
 }

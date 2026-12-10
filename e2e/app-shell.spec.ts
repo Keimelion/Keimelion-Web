@@ -78,7 +78,7 @@ test.describe('desktop', () => {
     await expect(header.getByRole('link', { name: 'Create my list' })).toBeVisible()
   })
 
-  test('a signed-in user gets My lists underlined, no New list and the avatar linking to the profile', async ({
+  test('a signed-in user gets My lists underlined, no New list and the avatar menu opening the profile', async ({
     page,
     context,
     baseURL,
@@ -94,7 +94,10 @@ test.describe('desktop', () => {
     await expect(page.getByRole('banner').getByRole('link', { name: 'New list' })).toHaveCount(0)
     await expect(page.getByRole('button', { name: 'Select language' })).toHaveCount(0)
     await expect(page.getByRole('button', { name: 'Choose theme' })).toHaveCount(0)
-    await page.getByRole('link', { name: 'Your profile' }).click()
+    await page.getByRole('button', { name: 'Your account' }).click()
+    await expect(page.getByRole('menuitem', { name: 'Send feedback' })).toBeVisible()
+    await expect(page.getByRole('menuitem', { name: 'Log out' })).toBeVisible()
+    await page.getByRole('menuitem', { name: 'Profile' }).click()
     await expect(page).toHaveURL('/profile')
   })
 

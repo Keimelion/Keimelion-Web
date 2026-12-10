@@ -71,14 +71,11 @@ export function PersonalInfoForm({ user, layout }: PersonalInfoFormProps): React
         <div
           className={cn('flex flex-wrap items-center gap-2.5', !isGrid && 'flex-col items-stretch')}
         >
-          <Button
-            type="submit"
-            size={isGrid ? 'sm' : 'md'}
-            isLoading={isPending}
-            disabled={!isDirty}
-          >
-            {t('profile.personal_info.save')}
-          </Button>
+          {isDirty || isPending ? (
+            <Button type="submit" size={isGrid ? 'sm' : 'md'} isLoading={isPending}>
+              {t('profile.personal_info.save')}
+            </Button>
+          ) : null}
           <SavedStatus isSaved={isSaved} />
         </div>
       </form>

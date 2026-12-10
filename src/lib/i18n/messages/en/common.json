@@ -51,7 +51,6 @@
   "common.nav.create_my_list": "Create my list",
   "common.nav.home_link": "home",
   "common.extension_page.title": "The browser extension",
-  "common.account_link.label": "Your profile",
   "common.account_menu.log_out": "Log out",
   "common.account_menu.send_feedback": "Send feedback",
   "common.footer.legal_label": "Legal and feedback",
@@ -69,5 +68,7 @@
   "common.mood_faces.sad": "Sad face",
   "common.mood_faces.meh": "Neutral face",
   "common.mood_faces.happy": "Happy face",
-  "common.date_picker.inline_value": "{date, date, ::yMMMMd}"
+  "common.date_picker.inline_value": "{date, date, ::yMMMMd}",
+  "common.account_menu.label": "Your account",
+  "common.account_menu.profile": "Profile"
 }

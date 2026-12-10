@@ -4,7 +4,7 @@ import type { UserDetailParsed } from '@keimelion/sdk/schemas'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { readPendingInviteToken, savePendingInviteToken } from '@/lib/pending-invite'
 import { renderWithQueryClient } from '@/test/test-utils'
-import { AccountLink } from './components/account-link'
+import { AccountMenu } from './components/account-menu'
 import { LogOutButton } from './components/log-out-button'
 
 const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }))
@@ -40,31 +40,40 @@ async function logOut(): Promise<void> {
   await user.click(screen.getByRole('button', { name: 'Log out' }))
 }
 
-describe('AccountLink', () => {
-  it('shows the initial of the signed-in user and opens the profile', () => {
-    renderWithQueryClient(<AccountLink />)
+describe('AccountMenu', () => {
+  it('shows the initial of the signed-in user and opens the profile from its menu', async () => {
+    const user = userEvent.setup()
+    renderWithQueryClient(<AccountMenu />)
 
-    const link = screen.getByRole('link', { name: 'Your profile' })
-    expect(link).toHaveTextContent('L')
-    expect(link).toHaveAttribute('href', '/profile')
-    expect(link).not.toHaveAttribute('aria-current')
+    const trigger = screen.getByRole('button', { name: 'Your account' })
+    expect(trigger).toHaveTextContent('L')
+    await user.click(trigger)
+    await user.click(await screen.findByRole('menuitem', { name: 'Profile' }))
+
+    await waitFor(() => {
+      expect(router.push).toHaveBeenCalledWith('/profile')
+    })
   })
 
   it('falls back to the email initial when the user has no username', () => {
     authStorage.getStoredUser.mockReturnValue({ username: null, email: 'axel@example.com' })
-    renderWithQueryClient(<AccountLink />)
+    renderWithQueryClient(<AccountMenu />)
 
-    expect(screen.getByRole('link', { name: 'Your profile' })).toHaveTextContent('A')
+    expect(screen.getByRole('button', { name: 'Your account' })).toHaveTextContent('A')
   })
 
-  it('marks itself as the current page on the profile', () => {
-    navigation.pathname = '/profile/info'
-    renderWithQueryClient(<AccountLink />)
+  it('logs out from its menu', async () => {
+    const user = userEvent.setup()
+    renderWithQueryClient(<AccountMenu />)
 
-    expect(screen.getByRole('link', { name: 'Your profile' })).toHaveAttribute(
-      'aria-current',
-      'page',
-    )
+    await user.click(screen.getByRole('button', { name: 'Your account' }))
+    expect(await screen.findByRole('menuitem', { name: 'Send feedback' })).toBeInTheDocument()
+    await user.click(screen.getByRole('menuitem', { name: 'Log out' }))
+
+    await waitFor(() => {
+      expect(router.replace).toHaveBeenCalledWith('/')
+    })
+    expect(authStorage.clearSession).toHaveBeenCalled()
   })
 })
 

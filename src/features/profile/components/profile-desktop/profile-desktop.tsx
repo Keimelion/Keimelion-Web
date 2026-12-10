@@ -6,11 +6,14 @@ import { ArrowUpRight } from 'lucide-react'
 import { EyeIcon, LockIcon, MailIcon, UserIcon } from '@/components/icons'
 import { AppearancePicker } from '@/components/shared/appearance-picker'
 import { INLINE_LINK_CLASS_NAME } from '@/components/shared/inline-link-styles'
+import { FeedbackLink } from '@/components/shared/feedback-link'
 import { ScrollSpyNav } from '@/components/shared/scroll-spy-nav'
 import type { ScrollSpySection } from '@/components/shared/scroll-spy-nav'
+import { LogOutButton } from '@/features/account/components/log-out-button'
 import { EmailPreferences } from '@/features/profile/components/email-preferences'
 import { ProfileSectionIds } from '@/features/profile/profile-sections'
 import { AppPaths } from '@/lib/app-paths'
+import { DEFAULT_FEEDBACK_REQUEST } from '@/lib/feedback'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { cn } from '@/lib/utils'
 import { PersonalInfoCard } from './personal-info-card'
@@ -59,7 +62,14 @@ export function ProfileDesktop({ user }: ProfileDesktopProps): React.JSX.Element
           initialSectionId={null}
           trailing={
             <div className="mt-2 flex flex-col items-start gap-1 border-t border-rule pt-3">
+              <FeedbackLink
+                request={DEFAULT_FEEDBACK_REQUEST}
+                className={cn(INLINE_LINK_CLASS_NAME, 'inline-flex min-h-11 items-center px-3.5')}
+              >
+                {t('common.account_menu.send_feedback')}
+              </FeedbackLink>
               <LegalLink />
+              <LogOutButton className="mt-2" />
             </div>
           }
         />

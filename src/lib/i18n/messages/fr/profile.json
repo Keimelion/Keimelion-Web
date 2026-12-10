@@ -50,5 +50,8 @@
   "profile.password.forgotten": "Vous avez oublié votre mot de passe actuel ?",
   "profile.password.reset": "Réinitialiser mon mot de passe",
   "profile.password.reset_sent": "Nous avons envoyé à {email} un lien pour choisir un nouveau mot de passe.",
-  "profile.password.reset_failed": "Le lien n'est pas parti. Réessayez dans un instant."
+  "profile.password.reset_failed": "Le lien n'est pas parti. Réessayez dans un instant.",
+  "profile.password.row_title": "Mot de passe",
+  "profile.password.open": "Changer",
+  "profile.password.close": "Fermer"
 }

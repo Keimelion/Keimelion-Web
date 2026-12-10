@@ -1,6 +1,6 @@
 import { FooterPlacements, SiteShell } from '@/components/shared/site-shell'
 import { hasServerSession } from '@/data-access/_shared/auth-storage/server-session'
-import { AccountLink } from '@/features/account/components/account-link'
+import { AccountMenu } from '@/features/account/components/account-menu'
 import { FeedbackTab } from '@/features/feedback/components/feedback-tab'
 
 export default async function PublicLayout({
@@ -12,7 +12,7 @@ export default async function PublicLayout({
   return (
     <SiteShell
       isSignedIn={isSignedIn}
-      accountLink={<AccountLink />}
+      accountLink={<AccountMenu />}
       footer={isSignedIn ? FooterPlacements.DESKTOP_ONLY : FooterPlacements.EVERYWHERE}
     >
       {children}

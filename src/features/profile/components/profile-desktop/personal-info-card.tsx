@@ -1,7 +1,6 @@
 'use client'
 
 import type { UserDetailParsed } from '@keimelion/sdk/schemas'
-import { LogOutButton } from '@/features/account/components/log-out-button'
 import { getUserDisplayName } from '@/features/account/user-identity'
 import {
   PersonalInfoForm,
@@ -10,7 +9,8 @@ import {
 import { UserAvatar } from '@/features/profile/components/user-avatar'
 import { ProfileSectionIds } from '@/features/profile/profile-sections'
 import { hasPassword } from '@/features/profile/profile-user'
-import { useId } from 'react'
+import { useId, useState } from 'react'
+import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { ChangePasswordForm } from '@/features/profile/components/change-password-form'
 import { ResetPasswordButton } from '@/features/profile/components/reset-password-button'
@@ -38,7 +38,6 @@ export function PersonalInfoCard({ user }: PersonalInfoCardProps): React.JSX.Ele
             {t('profile.personal_info.member_since', { date: user.createdAt.getTime() })}
           </p>
         </div>
-        <LogOutButton className="shrink-0" />
       </div>
       <PersonalInfoForm user={user} layout={PersonalInfoLayouts.GRID} />
       {hasPassword(user) ? <PasswordSection email={user.email} /> : null}
@@ -53,13 +52,37 @@ interface PasswordSectionProps {
 function PasswordSection({ email }: PasswordSectionProps): React.JSX.Element {
   const t = useTranslate()
   const titleId = useId()
+  const panelId = useId()
+  const [isOpen, setIsOpen] = useState(false)
   return (
     <section aria-labelledby={titleId} className="flex flex-col gap-3.5 border-t border-rule pt-5">
-      <h3 id={titleId} className="font-sans text-lg font-bold tracking-normal">
-        {t('profile.password.title')}
-      </h3>
-      <ChangePasswordForm email={email} onChanged={null} />
-      <ResetPasswordButton email={email} />
+      <div className="flex items-center justify-between gap-3">
+        <h3 id={titleId} className="font-sans text-lg font-bold tracking-normal">
+          {t('profile.password.row_title')}
+        </h3>
+        <Button
+          variant="ghost"
+          size="sm"
+          aria-expanded={isOpen}
+          aria-controls={panelId}
+          onClick={() => {
+            setIsOpen((wasOpen) => !wasOpen)
+          }}
+        >
+          {isOpen ? t('profile.password.close') : t('profile.password.open')}
+        </Button>
+      </div>
+      {isOpen ? (
+        <div id={panelId} className="flex flex-col gap-3.5">
+          <ChangePasswordForm
+            email={email}
+            onChanged={() => {
+              setIsOpen(false)
+            }}
+          />
+          <ResetPasswordButton email={email} />
+        </div>
+      ) : null}
     </section>
   )
 }
