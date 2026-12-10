@@ -23,7 +23,7 @@ export function Providers({ requestLocale, children }: ProvidersProps): React.JS
           <QueryClientProvider client={queryClient}>
             <I18nProvider requestLocale={requestLocale}>
               {children}
-              <Toaster position="bottom-center" closeButton duration={TOAST_LIFETIME_MS} />
+              <Toaster position="bottom-left" closeButton duration={TOAST_LIFETIME_MS} />
             </I18nProvider>
           </QueryClientProvider>
         </TooltipProvider>
