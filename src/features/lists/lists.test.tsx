@@ -19,6 +19,7 @@ import {
   PendingInvitationsSection,
   ReservationsSection,
 } from './components/lists-overview-sections'
+import { ListsGreeting } from './components/lists-greeting'
 import { MyLists } from './components/my-lists'
 import { resolveDuplicateListErrorId } from './duplicate-list'
 import { parseCreatedListId } from './lists.input-schemas'
@@ -187,6 +188,15 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
+describe('ListsGreeting', () => {
+  it('greets the user by name above My lists, and stays friendly before the account loads', async () => {
+    renderWithQueryClient(<ListsGreeting />)
+
+    expect(screen.getByText('hi there!')).toBeInTheDocument()
+    expect(await screen.findByText('hi Léa!')).toBeInTheDocument()
+  })
+})
+
 describe('MyLists', () => {
   it('shows a loading skeleton while the lists load', () => {
     renderWithQueryClient(<MyLists />)
@@ -194,11 +204,11 @@ describe('MyLists', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Loading your lists')
   })
 
-  it('puts my lists under My lists and the others under Collaborative lists, with love', async () => {
+  it('puts my lists under My lists and the others under Shared with me, with love', async () => {
     renderWithQueryClient(<MyLists />)
 
     const mine = await screen.findByRole('region', { name: 'My lists' })
-    const shared = screen.getByRole('region', { name: 'Collaborative lists' })
+    const shared = screen.getByRole('region', { name: 'Shared with me' })
     expect(within(mine).getByRole('link', { name: "Léa & Axel's wedding" })).toBeInTheDocument()
     expect(within(shared).getByRole('link', { name: 'Baby Nour' })).toBeInTheDocument()
     expect(within(shared).getByText('with love')).toBeInTheDocument()
@@ -229,7 +239,7 @@ describe('MyLists', () => {
   it('gives a birth its due month instead of a count', async () => {
     renderWithQueryClient(<MyLists />)
 
-    await screen.findByRole('region', { name: 'Collaborative lists' })
+    await screen.findByRole('region', { name: 'Shared with me' })
     const birthCard = card('Baby Nour')
     expect(birthCard).toHaveTextContent('Birth · Due in May')
     expect(within(birthCard).getByText('due in May')).toBeInTheDocument()
@@ -242,7 +252,7 @@ describe('MyLists', () => {
     await screen.findByRole('link', { name: 'Just because' })
     expect(card('Just because')).not.toHaveTextContent(/\bin \d+ (days|months)\b/)
     expect(
-      within(screen.getByRole('region', { name: 'Collaborative lists' })).getByText(
+      within(screen.getByRole('region', { name: 'Shared with me' })).getByText(
         /No shared list yet/,
       ),
     ).toBeInTheDocument()
@@ -451,7 +461,7 @@ function OverviewSections(): React.JSX.Element {
   )
 }
 
-describe('My space sections', () => {
+describe('My lists sections', () => {
   const NO_RESERVATIONS: UsersListReservationsResponseParsed = {
     items: [],
     pagination: { page: 1, limit: 20, total: 0, totalPages: 0 },

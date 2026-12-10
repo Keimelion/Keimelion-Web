@@ -10,9 +10,9 @@
   "home.hero_art.pot": "Cocotte en fonte",
   "home.hero_art.reserve": "Réserver",
   "home.hero_art.given": "déjà offert !",
-  "home.inspiration.title": "Vos inspirations",
+  "home.inspiration.title": "Besoin d'idées ?",
   "home.inspiration.kicker": "des listes pour bien démarrer",
-  "home.inspiration.start": "Commencer cette liste",
+  "home.inspiration.start": "Commencer avec cette liste",
   "home.inspiration.list_label": "Inspiration",
   "home.inspiration.gift_count": "{count, plural, =0 {Pas encore de cadeau} one {# cadeau} other {# cadeaux}}",
   "home.inspiration.wedding_title": "Un mariage inoubliable",
@@ -21,11 +21,5 @@
   "home.inspiration.birthday_title": "Enfin trente ans",
   "home.inspiration.other_title": "Le jour du diplôme",
   "home.popular.title": "Cadeaux populaires",
-  "home.popular.see_all": "Tout voir",
-  "home.lists.greeting": "coucou {name} !",
-  "home.lists.greeting_anonymous": "coucou !",
-  "home.lists.title": "Vos listes",
-  "home.lists.all": "Toutes mes listes",
-  "home.lists.empty_title": "Pas encore de liste",
-  "home.lists.empty_description": "Créez-en une en une minute, puis ajoutez des cadeaux depuis n'importe quelle boutique ou parmi les idées ci-dessous."
+  "home.popular.see_all": "Tout voir"
 }

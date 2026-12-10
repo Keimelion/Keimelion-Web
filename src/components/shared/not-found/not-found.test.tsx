@@ -68,14 +68,14 @@ describe('NotFound', () => {
       'href',
       '/lists/new',
     )
-    expect(screen.queryByRole('link', { name: 'My space' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'My lists' })).not.toBeInTheDocument()
   })
 
   it('offers home and my lists to a signed-in user', async () => {
     renderWithIntl(await NotFound({ isSignedIn: true }))
 
     expect(screen.getByRole('link', { name: 'Back to home' })).toHaveAttribute('href', '/')
-    expect(screen.getByRole('link', { name: 'My space' })).toHaveAttribute('href', '/lists')
+    expect(screen.getByRole('link', { name: 'My lists' })).toHaveAttribute('href', '/lists')
     expect(screen.queryByRole('link', { name: 'Create my list' })).not.toBeInTheDocument()
   })
 

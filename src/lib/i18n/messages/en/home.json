@@ -10,9 +10,9 @@
   "home.hero_art.pot": "Cast-iron pot",
   "home.hero_art.reserve": "Reserve",
   "home.hero_art.given": "already given!",
-  "home.inspiration.title": "Your inspiration",
+  "home.inspiration.title": "Need ideas?",
   "home.inspiration.kicker": "lists to start from",
-  "home.inspiration.start": "Start this list",
+  "home.inspiration.start": "Start with this list",
   "home.inspiration.list_label": "Inspiration",
   "home.inspiration.gift_count": "{count, plural, =0 {No gifts yet} one {# gift} other {# gifts}}",
   "home.inspiration.wedding_title": "A wedding to remember",
@@ -21,11 +21,5 @@
   "home.inspiration.birthday_title": "Thirty, finally",
   "home.inspiration.other_title": "Graduation day",
   "home.popular.title": "Popular gifts",
-  "home.popular.see_all": "See all",
-  "home.lists.greeting": "hi {name}!",
-  "home.lists.greeting_anonymous": "hi there!",
-  "home.lists.title": "Your lists",
-  "home.lists.all": "All my lists",
-  "home.lists.empty_title": "No list yet",
-  "home.lists.empty_description": "Start one in a minute, then add gifts from any shop or from the ideas below."
+  "home.popular.see_all": "See all"
 }

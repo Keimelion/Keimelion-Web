@@ -21,11 +21,11 @@ function tabNames(): string[] {
 }
 
 describe('BottomBar', () => {
-  it('offers Home, Browse, My space and Profile to a signed-in user', () => {
+  it('offers My lists, Browse and Profile to a signed-in user', () => {
     renderWithIntl(<BottomBar isSignedIn />)
 
-    expect(tabNames()).toEqual(['Home', 'Browse', 'My space', 'Profile'])
-    expect(screen.getByRole('link', { name: 'My space' })).toHaveAttribute('href', '/lists')
+    expect(tabNames()).toEqual(['My lists', 'Browse', 'Profile'])
+    expect(screen.getByRole('link', { name: 'My lists' })).toHaveAttribute('href', '/lists')
     expect(screen.getByRole('link', { name: 'Profile' })).toHaveAttribute('href', '/profile')
   })
 
@@ -40,10 +40,10 @@ describe('BottomBar', () => {
     navigation.pathname = '/lists/lea-axel'
     renderWithIntl(<BottomBar isSignedIn />)
 
-    const activeTab = screen.getByRole('link', { name: 'My space' })
+    const activeTab = screen.getByRole('link', { name: 'My lists' })
     expect(activeTab).toHaveAttribute('aria-current', 'page')
     expect(activeTab).toHaveClass('text-brand')
-    expect(screen.getByRole('link', { name: 'Home' })).not.toHaveAttribute('aria-current')
+    expect(screen.getByRole('link', { name: 'Browse' })).not.toHaveAttribute('aria-current')
   })
 
   it('only marks Home on the home page itself', () => {

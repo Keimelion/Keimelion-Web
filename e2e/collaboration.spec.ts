@@ -364,7 +364,7 @@ for (const colorScheme of COLOR_SCHEMES) {
       })
     }
 
-    test('My space › Invitations accepts an invitation and opens the list at 390 px', async ({
+    test('My lists › Invitations accepts an invitation and opens the list at 390 px', async ({
       page,
       context,
       baseURL,
@@ -396,7 +396,7 @@ for (const colorScheme of COLOR_SCHEMES) {
   })
 }
 
-test('My space › Invitations declines an invitation at 1440 px', async ({
+test('My lists › Invitations declines an invitation at 1440 px', async ({
   page,
   context,
   baseURL,

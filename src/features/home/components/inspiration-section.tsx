@@ -11,11 +11,13 @@ import { HomeSectionHeader } from './home-section-header'
 interface InspirationSectionProps {
   inspiration: HomeInspiration
   isSignedIn: boolean
+  action: React.ReactNode
 }
 
 export async function InspirationSection({
   inspiration,
   isSignedIn,
+  action,
 }: InspirationSectionProps): Promise<React.JSX.Element | null> {
   const t = await getServerTranslate()
   const cards = buildInspirationCards({ inspiration, isSignedIn, t })
@@ -26,7 +28,7 @@ export async function InspirationSection({
         titleId="home-inspiration"
         title={t('home.inspiration.title')}
         kicker={t('home.inspiration.kicker')}
-        action={null}
+        action={action}
       />
       <ul className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-1 lg:mx-0 lg:gap-4 lg:px-0">
         {cards.map((card) => (

@@ -4,7 +4,7 @@ import type { OccasionTypesListResponseParsed } from '@keimelion/sdk/schemas'
 import { Button } from '@/components/ui/button'
 import { ExtensionTile } from '@/features/lists/components/extension-tile'
 import { ListCard } from '@/features/lists/components/list-card'
-import { ListsSection } from '@/features/lists/components/lists-section'
+import { LISTS_GRID_CLASS_NAME, ListsSection } from '@/features/lists/components/lists-section'
 import { NewListTile } from '@/features/lists/components/new-list-tile'
 import { splitListsByOwnership } from '@/features/lists/my-lists'
 import type { MyList } from '@/features/lists/my-lists'
@@ -35,14 +35,16 @@ export function ListsBoard({
   const { mine, shared } = splitListsByOwnership(lists, currentUserId)
   return (
     <div className="flex flex-col gap-8 lg:gap-10">
-      <ListsSection title={t('lists.overview.mine')} kicker={null}>
-        <ListCards lists={mine} occasionTypes={occasionTypes} createdListId={createdListId} />
-        {mine.length === 0 ? (
-          <li className="text-muted-foreground lg:hidden">{t('lists.overview.mine_empty')}</li>
-        ) : null}
-        <NewListTile label={t('common.nav.new_list')} className={null} />
-        <ExtensionTile />
-      </ListsSection>
+      <section aria-label={t('lists.overview.title')}>
+        <ul className={LISTS_GRID_CLASS_NAME}>
+          <ListCards lists={mine} occasionTypes={occasionTypes} createdListId={createdListId} />
+          {mine.length === 0 ? (
+            <li className="text-muted-foreground lg:hidden">{t('lists.overview.mine_empty')}</li>
+          ) : null}
+          <NewListTile label={t('common.nav.new_list')} className={null} />
+          <ExtensionTile />
+        </ul>
+      </section>
       <ListsSection title={t('lists.overview.shared')} kicker={t('lists.overview.shared_kicker')}>
         <ListCards lists={shared} occasionTypes={occasionTypes} createdListId={createdListId} />
         {shared.length === 0 ? (

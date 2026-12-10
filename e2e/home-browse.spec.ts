@@ -131,7 +131,7 @@ for (const colorScheme of COLOR_SCHEMES) {
 
         await expect(page.getByRole('heading', { level: 1, name: /you keep/ })).toBeVisible()
         await expect(page.getByRole('link', { name: 'Create my list' }).first()).toBeVisible()
-        const inspiration = page.getByRole('region', { name: 'Your inspiration' })
+        const inspiration = page.getByRole('region', { name: 'Need ideas?' })
         await expect(inspiration.getByRole('link', { name: INSPIRATION_TITLE })).toHaveAttribute(
           'href',
           `/l/${INSPIRATION_SLUG}`,

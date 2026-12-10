@@ -1,9 +1,8 @@
 {
-  "lists.overview.title": "Mon espace",
+  "lists.overview.title": "Mes listes",
   "lists.overview.loading": "Chargement de vos listes",
-  "lists.overview.mine": "Mes listes",
   "lists.overview.mine_empty": "Vous n'avez pas encore de liste à vous.",
-  "lists.overview.shared": "Listes collaboratives",
+  "lists.overview.shared": "Partagées avec moi",
   "lists.overview.shared_empty": "Aucune liste partagée pour l'instant. Quand quelqu'un vous invite à l'aider sur sa liste, elle apparaît ici.",
   "lists.overview.shared_kicker": "de tout cœur",
   "lists.overview.show_more": "Voir plus de listes",
@@ -142,5 +141,8 @@
   "lists.editor.inline.add_date": "Ajouter une date",
   "lists.editor.inline.save_failed": "Votre modification n'a pas été enregistrée",
   "lists.editor.edit_details": "Modifier les infos de la liste",
-  "lists.form.leave_hint": "Vous ne pourrez plus la modifier. Vos cadeaux restent sur la liste."
+  "lists.form.leave_hint": "Vous ne pourrez plus la modifier. Vos cadeaux restent sur la liste.",
+  "lists.overview.greeting": "coucou {name} !",
+  "lists.overview.greeting_anonymous": "coucou !",
+  "lists.overview.ideas_link": "Explorer"
 }

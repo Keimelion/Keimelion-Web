@@ -24,10 +24,10 @@ export async function TopNav({ isSignedIn, accountLink }: TopNavProps): Promise<
             <span className="sr-only">{t('common.nav.home_link')}</span>
           </Link>
           <nav aria-label={t('common.nav.label')} className="flex gap-7">
-            <TopNavLink href={AppPaths.BROWSE}>{t('common.nav.browse')}</TopNavLink>
             {isSignedIn ? (
               <TopNavLink href={AppPaths.LISTS}>{t('common.nav.my_lists')}</TopNavLink>
             ) : null}
+            <TopNavLink href={AppPaths.BROWSE}>{t('common.nav.browse')}</TopNavLink>
           </nav>
         </div>
         <div className="flex items-center gap-3.5">

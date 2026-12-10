@@ -201,7 +201,7 @@ for (const colorScheme of COLOR_SCHEMES) {
         await expect(page.getByText('2 editors · 3 items')).toBeVisible()
         await expect(itemsList(page).getByText('Monstera deliciosa', { exact: true })).toBeVisible()
         await expect(page.getByText('the red one!')).toBeVisible()
-        await expect(page.getByRole('link', { name: 'My space' }).first()).toBeVisible()
+        await expect(page.getByRole('link', { name: 'My lists' }).first()).toBeVisible()
         await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toBeVisible({
           visible: isDesktop,
         })
