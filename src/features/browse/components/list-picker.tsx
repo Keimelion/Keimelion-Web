@@ -11,7 +11,8 @@ import {
 import { useAddToList } from '@/features/browse/hooks/use-add-to-list'
 import type { AddToListTarget, ItemToAdd } from '@/features/browse/hooks/use-add-to-list'
 import { useMyLists } from '@/features/lists/hooks/use-my-lists'
-import { collectVisibleLists } from '@/features/lists/my-lists'
+import { useMyListsLibrary } from '@/features/lists/hooks/use-my-lists-library'
+import type { GiftProduct } from '@/features/lists/list-items-cache'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { ListChoice } from './list-choice'
 import { NewListInline } from './new-list-inline'
@@ -20,27 +21,23 @@ import { PickerSkeleton } from './picker-skeleton'
 
 interface ListPickerProps {
   item: ItemToAdd
-  alreadyInListIds: readonly string[]
+  product: GiftProduct
   userId: string
   onAdded: (list: AddToListTarget) => void
 }
 
-export function ListPicker({
-  item,
-  alreadyInListIds,
-  userId,
-  onAdded,
-}: ListPickerProps): React.JSX.Element {
+export function ListPicker({ item, product, userId, onAdded }: ListPickerProps): React.JSX.Element {
   const t = useTranslate()
   const listsQuery = useMyLists()
   const addToList = useAddToList(userId)
   const [isCreating, setIsCreating] = useState(false)
   const [createdListId, setCreatedListId] = useState<string | null>(null)
   const [discoveredListIds, setDiscoveredListIds] = useState<readonly string[]>([])
-  const alreadyInIds = new Set([...alreadyInListIds, ...discoveredListIds])
+  const { listIdsByItemId } = useMyListsLibrary()
+  const alreadyInIds = new Set([...(listIdsByItemId.get(item.itemId) ?? []), ...discoveredListIds])
   const add = (list: AddToListTarget, quantityDesired: number): void => {
     addToList.mutate(
-      { list, item, quantityDesired, isAddingMore: alreadyInIds.has(list.id) },
+      { list, item, product, quantityDesired, isAddingMore: alreadyInIds.has(list.id) },
       {
         onSuccess: () => {
           onAdded(list)
@@ -52,8 +49,9 @@ export function ListPicker({
     )
   }
   const addToCreatedList = (list: AddToListTarget): void => {
+    setIsCreating(true)
     addToList.mutate(
-      { list, item, quantityDesired: DEFAULT_QUANTITY_DESIRED, isAddingMore: false },
+      { list, item, product, quantityDesired: DEFAULT_QUANTITY_DESIRED, isAddingMore: false },
       {
         onSuccess: () => {
           onAdded(list)
@@ -65,8 +63,7 @@ export function ListPicker({
       },
     )
   }
-  const pages = listsQuery.data?.pages
-  if (pages === undefined) {
+  if (listsQuery.data === undefined) {
     return listsQuery.isError ? (
       <PickerLoadError
         isRetrying={listsQuery.isFetching}
@@ -76,16 +73,7 @@ export function ListPicker({
       <PickerSkeleton />
     )
   }
-  const lists = filterAddableLists(collectVisibleLists(pages), userId)
-  const isWaitingForCreatedList =
-    createdListId !== null && !lists.some(({ id }) => id === createdListId)
-  if (lists.length === 0 && (listsQuery.hasNextPage || isWaitingForCreatedList)) {
-    return listsQuery.isFetching || listsQuery.hasNextPage ? (
-      <PickerSkeleton />
-    ) : (
-      <PickerLoadError isRetrying={false} onRetry={() => void listsQuery.refetch()} />
-    )
-  }
+  const lists = filterAddableLists(listsQuery.data, userId)
   const errorMessage =
     addToList.isError && !isAlreadyInListError(addToList.error)
       ? t(resolveAddToListErrorId(addToList.error))

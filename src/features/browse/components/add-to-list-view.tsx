@@ -5,6 +5,7 @@ import { useCurrentUser } from '@/features/auth/hooks/use-current-user'
 import { AddAccesses } from '@/features/browse/hooks/use-add-access'
 import type { AddAccess } from '@/features/browse/hooks/use-add-access'
 import type { AddToListTarget, ItemToAdd } from '@/features/browse/hooks/use-add-to-list'
+import type { GiftProduct } from '@/features/lists/list-items-cache'
 import { buildListPath } from '@/lib/app-paths'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { translate } from '@/lib/i18n/translate'
@@ -17,7 +18,7 @@ import { SignupGate } from './signup-gate'
 
 interface AddToListViewProps {
   item: ItemToAdd
-  alreadyInListIds: readonly string[]
+  product: GiftProduct
   addAccess: AddAccess
   signupReturnPath: string
   onAdded: () => void
@@ -25,27 +26,23 @@ interface AddToListViewProps {
 
 export function AddToListView({
   item,
-  alreadyInListIds,
+  product,
   addAccess,
   signupReturnPath,
   onAdded,
 }: AddToListViewProps): React.JSX.Element {
   if (addAccess === AddAccesses.SIGNUP_GATE) return <SignupGate returnPath={signupReturnPath} />
   if (addAccess === AddAccesses.CONFIRM_EMAIL) return <ConfirmEmailCallout />
-  return <SignedInPicker item={item} alreadyInListIds={alreadyInListIds} onAdded={onAdded} />
+  return <SignedInPicker item={item} product={product} onAdded={onAdded} />
 }
 
 interface SignedInPickerProps {
   item: ItemToAdd
-  alreadyInListIds: readonly string[]
+  product: GiftProduct
   onAdded: () => void
 }
 
-function SignedInPicker({
-  item,
-  alreadyInListIds,
-  onAdded,
-}: SignedInPickerProps): React.JSX.Element {
+function SignedInPicker({ item, product, onAdded }: SignedInPickerProps): React.JSX.Element {
   const t = useTranslate()
   const router = useRouter()
   const userQuery = useCurrentUser()
@@ -69,11 +66,6 @@ function SignedInPicker({
     })
   }
   return (
-    <ListPicker
-      item={item}
-      alreadyInListIds={alreadyInListIds}
-      userId={userQuery.data.id}
-      onAdded={showAddedToast}
-    />
+    <ListPicker item={item} product={product} userId={userQuery.data.id} onAdded={showAddedToast} />
   )
 }

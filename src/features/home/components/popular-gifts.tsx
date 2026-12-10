@@ -12,6 +12,7 @@ import { useProductSheet } from '@/features/browse/hooks/use-product-sheet'
 import type { ProductSheetState } from '@/features/browse/hooks/use-product-sheet'
 import { NO_BROWSE_FILTERS } from '@/features/browse/browse'
 import type { CatalogItem } from '@/features/browse/browse'
+import { useMyListsLibrary } from '@/features/lists/hooks/use-my-lists-library'
 import { isConnectionError } from '@/lib/api-errors'
 import { AppPaths } from '@/lib/app-paths'
 import { useTranslate } from '@/lib/i18n/use-translate'
@@ -69,6 +70,7 @@ function PopularGiftsBody({
   sheet,
 }: PopularGiftsBodyProps): React.JSX.Element {
   const t = useTranslate()
+  const { listIdsByItemId } = useMyListsLibrary()
   if (items === null && error !== null) {
     return (
       <ErrorState
@@ -98,6 +100,7 @@ function PopularGiftsBody({
         <ProductCard
           key={item.id}
           item={item}
+          isInMyLists={listIdsByItemId.has(item.id)}
           onOpen={() => {
             sheet.openDetails(item)
           }}

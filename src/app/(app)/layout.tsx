@@ -4,6 +4,7 @@ import { AccountMenu } from '@/features/account/components/account-menu'
 import { EmailVerificationGraceBanner } from '@/features/auth/components/email-verification-grace-banner'
 import { FeedbackTab } from '@/features/feedback/components/feedback-tab'
 import { FeedbackMomentCard } from '@/features/feedback/components/feedback-moment-card'
+import { MyListsLibraryLoader } from '@/features/lists/components/my-lists-library-loader'
 
 export default async function SignedInLayout({
   children,
@@ -19,7 +20,12 @@ export default async function SignedInLayout({
     >
       <EmailVerificationGraceBanner />
       {children}
-      {isSignedIn ? <FeedbackTab /> : null}
+      {isSignedIn ? (
+        <>
+          <MyListsLibraryLoader />
+          <FeedbackTab />
+        </>
+      ) : null}
       <FeedbackMomentCard />
     </SiteShell>
   )

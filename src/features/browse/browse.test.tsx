@@ -8,6 +8,7 @@ import type {
   ListDetailParsed,
   ListItemDetailParsed,
   ListsCreateRequestInput,
+  ListsGetItemsResponseParsed,
   ListsListQueryInput,
   ListsListResponseParsed,
   OccasionTypesListResponseParsed,
@@ -20,7 +21,9 @@ import type { NotifyInput } from '@/lib/notify'
 import type { MyList } from '@/features/lists/my-lists'
 import { readLastUsedListId, rememberLastUsedList } from '@/features/lists/last-used-list'
 import {
+  buildEditorItems,
   buildEditorList,
+  buildListItem,
   buildPerson,
   FIXTURE_DATE,
   LEA_ID,
@@ -38,7 +41,10 @@ import {
   parseSearchQueryParam,
   parseTagParam,
 } from './browse.input-schemas'
+import { MyListsLibraryLoader } from '@/features/lists/components/my-lists-library-loader'
 import { BrowseCatalog } from './components/browse-catalog'
+
+type ApiCatalogItem = ItemsListResponseParsed['items'][number]
 
 const listItemsApi = vi.hoisted(() => ({
   updateListItemQuantity:
@@ -63,6 +69,7 @@ const itemsApi = vi.hoisted(() => ({
 }))
 const listsApi = vi.hoisted(() => ({
   fetchLists: vi.fn<(query: ListsListQueryInput) => Promise<ListsListResponseParsed>>(),
+  fetchListItems: vi.fn<(listId: string) => Promise<ListsGetItemsResponseParsed>>(),
   createList: vi.fn<(input: ListsCreateRequestInput) => Promise<ListDetailParsed>>(),
   addCatalogItemToList: vi.fn<(input: AddCatalogItemInput) => Promise<ListItemDetailParsed>>(),
 }))
@@ -139,7 +146,7 @@ const COSY_TAG: CatalogTag = {
   slug: 'cosy',
 }
 
-const HEADPHONES: CatalogItem = {
+const HEADPHONES: ApiCatalogItem = {
   id: HEADPHONES_ID,
   name: HEADPHONES_NAME,
   description: 'Over-ear, 30 hours of battery, folds flat.',
@@ -159,7 +166,7 @@ const HEADPHONES: CatalogItem = {
   trendingScore: 0,
 }
 
-const CANDLES: CatalogItem = {
+const CANDLES: ApiCatalogItem = {
   ...HEADPHONES,
   id: CANDLES_ID,
   name: 'Beeswax candles, set of 3',
@@ -250,10 +257,15 @@ const OUTDOORS_CATEGORY: CategoryTreeNodeParsed = {
 }
 
 function renderBrowse(): void {
-  renderWithQueryClient(<BrowseCatalog heading={<h1>Browse</h1>} examples={null} />)
+  renderWithQueryClient(
+    <>
+      <MyListsLibraryLoader />
+      <BrowseCatalog heading={<h1>Browse</h1>} examples={null} />
+    </>,
+  )
 }
 
-function catalogPage(items: CatalogItem[], totalPages = 1): ItemsListResponseParsed {
+function catalogPage(items: ApiCatalogItem[], totalPages = 1): ItemsListResponseParsed {
   return { items, pagination: { page: 1, limit: 12, total: items.length, totalPages } }
 }
 
@@ -282,7 +294,18 @@ function listsPage(items: MyList[]): ListsListResponseParsed {
 }
 
 function addedListItem(): ListItemDetailParsed {
-  return {} as ListItemDetailParsed
+  return buildListItem({ id: EXISTING_LIST_ITEM_ID, name: HEADPHONES_NAME })
+}
+
+function holdHeadphonesIn(...holdingListIds: string[]): void {
+  const headphones = buildListItem({ id: EXISTING_LIST_ITEM_ID, name: HEADPHONES_NAME })
+  listsApi.fetchListItems.mockImplementation((listId) =>
+    Promise.resolve(
+      buildEditorItems(
+        holdingListIds.includes(listId) ? [{ ...headphones, listId, itemId: HEADPHONES_ID }] : [],
+      ),
+    ),
+  )
 }
 
 beforeEach(() => {
@@ -296,6 +319,7 @@ beforeEach(() => {
   listsApi.fetchLists.mockResolvedValue(
     listsPage([VIEWED_LIST, WEDDING_LIST, PARTY_LIST, SHARED_LIST]),
   )
+  holdHeadphonesIn()
   listsApi.addCatalogItemToList.mockResolvedValue(addedListItem())
   occasionTypesApi.fetchOccasionTypes.mockResolvedValue([
     { id: WEDDING_TYPE_ID, slug: 'wedding', label: 'Wedding', emoji: null },
@@ -558,6 +582,7 @@ describe('Browse filters', () => {
 describe('List picker', () => {
   beforeEach(() => {
     session.state = 'active'
+    saveStoredUser(LEA)
   })
 
   async function openPicker(): Promise<HTMLElement> {
@@ -607,9 +632,7 @@ describe('List picker', () => {
 
   it('marks the lists that already hold the gift and preselects another one', async () => {
     rememberLastUsedList(LEA_ID, WEDDING_LIST_ID)
-    itemsApi.fetchCatalogItems.mockResolvedValue(
-      catalogPage([{ ...HEADPHONES, inMyListIds: [WEDDING_LIST_ID] }, CANDLES]),
-    )
+    holdHeadphonesIn(WEDDING_LIST_ID)
     renderBrowse()
     const addAgain = await screen.findByRole('button', {
       name: `${HEADPHONES_NAME} is already in your lists. Add it to another list`,
@@ -644,11 +667,7 @@ describe('List picker', () => {
   })
 
   it('offers to add more or start a new list when every list already holds the gift', async () => {
-    itemsApi.fetchCatalogItems.mockResolvedValue(
-      catalogPage([
-        { ...HEADPHONES, inMyListIds: [WEDDING_LIST_ID, PARTY_LIST_ID, SHARED_LIST_ID] },
-      ]),
-    )
+    holdHeadphonesIn(WEDDING_LIST_ID, PARTY_LIST_ID, SHARED_LIST_ID)
     renderBrowse()
     await userEvent.click(await screen.findByRole('button', { name: /is already in your lists/ }))
     const dialog = await screen.findByRole('dialog')
@@ -675,15 +694,31 @@ describe('List picker', () => {
     })
   })
 
-  it('refreshes the catalog after an add so the card shows the gift is in a list', async () => {
+  it('marks the card as soon as the gift is added, without loading the catalog again', async () => {
     const dialog = await openPicker()
-    itemsApi.fetchCatalogItems.mockResolvedValue(
-      catalogPage([{ ...HEADPHONES, inMyListIds: [WEDDING_LIST_ID] }, CANDLES]),
-    )
+    await within(dialog).findByRole('radio', { name: /Léa & Axel's wedding/ })
+    const catalogRequestCount = itemsApi.fetchCatalogItems.mock.calls.length
+    listsApi.fetchListItems.mockReturnValue(new Promise(() => undefined))
+    listsApi.addCatalogItemToList.mockResolvedValue({
+      ...addedListItem(),
+      itemId: HEADPHONES_ID,
+    })
     await userEvent.click(await within(dialog).findByRole('button', { name: /^Add to / }))
     expect(
       await screen.findByRole('button', { name: /is already in your lists/ }),
     ).toBeInTheDocument()
+    expect(itemsApi.fetchCatalogItems).toHaveBeenCalledTimes(catalogRequestCount)
+  })
+
+  it('ignores the membership the API may still send', async () => {
+    itemsApi.fetchCatalogItems.mockResolvedValue(
+      catalogPage([{ ...HEADPHONES, inMyListIds: [WEDDING_LIST_ID] }]),
+    )
+    renderBrowse()
+    expect(
+      await screen.findByRole('button', { name: `Add ${HEADPHONES_NAME} to a list` }),
+    ).toBeInTheDocument()
+    expect(screen.queryByText('In my list')).not.toBeInTheDocument()
   })
 
   it('leaves out the lists the user can only view', async () => {
@@ -719,16 +754,6 @@ describe('List picker', () => {
     )
     const dialog = await openPicker()
     await userEvent.click(await within(dialog).findByRole('button', { name: 'New list' }))
-    listsApi.fetchLists.mockResolvedValue(
-      listsPage([
-        WEDDING_LIST,
-        buildEditorList({
-          id: NEW_LIST_ID,
-          title: 'My partyList wishes',
-          slug: 'my-partyList-wishes',
-        }),
-      ]),
-    )
     await userEvent.type(
       within(dialog).getByRole('textbox', { name: /Name/ }),
       'My partyList wishes',

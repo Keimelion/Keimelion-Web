@@ -8,6 +8,7 @@ import { ExampleCard } from '@/features/examples/components/example-card'
 import { OtherExamples } from '@/features/examples/components/other-examples'
 import { SelectionBar } from '@/features/examples/components/selection-bar'
 import { useGiftSelection } from '@/features/examples/hooks/use-gift-selection'
+import { useMyListsLibrary } from '@/features/lists/hooks/use-my-lists-library'
 import { ExampleAddSheet } from '@/features/public-list/components/example-add-sheet'
 import { GiftFilterChips } from '@/features/public-list/components/gift-filter-chips'
 import { PublicGifts } from '@/features/public-list/components/public-gifts'
@@ -29,6 +30,7 @@ export function ExampleListView({
   occasion,
   otherExamples,
 }: ExampleListViewProps): React.JSX.Element {
+  const { listIdsByItemId } = useMyListsLibrary()
   const giftFilter = useGiftFilter(list.items)
   const exampleAdd = useExampleAdd(list.items)
   const startFromExample = useStartFromExample(list.id)
@@ -71,6 +73,7 @@ export function ExampleListView({
           visibleItems={giftFilter.visibleItems}
           mode={{
             kind: 'example',
+            isInMyLists: ({ itemId }) => listIdsByItemId.has(itemId),
             selection: selection.isSelecting
               ? {
                   selectedIds: selection.selectedIds,

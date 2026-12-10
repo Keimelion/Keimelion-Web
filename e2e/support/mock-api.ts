@@ -1,5 +1,5 @@
 import type { Page, Route } from '@playwright/test'
-import { DEFAULT_API_RESPONSES, DYNAMIC_API_RESPONSES } from './api-fixtures'
+import { findDefaultApiResponse } from './api-fixtures'
 
 const API_VERSION_PREFIX = '/v1/'
 const HEALTH_PATH = '/health'
@@ -54,7 +54,7 @@ export async function mockApi(page: Page): Promise<MockApi> {
       return
     }
 
-    const body = DYNAMIC_API_RESPONSES.get(routeKey)?.(url) ?? DEFAULT_API_RESPONSES.get(routeKey)
+    const body = findDefaultApiResponse(routeKey, url)
     if (body === undefined) {
       unhandledRequests.push(routeKey)
       await route.fulfill({

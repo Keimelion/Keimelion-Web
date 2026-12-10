@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useId, useState } from 'react'
-import { ChevronRightIcon, EditIcon, LinkIcon, PlusIcon } from '@/components/icons'
+import { CheckIcon, ChevronRightIcon, EditIcon, LinkIcon, PlusIcon } from '@/components/icons'
 import { ChipGroup, ChipGroupLayouts } from '@/components/shared/chip-group'
 import { ThumbSizes } from '@/components/shared/thumb'
 import { Button } from '@/components/ui/button'
@@ -15,8 +15,10 @@ import { listTopLevelCategories, NO_BROWSE_FILTERS } from '@/features/browse/bro
 import type { CatalogItem } from '@/features/browse/browse'
 import { CatalogItemMeta } from '@/features/browse/components/catalog-item-meta'
 import { CatalogThumb } from '@/features/browse/components/catalog-thumb'
+import { InMyListTag } from '@/features/browse/components/in-my-list-tag'
 import { useAddToList } from '@/features/browse/hooks/use-add-to-list'
 import { useCatalogItems } from '@/features/browse/hooks/use-catalog-items'
+import { useMyListsLibrary } from '@/features/lists/hooks/use-my-lists-library'
 import type { EditorList } from '@/features/list-editor/list-editor'
 import { AppPaths } from '@/lib/app-paths'
 import { translate } from '@/lib/i18n/translate'
@@ -146,6 +148,7 @@ function Ideas({ list, categorySlug, currentUserId }: IdeasProps): React.JSX.Ele
   const t = useTranslate()
   const catalogQuery = useCatalogItems({ ...NO_BROWSE_FILTERS, categorySlug })
   const addToList = useAddToList(currentUserId)
+  const { listIdsByItemId } = useMyListsLibrary()
   if (catalogQuery.isPending) {
     return (
       <ul aria-busy="true" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -179,6 +182,7 @@ function Ideas({ list, categorySlug, currentUserId }: IdeasProps): React.JSX.Ele
       await addToList.mutateAsync({
         list: { id: list.id, title: list.title },
         item: { itemId: item.id },
+        product: item,
         quantityDesired: 1,
         isAddingMore: false,
       })
@@ -192,23 +196,44 @@ function Ideas({ list, categorySlug, currentUserId }: IdeasProps): React.JSX.Ele
       className="grid grid-cols-2 gap-3 lg:grid-cols-4"
     >
       {ideas.map((item) => (
-        <li key={item.id} className="relative flex min-w-0 flex-col gap-2">
-          <CatalogThumb item={item} size={ThumbSizes.PRODUCT} />
-          <button
-            type="button"
-            disabled={addToList.isPending}
-            onClick={() => void addIdea(item)}
-            className="touch-target absolute top-2 right-2 inline-flex size-9 cursor-pointer items-center justify-center rounded-pill bg-brand text-on-brand shadow-float transition-press outline-none hover:bg-brand-deep focus-ring active:scale-95 disabled:opacity-60 dark:hover:bg-brand dark:hover:brightness-110"
-          >
-            <PlusIcon className="size-[18px]" />
-            <span className="sr-only">{t('browse.card.add', { name: item.name })}</span>
-          </button>
-          <div className="flex min-w-0 flex-col gap-0.5">
-            <p className="truncate text-sm font-bold">{item.name}</p>
-            <CatalogItemMeta item={item} />
-          </div>
-        </li>
+        <Idea
+          key={item.id}
+          item={item}
+          isInMyLists={listIdsByItemId.has(item.id)}
+          isAddDisabled={addToList.isPending}
+          onAdd={() => void addIdea(item)}
+        />
       ))}
     </ul>
+  )
+}
+
+interface IdeaProps {
+  item: CatalogItem
+  isInMyLists: boolean
+  isAddDisabled: boolean
+  onAdd: () => void
+}
+
+function Idea({ item, isInMyLists, isAddDisabled, onAdd }: IdeaProps): React.JSX.Element {
+  const t = useTranslate()
+  return (
+    <li className="relative flex min-w-0 flex-col gap-2">
+      <CatalogThumb item={item} size={ThumbSizes.PRODUCT} />
+      {isInMyLists ? <InMyListTag className="absolute top-2 left-2" /> : null}
+      <button
+        type="button"
+        disabled={isAddDisabled}
+        onClick={onAdd}
+        className="touch-target absolute top-2 right-2 inline-flex size-9 cursor-pointer items-center justify-center rounded-pill bg-brand text-on-brand shadow-float transition-press outline-none hover:bg-brand-deep focus-ring active:scale-95 disabled:opacity-60 dark:hover:bg-brand dark:hover:brightness-110"
+      >
+        {isInMyLists ? <CheckIcon className="size-[18px]" /> : <PlusIcon className="size-[18px]" />}
+        <span className="sr-only">{t('browse.card.add', { name: item.name })}</span>
+      </button>
+      <div className="flex min-w-0 flex-col gap-0.5">
+        <p className="truncate text-sm font-bold">{item.name}</p>
+        <CatalogItemMeta item={item} />
+      </div>
+    </li>
   )
 }

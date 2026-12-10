@@ -4,6 +4,7 @@ import { ApiError, ClientErrorCode } from '@keimelion/sdk/client'
 import type {
   CollaboratorsListInvitesQueryInput,
   CollaboratorsListInvitesResponseParsed,
+  ListsGetItemsResponseParsed,
   ListsListQueryInput,
   ListsListResponseParsed,
   OccasionTypesListResponseParsed,
@@ -17,7 +18,10 @@ import { reducedMotionPreference } from '@/test/reduced-motion-mock'
 import { renderWithQueryClient } from '@/test/test-utils'
 import { ReservationsSection } from './components/lists-overview-sections'
 import { ListsGreeting } from './components/lists-greeting'
+import { saveSession } from '@/data-access/_shared/auth-storage'
+import { buildEditorItems, buildListItem } from '@/test/list-fixtures'
 import { MyLists } from './components/my-lists'
+import { MyListsLibraryLoader } from './components/my-lists-library-loader'
 import { resolveDuplicateListErrorId } from './duplicate-list'
 import { parseCreatedListId } from './lists.input-schemas'
 import { getListPeople, splitListsByOwnership } from './my-lists'
@@ -32,6 +36,7 @@ const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.
 const navigation = vi.hoisted(() => ({ search: '' }))
 const listsApi = vi.hoisted(() => ({
   fetchLists: vi.fn<(query: ListsListQueryInput) => Promise<ListsListResponseParsed>>(),
+  fetchListItems: vi.fn<(listId: string) => Promise<ListsGetItemsResponseParsed>>(),
 }))
 const occasionTypesApi = vi.hoisted(() => ({
   fetchOccasionTypes: vi.fn<() => Promise<OccasionTypesListResponseParsed>>(),
@@ -162,6 +167,10 @@ function listsPage(items: MyList[], page = 1, totalPages = 1): ListsListResponse
   return { items, pagination: { page, limit: 20, total: items.length, totalPages } }
 }
 
+function signIn(): void {
+  saveSession('access', 'refresh', LEA)
+}
+
 function card(title: string): HTMLElement {
   const item = screen.getByRole('link', { name: title }).closest('li')
   if (item === null) throw new Error(`No card for ${title}`)
@@ -222,7 +231,7 @@ describe('MyLists', () => {
     )
     expect(listsApi.fetchLists).toHaveBeenCalledWith({
       page: 1,
-      limit: 20,
+      limit: 100,
       sort: 'createdAt:desc',
     })
   })
@@ -359,66 +368,68 @@ describe('MyLists', () => {
     expect(await screen.findByText(/try again in a moment/)).toBeInTheDocument()
   })
 
-  it('loads the next page of lists on demand', async () => {
-    const user = userEvent.setup()
-    listsApi.fetchLists
-      .mockResolvedValueOnce(listsPage([WEDDING_LIST], 1, 2))
-      .mockResolvedValueOnce(listsPage([BIRTH_LIST], 2, 2))
-    renderWithQueryClient(<MyLists />)
-
-    await user.click(await screen.findByRole('button', { name: 'Show more lists' }))
-
-    expect(await screen.findByRole('link', { name: 'Baby Nour' })).toBeInTheDocument()
-    expect(listsApi.fetchLists).toHaveBeenLastCalledWith({
-      page: 2,
-      limit: 20,
-      sort: 'createdAt:desc',
-    })
-    expect(screen.queryByRole('button', { name: 'Show more lists' })).not.toBeInTheDocument()
-  })
-
-  it('keeps the loaded lists on screen when the next page fails', async () => {
-    const user = userEvent.setup()
-    listsApi.fetchLists
-      .mockResolvedValueOnce(listsPage([WEDDING_LIST], 1, 2))
-      .mockRejectedValueOnce(
-        new ApiError({ status: 500, code: 'INTERNAL_ERROR', message: 'boom', metadata: {} }),
-      )
-    renderWithQueryClient(<MyLists />)
-
-    await user.click(await screen.findByRole('button', { name: 'Show more lists' }))
-
-    expect(await screen.findByRole('alert')).toHaveTextContent("We couldn't load more lists")
-    expect(screen.getByRole('link', { name: "Léa & Axel's wedding" })).toBeInTheDocument()
-    expect(screen.queryByRole('heading', { name: 'Your lists are hiding' })).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Show more lists' })).toBeInTheDocument()
-  })
-
-  it('shows a list only once when the pages shift between two fetches', async () => {
-    const user = userEvent.setup()
+  it('loads every page of lists, showing a list only once when the pages shift', async () => {
     listsApi.fetchLists
       .mockResolvedValueOnce(listsPage([WEDDING_LIST], 1, 2))
       .mockResolvedValueOnce(listsPage([WEDDING_LIST, BIRTH_LIST], 2, 2))
     renderWithQueryClient(<MyLists />)
 
-    await user.click(await screen.findByRole('button', { name: 'Show more lists' }))
-
-    await screen.findByRole('link', { name: 'Baby Nour' })
+    expect(await screen.findByRole('link', { name: 'Baby Nour' })).toBeInTheDocument()
+    expect(listsApi.fetchLists).toHaveBeenLastCalledWith({
+      page: 2,
+      limit: 100,
+      sort: 'createdAt:desc',
+    })
     expect(screen.getAllByRole('link', { name: "Léa & Axel's wedding" })).toHaveLength(1)
   })
 
-  it('keeps loading when a new page only repeats lists already shown', async () => {
-    const user = userEvent.setup()
-    listsApi.fetchLists
-      .mockResolvedValueOnce(listsPage([WEDDING_LIST], 1, 3))
-      .mockResolvedValueOnce(listsPage([WEDDING_LIST], 2, 3))
-      .mockResolvedValueOnce(listsPage([BIRTH_LIST], 3, 3))
-    renderWithQueryClient(<MyLists />)
+  it('shows how many gifts a card holds with three thumbs, never the number given', async () => {
+    signIn()
+    listsApi.fetchListItems.mockImplementation((listId) =>
+      Promise.resolve(
+        buildEditorItems(
+          listId === WEDDING_LIST_ID
+            ? ['1', '2', '3', '4'].map((position) =>
+                buildListItem({
+                  id: `gift-${position}`,
+                  name: `Gift ${position}`,
+                  itemStatus: 'reserved',
+                  quantityReservedTotal: 1,
+                }),
+              )
+            : [],
+        ),
+      ),
+    )
+    renderWithQueryClient(
+      <>
+        <MyListsLibraryLoader />
+        <MyLists />
+      </>,
+    )
 
-    await user.click(await screen.findByRole('button', { name: 'Show more lists' }))
+    const count = await screen.findByText('4 gifts')
+    expect(count.nextElementSibling?.children).toHaveLength(3)
+    expect(card("Léa & Axel's wedding")).not.toHaveTextContent(/given|reserved/i)
+  })
 
-    await screen.findByRole('link', { name: 'Baby Nour' })
-    expect(listsApi.fetchLists).toHaveBeenCalledTimes(3)
+  it('keeps the card without a count when its gifts cannot be loaded', async () => {
+    signIn()
+    listsApi.fetchListItems.mockRejectedValue(
+      new ApiError({ status: 500, code: 'INTERNAL_ERROR', message: 'boom', metadata: {} }),
+    )
+    renderWithQueryClient(
+      <>
+        <MyListsLibraryLoader />
+        <MyLists />
+      </>,
+    )
+
+    await screen.findByRole('link', { name: "Léa & Axel's wedding" })
+    await waitFor(() => {
+      expect(listsApi.fetchListItems).toHaveBeenCalled()
+    })
+    expect(card("Léa & Axel's wedding")).not.toHaveTextContent(/gift/)
   })
 
   it('offers a retry when the occasions cannot be loaded', async () => {

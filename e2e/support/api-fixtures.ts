@@ -4,6 +4,7 @@ import type {
   FeedbackCreateResponseInput,
   ItemsListResponseInput,
   ItemsListTagsResponseInput,
+  ListsGetItemsResponseInput,
   ListsListResponseInput,
   OccasionTypesListResponseInput,
   UsersGetProfileResponseInput,
@@ -76,6 +77,15 @@ const NO_INVITES_RESPONSE: CollaboratorsListInvitesResponseInput = {
 const NO_LISTS_RESPONSE: ListsListResponseInput = {
   items: [],
   pagination: { page: 1, limit: 20, total: 0, totalPages: 0 },
+}
+
+const LIST_ITEMS_ROUTE_PATTERN = /^GET \/v1\/lists\/[^/]+\/items$/
+
+const NO_LIST_ITEMS_RESPONSE: ListsGetItemsResponseInput = { items: [] }
+
+export function findDefaultApiResponse(routeKey: string, url: URL): unknown {
+  if (LIST_ITEMS_ROUTE_PATTERN.test(routeKey)) return NO_LIST_ITEMS_RESPONSE
+  return DYNAMIC_API_RESPONSES.get(routeKey)?.(url) ?? DEFAULT_API_RESPONSES.get(routeKey)
 }
 
 const NO_RESERVATIONS_RESPONSE: UsersListReservationsResponseInput = {
@@ -226,7 +236,7 @@ const SENT_FEEDBACK_RESPONSE: FeedbackCreateResponseInput = {
   },
 }
 
-export const DEFAULT_API_RESPONSES: ReadonlyMap<string, unknown> = new Map<string, unknown>([
+const DEFAULT_API_RESPONSES: ReadonlyMap<string, unknown> = new Map<string, unknown>([
   [CURRENT_USER_ROUTE, CURRENT_USER_RESPONSE],
   [MY_RESERVATIONS_ROUTE, NO_RESERVATIONS_RESPONSE],
   [LISTS_ROUTE, NO_LISTS_RESPONSE],
@@ -237,6 +247,6 @@ export const DEFAULT_API_RESPONSES: ReadonlyMap<string, unknown> = new Map<strin
   [SEND_FEEDBACK_ROUTE, SENT_FEEDBACK_RESPONSE],
 ])
 
-export const DYNAMIC_API_RESPONSES: ReadonlyMap<string, (url: URL) => unknown> = new Map([
+const DYNAMIC_API_RESPONSES: ReadonlyMap<string, (url: URL) => unknown> = new Map([
   [CATALOG_ROUTE, searchCatalog],
 ])

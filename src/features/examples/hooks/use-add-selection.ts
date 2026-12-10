@@ -2,18 +2,24 @@
 
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import type { UseMutationResult } from '@tanstack/react-query'
+import type { ListItemDetailParsed } from '@keimelion/sdk/schemas'
 import { addCatalogItemToList } from '@/data-access/lists/lists.api'
 import { isAlreadyInListError } from '@/features/browse/browse'
-import { CATALOG_QUERY_KEY } from '@/features/browse/browse-query-keys'
 import type { AddToListTarget, ItemToAdd } from '@/features/browse/hooks/use-add-to-list'
 import { rememberLastUsedList } from '@/features/lists/last-used-list'
-import { buildListItemsQueryKey } from '@/features/lists/lists-query-keys'
+import { putGiftInCache, refreshListItems } from '@/features/lists/list-items-cache'
+import type { GiftProduct } from '@/features/lists/list-items-cache'
 
 const ONE_OF_EACH = 1
 
+export interface SelectedGift {
+  item: ItemToAdd
+  product: GiftProduct
+}
+
 export interface SelectionToAdd {
   list: AddToListTarget
-  items: readonly ItemToAdd[]
+  gifts: readonly SelectedGift[]
 }
 
 export interface SelectionAdded {
@@ -25,32 +31,40 @@ export function useAddSelection(
   userId: string,
 ): UseMutationResult<SelectionAdded, Error, SelectionToAdd> {
   const queryClient = useQueryClient()
+  const addOneOfEach = async (
+    listId: string,
+    { item, product }: SelectedGift,
+  ): Promise<boolean> => {
+    const listItem = await addUnlessAlreadyIn(listId, item)
+    if (listItem === null) return false
+    await putGiftInCache(queryClient, listItem, product)
+    return true
+  }
   return useMutation({
-    mutationFn: async ({ list, items }: SelectionToAdd) => {
+    mutationFn: async ({ list, gifts }: SelectionToAdd) => {
       const outcomes: boolean[] = []
-      for (const item of items) {
-        outcomes.push(await addOneOfEach(list.id, item))
+      for (const gift of gifts) {
+        outcomes.push(await addOneOfEach(list.id, gift))
       }
       const addedCount = outcomes.filter(Boolean).length
       return { addedCount, alreadyInCount: outcomes.length - addedCount }
     },
     meta: { silent: true },
-    onSettled: async (_result, _error, { list }) => {
+    onSettled: (_result, _error, { list }) => {
       rememberLastUsedList(userId, list.id)
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: buildListItemsQueryKey(list.id) }),
-        queryClient.invalidateQueries({ queryKey: CATALOG_QUERY_KEY }),
-      ])
+      void refreshListItems(queryClient, list.id)
     },
   })
 }
 
-async function addOneOfEach(listId: string, item: ItemToAdd): Promise<boolean> {
+async function addUnlessAlreadyIn(
+  listId: string,
+  item: ItemToAdd,
+): Promise<ListItemDetailParsed | null> {
   try {
-    await addCatalogItemToList({ listId, item: { ...item, quantityDesired: ONE_OF_EACH } })
-    return true
+    return await addCatalogItemToList({ listId, item: { ...item, quantityDesired: ONE_OF_EACH } })
   } catch (error) {
     if (!isAlreadyInListError(error)) throw error
-    return false
+    return null
   }
 }

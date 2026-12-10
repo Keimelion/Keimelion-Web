@@ -1,6 +1,6 @@
 import { InviteStatuses } from '@keimelion/sdk/enums'
 import type { ListsListResponseParsed } from '@keimelion/sdk/schemas'
-import { collectVisibleLists, splitListsByOwnership } from '@/features/lists/my-lists'
+import { keepFirstOfEachList, splitListsByOwnership } from '@/features/lists/my-lists'
 import type { MyList } from '@/features/lists/my-lists'
 import type { Locale } from '@/lib/i18n/locale'
 
@@ -21,7 +21,7 @@ export function summariseAccountDeletionLists(
   page: ListsListResponseParsed,
   currentUserId: string,
 ): AccountDeletionLists {
-  const { mine, shared } = splitListsByOwnership(collectVisibleLists([page]), currentUserId)
+  const { mine, shared } = splitListsByOwnership(keepFirstOfEachList(page.items), currentUserId)
   return {
     ownedLists: mine.map(toOwnedListLoss),
     sharedListTitles: shared.map(({ title }) => title),

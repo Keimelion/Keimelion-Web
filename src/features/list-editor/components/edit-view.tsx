@@ -54,7 +54,7 @@ export function EditView({
   onEdit,
   onAddGift,
 }: EditViewProps): React.JSX.Element {
-  const items = useVisibleListItems(list.id, itemsQuery.data?.items)
+  const items = useVisibleListItems(itemsQuery.data?.items)
   return (
     <div className="flex min-w-0 flex-col gap-3 lg:gap-4">
       <EditorHeader

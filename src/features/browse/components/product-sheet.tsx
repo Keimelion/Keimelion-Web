@@ -52,7 +52,7 @@ export function ProductSheet({ sheet }: ProductSheetProps): React.JSX.Element | 
       ) : (
         <AddToListView
           item={{ itemId: item.id }}
-          alreadyInListIds={item.inMyListIds}
+          product={item}
           addAccess={addAccess}
           signupReturnPath={buildBrowseAddItemPath(item.id)}
           onAdded={sheet.close}

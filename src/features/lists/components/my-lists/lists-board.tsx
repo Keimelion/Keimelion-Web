@@ -1,12 +1,13 @@
 'use client'
 
 import type { OccasionTypesListResponseParsed } from '@keimelion/sdk/schemas'
-import { Button } from '@/components/ui/button'
 import { ExtensionTile } from '@/features/lists/components/extension-tile'
 import { ListCard } from '@/features/lists/components/list-card'
 import { LISTS_GRID_CLASS_NAME } from '@/features/lists/components/lists-section'
 import { SharedWithMe } from '@/features/lists/components/shared-with-me'
 import { NewListTile } from '@/features/lists/components/new-list-tile'
+import { useMyListsLibrary } from '@/features/lists/hooks/use-my-lists-library'
+import type { MyListsLibrary } from '@/features/lists/hooks/use-my-lists-library'
 import { splitListsByOwnership } from '@/features/lists/my-lists'
 import type { MyList } from '@/features/lists/my-lists'
 import { useTranslate } from '@/lib/i18n/use-translate'
@@ -17,10 +18,6 @@ interface ListsBoardProps {
   isEmailVerified: boolean
   occasionTypes: OccasionTypesListResponseParsed
   createdListId: string | null
-  hasMoreLists: boolean
-  isLoadingMoreLists: boolean
-  hasMoreListsError: boolean
-  onShowMoreLists: () => void
 }
 
 export function ListsBoard({
@@ -29,12 +26,9 @@ export function ListsBoard({
   isEmailVerified,
   occasionTypes,
   createdListId,
-  hasMoreLists,
-  isLoadingMoreLists,
-  hasMoreListsError,
-  onShowMoreLists,
 }: ListsBoardProps): React.JSX.Element {
   const t = useTranslate()
+  const { itemsByListId } = useMyListsLibrary()
   const { mine, shared } = splitListsByOwnership(lists, currentUserId)
   return (
     <div className="flex flex-col gap-8 lg:gap-10">
@@ -45,6 +39,7 @@ export function ListsBoard({
             occasionTypes={occasionTypes}
             createdListId={createdListId}
             isShared={false}
+            itemsByListId={itemsByListId}
           />
           {mine.length === 0 ? (
             <li className="text-muted-foreground lg:hidden">{t('lists.overview.mine_empty')}</li>
@@ -59,20 +54,9 @@ export function ListsBoard({
           occasionTypes={occasionTypes}
           createdListId={createdListId}
           isShared
+          itemsByListId={itemsByListId}
         />
       </SharedWithMe>
-      {hasMoreLists ? (
-        <div className="flex flex-col items-center gap-2">
-          <Button variant="ghost" isLoading={isLoadingMoreLists} onClick={onShowMoreLists}>
-            {t('lists.overview.show_more')}
-          </Button>
-          {hasMoreListsError && !isLoadingMoreLists ? (
-            <p role="alert" className="text-small text-danger">
-              {t('lists.overview.show_more_error')}
-            </p>
-          ) : null}
-        </div>
-      ) : null}
     </div>
   )
 }
@@ -82,6 +66,7 @@ interface ListCardsProps {
   occasionTypes: OccasionTypesListResponseParsed
   createdListId: string | null
   isShared: boolean
+  itemsByListId: MyListsLibrary['itemsByListId']
 }
 
 function ListCards({
@@ -89,6 +74,7 @@ function ListCards({
   occasionTypes,
   createdListId,
   isShared,
+  itemsByListId,
 }: ListCardsProps): React.JSX.Element {
   return (
     <>
@@ -99,6 +85,7 @@ function ListCards({
           occasion={occasionTypes.find(({ id }) => id === list.occasionTypeId) ?? null}
           isJustCreated={list.id === createdListId}
           isShared={isShared}
+          gifts={itemsByListId.get(list.id) ?? null}
         />
       ))}
     </>

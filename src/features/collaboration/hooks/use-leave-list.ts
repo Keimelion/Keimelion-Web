@@ -5,8 +5,8 @@ import type { UseMutationResult } from '@tanstack/react-query'
 import { useRouter } from 'next/navigation'
 import { leaveList } from '@/data-access/collaborators/collaborators.api'
 import { resolveMemberActionErrorId } from '@/features/collaboration/collaboration-errors'
-import { CATALOG_QUERY_KEY } from '@/features/browse/browse-query-keys'
-import { buildListDetailQueryKey, MY_LISTS_QUERY_KEY } from '@/features/lists/lists-query-keys'
+import { removeListFromCache } from '@/features/lists/lists-cache'
+import { buildListDetailQueryKey } from '@/features/lists/lists-query-keys'
 import { isSessionEnded } from '@/lib/api-errors'
 import { AppPaths } from '@/lib/app-paths'
 import { translate } from '@/lib/i18n/translate'
@@ -31,8 +31,7 @@ export function useLeaveList(): UseMutationResult<void, Error, LeaveListInput> {
           queryKey: buildListDetailQueryKey(listId),
           refetchType: 'none',
         }),
-        queryClient.invalidateQueries({ queryKey: MY_LISTS_QUERY_KEY }),
-        queryClient.invalidateQueries({ queryKey: CATALOG_QUERY_KEY }),
+        removeListFromCache(queryClient, listId),
       ])
     },
     onError: (error) => {

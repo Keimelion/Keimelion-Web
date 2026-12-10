@@ -457,7 +457,7 @@ describe('useRemoveListItem', () => {
     const { result } = renderHook(
       () => ({
         remove: useRemoveListItem(WEDDING_LIST_ID),
-        visibleItems: useVisibleListItems(WEDDING_LIST_ID, cachedItems(queryClient)),
+        visibleItems: useVisibleListItems(cachedItems(queryClient)),
       }),
       { wrapper: wrapperFor(queryClient) },
     )

@@ -4,9 +4,11 @@ import type {
   ListsGetItemsResponseInput,
   ListsListResponseInput,
 } from '@keimelion/sdk/schemas'
+import { OWNER_LIST_ITEMS_RESPONSE } from './support/a11y-fixtures'
 import {
   calendarDateIn,
   CURRENT_USER_ID,
+  CURRENT_USER_RESPONSE,
   LISTS_ROUTE,
   OCCASION_TYPES_RESPONSE,
 } from './support/api-fixtures'
@@ -92,6 +94,11 @@ const SERVER_ERROR_BODY: ApiErrorBodyInput = {
 
 async function signIn(context: BrowserContext, baseURL: string | undefined): Promise<void> {
   await context.addCookies([{ name: SESSION_COOKIE_NAME, value: 'user', url: baseURL ?? '' }])
+  await context.addInitScript((user) => {
+    localStorage.setItem('keimelion_access_token', 'e2e-access')
+    localStorage.setItem('keimelion_refresh_token', 'e2e-refresh')
+    localStorage.setItem('keimelion_user', JSON.stringify(user))
+  }, CURRENT_USER_RESPONSE.user)
 }
 
 function section(page: Page, name: string): ReturnType<Page['getByRole']> {
@@ -112,6 +119,10 @@ for (const colorScheme of COLOR_SCHEMES) {
       test(`my lists and the lists shared with me at ${size}`, async ({ page, api }) => {
         await page.setViewportSize(viewport)
         api.respond(LISTS_ROUTE, { status: HTTP_OK, body: TWO_LISTS_RESPONSE })
+        api.respond(`GET /v1/lists/${WEDDING_LIST_ID}/items`, {
+          status: HTTP_OK,
+          body: OWNER_LIST_ITEMS_RESPONSE,
+        })
         await page.goto('/lists')
 
         await expect(
@@ -122,6 +133,12 @@ for (const colorScheme of COLOR_SCHEMES) {
         ).toBeVisible()
         await expect(section(page, 'My lists').getByText(/^in \d+ days$/)).toBeVisible()
         await expect(section(page, 'Shared with me').getByText(/^due in \w+$/)).toBeVisible()
+        const weddingCard = section(page, 'My lists')
+          .getByRole('listitem')
+          .filter({ hasText: WEDDING_TITLE })
+        await expect(weddingCard.getByText('4 gifts')).toBeVisible()
+        await expect(weddingCard).not.toContainText(/given|reserved/i)
+        await expect(section(page, 'Shared with me').getByText('No gifts yet')).toBeVisible()
         await expect(page.getByRole('link', { name: 'Get it' })).toBeVisible({
           visible: viewport === DESKTOP_VIEWPORT,
         })
@@ -160,6 +177,28 @@ for (const colorScheme of COLOR_SCHEMES) {
     })
   })
 }
+
+test('a list whose gifts cannot load keeps its card, without a count or a toast', async ({
+  page,
+  api,
+  consoleErrors,
+}) => {
+  const weddingItemsRoute = `GET /v1/lists/${WEDDING_LIST_ID}/items`
+  api.respond(LISTS_ROUTE, { status: HTTP_OK, body: TWO_LISTS_RESPONSE })
+  api.respond(weddingItemsRoute, { status: HTTP_SERVER_ERROR, body: SERVER_ERROR_BODY })
+  await page.goto('/lists')
+
+  await expect(section(page, 'Shared with me').getByText('No gifts yet')).toBeVisible()
+  await expect
+    .poll(() => api.handledRequests.filter((route) => route === weddingItemsRoute).length)
+    .toBeGreaterThan(1)
+  await expect(page.getByRole('link', { name: WEDDING_TITLE })).toBeVisible()
+  await expect(
+    section(page, 'My lists').getByRole('listitem').filter({ hasText: WEDDING_TITLE }),
+  ).not.toContainText(/gift/)
+  await expect(page.locator('[data-sonner-toast]')).toHaveCount(0)
+  expectOnlyFailedResourceErrors(consoleErrors)
+})
 
 test.describe('desktop', () => {
   test.use({ viewport: DESKTOP_VIEWPORT })

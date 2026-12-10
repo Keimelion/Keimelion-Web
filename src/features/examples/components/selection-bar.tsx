@@ -24,7 +24,6 @@ import { AddAccesses, useAddAccess } from '@/features/browse/hooks/use-add-acces
 import { useAddSelection } from '@/features/examples/hooks/use-add-selection'
 import { useLastUsedListId } from '@/features/lists/hooks/use-last-used-list-id'
 import { useMyLists } from '@/features/lists/hooks/use-my-lists'
-import { collectVisibleLists } from '@/features/lists/my-lists'
 import { toItemCopy } from '@/features/public-list/public-list'
 import type { PublicListItem } from '@/features/public-list/public-list'
 import { AppPaths, buildExampleSelectionPath, buildListPath } from '@/lib/app-paths'
@@ -128,9 +127,8 @@ function SignedInAdd({ selectedItems, onAdded }: SignedInAddProps): React.JSX.El
   const lastUsedListId = useLastUsedListId(userId)
   const [chosenListId, setChosenListId] = useState<string | null>(null)
   const addSelection = useAddSelection(userId ?? '')
-  const pages = listsQuery.data?.pages
-  if (userId === null || pages === undefined) return null
-  const lists = filterAddableLists(collectVisibleLists(pages), userId)
+  if (userId === null || listsQuery.data === undefined) return null
+  const lists = filterAddableLists(listsQuery.data, userId)
   if (lists.length === 0) {
     return (
       <Button asChild variant="light" size="sm" className="shadow-none">
@@ -146,7 +144,10 @@ function SignedInAdd({ selectedItems, onAdded }: SignedInAddProps): React.JSX.El
     try {
       const { addedCount } = await addSelection.mutateAsync({
         list: { id: list.id, title: list.title },
-        items: selectedItems.map(toItemCopy),
+        gifts: selectedItems.map((listItem) => ({
+          item: toItemCopy(listItem),
+          product: listItem.item,
+        })),
       })
       notifySuccess({
         title: translate('examples.selection.added', { count: addedCount, title: list.title }),

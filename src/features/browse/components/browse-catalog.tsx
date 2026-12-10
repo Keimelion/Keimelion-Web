@@ -10,6 +10,7 @@ import { useCatalogItems } from '@/features/browse/hooks/use-catalog-items'
 import { useProductSheet } from '@/features/browse/hooks/use-product-sheet'
 import type { ProductSheetState } from '@/features/browse/hooks/use-product-sheet'
 import { useResumeAdd } from '@/features/browse/hooks/use-resume-add'
+import { useMyListsLibrary } from '@/features/lists/hooks/use-my-lists-library'
 import { isConnectionError } from '@/lib/api-errors'
 import { useReachTrigger } from '@/lib/use-reach-trigger'
 import { useTranslate } from '@/lib/i18n/use-translate'
@@ -90,6 +91,7 @@ function CatalogResults({
 }: CatalogResultsProps): React.JSX.Element {
   const t = useTranslate()
   const catalogQuery = useCatalogItems(filters)
+  const { listIdsByItemId } = useMyListsLibrary()
   const pages = catalogQuery.data?.pages
   if (pages === undefined) {
     if (!catalogQuery.isError) {
@@ -135,6 +137,7 @@ function CatalogResults({
           <ProductCard
             key={item.id}
             item={item}
+            isInMyLists={listIdsByItemId.has(item.id)}
             onOpen={() => {
               sheet.openDetails(item)
             }}

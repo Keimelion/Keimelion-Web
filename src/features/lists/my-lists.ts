@@ -1,6 +1,7 @@
 import { InviteStatuses } from '@keimelion/sdk/enums'
 import type { ListsListResponseParsed } from '@keimelion/sdk/schemas'
 import type { AvatarPerson } from '@/components/shared/avatar-stack'
+import type { EditorItem } from '@/features/list-editor/list-editor'
 import { getPersonPaper } from '@/lib/occasions/occasion-paper'
 import type { OccasionPaper } from '@/lib/occasions/occasion-paper'
 
@@ -13,22 +14,25 @@ interface ListsByOwnership {
   shared: MyList[]
 }
 
-export function hasNewVisibleList(pages: readonly ListsListResponseParsed[]): boolean {
-  const lastPage = pages.at(-1)
-  if (lastPage === undefined) return false
-  const shownListIds = new Set(collectVisibleLists(pages.slice(0, -1)).map(({ id }) => id))
-  return lastPage.items.some((list) => !shownListIds.has(list.id))
+export function keepFirstOfEachList(lists: readonly MyList[]): MyList[] {
+  const seenListIds = new Set<string>()
+  return lists.filter((list) => {
+    if (seenListIds.has(list.id)) return false
+    seenListIds.add(list.id)
+    return true
+  })
 }
 
-export function collectVisibleLists(pages: readonly ListsListResponseParsed[]): MyList[] {
-  const seenListIds = new Set<string>()
-  return pages
-    .flatMap((page) => page.items)
-    .filter((list) => {
-      if (seenListIds.has(list.id)) return false
-      seenListIds.add(list.id)
-      return true
+export function groupListIdsByItemId(
+  itemsByListId: ReadonlyMap<string, readonly Pick<EditorItem, 'itemId'>[]>,
+): ReadonlyMap<string, readonly string[]> {
+  const listIdsByItemId = new Map<string, readonly string[]>()
+  itemsByListId.forEach((items, listId) => {
+    new Set(items.map(({ itemId }) => itemId)).forEach((itemId) => {
+      listIdsByItemId.set(itemId, [...(listIdsByItemId.get(itemId) ?? []), listId])
     })
+  })
+  return listIdsByItemId
 }
 
 export function splitListsByOwnership(
