@@ -3,17 +3,31 @@ import { SiteFooter } from '@/components/shared/site-footer'
 import { TopNav } from '@/components/shared/top-nav'
 import { BrandHeader } from './brand-header'
 
+export const FooterPlacements = {
+  EVERYWHERE: 'everywhere',
+  DESKTOP_ONLY: 'desktop-only',
+  NONE: 'none',
+} as const
+
+export type FooterPlacement = (typeof FooterPlacements)[keyof typeof FooterPlacements]
+
+const FOOTER_CLASS_NAMES: Readonly<Record<FooterPlacement, string | undefined>> = {
+  [FooterPlacements.EVERYWHERE]: undefined,
+  [FooterPlacements.DESKTOP_ONLY]: 'hidden lg:block',
+  [FooterPlacements.NONE]: undefined,
+}
+
 interface SiteShellProps {
   isSignedIn: boolean
   accountLink: React.ReactNode
-  hasMobileFooter: boolean
+  footer: FooterPlacement
   children: React.ReactNode
 }
 
 export function SiteShell({
   isSignedIn,
   accountLink,
-  hasMobileFooter,
+  footer,
   children,
 }: SiteShellProps): React.JSX.Element {
   return (
@@ -23,7 +37,9 @@ export function SiteShell({
       <main className="mx-auto flex w-full flex-1 flex-col px-4 pb-22 md:max-w-tablet lg:max-w-desktop lg:px-12 lg:pb-12">
         {children}
       </main>
-      <SiteFooter className={hasMobileFooter ? undefined : 'hidden lg:block'} />
+      {footer === FooterPlacements.NONE ? null : (
+        <SiteFooter className={FOOTER_CLASS_NAMES[footer]} />
+      )}
       <BottomBar isSignedIn={isSignedIn} />
     </div>
   )

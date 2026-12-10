@@ -1,2 +1,3 @@
 export { BrandHeader } from './brand-header'
-export { SiteShell } from './site-shell'
+export { FooterPlacements, SiteShell } from './site-shell'
+export type { FooterPlacement } from './site-shell'
