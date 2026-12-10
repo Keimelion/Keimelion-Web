@@ -41,5 +41,6 @@
   "share.print.back": "Retour à la liste",
   "share.print.loading": "Préparation de vos cartes",
   "share.print.private_title": "Votre liste est encore privée",
-  "share.print.private_body": "Les personnes qui scanneront ces cartes ne la verront qu'une fois partagée depuis la liste."
+  "share.print.private_body": "Les personnes qui scanneront ces cartes ne la verront qu'une fois partagée depuis la liste.",
+  "share.private.empty_body": "Ajoutez quelques cadeaux d'abord : vous pourrez la rendre publique et envoyer le lien ensuite."
 }

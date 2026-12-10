@@ -7,6 +7,7 @@ import { ConfirmDialog, ConfirmTones } from '@/components/shared/confirm-dialog'
 import { CopyField } from '@/components/shared/copy-field'
 import { Button } from '@/components/ui/button'
 import { askAboutMoment } from '@/features/feedback/feedback-moments'
+import { useListItems } from '@/features/list-editor/hooks/use-list-items'
 import { EditorRoles } from '@/features/list-editor/list-editor'
 import type { EditorList, EditorRole } from '@/features/list-editor/list-editor'
 import { VisibilityTag } from '@/features/share/components/visibility-tag'
@@ -103,6 +104,21 @@ interface PrivateNoticeProps {
 
 function PrivateNotice({ list, isOwner, titleId }: PrivateNoticeProps): React.JSX.Element {
   const t = useTranslate()
+  const itemsQuery = useListItems(list.id)
+  if (itemsQuery.data?.items.length === 0) {
+    return (
+      <>
+        <h3
+          id={titleId}
+          className="flex items-center gap-1.5 font-sans text-sm font-bold tracking-normal"
+        >
+          <LockIcon aria-hidden="true" className="size-4" />
+          {t('share.private.title')}
+        </h3>
+        <p className="text-[13px] leading-[18px]">{t('share.private.empty_body')}</p>
+      </>
+    )
+  }
   return (
     <>
       <h3

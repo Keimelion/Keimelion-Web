@@ -260,17 +260,20 @@ for (const colorScheme of COLOR_SCHEMES) {
         await expectNoAccessibilityViolations(page)
       })
 
-      test(`an empty list invites the first wish at ${size}`, async ({ page, api }) => {
+      test(`an empty list offers ideas for its first gift at ${size}`, async ({ page, api }) => {
         await page.setViewportSize(viewport)
         respondWithList(api, [])
         await page.goto(`/lists/${LIST_ID}`)
 
-        const heading = isDesktop
-          ? 'Add gifts from any shop in one click'
-          : 'Your list is waiting for its first wish'
-        await expect(page.getByRole('heading', { name: heading })).toBeVisible()
-        await expect(page.getByRole('button', { name: 'Add a gift' }).first()).toBeVisible()
-        await expect(page.getByRole('button', { name: 'Add it by hand' })).toHaveCount(0)
+        await expect(page.getByRole('heading', { name: 'Add your first gift' })).toBeVisible()
+        await expect(
+          page
+            .getByRole('list', { name: 'Gift ideas' })
+            .getByText('Wireless headphones', { exact: true }),
+        ).toBeVisible()
+        await expect(page.getByRole('button', { name: 'Type it in' })).toBeVisible()
+        await expect(page.getByRole('button', { name: 'Paste a link' })).toBeVisible()
+        await expect(page.getByRole('button', { name: 'Add a gift', exact: true })).toHaveCount(0)
         await expectNoAccessibilityViolations(page)
       })
     }

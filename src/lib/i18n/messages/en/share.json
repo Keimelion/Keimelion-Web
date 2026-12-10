@@ -41,5 +41,6 @@
   "share.print.back": "Back to the list",
   "share.print.loading": "Preparing your cards",
   "share.print.private_title": "Your list is still private",
-  "share.print.private_body": "Guests who scan these cards won't see it until you share it from the list."
+  "share.print.private_body": "Guests who scan these cards won't see it until you share it from the list.",
+  "share.private.empty_body": "Add a few gifts first: you'll make it public and send the link afterwards."
 }

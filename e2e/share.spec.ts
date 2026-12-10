@@ -43,12 +43,44 @@ const PRIVATE_LIST: ListFixture = {
 
 const PUBLIC_LIST: ListFixture = { ...PRIVATE_LIST, visibility: 'public' }
 
+const CASSEROLE_ID = '10000000-0000-4000-8000-000000000001'
+
+const ITEMS: ListsGetItemsResponseInput = {
+  items: [
+    {
+      id: CASSEROLE_ID,
+      listId: LIST_ID,
+      itemId: CASSEROLE_ID,
+      quantityDesired: 1,
+      quantityReservedTotal: 0,
+      itemStatus: 'available',
+      sortOrder: 1024,
+      creatorNote: null,
+      customName: null,
+      customUrl: null,
+      name: 'Cast-iron casserole',
+      item: {
+        id: CASSEROLE_ID,
+        name: 'Cast-iron casserole',
+        description: null,
+        imageId: null,
+        image: null,
+        sources: [],
+        categories: [],
+        tags: [],
+        createdAt: FIXTURE_TIMESTAMP,
+        updatedAt: FIXTURE_TIMESTAMP,
+      },
+      createdAt: FIXTURE_TIMESTAMP,
+      updatedAt: FIXTURE_TIMESTAMP,
+      addedBy: null,
+    },
+  ],
+}
+
 function respondWithList(api: MockApi, list: ListFixture): void {
   api.respond(LIST_ROUTE, { status: HTTP_OK, body: { list } satisfies ListsGetResponseInput })
-  api.respond(ITEMS_ROUTE, {
-    status: HTTP_OK,
-    body: { items: [] } satisfies ListsGetItemsResponseInput,
-  })
+  api.respond(ITEMS_ROUTE, { status: HTTP_OK, body: ITEMS })
 }
 
 function respondToMakePublic(api: MockApi): void {

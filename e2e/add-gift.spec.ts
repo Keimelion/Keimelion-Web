@@ -148,7 +148,7 @@ function respondWithList(api: MockApi, items: PublicItemFixture[]): void {
 }
 
 async function openAddGift(page: Page): Promise<void> {
-  await page.getByRole('button', { name: 'Add a gift', exact: true }).first().click()
+  await page.getByRole('button', { name: 'Type it in' }).click()
 }
 
 test.use({ reducedMotion: 'reduce' })

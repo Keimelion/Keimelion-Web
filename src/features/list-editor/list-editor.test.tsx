@@ -3,6 +3,8 @@ import userEvent from '@testing-library/user-event'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ApiError, ClientErrorCode } from '@keimelion/sdk/client'
 import type {
+  CategoryTreeNodeParsed,
+  ItemsListResponseParsed,
   ListDetailParsed,
   ListItemDetailParsed,
   OccasionTypesListResponseParsed,
@@ -58,6 +60,14 @@ const listsApi = vi.hoisted(() => ({
   duplicateList: vi.fn<(input: DuplicateListInput) => Promise<ListDetailParsed>>(),
   setListVisibility: vi.fn<(input: { listId: string }) => Promise<ListDetailParsed>>(),
   fetchLists: vi.fn<() => Promise<ListsListResponseParsed>>(),
+  addCatalogItemToList:
+    vi.fn<(input: { listId: string; item: { itemId: string } }) => Promise<ListItemDetailParsed>>(),
+}))
+const itemsApi = vi.hoisted(() => ({
+  fetchCatalogItems: vi.fn<() => Promise<ItemsListResponseParsed>>(),
+}))
+const categoriesApi = vi.hoisted(() => ({
+  fetchCategories: vi.fn<() => Promise<CategoryTreeNodeParsed[]>>(),
 }))
 const listItemsApi = vi.hoisted(() => ({
   updateListItemSortOrder:
@@ -82,6 +92,8 @@ vi.mock('@/data-access/list-items/list-items.api', () => listItemsApi)
 vi.mock('@/data-access/users/users.api', () => usersApi)
 vi.mock('@/data-access/occasion-types/occasion-types.api', () => occasionTypesApi)
 vi.mock('@/lib/notify', () => notifications)
+vi.mock('@/data-access/items/items.api', () => itemsApi)
+vi.mock('@/data-access/categories/categories.api', () => categoriesApi)
 
 const TODAY = new Date(2026, 10, 17, 9, 30)
 const CASSEROLE_ID = '10000000-0000-4000-8000-000000000001'
@@ -89,7 +101,6 @@ const PLATES_ID = '10000000-0000-4000-8000-000000000002'
 const MONSTERA_ID = '10000000-0000-4000-8000-000000000003'
 const TRIP_ID = '10000000-0000-4000-8000-000000000004'
 const EXTENSION_TIP_SEEN_KEY = 'keimelion_extension_tip_seen'
-const EXTENSION_TILE_DISMISSED_KEY = 'keimelion_extension_tile_dismissed'
 
 const CASSEROLE = buildListItem({
   id: CASSEROLE_ID,
@@ -114,6 +125,21 @@ const MONSTERA = buildListItem({
   sortOrder: SORT_ORDER_STEP * 2,
   sources: [buildSource('39.00'), buildSource('42.00')],
 })
+const LAMP_IDEA: ItemsListResponseParsed['items'][number] = {
+  id: '50000000-0000-4000-8000-000000000001',
+  name: 'Reading lamp',
+  description: null,
+  gtin: null,
+  imageId: null,
+  image: null,
+  createdByUserId: null,
+  createdAt: new Date('2026-11-01T00:00:00.000Z'),
+  updatedAt: new Date('2026-11-01T00:00:00.000Z'),
+  sources: [],
+  categories: [],
+  tags: [],
+  inMyListIds: [],
+}
 const TRIP = buildListItem({ id: TRIP_ID, name: 'A weekend in Lisbon' })
 
 const LEA: UserDetailParsed = {
@@ -657,42 +683,34 @@ describe('ListEditor', () => {
     expect(await screen.findByRole('dialog', { name: 'Add a gift' })).toBeInTheDocument()
   })
 
-  it('invites the first wish on an empty list', async () => {
+  it('offers catalogue ideas on an empty list, the + adding one at once', async () => {
+    const user = userEvent.setup()
     listsApi.fetchListItems.mockResolvedValue(buildEditorItems([]))
+    itemsApi.fetchCatalogItems.mockResolvedValue({
+      items: [LAMP_IDEA],
+      pagination: { page: 1, limit: 12, total: 1, totalPages: 1 },
+    })
+    categoriesApi.fetchCategories.mockResolvedValue([])
+    listsApi.addCatalogItemToList.mockReturnValue(new Promise(() => undefined))
     renderEditor()
 
-    expect(
-      await screen.findByRole('heading', { name: 'Your list is waiting for its first wish' }),
-    ).toBeInTheDocument()
-    expect(screen.getAllByRole('button', { name: 'Add a gift' }).length).toBeGreaterThan(0)
-    expect(screen.queryByRole('button', { name: 'Add it by hand' })).not.toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Need ideas? Browse gifts' })).toHaveAttribute(
+    expect(await screen.findByRole('heading', { name: 'Add your first gift' })).toBeInTheDocument()
+    const ideas = await screen.findByRole('list', { name: 'Gift ideas' })
+    expect(within(ideas).getByText('Reading lamp')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Type it in' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Paste a link' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'See every idea in Browse' })).toHaveAttribute(
       'href',
       '/browse',
     )
     expect(screen.queryByRole('switch', { name: /Show what's been given/ })).not.toBeInTheDocument()
-  })
 
-  it('promotes the extension on an empty list on desktop until it is dismissed', async () => {
-    const user = userEvent.setup()
-    mockDesktopViewport(true)
-    listsApi.fetchListItems.mockResolvedValue(buildEditorItems([]))
-    renderEditor()
+    await user.click(within(ideas).getByRole('button', { name: 'Add Reading lamp to a list' }))
 
-    expect(
-      await screen.findByRole('heading', { name: 'Add gifts from any shop in one click' }),
-    ).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Get the extension' })).toHaveAttribute(
-      'href',
-      '/extension',
-    )
-
-    await user.click(screen.getByRole('button', { name: "Don't show again" }))
-
-    expect(
-      await screen.findByRole('heading', { name: 'Your list is waiting for its first wish' }),
-    ).toBeInTheDocument()
-    expect(localStorage.getItem(EXTENSION_TILE_DISMISSED_KEY)).toBe('true')
+    expect(listsApi.addCatalogItemToList).toHaveBeenCalledWith({
+      listId: WEDDING_LIST_ID,
+      item: { itemId: LAMP_IDEA.id, quantityDesired: 1 },
+    })
   })
 
   it('shows the extension tip once, on desktop, after an item added by hand arrives', async () => {

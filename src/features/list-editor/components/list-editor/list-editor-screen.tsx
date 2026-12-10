@@ -61,6 +61,7 @@ export function ListEditorScreen({
             list={list}
             occasion={occasion}
             role={role}
+            currentUserId={currentUserId}
             itemsQuery={itemsQuery}
             isUnfolding={isJustCreated}
             onEdit={() => {
