@@ -560,7 +560,12 @@ describe('ListEditor', () => {
     expect(itemNames()).toContain('Monstera deliciosa')
 
     await user.click(screen.getByRole('button', { name: 'Edit Monstera deliciosa' }))
-    expect(await screen.findByRole('dialog', { name: 'Monstera deliciosa' })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('dialog', {
+        name: 'Edit the gift',
+        description: 'Monstera deliciosa',
+      }),
+    ).toBeInTheDocument()
   })
 
   it('names an editor as such', async () => {
