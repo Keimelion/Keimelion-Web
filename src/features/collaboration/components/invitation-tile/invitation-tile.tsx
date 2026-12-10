@@ -37,8 +37,22 @@ export function InvitationTile({
     <article className="relative h-full min-h-[180px] p-2">
       <span
         aria-hidden="true"
-        className={cn('absolute inset-x-3 inset-y-1 -rotate-3 rounded-card', paperClassNames.paper)}
-      />
+        className={cn(
+          'absolute inset-x-3 inset-y-1 -rotate-3 overflow-hidden rounded-card',
+          paperClassNames.paper,
+        )}
+      >
+        <svg
+          viewBox="0 0 100 40"
+          preserveAspectRatio="none"
+          className={cn(
+            'absolute inset-x-0 top-0 h-14 w-full fill-none',
+            paperClassNames.giftStroke,
+          )}
+        >
+          <path d="M0 0L50 34L100 0" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+        </svg>
+      </span>
       <div className="invitation-tile-paper relative flex h-full flex-col bg-raised p-2 text-ink">
         <div
           className={cn(
