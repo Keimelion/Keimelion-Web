@@ -156,6 +156,7 @@ const HEADPHONES: CatalogItem = {
   categories: [],
   tags: [MUSIC_TAG],
   inMyListIds: [],
+  trendingScore: 0,
 }
 
 const CANDLES: CatalogItem = {

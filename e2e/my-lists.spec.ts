@@ -4,7 +4,12 @@ import type {
   ListsGetItemsResponseInput,
   ListsListResponseInput,
 } from '@keimelion/sdk/schemas'
-import { CURRENT_USER_ID, LISTS_ROUTE, OCCASION_TYPES_RESPONSE } from './support/api-fixtures'
+import {
+  calendarDateIn,
+  CURRENT_USER_ID,
+  LISTS_ROUTE,
+  OCCASION_TYPES_RESPONSE,
+} from './support/api-fixtures'
 import { expect, expectNoAccessibilityViolations, test } from './support/test'
 
 type ListFixture = ListsListResponseInput['items'][number]
@@ -16,8 +21,6 @@ const COLOR_SCHEMES = ['light', 'dark'] as const
 const HTTP_OK = 200
 const HTTP_SERVER_ERROR = 500
 const FAILED_RESOURCE_ERROR = 'Failed to load resource: the server responded with a status of'
-const MS_PER_DAY = 24 * 60 * 60 * 1000
-const CALENDAR_DATE_LENGTH = 10
 const WEDDING_IN_DAYS = 200
 const BIRTH_IN_DAYS = 120
 const FLAP_SEQUENCE_TIMEOUT_MS = 10_000
@@ -34,10 +37,6 @@ function occasionTypeId(slug: string): string {
 
 function member(id: string, username: string): NonNullable<ListFixture['owner']> {
   return { id, email: `${username.toLowerCase()}@example.com`, username, avatar: null }
-}
-
-function calendarDateIn(days: number): string {
-  return new Date(Date.now() + days * MS_PER_DAY).toISOString().slice(0, CALENDAR_DATE_LENGTH)
 }
 
 function expectOnlyFailedResourceErrors(consoleErrors: string[]): void {

@@ -6,7 +6,7 @@ import type {
   ListsGetResponseInput,
   PublicListsGetResponseInput,
 } from '@keimelion/sdk/schemas'
-import { CURRENT_USER_ID, OCCASION_TYPES_RESPONSE } from './support/api-fixtures'
+import { calendarDateIn, CURRENT_USER_ID, OCCASION_TYPES_RESPONSE } from './support/api-fixtures'
 import type { MockApi } from './support/mock-api'
 import { expect, expectNoAccessibilityViolations, test } from './support/test'
 
@@ -21,8 +21,6 @@ const COLOR_SCHEMES = ['light', 'dark'] as const
 const HTTP_OK = 200
 const HTTP_SERVER_ERROR = 500
 const FAILED_RESOURCE_ERROR = 'Failed to load resource: the server responded with a status of'
-const MS_PER_DAY = 24 * 60 * 60 * 1000
-const CALENDAR_DATE_LENGTH = 10
 const WEDDING_IN_DAYS = 200
 const FIXTURE_TIMESTAMP = '2026-11-01T00:00:00.000Z'
 const LIST_ID = 'c3c3c3c3-c3c3-4c3c-8c3c-c3c3c3c3c3c3'
@@ -38,10 +36,6 @@ const SORT_ORDER_STEP = 1024
 
 function member(id: string, username: string): NonNullable<ListFixture['owner']> {
   return { id, email: `${username.toLowerCase()}@example.com`, username, avatar: null }
-}
-
-function calendarDateIn(days: number): string {
-  return new Date(Date.now() + days * MS_PER_DAY).toISOString().slice(0, CALENDAR_DATE_LENGTH)
 }
 
 const LIST: ListFixture = {

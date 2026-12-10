@@ -88,6 +88,7 @@ const WEDDING_LIST: MyReservation['list'] = {
   slug: WEDDING_SLUG,
   title: WEDDING_TITLE,
   occasionTypeId: WEDDING_TYPE_ID,
+  eventDate: null,
   ownerDisplayName: 'Sam',
 }
 
@@ -96,6 +97,7 @@ const BABY_LIST: MyReservation['list'] = {
   slug: BABY_SLUG,
   title: 'Baby Nour',
   occasionTypeId: null,
+  eventDate: null,
   ownerDisplayName: null,
 }
 
@@ -517,5 +519,77 @@ describe('MyReservations', () => {
     expect(await screen.findByRole('link', { name: 'Brass bedside lamp' })).toBeInTheDocument()
     expect(screen.getAllByText('reserved 2 days ago')).toHaveLength(2)
     expect(screen.getAllByRole('link', { name: /^Shop/ })).toHaveLength(1)
+  })
+})
+
+describe('MyReservations list countdown', () => {
+  const TODAY = new Date(2026, 11, 10)
+  const BIRTH_TYPE_ID = 'b1b1b1b1-b1b1-4b1b-8b1b-b1b1b1b1b1b1'
+  const COUNTDOWN_PATTERN = /\bin \d+ (days?|months?)\b|tomorrow!|it's today!|due in/
+
+  function renderWithLists(
+    weddingList: MyReservation['list'],
+    babyList: MyReservation['list'],
+  ): void {
+    usersApi.fetchMyReservations.mockResolvedValue(
+      reservationsPage([
+        { ...TEA_SET_RESERVATION, list: weddingList },
+        { ...BOOKS_RESERVATION, list: babyList },
+      ]),
+    )
+    renderMyReservations()
+  }
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(TODAY)
+    occasionTypesApi.fetchOccasionTypes.mockResolvedValue([
+      { id: WEDDING_TYPE_ID, slug: 'wedding', label: 'Wedding', emoji: null },
+      { id: BIRTH_TYPE_ID, slug: 'birth', label: 'Birth', emoji: null },
+    ])
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it('shows the countdown to the event in the header of a dated list', async () => {
+    renderWithLists({ ...WEDDING_LIST, eventDate: '2027-01-05' }, BABY_LIST)
+
+    const wedding = await screen.findByRole('region', { name: WEDDING_TITLE })
+    expect(await within(wedding).findByText('in 26 days')).toBeInTheDocument()
+  })
+
+  it('shows no countdown and no add-a-date prompt on a list without a date', async () => {
+    renderWithLists({ ...WEDDING_LIST, eventDate: '2027-01-05' }, BABY_LIST)
+
+    const wedding = await screen.findByRole('region', { name: WEDDING_TITLE })
+    expect(await within(wedding).findByText('in 26 days')).toBeInTheDocument()
+    const baby = screen.getByRole('region', { name: 'Baby Nour' })
+    expect(baby).not.toHaveTextContent(COUNTDOWN_PATTERN)
+    expect(screen.queryByText('Add a date')).not.toBeInTheDocument()
+  })
+
+  it('shows no countdown once the event is past, like the list cards', async () => {
+    renderWithLists(
+      { ...WEDDING_LIST, eventDate: '2026-11-01' },
+      { ...BABY_LIST, eventDate: '2026-12-11' },
+    )
+
+    const baby = await screen.findByRole('region', { name: 'Baby Nour' })
+    expect(await within(baby).findByText('tomorrow!')).toBeInTheDocument()
+    const wedding = screen.getByRole('region', { name: WEDDING_TITLE })
+    expect(wedding).not.toHaveTextContent(COUNTDOWN_PATTERN)
+  })
+
+  it('shows the due month for a birth list', async () => {
+    renderWithLists(WEDDING_LIST, {
+      ...BABY_LIST,
+      occasionTypeId: BIRTH_TYPE_ID,
+      eventDate: '2027-03-20',
+    })
+
+    const baby = await screen.findByRole('region', { name: 'Baby Nour' })
+    expect(await within(baby).findByText('due in March')).toBeInTheDocument()
   })
 })

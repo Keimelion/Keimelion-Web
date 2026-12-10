@@ -4,15 +4,15 @@ import type { OccasionTypeSummaryParsed } from '@keimelion/sdk/schemas'
 import { motion } from 'motion/react'
 import Link from 'next/link'
 import { AvatarStack } from '@/components/shared/avatar-stack'
-import { getCountdownLabel, useClientToday } from '@/components/shared/countdown'
 import { OccasionIcon } from '@/components/shared/occasion-icon'
 import { PaperEdge } from '@/components/shared/paper-edge'
+import { ListCountdown } from '@/features/lists/components/list-countdown'
 import { ListKicker } from '@/features/lists/components/list-kicker'
 import { VisibilityTag } from '@/features/share/components/visibility-tag'
 import { getListPeople } from '@/features/lists/my-lists'
 import type { MyList } from '@/features/lists/my-lists'
 import { buildListPath } from '@/lib/app-paths'
-import { fromCalendarDate } from '@/lib/calendar-date'
+import { readEventDay } from '@/lib/calendar-date'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { unfold, useShouldReduceMotion } from '@/lib/motion'
 import {
@@ -44,7 +44,7 @@ export function ListCard({
   const isUnfolding = isJustCreated && !shouldReduceMotion
   const occasionSlug = occasion?.slug ?? null
   const paper = getOccasionPaper(occasionSlug)
-  const eventDay = list.eventDate === null ? null : fromCalendarDate(new Date(list.eventDate))
+  const eventDay = readEventDay(list.eventDate)
   return (
     <motion.li
       {...whenUnfolding(isUnfolding, unfold)}
@@ -132,12 +132,8 @@ interface ListCardCountdownProps {
   isDueDate: boolean
 }
 
-function ListCardCountdown({
-  eventDay,
-  isDueDate,
-}: ListCardCountdownProps): React.JSX.Element | null {
+function ListCardCountdown({ eventDay, isDueDate }: ListCardCountdownProps): React.JSX.Element {
   const t = useTranslate()
-  const today = useClientToday(null)
   if (eventDay === null) {
     return (
       <p className="font-hand text-[19px] leading-none font-semibold text-hand-on-paper">
@@ -145,14 +141,7 @@ function ListCardCountdown({
       </p>
     )
   }
-  if (today === null) return null
-  const label = getCountdownLabel({ eventDay, today, isDueDate })
-  if (label === null) return null
-  return (
-    <p className="font-hand text-[19px] leading-none font-semibold text-hand-on-paper">
-      {t(label.id, label.values)}
-    </p>
-  )
+  return <ListCountdown eventDay={eventDay} isDueDate={isDueDate} />
 }
 
 interface ListCardOwnerProps {
