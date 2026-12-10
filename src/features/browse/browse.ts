@@ -15,7 +15,7 @@ import type { MessageId } from '@/lib/i18n/messages'
 import { getCheapestSourcePrice } from '@/lib/item-price'
 import type { ItemPrice } from '@/lib/item-price'
 
-export type CatalogItem = ItemsListResponseParsed['items'][number]
+export type CatalogItem = Omit<ItemsListResponseParsed['items'][number], 'inMyListIds'>
 
 export type CatalogTag = ItemsListTagsResponseParsed['tags'][number]
 
@@ -76,10 +76,6 @@ function readSourceHost(sourceUrl: string | null): string | null {
   if (sourceUrl === null || !URL.canParse(sourceUrl)) return null
   const { hostname } = new URL(sourceUrl)
   return hostname.startsWith(WWW_PREFIX) ? hostname.slice(WWW_PREFIX.length) : hostname
-}
-
-export function isCatalogItemInMyLists(item: CatalogItem): boolean {
-  return item.inMyListIds.length > 0
 }
 
 export function isAlreadyInListError(error: unknown): boolean {

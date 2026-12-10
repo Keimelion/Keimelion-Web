@@ -5,6 +5,7 @@ import type {
   ListDetailParsed,
   ListItemDetailParsed,
   ListsCreateRequestInput,
+  ListsGetItemsResponseParsed,
   ListsListResponseParsed,
   OccasionTypeSummaryParsed,
   UserDetailParsed,
@@ -17,6 +18,7 @@ import type {
 } from '@/data-access/lists/lists.api'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
+  buildEditorItems,
   buildEditorList,
   buildListItem,
   buildPublicList,
@@ -27,6 +29,8 @@ import {
 } from '@/test/list-fixtures'
 import { renderWithQueryClient } from '@/test/test-utils'
 import { mockDesktopViewport } from '@/test/viewport-mock'
+import { saveStoredUser } from '@/data-access/_shared/auth-storage'
+import { MyListsLibraryLoader } from '@/features/lists/components/my-lists-library-loader'
 import { ExampleListView } from './components/example-list-view'
 import { getPriceRange } from './examples'
 
@@ -40,6 +44,7 @@ const navigation = vi.hoisted(() => ({ search: '' }))
 const session = vi.hoisted(() => ({ state: 'none' }))
 const listsApi = vi.hoisted(() => ({
   fetchLists: vi.fn<() => Promise<ListsListResponseParsed>>(),
+  fetchListItems: vi.fn<(listId: string) => Promise<ListsGetItemsResponseParsed>>(),
   addCatalogItemToList: vi.fn<(input: AddCatalogItemInput) => Promise<ListItemDetailParsed>>(),
   duplicateList: vi.fn<(input: DuplicateListInput) => Promise<ListDetailParsed>>(),
   createList: vi.fn<(input: ListsCreateRequestInput) => Promise<ListDetailParsed>>(),
@@ -94,27 +99,39 @@ const OTHER_EXAMPLE = {
   itemCount: 7,
   occasionType: { id: '70000000-0000-4000-8000-000000000001', slug: 'birthday', label: 'Birthday' },
 } as InspirationListSummaryParsed
+const LEA = {
+  id: LEA_ID,
+  email: 'lea@example.com',
+  username: 'Léa',
+  role: 'user',
+  emailVerificationDeadlineAt: null,
+} as UserDetailParsed
 const ADD_STROLLER = /^Add ?Convertible stroller$/
 
 function renderExample(): void {
   renderWithQueryClient(
-    <ExampleListView
-      list={{
-        ...buildPublicList([STROLLER, TEA_SET]),
-        slug: SLUG,
-        title: 'The first-year essentials',
-        description: 'What a new home really needs.',
-        isInspiration: true,
-      }}
-      occasion={WEDDING}
-      otherExamples={[OTHER_EXAMPLE]}
-    />,
+    <>
+      <MyListsLibraryLoader />
+      <ExampleListView
+        list={{
+          ...buildPublicList([STROLLER, TEA_SET]),
+          slug: SLUG,
+          title: 'The first-year essentials',
+          description: 'What a new home really needs.',
+          isInspiration: true,
+        }}
+        occasion={WEDDING}
+        otherExamples={[OTHER_EXAMPLE]}
+      />
+    </>,
   )
 }
 
 function signIn(): void {
   session.state = 'active'
-  usersApi.fetchCurrentUser.mockResolvedValue({ id: LEA_ID, username: 'Léa' } as UserDetailParsed)
+  usersApi.fetchCurrentUser.mockResolvedValue(LEA)
+  saveStoredUser(LEA)
+  listsApi.fetchListItems.mockResolvedValue(buildEditorItems([]))
   listsApi.fetchLists.mockResolvedValue({
     items: [buildEditorList()],
     pagination: { page: 1, limit: 20, total: 1, totalPages: 1 },
@@ -171,7 +188,7 @@ describe('ExampleListView', () => {
 
   it('adds a copy of one gift to a list of the signed-in user', async () => {
     signIn()
-    listsApi.addCatalogItemToList.mockResolvedValue({} as ListItemDetailParsed)
+    listsApi.addCatalogItemToList.mockResolvedValue(STROLLER)
     renderExample()
 
     await userEvent.click(screen.getByRole('button', { name: ADD_STROLLER }))
@@ -193,9 +210,34 @@ describe('ExampleListView', () => {
     })
   })
 
+  it('marks the gifts already in one of my lists, and only those', async () => {
+    signIn()
+    listsApi.fetchListItems.mockResolvedValue(buildEditorItems([STROLLER]))
+    renderExample()
+
+    expect(await screen.findAllByText('In my list')).toHaveLength(1)
+    const strollerCard = screen.getByText('In my list').closest('li')
+    expect(strollerCard).toHaveTextContent('Convertible stroller')
+
+    await userEvent.click(screen.getByRole('button', { name: ADD_STROLLER }))
+    const dialog = await screen.findByRole('dialog')
+    expect(
+      await within(dialog).findByRole('radio', { name: /Léa & Axel's wedding/ }),
+    ).toHaveTextContent('already in it')
+    expect(listsApi.fetchListItems).toHaveBeenCalledTimes(1)
+  })
+
+  it('marks nothing and loads nothing for a visitor', () => {
+    renderExample()
+
+    expect(screen.queryByText('In my list')).not.toBeInTheDocument()
+    expect(listsApi.fetchLists).not.toHaveBeenCalled()
+    expect(listsApi.fetchListItems).not.toHaveBeenCalled()
+  })
+
   it('selects every gift and adds them to the chosen list in one go', async () => {
     signIn()
-    listsApi.addCatalogItemToList.mockResolvedValue({} as ListItemDetailParsed)
+    listsApi.addCatalogItemToList.mockResolvedValue(STROLLER)
     renderExample()
 
     await userEvent.click(screen.getByRole('button', { name: 'Choose a few gifts' }))
@@ -218,16 +260,14 @@ describe('ExampleListView', () => {
 
   it('counts the gifts that were already in the list as not added', async () => {
     signIn()
-    listsApi.addCatalogItemToList
-      .mockResolvedValueOnce({} as ListItemDetailParsed)
-      .mockRejectedValueOnce(
-        new ApiError({
-          status: 409,
-          code: 'LIST_ITEM_ALREADY_EXISTS',
-          message: 'exists',
-          metadata: { listItemId: TEA_SET_ID, quantityDesired: 1 },
-        }),
-      )
+    listsApi.addCatalogItemToList.mockResolvedValueOnce(STROLLER).mockRejectedValueOnce(
+      new ApiError({
+        status: 409,
+        code: 'LIST_ITEM_ALREADY_EXISTS',
+        message: 'exists',
+        metadata: { listItemId: TEA_SET_ID, quantityDesired: 1 },
+      }),
+    )
     renderExample()
 
     await userEvent.click(screen.getByRole('button', { name: 'Choose a few gifts' }))

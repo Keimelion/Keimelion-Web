@@ -1,5 +1,9 @@
 import type { Page } from '@playwright/test'
-import type { ListsAddItemResponseInput, ListsDuplicateResponseInput } from '@keimelion/sdk/schemas'
+import type {
+  ListsAddItemResponseInput,
+  ListsDuplicateResponseInput,
+  ListsGetItemsResponseInput,
+} from '@keimelion/sdk/schemas'
 import {
   OWNER_LIST,
   OWNER_LIST_ID,
@@ -62,6 +66,13 @@ const STROLLER_ADDED: ListsAddItemResponseInput = {
     },
     source: null,
   },
+}
+
+const STROLLER_IN_MY_LIST: ListsGetItemsResponseInput = {
+  items: OWNER_LIST_ITEMS_RESPONSE.items.slice(0, 1).map((listItem) => ({
+    ...listItem,
+    itemId: STROLLER_ID,
+  })),
 }
 
 function useAsStart(page: Page): ReturnType<Page['getByRole']> {
@@ -169,6 +180,33 @@ test('a signed-in user adds a copy of an example gift to one of their lists', as
   await expect(page.getByText(`Added to ${OWNER_LIST.title}`)).toBeVisible()
   await expect(dialog).toBeHidden()
 })
+
+for (const colorScheme of COLOR_SCHEMES) {
+  for (const viewport of [MOBILE_VIEWPORT, DESKTOP_VIEWPORT]) {
+    test(`a gift already in one of my lists is marked, ${colorScheme} at ${String(viewport.width)} px`, async ({
+      page,
+      baseURL,
+      api,
+    }) => {
+      await page.emulateMedia({ colorScheme })
+      await page.setViewportSize(viewport)
+      await signIn(page, baseURL)
+      api.respond(LISTS_ROUTE, { status: HTTP_OK, body: OWNER_LISTS_RESPONSE })
+      api.respond(OWNER_LIST_ITEMS_ROUTE, { status: HTTP_OK, body: STROLLER_IN_MY_LIST })
+      await page.goto(INSPIRATION_PATH)
+
+      const marked = page.getByRole('listitem').filter({ hasText: 'In my list' })
+      await expect(marked).toHaveCount(1)
+      await expect(marked).toContainText(STROLLER_NAME)
+      await expectNoAccessibilityViolations(page)
+
+      await addStroller(page).click()
+      await expect(
+        page.getByRole('dialog').getByRole('radio', { name: new RegExp(OWNER_LIST.title) }),
+      ).toContainText('already in it')
+    })
+  }
+}
 
 test('after signing up the add sheet reopens on the example gift', async ({
   page,

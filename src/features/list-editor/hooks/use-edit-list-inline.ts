@@ -5,7 +5,8 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import type { UseMutationResult } from '@tanstack/react-query'
 import { updateList } from '@/data-access/lists/lists.api'
 import { resolveListFormError } from '@/features/lists/list-form'
-import { buildListDetailQueryKey, MY_LISTS_QUERY_KEY } from '@/features/lists/lists-query-keys'
+import { replaceListInCache } from '@/features/lists/lists-cache'
+import { buildListDetailQueryKey } from '@/features/lists/lists-query-keys'
 import { isSessionEnded } from '@/lib/api-errors'
 import { translate } from '@/lib/i18n/translate'
 import { notifyError } from '@/lib/notify'
@@ -32,8 +33,9 @@ export function useEditListInline(
       )
       return { previousList }
     },
-    onSuccess: (list) => {
+    onSuccess: async (list) => {
       queryClient.setQueryData(queryKey, list)
+      await replaceListInCache(queryClient, list)
     },
     onError: (error, _changes, context) => {
       if (context?.previousList !== undefined) {
@@ -44,9 +46,6 @@ export function useEditListInline(
         title: translate('lists.editor.inline.save_failed'),
         description: resolveListFormError(error).message,
       })
-    },
-    onSettled: () => {
-      void queryClient.invalidateQueries({ queryKey: MY_LISTS_QUERY_KEY })
     },
   })
 }

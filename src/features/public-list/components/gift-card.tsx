@@ -1,11 +1,12 @@
 'use client'
 
 import { motion } from 'motion/react'
-import { BowIcon, PlusIcon } from '@/components/icons'
+import { BowIcon, CheckIcon, PlusIcon } from '@/components/icons'
 import { WrappedGiftModes } from '@/components/shared/wrapped-gift'
 import type { WrappedGiftMode } from '@/components/shared/wrapped-gift'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
+import { InMyListTag } from '@/features/browse/components/in-my-list-tag'
 import { GiftMeta } from '@/features/public-list/components/gift-meta'
 import { GiftThumb } from '@/features/public-list/components/gift-thumb'
 import { QuantityBars } from '@/features/public-list/components/quantity-bars'
@@ -46,6 +47,7 @@ interface GiftCardProps {
 export function GiftCard({ listItem, paper, mode }: GiftCardProps): React.JSX.Element {
   const view = resolveGiftView(listItem, mode)
   const selection = mode.kind === 'example' ? mode.selection : null
+  const isInMyLists = mode.kind === 'example' && mode.isInMyLists(listItem)
   const longPress = useLongPress(
     mode.kind === 'example' && selection === null
       ? () => {
@@ -57,7 +59,7 @@ export function GiftCard({ listItem, paper, mode }: GiftCardProps): React.JSX.El
     <li
       {...longPress}
       className={cn(
-        'flex min-w-0 items-center gap-3 rounded-[20px] bg-raised py-2.5 pr-3 pl-2.5 lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:content-start lg:gap-x-3 lg:gap-y-1 lg:rounded-card lg:p-2.5 lg:shadow-card',
+        'relative flex min-w-0 items-center gap-3 rounded-[20px] bg-raised py-2.5 pr-3 pl-2.5 lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:content-start lg:gap-x-3 lg:gap-y-1 lg:rounded-card lg:p-2.5 lg:shadow-card',
         view.status === GiftStatuses.RESERVED && 'opacity-(--reserved-opacity)',
         selection?.selectedIds.has(listItem.id) === true && 'outline-2 outline-ink',
       )}
@@ -69,6 +71,9 @@ export function GiftCard({ listItem, paper, mode }: GiftCardProps): React.JSX.El
         className="lg:col-span-2 lg:mb-1.5"
       />
       <div className="flex min-w-0 flex-1 flex-col gap-0.5 lg:contents">
+        {isInMyLists ? (
+          <InMyListTag className="mb-0.5 w-fit lg:absolute lg:top-4 lg:left-4 lg:mb-0" />
+        ) : null}
         <GiftDetails listItem={listItem} view={view} />
       </div>
       <div className="flex shrink-0 justify-end lg:order-5 lg:pr-1.5 lg:pb-1.5">
@@ -166,7 +171,7 @@ function GiftAction({ listItem, view, mode }: GiftActionProps): React.JSX.Elemen
           }
           className="shadow-[inset_0_0_0_1.5px_var(--brand)]"
         >
-          <PlusIcon />
+          {mode.kind === 'example' && mode.isInMyLists(listItem) ? <CheckIcon /> : <PlusIcon />}
           {t('public_list.example.add')}
           <span className="sr-only"> {listItem.name}</span>
         </Button>

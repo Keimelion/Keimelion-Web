@@ -5,7 +5,9 @@ import type { UseMutationResult } from '@tanstack/react-query'
 import type { ListDetailParsed, ListsCreateRequestInput } from '@keimelion/sdk/schemas'
 import { createList } from '@/data-access/lists/lists.api'
 import { askIfFirstList } from '@/features/lists/first-list-moment'
-import { buildListDetailQueryKey, MY_LISTS_QUERY_KEY } from '@/features/lists/lists-query-keys'
+import { startEmptyGiftCache } from '@/features/lists/list-items-cache'
+import { addListToCache } from '@/features/lists/lists-cache'
+import { buildListDetailQueryKey } from '@/features/lists/lists-query-keys'
 
 export function useCreateList(): UseMutationResult<
   ListDetailParsed,
@@ -16,10 +18,11 @@ export function useCreateList(): UseMutationResult<
   return useMutation({
     mutationFn: (input: ListsCreateRequestInput) => createList(input),
     meta: { silent: true },
-    onSuccess: (list) => {
+    onSuccess: async (list) => {
       queryClient.setQueryData(buildListDetailQueryKey(list.id), list)
-      void queryClient.invalidateQueries({ queryKey: MY_LISTS_QUERY_KEY })
+      startEmptyGiftCache(queryClient, list.id)
       void askIfFirstList()
+      await addListToCache(queryClient, list)
     },
   })
 }

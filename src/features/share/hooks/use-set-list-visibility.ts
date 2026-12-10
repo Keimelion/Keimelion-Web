@@ -6,7 +6,8 @@ import type { ListDetailParsed } from '@keimelion/sdk/schemas'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import type { UseMutationResult } from '@tanstack/react-query'
 import { setListVisibility } from '@/data-access/lists/lists.api'
-import { buildListDetailQueryKey, MY_LISTS_QUERY_KEY } from '@/features/lists/lists-query-keys'
+import { replaceListInCache } from '@/features/lists/lists-cache'
+import { buildListDetailQueryKey } from '@/features/lists/lists-query-keys'
 import { hasErrorCode, isConnectionError, isSessionEnded } from '@/lib/api-errors'
 import type { MessageId } from '@/lib/i18n/messages'
 import { translate } from '@/lib/i18n/translate'
@@ -32,8 +33,9 @@ export function useSetListVisibility(
       )
       return { previousList }
     },
-    onSuccess: (list) => {
+    onSuccess: async (list) => {
       queryClient.setQueryData(queryKey, list)
+      await replaceListInCache(queryClient, list)
     },
     onError: (error, _visibility, context) => {
       if (context?.previousList !== undefined) {
@@ -44,9 +46,6 @@ export function useSetListVisibility(
         title: translate('share.visibility.failed'),
         description: translate(resolveVisibilityErrorId(error)),
       })
-    },
-    onSettled: () => {
-      void queryClient.invalidateQueries({ queryKey: MY_LISTS_QUERY_KEY })
     },
   })
 }

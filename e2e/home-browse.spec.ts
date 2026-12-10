@@ -2,8 +2,10 @@ import type { BrowserContext, Page } from '@playwright/test'
 import type {
   ApiErrorBodyInput,
   ListsAddItemResponseInput,
+  ListsGetItemsResponseInput,
   ListsListResponseInput,
 } from '@keimelion/sdk/schemas'
+import { OWNER_LIST_ITEMS_RESPONSE } from './support/a11y-fixtures'
 import {
   CATALOG_RESPONSE,
   CATALOG_ROUTE,
@@ -36,6 +38,7 @@ const WEDDING_TITLE = "Léa & Axel's wedding"
 const PARTY_TITLE = 'Ben turns 6'
 const HEADPHONES_NAME = HEADPHONES_ITEM.name
 const CANDLES_NAME = 'Beeswax candles, set of 3'
+const WEDDING_ITEMS_ROUTE = `GET /v1/lists/${WEDDING_LIST_ID}/items`
 const ADD_ITEM_ROUTE = `POST /v1/lists/${WEDDING_LIST_ID}/items`
 
 const SERVER_ERROR_BODY: ApiErrorBodyInput = {
@@ -70,6 +73,14 @@ const PARTY_LIST: ListFixture = {
 const TWO_LISTS_RESPONSE: ListsListResponseInput = {
   items: [WEDDING_LIST, PARTY_LIST],
   pagination: { page: 1, limit: 20, total: 2, totalPages: 1 },
+}
+
+const HEADPHONES_IN_WEDDING: ListsGetItemsResponseInput = {
+  items: OWNER_LIST_ITEMS_RESPONSE.items.slice(0, 1).map((listItem) => ({
+    ...listItem,
+    listId: WEDDING_LIST_ID,
+    itemId: HEADPHONES_ITEM_ID,
+  })),
 }
 
 function addedTo(listId: string): ListsAddItemResponseInput {
@@ -191,13 +202,7 @@ for (const colorScheme of COLOR_SCHEMES) {
         await signIn(context, baseURL)
         await page.setViewportSize(viewport)
         api.respond(LISTS_ROUTE, { status: HTTP_OK, body: TWO_LISTS_RESPONSE })
-        api.respond(CATALOG_ROUTE, {
-          status: HTTP_OK,
-          body: {
-            ...CATALOG_RESPONSE,
-            items: [{ ...HEADPHONES_ITEM, inMyListIds: [WEDDING_LIST_ID] }],
-          },
-        })
+        api.respond(WEDDING_ITEMS_ROUTE, { status: HTTP_OK, body: HEADPHONES_IN_WEDDING })
         await page.goto('/browse')
 
         await page
@@ -210,6 +215,8 @@ for (const colorScheme of COLOR_SCHEMES) {
         await expect(weddingList).not.toBeChecked()
         await expect(weddingList).toContainText('already in it')
         await expect(dialog.getByRole('radio', { name: new RegExp(PARTY_TITLE) })).toBeChecked()
+        expect(api.handledRequests.filter((route) => route === LISTS_ROUTE)).toHaveLength(1)
+        expect(api.handledRequests.filter((route) => route === WEDDING_ITEMS_ROUTE)).toHaveLength(1)
         await expectNoAccessibilityViolations(page)
       })
 
@@ -282,6 +289,40 @@ test('a signed-in home goes straight to the list cards', async ({
   await expect(page.getByRole('link', { name: PARTY_TITLE })).toBeVisible()
   await expect(page.getByText('Pick up where you left off')).toHaveCount(0)
   await expectNoAccessibilityViolations(page)
+})
+
+test('a gift added from Browse is marked at once, only its list being loaded again', async ({
+  page,
+  context,
+  baseURL,
+  api,
+}) => {
+  await signIn(context, baseURL)
+  api.respond(LISTS_ROUTE, { status: HTTP_OK, body: TWO_LISTS_RESPONSE })
+  api.respond(ADD_ITEM_ROUTE, { status: HTTP_CREATED, body: addedTo(WEDDING_LIST_ID) })
+  await page.goto('/browse')
+  await addButton(page).click()
+  const addToWedding = page.getByRole('button', { name: `Add to ${WEDDING_TITLE}` })
+  await expect(addToWedding).toBeVisible()
+  api.handledRequests.length = 0
+  api.respond(WEDDING_ITEMS_ROUTE, { status: HTTP_OK, body: HEADPHONES_IN_WEDDING })
+  await addToWedding.click()
+
+  await expect(
+    page.getByRole('button', { name: `${HEADPHONES_NAME} is already in your lists` }),
+  ).toBeVisible()
+  expect(
+    api.handledRequests.filter(
+      (route) => route === LISTS_ROUTE || route === CATALOG_ROUTE || route.endsWith('/items'),
+    ),
+  ).toEqual([ADD_ITEM_ROUTE, WEDDING_ITEMS_ROUTE])
+})
+
+test('a visitor loads no list', async ({ page, api }) => {
+  await page.goto('/browse')
+
+  await expect(addButton(page)).toBeVisible()
+  expect(api.handledRequests.filter((route) => route.startsWith(LISTS_ROUTE))).toEqual([])
 })
 
 test('a visitor tapping Add meets the sign-up gate that returns to the add', async ({ page }) => {

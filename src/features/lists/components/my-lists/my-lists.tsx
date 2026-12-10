@@ -7,7 +7,6 @@ import { useCurrentUser } from '@/features/auth/hooks/use-current-user'
 import { useCreatedListId } from '@/features/lists/hooks/use-created-list-id'
 import { useMyLists } from '@/features/lists/hooks/use-my-lists'
 import { useOccasionTypes } from '@/features/lists/hooks/use-occasion-types'
-import { collectVisibleLists } from '@/features/lists/my-lists'
 import { isConnectionError } from '@/lib/api-errors'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { SharedWithMe } from '@/features/lists/components/shared-with-me'
@@ -19,9 +18,9 @@ export function MyLists(): React.JSX.Element {
   const userQuery = useCurrentUser()
   const occasionTypesQuery = useOccasionTypes()
   const createdListId = useCreatedListId()
-  const listPages = listsQuery.data?.pages
+  const lists = listsQuery.data
   const user = userQuery.data
-  if (listPages === undefined || user === undefined) {
+  if (lists === undefined || user === undefined) {
     if (listsQuery.isError || userQuery.isError) {
       const retry = (): void => {
         void listsQuery.refetch()
@@ -49,19 +48,6 @@ export function MyLists(): React.JSX.Element {
       />
     )
   }
-  const lists = collectVisibleLists(listPages)
-  if (lists.length === 0 && listsQuery.hasNextPage && listsQuery.isFetchNextPageError) {
-    return (
-      <MyListsError
-        error={listsQuery.error}
-        isRetrying={listsQuery.isFetchingNextPage}
-        onRetry={() => void listsQuery.fetchNextPage()}
-      />
-    )
-  }
-  if (lists.length === 0 && listsQuery.hasNextPage) {
-    return <ListsSkeleton loadingLabel={t('lists.overview.loading')} />
-  }
   if (lists.length === 0) {
     return (
       <div className="flex flex-col gap-8 lg:gap-10">
@@ -79,10 +65,6 @@ export function MyLists(): React.JSX.Element {
       isEmailVerified={user.emailVerifiedAt !== null}
       occasionTypes={occasionTypesQuery.data}
       createdListId={createdListId}
-      hasMoreLists={listsQuery.hasNextPage}
-      isLoadingMoreLists={listsQuery.isFetchingNextPage}
-      hasMoreListsError={listsQuery.isFetchNextPageError}
-      onShowMoreLists={() => void listsQuery.fetchNextPage()}
     />
   )
 }

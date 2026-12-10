@@ -20,6 +20,7 @@ export interface GiftSelectionMode {
 interface GiftCardExampleMode {
   kind: 'example'
   selection: GiftSelectionMode | null
+  isInMyLists: (listItem: PublicListItem) => boolean
   onAdd: (listItem: PublicListItem) => void
   onLongPress: (listItem: PublicListItem) => void
 }

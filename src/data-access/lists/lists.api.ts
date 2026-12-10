@@ -2,6 +2,7 @@ import type {
   ListDetailParsed,
   ListsAddItemByIdRequestInput,
   ListItemDetailParsed,
+  ListsAddItemResponseParsed,
   ListsAddProductRequestInput,
   ListsCreateRequestInput,
   ListsListQueryInput,
@@ -72,6 +73,8 @@ export async function deleteList(listId: string): Promise<void> {
 
 const IMAGE_FIELD = 'image'
 
+export type AddedListItem = ListsAddItemResponseParsed['listItem']
+
 export interface AddListItemInput {
   listId: string
   product: ListsAddProductRequestInput
@@ -82,7 +85,7 @@ export async function addListItem({
   listId,
   product,
   image,
-}: AddListItemInput): Promise<ListItemDetailParsed> {
+}: AddListItemInput): Promise<AddedListItem> {
   const body = image === null ? product : buildAddProductFormData(product, image)
   const { listItem } = await apiClient.lists.addItem(listId, body)
   return listItem

@@ -5,9 +5,12 @@ import { motion } from 'motion/react'
 import Link from 'next/link'
 import { AvatarStack } from '@/components/shared/avatar-stack'
 import { OccasionIcon } from '@/components/shared/occasion-icon'
+import { ThumbSizes } from '@/components/shared/thumb'
 import { PaperEdge } from '@/components/shared/paper-edge'
 import { ListCountdown } from '@/features/lists/components/list-countdown'
 import { ListKicker } from '@/features/lists/components/list-kicker'
+import type { EditorItem } from '@/features/list-editor/list-editor'
+import { ItemThumb } from '@/features/public-list/components/item-thumb'
 import { VisibilityTag } from '@/features/share/components/visibility-tag'
 import { getListPeople } from '@/features/lists/my-lists'
 import type { MyList } from '@/features/lists/my-lists'
@@ -26,12 +29,14 @@ import { cn } from '@/lib/utils'
 import { edgeRun, shapePop, titleFadeIn, whenUnfolding } from '@/features/lists/list-unfold-motion'
 
 const MAX_VISIBLE_PEOPLE = 4
+const MAX_VISIBLE_GIFTS = 3
 
 interface ListCardProps {
   list: MyList
   occasion: OccasionTypeSummaryParsed | null
   isJustCreated: boolean
   isShared: boolean
+  gifts: readonly EditorItem[] | null
 }
 
 export function ListCard({
@@ -39,6 +44,7 @@ export function ListCard({
   occasion,
   isJustCreated,
   isShared,
+  gifts,
 }: ListCardProps): React.JSX.Element {
   const shouldReduceMotion = useShouldReduceMotion()
   const isUnfolding = isJustCreated && !shouldReduceMotion
@@ -62,6 +68,7 @@ export function ListCard({
       </p>
       <ListCardTitle list={list} isUnfolding={isUnfolding} />
       {isShared ? <ListCardOwner list={list} paper={paper} /> : null}
+      {gifts === null ? null : <ListCardGifts gifts={gifts} />}
       <ListCardFooter
         list={list}
         paper={paper}
@@ -96,6 +103,30 @@ function ListCardTitle({ list, isUnfolding }: ListCardTitleProps): React.JSX.Ele
         {list.title}
       </Link>
     </motion.h3>
+  )
+}
+
+interface ListCardGiftsProps {
+  gifts: readonly EditorItem[]
+}
+
+function ListCardGifts({ gifts }: ListCardGiftsProps): React.JSX.Element {
+  const t = useTranslate()
+  return (
+    <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5">
+      <p className="text-[13px] font-semibold">
+        {t('lists.card.gift_count', { count: gifts.length })}
+      </p>
+      {gifts.length === 0 ? null : (
+        <div aria-hidden="true" className="flex gap-1.5">
+          {gifts.slice(0, MAX_VISIBLE_GIFTS).map((gift) => (
+            <span key={gift.id} className="rounded-[10px] ring-2 ring-raised">
+              <ItemThumb listItem={gift} size={ThumbSizes.SM} />
+            </span>
+          ))}
+        </div>
+      )}
+    </div>
   )
 }
 
