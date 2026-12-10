@@ -375,9 +375,13 @@ for (const colorScheme of COLOR_SCHEMES) {
       respondWithInvites(api, [RECEIVED_INVITE])
       await page.goto('/lists')
 
-      const card = page.getByRole('list', { name: 'Pending invitations' }).getByRole('listitem')
-      await expect(card).toContainText('Axel invited you to edit')
-      await expect(card).toContainText('yesterday · expires in 6 days')
+      const card = page
+        .getByRole('region', { name: 'Shared with me' })
+        .getByRole('article')
+        .filter({ hasText: TITLE })
+      await expect(card).toContainText("you're invited!")
+      await expect(card).toContainText('Axel would like to prepare it with you')
+      await expect(card).toContainText(/RSVP by/)
       await expectNoAccessibilityViolations(page)
 
       api.respond(ACCEPT_BY_ID_ROUTE, {
@@ -407,14 +411,16 @@ test('My lists › Invitations declines an invitation at 1440 px', async ({
   respondWithInvites(api, [RECEIVED_INVITE])
   await page.goto('/lists')
 
-  const section = page.getByRole('region', { name: 'Invitations', exact: true })
-  await expect(section.getByRole('listitem')).toContainText(TITLE)
+  const section = page.getByRole('region', { name: 'Shared with me' })
+  const card = section.getByRole('article').filter({ hasText: TITLE })
+  await expect(card).toContainText("you're invited!")
   api.respond(DECLINE_BY_ID_ROUTE, { status: HTTP_NO_CONTENT, body: null })
   respondWithInvites(api, [])
-  await section.getByRole('button', { name: `Decline the invitation to ${TITLE}` }).click()
+  await card.getByRole('button', { name: 'Later' }).click()
+  await page.getByRole('menuitem', { name: 'Decline' }).click()
 
   await expect(page.getByText(`Invitation to “${TITLE}” declined`)).toBeVisible()
-  await expect(section).toHaveCount(0)
+  await expect(card).toHaveCount(0)
   await expectNoAccessibilityViolations(page)
 })
 
@@ -516,8 +522,8 @@ test.describe('in French', () => {
     respondWithInvites(api, [RECEIVED_INVITE])
     await page.goto('/lists')
     await expect(
-      page.getByRole('list', { name: 'Invitations en attente' }).getByRole('listitem'),
-    ).toContainText('hier · expire dans 6 jours')
+      page.getByRole('region', { name: 'Partagées avec moi' }).getByRole('article'),
+    ).toContainText('Axel aimerait la préparer avec vous')
     await expectNoAccessibilityViolations(page)
   })
 })

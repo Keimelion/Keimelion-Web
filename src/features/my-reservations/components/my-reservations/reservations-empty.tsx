@@ -16,12 +16,16 @@ export function ReservationsEmpty(): React.JSX.Element {
           pattern={GiftPatterns.DOTS}
           mode={WrappedGiftModes.STATIC}
           onDone={ignoreDone}
-          className="h-[88px] w-[100px]"
+          className="h-[88px] w-[100px] opacity-50"
         />
       }
       title={t('my_reservations.empty.title')}
       description={t('my_reservations.empty.description')}
-      action={null}
+      action={
+        <p className="font-hand text-2xl leading-none font-semibold text-hand">
+          {t('my_reservations.empty.sign_off')}
+        </p>
+      }
     />
   )
 }

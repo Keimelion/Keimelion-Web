@@ -12,10 +12,11 @@
   "my_reservations.cancel.undo": "Rétablir",
   "my_reservations.cancel.failed": "Impossible d'annuler la réservation de « {gift} »",
   "my_reservations.empty.title": "Aucun cadeau réservé pour l'instant",
-  "my_reservations.empty.description": "Les cadeaux que vous réservez avec votre compte sur la liste de quelqu'un apparaissent ici.",
+  "my_reservations.empty.description": "Quand un proche vous enverra sa liste, les cadeaux que vous lui offrez s'emballeront ici, avec le lien de la boutique.",
   "my_reservations.error.title": "Impossible de charger vos réservations",
   "my_reservations.error.description": "Vos réservations ne risquent rien. Réessayez dans un instant.",
   "my_reservations.error.connection": "Vérifiez votre connexion et réessayez. Vos réservations ne risquent rien.",
   "my_reservations.show_more": "Voir plus de réservations",
-  "my_reservations.show_more_error": "Impossible de charger plus de réservations. Réessayez."
+  "my_reservations.show_more_error": "Impossible de charger plus de réservations. Réessayez.",
+  "my_reservations.empty.sign_off": "à bientôt !"
 }

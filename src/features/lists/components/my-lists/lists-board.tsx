@@ -4,7 +4,8 @@ import type { OccasionTypesListResponseParsed } from '@keimelion/sdk/schemas'
 import { Button } from '@/components/ui/button'
 import { ExtensionTile } from '@/features/lists/components/extension-tile'
 import { ListCard } from '@/features/lists/components/list-card'
-import { LISTS_GRID_CLASS_NAME, ListsSection } from '@/features/lists/components/lists-section'
+import { LISTS_GRID_CLASS_NAME } from '@/features/lists/components/lists-section'
+import { SharedWithMe } from '@/features/lists/components/shared-with-me'
 import { NewListTile } from '@/features/lists/components/new-list-tile'
 import { splitListsByOwnership } from '@/features/lists/my-lists'
 import type { MyList } from '@/features/lists/my-lists'
@@ -13,6 +14,7 @@ import { useTranslate } from '@/lib/i18n/use-translate'
 interface ListsBoardProps {
   lists: readonly MyList[]
   currentUserId: string
+  isEmailVerified: boolean
   occasionTypes: OccasionTypesListResponseParsed
   createdListId: string | null
   hasMoreLists: boolean
@@ -24,6 +26,7 @@ interface ListsBoardProps {
 export function ListsBoard({
   lists,
   currentUserId,
+  isEmailVerified,
   occasionTypes,
   createdListId,
   hasMoreLists,
@@ -50,19 +53,14 @@ export function ListsBoard({
           <ExtensionTile />
         </ul>
       </section>
-      <ListsSection title={t('lists.overview.shared')} kicker={t('lists.overview.shared_kicker')}>
+      <SharedWithMe isEmailVerified={isEmailVerified} hasSharedLists={shared.length > 0}>
         <ListCards
           lists={shared}
           occasionTypes={occasionTypes}
           createdListId={createdListId}
           isShared
         />
-        {shared.length === 0 ? (
-          <li className="text-muted-foreground lg:col-span-3">
-            {t('lists.overview.shared_empty')}
-          </li>
-        ) : null}
-      </ListsSection>
+      </SharedWithMe>
       {hasMoreLists ? (
         <div className="flex flex-col items-center gap-2">
           <Button variant="ghost" isLoading={isLoadingMoreLists} onClick={onShowMoreLists}>

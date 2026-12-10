@@ -491,7 +491,7 @@ describe('MyReservations', () => {
     expect(await screen.findByRole('heading', { name: 'No gift reserved yet' })).toBeInTheDocument()
     expect(
       screen.getByText(
-        "When you reserve a gift on someone's list while logged in, it shows up here.",
+        'When someone sends you their list, the gifts you give them get wrapped here, with the shop link.',
       ),
     ).toBeInTheDocument()
   })

@@ -188,7 +188,7 @@ for (const colorScheme of COLOR_SCHEMES) {
       await expect(page.getByRole('heading', { name: 'No gift reserved yet' })).toBeVisible()
       await expect(
         page.getByText(
-          "When you reserve a gift on someone's list while logged in, it shows up here.",
+          'When someone sends you their list, the gifts you give them get wrapped here, with the shop link.',
         ),
       ).toBeVisible()
       await expectNoAccessibilityViolations(page)

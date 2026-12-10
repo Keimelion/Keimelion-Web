@@ -3,7 +3,6 @@
   "lists.overview.loading": "Chargement de vos listes",
   "lists.overview.mine_empty": "Vous n'avez pas encore de liste à vous.",
   "lists.overview.shared": "Partagées avec moi",
-  "lists.overview.shared_empty": "Aucune liste partagée pour l'instant. Quand quelqu'un vous invite à l'aider sur sa liste, elle apparaît ici.",
   "lists.overview.shared_kicker": "de tout cœur",
   "lists.overview.show_more": "Voir plus de listes",
   "lists.overview.show_more_error": "Impossible de charger la suite. Réessayez.",
@@ -147,5 +146,8 @@
   "lists.overview.ideas_link": "Explorer",
   "lists.card.add_date": "Ajouter une date",
   "lists.card.owner": "Propriétaire de la liste",
-  "lists.card.for_owner": "pour {name}"
+  "lists.card.for_owner": "pour {name}",
+  "lists.overview.shared_quiet_title": "Pas encore de liste partagée",
+  "lists.overview.shared_quiet_body": "Quand un proche vous invitera à préparer sa liste avec lui, son carton d'invitation arrivera ici.",
+  "lists.overview.invitations_error": "Impossible de charger vos invitations."
 }

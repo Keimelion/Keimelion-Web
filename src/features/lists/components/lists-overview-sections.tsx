@@ -2,21 +2,9 @@
 
 import { useId } from 'react'
 import { Card } from '@/components/ui/card'
-import { useCurrentUser } from '@/features/auth/hooks/use-current-user'
-import {
-  InvitationsLayouts,
-  MyInvitations,
-} from '@/features/collaboration/components/my-invitations'
-import { useMyInvitesCount } from '@/features/collaboration/hooks/use-my-invites-count'
 import { MyReservations } from '@/features/my-reservations/components/my-reservations'
 import { MyReservationsLayouts } from '@/features/my-reservations/my-reservations'
 import { useTranslate } from '@/lib/i18n/use-translate'
-
-export function PendingInvitationsSection(): React.JSX.Element | null {
-  const user = useCurrentUser().data
-  if (user === undefined) return null
-  return <PendingInvitations isEmailVerified={user.emailVerifiedAt !== null} />
-}
 
 export function ReservationsSection(): React.JSX.Element {
   const t = useTranslate()
@@ -27,28 +15,6 @@ export function ReservationsSection(): React.JSX.Element {
     >
       <Card className="flex flex-col gap-4 p-4 lg:p-6">
         <MyReservations layout={MyReservationsLayouts.SECTION} />
-      </Card>
-    </OverviewSection>
-  )
-}
-
-interface PendingInvitationsProps {
-  isEmailVerified: boolean
-}
-
-function PendingInvitations({
-  isEmailVerified,
-}: PendingInvitationsProps): React.JSX.Element | null {
-  const t = useTranslate()
-  const countQuery = useMyInvitesCount(isEmailVerified)
-  if (countQuery.data === undefined || countQuery.data === 0) return null
-  return (
-    <OverviewSection
-      title={t('profile.sections.invitations')}
-      kicker={t('profile.invitations.kicker')}
-    >
-      <Card className="flex flex-col gap-4 p-4 lg:p-6">
-        <MyInvitations layout={InvitationsLayouts.SECTION} isEmailVerified={isEmailVerified} />
       </Card>
     </OverviewSection>
   )

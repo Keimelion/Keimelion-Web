@@ -25,6 +25,7 @@ interface OccasionPaperClassNames {
   gift: string
   paperFill: string
   giftFill: string
+  rule: string
 }
 
 export const OCCASION_PAPER_CLASS_NAMES: Readonly<Record<OccasionPaper, OccasionPaperClassNames>> =
@@ -34,30 +35,35 @@ export const OCCASION_PAPER_CLASS_NAMES: Readonly<Record<OccasionPaper, Occasion
       gift: 'bg-gift-lilac',
       paperFill: 'fill-paper-lilac',
       giftFill: 'fill-gift-lilac',
+      rule: 'border-gift-lilac',
     },
     [OccasionPapers.ROSE]: {
       paper: 'bg-paper-rose',
       gift: 'bg-gift-rose',
       paperFill: 'fill-paper-rose',
       giftFill: 'fill-gift-rose',
+      rule: 'border-gift-rose',
     },
     [OccasionPapers.SKY]: {
       paper: 'bg-paper-sky',
       gift: 'bg-gift-sky',
       paperFill: 'fill-paper-sky',
       giftFill: 'fill-gift-sky',
+      rule: 'border-gift-sky',
     },
     [OccasionPapers.MUSTARD]: {
       paper: 'bg-paper-mustard',
       gift: 'bg-gift-mustard',
       paperFill: 'fill-paper-mustard',
       giftFill: 'fill-gift-mustard',
+      rule: 'border-gift-mustard',
     },
     [OccasionPapers.MINT]: {
       paper: 'bg-paper-mint',
       gift: 'bg-gift-mint',
       paperFill: 'fill-paper-mint',
       giftFill: 'fill-gift-mint',
+      rule: 'border-gift-mint',
     },
   }
 

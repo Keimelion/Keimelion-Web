@@ -3,7 +3,6 @@
   "lists.overview.loading": "Loading your lists",
   "lists.overview.mine_empty": "No list of your own yet.",
   "lists.overview.shared": "Shared with me",
-  "lists.overview.shared_empty": "No shared list yet. When someone invites you to help with their list, it shows up here.",
   "lists.overview.shared_kicker": "with love",
   "lists.overview.show_more": "Show more lists",
   "lists.overview.show_more_error": "We couldn't load more lists. Try again.",
@@ -147,5 +146,8 @@
   "lists.overview.ideas_link": "Browse",
   "lists.card.add_date": "Add a date",
   "lists.card.owner": "List owner",
-  "lists.card.for_owner": "for {name}"
+  "lists.card.for_owner": "for {name}",
+  "lists.overview.shared_quiet_title": "No shared list yet",
+  "lists.overview.shared_quiet_body": "When someone invites you to prepare their list with them, their invitation card lands here.",
+  "lists.overview.invitations_error": "We couldn't load your invitations."
 }

@@ -10,6 +10,7 @@ import { useOccasionTypes } from '@/features/lists/hooks/use-occasion-types'
 import { collectVisibleLists } from '@/features/lists/my-lists'
 import { isConnectionError } from '@/lib/api-errors'
 import { useTranslate } from '@/lib/i18n/use-translate'
+import { SharedWithMe } from '@/features/lists/components/shared-with-me'
 import { ListsBoard } from './lists-board'
 
 export function MyLists(): React.JSX.Element {
@@ -61,11 +62,21 @@ export function MyLists(): React.JSX.Element {
   if (lists.length === 0 && listsQuery.hasNextPage) {
     return <ListsSkeleton loadingLabel={t('lists.overview.loading')} />
   }
-  if (lists.length === 0) return <FirstVisit userName={user.username} />
+  if (lists.length === 0) {
+    return (
+      <div className="flex flex-col gap-8 lg:gap-10">
+        <FirstVisit userName={user.username} />
+        <SharedWithMe isEmailVerified={user.emailVerifiedAt !== null} hasSharedLists={false}>
+          {null}
+        </SharedWithMe>
+      </div>
+    )
+  }
   return (
     <ListsBoard
       lists={lists}
       currentUserId={user.id}
+      isEmailVerified={user.emailVerifiedAt !== null}
       occasionTypes={occasionTypesQuery.data}
       createdListId={createdListId}
       hasMoreLists={listsQuery.hasNextPage}

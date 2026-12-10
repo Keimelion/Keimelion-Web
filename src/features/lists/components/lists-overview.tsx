@@ -3,10 +3,7 @@ import { ChevronRightIcon } from '@/components/icons'
 import { InspirationSection } from '@/features/home/components/inspiration-section'
 import { loadHomeInspiration } from '@/features/home/load-home-inspiration'
 import { ListsOverviewHeader } from '@/features/lists/components/lists-overview-header'
-import {
-  PendingInvitationsSection,
-  ReservationsSection,
-} from '@/features/lists/components/lists-overview-sections'
+import { ReservationsSection } from '@/features/lists/components/lists-overview-sections'
 import { MyLists } from '@/features/lists/components/my-lists'
 import { AppPaths } from '@/lib/app-paths'
 import { getServerTranslate } from '@/lib/i18n/server-translate'
@@ -22,7 +19,6 @@ export async function ListsOverview({ dialog }: ListsOverviewProps): Promise<Rea
       <ListsOverviewHeader />
       <div className="flex min-w-0 flex-col gap-10 lg:gap-12">
         <MyLists />
-        <PendingInvitationsSection />
         <ReservationsSection />
         <InspirationSection
           inspiration={inspiration}
