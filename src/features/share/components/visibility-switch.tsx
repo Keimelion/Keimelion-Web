@@ -9,6 +9,8 @@ import { Switch } from '@/components/ui/switch'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useSetListVisibility } from '@/features/share/hooks/use-set-list-visibility'
 import { isListPublic } from '@/features/share/share'
+import { translate } from '@/lib/i18n/translate'
+import { notifySuccess } from '@/lib/notify'
 import { useTranslate } from '@/lib/i18n/use-translate'
 
 interface VisibilitySwitchProps {
@@ -53,7 +55,11 @@ export function VisibilitySwitch({ listId, visibility }: VisibilitySwitchProps):
         }}
         onConfirm={(nextVisibility) => {
           setRequested(null)
-          setVisibility.mutate(nextVisibility)
+          setVisibility.mutate(nextVisibility, {
+            onSuccess: (list) => {
+              notifyVisibilityChanged(list.visibility)
+            },
+          })
         }}
       />
     </>
@@ -100,4 +106,15 @@ function VisibilityConfirm({
       }}
     />
   )
+}
+
+function notifyVisibilityChanged(visibility: ListVisibility): void {
+  if (isListPublic(visibility)) {
+    notifySuccess({
+      title: translate('share.visibility.made_public'),
+      description: translate('share.visibility.made_public_description'),
+    })
+    return
+  }
+  notifySuccess({ title: translate('share.visibility.made_private') })
 }

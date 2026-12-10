@@ -1,6 +1,6 @@
 'use client'
 
-import { ErrorCode, ListVisibilities } from '@keimelion/sdk/enums'
+import { ErrorCode } from '@keimelion/sdk/enums'
 import type { ListVisibility } from '@keimelion/sdk/enums'
 import type { ListDetailParsed } from '@keimelion/sdk/schemas'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
@@ -10,7 +10,7 @@ import { buildListDetailQueryKey, MY_LISTS_QUERY_KEY } from '@/features/lists/li
 import { hasErrorCode, isConnectionError, isSessionEnded } from '@/lib/api-errors'
 import type { MessageId } from '@/lib/i18n/messages'
 import { translate } from '@/lib/i18n/translate'
-import { notifyError, notifySuccess } from '@/lib/notify'
+import { notifyError } from '@/lib/notify'
 
 interface VisibilityContext {
   previousList: ListDetailParsed | undefined
@@ -34,7 +34,6 @@ export function useSetListVisibility(
     },
     onSuccess: (list) => {
       queryClient.setQueryData(queryKey, list)
-      notifyVisibilityChanged(list.visibility)
     },
     onError: (error, _visibility, context) => {
       if (context?.previousList !== undefined) {
@@ -50,17 +49,6 @@ export function useSetListVisibility(
       void queryClient.invalidateQueries({ queryKey: MY_LISTS_QUERY_KEY })
     },
   })
-}
-
-function notifyVisibilityChanged(visibility: ListVisibility): void {
-  if (visibility === ListVisibilities.PUBLIC) {
-    notifySuccess({
-      title: translate('share.visibility.made_public'),
-      description: translate('share.visibility.made_public_description'),
-    })
-    return
-  }
-  notifySuccess({ title: translate('share.visibility.made_private') })
 }
 
 function resolveVisibilityErrorId(error: Error): MessageId {
