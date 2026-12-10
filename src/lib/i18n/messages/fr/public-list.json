@@ -26,10 +26,9 @@
   "public_list.item.note": "« {note} »",
   "public_list.item.reserve": "Réserver",
   "public_list.item.already_reserved": "Déjà réservé",
-  "public_list.item.you_reserved": "Vous l'avez réservé",
+  "public_list.item.you_reserved": "Vous l'offrez",
   "public_list.item.shop": "Boutique",
   "public_list.item.opens_in_new_tab": "(s'ouvre dans un nouvel onglet)",
-  "public_list.item.left": "{count, plural, one {# restant} other {# restants}}",
   "public_list.item.given": "{given, plural, one {# offert} other {# offerts}} sur {wanted}",
   "public_list.example.kicker": "inspiration · {occasion}",
   "public_list.example.kicker_no_occasion": "une liste pour s'inspirer",
@@ -38,5 +37,7 @@
   "public_list.example.start_title": "Partir de cette liste ?",
   "public_list.example.add": "Ajouter",
   "public_list.affiliate.note": "Certains liens vers les boutiques sont affiliés : Keimêlion peut toucher une petite commission, sans surcoût pour vous.",
-  "public_list.affiliate.learn_more": "En savoir plus sur les liens affiliés"
+  "public_list.affiliate.learn_more": "En savoir plus sur les liens affiliés",
+  "public_list.item.given_short": "{given} sur {wanted}",
+  "public_list.header.owner": "une liste de {name}"
 }

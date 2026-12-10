@@ -9,12 +9,14 @@ import { cn } from '@/lib/utils'
 interface BrandHeaderProps {
   isLogoCentered: boolean
   hasPreferencePickers: boolean
+  action: React.ReactNode
   className?: string | undefined
 }
 
 export async function BrandHeader({
   isLogoCentered,
   hasPreferencePickers,
+  action,
   className,
 }: BrandHeaderProps): Promise<React.JSX.Element> {
   const t = await getServerTranslate()
@@ -33,6 +35,7 @@ export async function BrandHeader({
       </Link>
       {hasPreferencePickers ? (
         <div className="flex items-center gap-2 justify-self-end">
+          {action}
           <LocalePicker />
           <ThemePicker />
         </div>

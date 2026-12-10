@@ -319,7 +319,7 @@ describe('GiftCard', () => {
 
     const card = giftCard('Brass bedside lamp')
     expect(within(card).getByRole('img', { name: '2 of 6 given' })).toBeInTheDocument()
-    expect(within(card).getByText('4 left')).toBeInTheDocument()
+    expect(within(card).getByText('2 of 6', { exact: true })).toBeInTheDocument()
     expect(within(card).getByText(/6 wanted/)).toBeInTheDocument()
     expect(within(card).getByRole('button', { name: /^Reserve/ })).toBeEnabled()
   })
@@ -337,18 +337,19 @@ describe('GiftCard', () => {
     renderGrid([CASSEROLE], { ...LIVE_MODE, reservedByMeIds: new Set([CASSEROLE_ID]) })
 
     const card = giftCard('Cast-iron casserole, 24 cm')
-    expect(within(card).getByText('You reserved this')).toBeInTheDocument()
+    expect(within(card).getByText("You're giving this")).toBeInTheDocument()
     expect(within(card).queryByText('Already reserved')).not.toBeInTheDocument()
     expect(within(card).queryByRole('button', { name: /^Reserve/ })).not.toBeInTheDocument()
   })
 })
 
 describe('PublicListView', () => {
-  it('shows the occasion kicker, the title, the countdown, the date and the progress', () => {
+  it('shows the occasion kicker, the title, the owner, the countdown, the date and the progress', () => {
     renderPublicList([TEA_SET, CASSEROLE, LAMP])
 
     expect(screen.getByText("we're getting married!")).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 1, name: "Léa & Axel's wedding" })).toBeVisible()
+    expect(screen.getByText('a list by Léa')).toBeInTheDocument()
     expect(screen.getByText('199 days to go')).toBeInTheDocument()
     expect(screen.getByText('Mon')).toBeInTheDocument()
     expect(screen.getByText('June 14')).toBeInTheDocument()
@@ -387,7 +388,7 @@ describe('PublicListView', () => {
 
   it('reads the reservations this device holds', async () => {
     renderPublicList([TEA_SET, CASSEROLE])
-    expect(screen.queryByText('You reserved this')).not.toBeInTheDocument()
+    expect(screen.queryByText("You're giving this")).not.toBeInTheDocument()
 
     act(() => {
       localStorage.setItem(
@@ -403,7 +404,7 @@ describe('PublicListView', () => {
       notifyStorageSubscribers()
     })
 
-    expect(await screen.findByText('You reserved this')).toBeInTheDocument()
+    expect(await screen.findByText("You're giving this")).toBeInTheDocument()
   })
 
   it('shows an empty state when the list has no gift yet', () => {

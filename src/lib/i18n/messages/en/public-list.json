@@ -26,10 +26,9 @@
   "public_list.item.note": "“{note}”",
   "public_list.item.reserve": "Reserve",
   "public_list.item.already_reserved": "Already reserved",
-  "public_list.item.you_reserved": "You reserved this",
+  "public_list.item.you_reserved": "You're giving this",
   "public_list.item.shop": "Shop",
   "public_list.item.opens_in_new_tab": "(opens in a new tab)",
-  "public_list.item.left": "{count} left",
   "public_list.item.given": "{given} of {wanted} given",
   "public_list.example.kicker": "inspiration · {occasion}",
   "public_list.example.kicker_no_occasion": "an inspiration list",
@@ -38,5 +37,7 @@
   "public_list.example.start_title": "Start your list from this one?",
   "public_list.example.add": "Add",
   "public_list.affiliate.note": "Some shop links are affiliate links: Keimêlion may earn a small commission, at no extra cost to you.",
-  "public_list.affiliate.learn_more": "About affiliate links"
+  "public_list.affiliate.learn_more": "About affiliate links",
+  "public_list.item.given_short": "{given} of {wanted}",
+  "public_list.header.owner": "a list by {name}"
 }

@@ -1,14 +1,14 @@
 'use client'
 
 import { motion } from 'motion/react'
-import { PlusIcon } from '@/components/icons'
+import { BowIcon, PlusIcon } from '@/components/icons'
 import { WrappedGiftModes } from '@/components/shared/wrapped-gift'
 import type { WrappedGiftMode } from '@/components/shared/wrapped-gift'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { GiftMeta } from '@/features/public-list/components/gift-meta'
 import { GiftThumb } from '@/features/public-list/components/gift-thumb'
-import { QuantityTags } from '@/features/public-list/components/quantity-tags'
+import { QuantityBars } from '@/features/public-list/components/quantity-bars'
 import { GiftStatuses, resolveGiftView } from '@/features/public-list/gift-card-view'
 import type {
   GiftCardMode,
@@ -116,7 +116,7 @@ function GiftDetails({ listItem, view }: GiftDetailsProps): React.JSX.Element {
         </p>
       )}
       {listItem.quantityDesired > 1 && view.status !== GiftStatuses.EXAMPLE ? (
-        <QuantityTags
+        <QuantityBars
           wanted={listItem.quantityDesired}
           remaining={view.remaining}
           className="mt-1 lg:order-3 lg:col-span-2 lg:px-1.5"
@@ -185,6 +185,7 @@ function GiftAction({ listItem, view, mode }: GiftActionProps): React.JSX.Elemen
           }
           className="disabled:bg-brand disabled:text-on-brand disabled:opacity-55"
         >
+          <BowIcon />
           {t('public_list.item.reserve')}
           <span className="sr-only"> {listItem.name}</span>
         </Button>
