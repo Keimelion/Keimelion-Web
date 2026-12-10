@@ -220,6 +220,13 @@ test('after signing up the start sheet reopens on the example', async ({ page, b
   await expect(page).toHaveURL(INSPIRATION_PATH)
 })
 
+test('the French address of an example opens its example page', async ({ page }) => {
+  await page.goto(`/exemples/${INSPIRATION_SLUG}`)
+
+  await expect(page).toHaveURL(INSPIRATION_PATH)
+  await expect(page.getByRole('heading', { level: 1, name: INSPIRATION_TITLE })).toBeVisible()
+})
+
 test('the old shared link of an example opens its example page', async ({ page }) => {
   await page.goto(`${LEGACY_PATH}?add=${STROLLER_ID}`)
 
