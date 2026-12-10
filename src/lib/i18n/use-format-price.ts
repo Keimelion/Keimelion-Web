@@ -12,6 +12,7 @@ export function useFormatPrice(): FormatPriceFn {
       intl.formatNumber(amount, {
         style: 'currency',
         currency,
+        currencyDisplay: 'narrowSymbol',
         trailingZeroDisplay: 'stripIfInteger',
       }),
     [intl],
