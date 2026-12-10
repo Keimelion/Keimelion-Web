@@ -1,15 +1,10 @@
 {
   "add_gift.title": "Ajouter un cadeau",
   "add_gift.added": "{name} est dans la liste",
-  "add_gift.clipboard.prompt": "Vous avez copié un lien de boutique ?",
-  "add_gift.clipboard.check": "Vérifier",
-  "add_gift.clipboard.found": "Lien dans votre presse-papiers",
-  "add_gift.clipboard.use": "L'utiliser",
-  "add_gift.clipboard.not_found": "Aucun lien de produit dans votre presse-papiers. Collez-le plutôt ci-dessous.",
+  "add_gift.clipboard.not_found": "Aucun lien de produit dans votre presse-papiers.",
   "add_gift.link.label": "Lien du produit",
   "add_gift.link.placeholder": "Collez le lien d'un produit",
   "add_gift.link.submit": "Lire la page",
-  "add_gift.link.hint": "Collez le lien de n'importe quelle boutique : la photo, le nom et le prix se remplissent tout seuls.",
   "add_gift.link.invalid": "Ce lien ne ressemble pas à une page produit. Copiez l'adresse complète depuis la boutique.",
   "add_gift.reading.title": "on déballe la page…",
   "add_gift.read_failed.title": "Impossible de lire cette page",
@@ -58,5 +53,12 @@
   "add_gift.already.update_error": "La quantité n'a pas pu être mise à jour. Réessayez.",
   "add_gift.errors.forbidden": "Vous ne pouvez plus ajouter de cadeaux à cette liste.",
   "add_gift.errors.not_found": "Cette liste n'existe plus.",
-  "add_gift.added_to": "Désormais dans « {title} »"
+  "add_gift.added_to": "Désormais dans « {title} »",
+  "add_gift.link.title": "Remplir avec un lien",
+  "add_gift.link.subtitle": "· photo, nom et prix se remplissent tout seuls",
+  "add_gift.link.filled": "Page lue : {count, plural, =0 {rien à reprendre, complétez le cadeau ci-dessous.} one {# champ rempli, vérifiez-le ci-dessous.} other {# champs remplis, vérifiez-les ci-dessous.}}",
+  "add_gift.clipboard.paste": "Coller le lien copié",
+  "add_gift.form.by_hand": "ou complétez à la main",
+  "add_gift.details.optional": "· facultatif",
+  "add_gift.details.description_filled": "· description remplie"
 }

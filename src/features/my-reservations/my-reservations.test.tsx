@@ -362,8 +362,11 @@ describe('MyReservations', () => {
       </StrictMode>,
     )
 
-    await cancelTeaSet()
-    await cancelTeaSet()
+    const user = userEvent.setup()
+    await user.click(
+      await screen.findByRole('button', { name: 'More for Stoneware tea set for six' }),
+    )
+    await user.dblClick(await screen.findByRole('menuitem', { name: 'Cancel' }))
     await waitFor(() => {
       expect(undoToasts.notifyWithUndo).toHaveBeenCalledTimes(1)
     })

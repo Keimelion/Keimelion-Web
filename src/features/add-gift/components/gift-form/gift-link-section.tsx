@@ -1,20 +1,14 @@
 'use client'
 
 import { motion } from 'motion/react'
+import { useId } from 'react'
 import { useFormContext, useWatch } from 'react-hook-form'
-import { BowIcon, LinkIcon } from '@/components/icons'
+import { BowIcon, CheckIcon, LinkIcon } from '@/components/icons'
 import { Callout, CalloutTones } from '@/components/shared/callout'
 import { IconInput } from '@/components/shared/icon-input'
 import { Button } from '@/components/ui/button'
-import {
-  FormControl,
-  FormDescription,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from '@/components/ui/form'
-import { ClipboardLinkCard } from '@/features/add-gift/components/clipboard-link-card'
+import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
+import { ClipboardLinkButton } from '@/features/add-gift/components/clipboard-link-button'
 import { parsePastedProductUrl, parseProductUrl } from '@/features/add-gift/add-gift.input-schemas'
 import type { GiftFormOutput, GiftFormValues } from '@/features/add-gift/add-gift.input-schemas'
 import { LinkFillStates } from '@/features/add-gift/hooks/use-link-fill'
@@ -40,16 +34,25 @@ export function GiftLinkSection({
   isDisabled,
   onReadLink,
 }: GiftLinkSectionProps): React.JSX.Element {
+  const t = useTranslate()
+  const titleId = useId()
   const sourceUrl = useWatch({ control, name: 'sourceUrl' })
   return (
-    <section className="flex min-w-0 flex-col gap-3 rounded-[18px] bg-brand-soft p-3 lg:rounded-[22px] lg:p-4">
-      {sourceUrl === '' ? <ClipboardLinkCard onUseLink={onReadLink} /> : null}
+    <section
+      aria-labelledby={titleId}
+      className="flex min-w-0 flex-col gap-2.5 rounded-[18px] bg-sunken p-3 lg:rounded-[22px] lg:p-4"
+    >
+      <h3 id={titleId} className="font-sans text-sm font-bold tracking-normal text-ink">
+        {t('add_gift.link.title')}{' '}
+        <span className="font-normal text-muted-foreground">{t('add_gift.link.subtitle')}</span>
+      </h3>
       <ProductLinkField
         control={control}
         isReading={linkFill.state === LinkFillStates.READING}
         isDisabled={isDisabled}
         onReadLink={onReadLink}
       />
+      {sourceUrl === '' ? <ClipboardLinkButton onUseLink={onReadLink} /> : null}
       <LinkFillStatus linkFill={linkFill} />
     </section>
   )
@@ -84,8 +87,8 @@ function ProductLinkField({
       name="sourceUrl"
       render={({ field }) => (
         <FormItem>
-          <FormLabel className="text-on-brand-soft">{t('add_gift.link.label')}</FormLabel>
-          <div className="flex min-w-0 flex-col gap-2 lg:flex-row">
+          <FormLabel className="sr-only">{t('add_gift.link.label')}</FormLabel>
+          <div className="relative min-w-0">
             <FormControl>
               <IconInput
                 icon={LinkIcon}
@@ -93,7 +96,7 @@ function ProductLinkField({
                 inputMode="url"
                 autoComplete="off"
                 placeholder={t('add_gift.link.placeholder')}
-                className="font-mono text-sm"
+                className="h-13 rounded-pill pr-36 font-mono text-sm"
                 disabled={isDisabled || isReading}
                 {...field}
                 onKeyDown={(event) => {
@@ -112,17 +115,15 @@ function ProductLinkField({
               />
             </FormControl>
             <Button
+              size="sm"
               isLoading={isReading}
               disabled={isDisabled}
               onClick={readTypedLink}
-              className="lg:min-h-13"
+              className="absolute top-1/2 right-1.5 h-10 -translate-y-1/2"
             >
               {t('add_gift.link.submit')}
             </Button>
           </div>
-          <FormDescription className="text-on-brand-soft">
-            {t('add_gift.link.hint')}
-          </FormDescription>
           <FormMessage />
         </FormItem>
       )}
@@ -136,6 +137,14 @@ interface LinkFillStatusProps {
 
 function LinkFillStatus({ linkFill }: LinkFillStatusProps): React.JSX.Element | null {
   const t = useTranslate()
+  if (linkFill.state === LinkFillStates.FILLED) {
+    return (
+      <p role="status" className="flex items-center gap-1.5 text-sm font-semibold text-success">
+        <CheckIcon className="size-4 shrink-0" />
+        {t('add_gift.link.filled', { count: linkFill.filledFields.length })}
+      </p>
+    )
+  }
   if (linkFill.state === LinkFillStates.READING) {
     return (
       <p role="status" className="flex items-center gap-2.5">

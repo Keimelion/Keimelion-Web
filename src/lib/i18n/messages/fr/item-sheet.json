@@ -6,7 +6,7 @@
   "item_sheet.shop_unknown": "Boutique",
   "item_sheet.offer_link": "{name}, ouvre la boutique dans un nouvel onglet",
   "item_sheet.save": "Enregistrer",
-  "item_sheet.remove": "Retirer",
+  "item_sheet.remove": "Retirer de la liste",
   "item_sheet.removed": "Retiré de la liste : {name}",
   "item_sheet.save_failed": "Vos modifications de {name} n'ont pas été enregistrées",
   "item_sheet.remove_failed": "Impossible de retirer {name}",
@@ -14,5 +14,12 @@
   "item_sheet.errors.forbidden": "Vous ne pouvez plus modifier cette liste.",
   "item_sheet.errors.connection": "Impossible de joindre Keimêlion. Vérifiez votre connexion et réessayez.",
   "item_sheet.errors.invalid": "Un des champs ne peut pas être enregistré. Vérifiez-le et réessayez.",
-  "item_sheet.errors.unexpected": "Un souci de notre côté. Réessayez dans un instant."
+  "item_sheet.errors.unexpected": "Un souci de notre côté. Réessayez dans un instant.",
+  "item_sheet.edit_title": "Modifier le cadeau",
+  "item_sheet.add_shop": "Ajouter une boutique",
+  "item_sheet.your_link": "votre lien",
+  "item_sheet.open_shop": "Ouvrir {shop} dans un nouvel onglet",
+  "item_sheet.remove_shop": "Retirer {shop}",
+  "item_sheet.displayed_price": "Prix affiché",
+  "item_sheet.cheapest": "le moins cher"
 }

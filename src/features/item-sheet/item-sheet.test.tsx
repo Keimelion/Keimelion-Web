@@ -265,7 +265,7 @@ async function openEditDialog(name: string): Promise<HTMLElement> {
   const user = userEvent.setup()
   await screen.findByRole('list', { name: 'Gifts on this list' })
   await user.click(within(itemsList()).getByRole('button', { name }))
-  return screen.findByRole('dialog', { name })
+  return screen.findByRole('dialog', { name: 'Edit the gift', description: name })
 }
 
 beforeEach(() => {
@@ -611,7 +611,9 @@ describe('Editing a gift from the editor', () => {
       expect.stringContaining('Marché du coin'),
     ])
     expect(shops[0]).toHaveTextContent('€89')
-    expect(within(dialog).getByRole('textbox', { name: /Your link/ })).toHaveValue('')
+    expect(within(dialog).getByText('the cheapest')).toBeInTheDocument()
+    expect(within(dialog).queryByRole('textbox', { name: /Your link/ })).not.toBeInTheDocument()
+    expect(within(dialog).getByRole('button', { name: 'Add a shop' })).toBeInTheDocument()
   })
 
   it('opens the same wide dialog on desktop, with one close button', async () => {
@@ -634,6 +636,7 @@ describe('Editing a gift from the editor', () => {
     await user.type(name, 'Red casserole 🍲')
     await user.click(within(dialog).getByRole('button', { name: 'Increase' }))
     await user.clear(within(dialog).getByRole('textbox', { name: /Note for your guests/ }))
+    await user.click(within(dialog).getByRole('button', { name: 'Add a shop' }))
     await user.type(within(dialog).getByRole('textbox', { name: /Your link/ }), 'shop.example/red')
     await user.click(within(dialog).getByRole('button', { name: 'Save' }))
 
@@ -671,6 +674,7 @@ describe('Editing a gift from the editor', () => {
     const dialog = await openEditDialog('Stoneware dinner plates')
 
     await user.clear(within(dialog).getByRole('textbox', { name: /Name/ }))
+    await user.click(within(dialog).getByRole('button', { name: 'Add a shop' }))
     await user.type(within(dialog).getByRole('textbox', { name: /Your link/ }), 'not a link')
     await user.click(within(dialog).getByRole('button', { name: 'Save' }))
 
@@ -690,11 +694,11 @@ describe('Editing a gift from the editor', () => {
     renderEditor()
     const dialog = await openEditDialog('Stoneware dinner plates')
 
-    await user.click(within(dialog).getByRole('button', { name: 'Remove' }))
+    await user.click(within(dialog).getByRole('button', { name: 'Remove from the list' }))
     const confirm = await screen.findByRole('alertdialog', {
       name: 'Remove Stoneware dinner plates?',
     })
-    await user.click(within(confirm).getByRole('button', { name: 'Remove' }))
+    await user.click(within(confirm).getByRole('button', { name: 'Remove from the list' }))
 
     await waitFor(() => {
       expect(

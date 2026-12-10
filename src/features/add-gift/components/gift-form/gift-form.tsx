@@ -6,26 +6,21 @@ import { FormRootError } from '@/components/shared/form-root-error'
 import { ThumbSizes } from '@/components/shared/thumb'
 import { Button } from '@/components/ui/button'
 import { Form } from '@/components/ui/form'
-import { GiftFormModes } from '@/features/add-gift/add-gift'
-import type { GiftFormMode } from '@/features/add-gift/add-gift'
+import { FilledFields, GiftFormModes } from '@/features/add-gift/add-gift'
+import type { FilledField, GiftFormMode } from '@/features/add-gift/add-gift'
 import { useGiftForm } from '@/features/add-gift/hooks/use-gift-form'
 import type { GiftFormTarget } from '@/features/add-gift/hooks/use-gift-form'
 import { LinkFillStates, useLinkFill } from '@/features/add-gift/hooks/use-link-fill'
 import type { LinkFill } from '@/features/add-gift/hooks/use-link-fill'
 import { ItemThumb } from '@/features/public-list/components/item-thumb'
 import { useTranslate } from '@/lib/i18n/use-translate'
-import {
-  DescriptionField,
-  NameField,
-  NoteField,
-  PriceField,
-  QuantityField,
-} from './gift-form-fields'
+import { NameField, NoteField, PriceField, QuantityField } from './gift-form-fields'
 import type { GiftFormControl } from './gift-form-fields'
+import { DisplayedPrice } from './displayed-price'
 import { GiftLinkSection } from './gift-link-section'
 import { MoreDetails } from './more-details'
 import { PhotoField } from './photo-field'
-import { ShopLinksSection } from './shop-links-section'
+import { WhereToBuy } from './where-to-buy'
 
 interface GiftFormProps {
   mode: GiftFormMode
@@ -50,15 +45,16 @@ export function GiftForm({ mode, target, onCancel }: GiftFormProps): React.JSX.E
         }}
       >
         {mode.type === GiftFormModes.CREATE ? (
-          <GiftLinkSection
-            control={form.control}
-            linkFill={linkFill}
-            isDisabled={isPending}
-            onReadLink={readLink}
-          />
-        ) : (
-          <ShopLinksSection control={form.control} listItem={mode.listItem} />
-        )}
+          <>
+            <GiftLinkSection
+              control={form.control}
+              linkFill={linkFill}
+              isDisabled={isPending}
+              onReadLink={readLink}
+            />
+            <ByHandDivider />
+          </>
+        ) : null}
         <GiftIdentity
           mode={mode}
           control={form.control}
@@ -66,15 +62,35 @@ export function GiftForm({ mode, target, onCancel }: GiftFormProps): React.JSX.E
           isDisabled={isDisabled}
         />
         <QuantityField control={form.control} isDisabled={isDisabled} />
-        <NoteField control={form.control} isDisabled={isDisabled} />
-        {mode.type === GiftFormModes.CREATE ? (
-          <MoreDetails control={form.control} isDisabled={isDisabled} />
+        {mode.type === GiftFormModes.EDIT ? (
+          <WhereToBuy control={form.control} listItem={mode.listItem} />
         ) : null}
+        {mode.type === GiftFormModes.CREATE ? (
+          <MoreDetails
+            control={form.control}
+            isDisabled={isDisabled}
+            isDescriptionFilled={isFilledFromLink(linkFill, FilledFields.DESCRIPTION)}
+          />
+        ) : null}
+        <NoteField control={form.control} isDisabled={isDisabled} />
         <FormRootError message={form.formState.errors.root?.server?.message} />
         <GiftFormFooter mode={mode} isPending={isPending} onCancel={onCancel} />
       </form>
     </Form>
   )
+}
+
+function ByHandDivider(): React.JSX.Element {
+  const t = useTranslate()
+  return (
+    <p className="flex items-center gap-3 text-small text-muted-foreground before:h-px before:flex-1 before:bg-rule after:h-px after:flex-1 after:bg-rule">
+      {t('add_gift.form.by_hand')}
+    </p>
+  )
+}
+
+function isFilledFromLink(linkFill: LinkFill, field: FilledField): boolean {
+  return linkFill.state === LinkFillStates.FILLED && linkFill.filledFields.includes(field)
 }
 
 function useInitialLinkReading(mode: GiftFormMode, readLink: (sourceUrl: string) => void): void {
@@ -104,22 +120,30 @@ function GiftIdentity({
   return (
     <div className="flex min-w-0 gap-3 rounded-[18px] bg-raised p-3 text-ink shadow-[inset_0_0_0_2px_var(--paper-lilac)] lg:gap-5 lg:rounded-[22px] lg:p-4">
       {isCreating ? (
-        <PhotoField control={control} isDisabled={isDisabled} />
+        <PhotoField
+          control={control}
+          isDisabled={isDisabled}
+          isFilled={isFilledFromLink(linkFill, FilledFields.PHOTO)}
+        />
       ) : (
         <ItemThumb listItem={mode.listItem} size={ThumbSizes.MD} />
       )}
       <div className="flex min-w-0 flex-1 flex-col gap-2.5">
-        <NameField control={control} isDisabled={isDisabled} />
+        <NameField
+          control={control}
+          isDisabled={isDisabled}
+          isFilled={isFilledFromLink(linkFill, FilledFields.NAME)}
+        />
         {isCreating ? (
-          <>
-            <PriceField
-              control={control}
-              shopHost={linkFill.state === LinkFillStates.FILLED ? linkFill.shopHost : null}
-              isDisabled={isDisabled}
-            />
-            <DescriptionField control={control} isDisabled={isDisabled} />
-          </>
-        ) : null}
+          <PriceField
+            control={control}
+            shopHost={linkFill.state === LinkFillStates.FILLED ? linkFill.shopHost : null}
+            isDisabled={isDisabled}
+            isFilled={isFilledFromLink(linkFill, FilledFields.PRICE)}
+          />
+        ) : (
+          <DisplayedPrice listItem={mode.listItem} />
+        )}
       </div>
     </div>
   )
