@@ -1,10 +1,11 @@
 import { InviteStatuses, ListUserRoles } from '@keimelion/sdk/enums'
-import type { ListDetailParsed } from '@keimelion/sdk/schemas'
-import type { PublicList } from '@/features/public-list/public-list'
+import type { ListDetailParsed, ListsGetItemsResponseParsed } from '@keimelion/sdk/schemas'
 
 export type EditorList = ListDetailParsed
 
-export type EditorItems = Pick<PublicList, 'items'>
+export type EditorItems = ListsGetItemsResponseParsed
+
+export type EditorItem = EditorItems['items'][number]
 
 export const EditorRoles = {
   OWNER: ListUserRoles.OWNER,

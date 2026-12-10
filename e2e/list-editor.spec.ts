@@ -201,7 +201,7 @@ for (const colorScheme of COLOR_SCHEMES) {
         await expect(page.getByText('2 editors · 3 items')).toBeVisible()
         await expect(itemsList(page).getByText('Monstera deliciosa', { exact: true })).toBeVisible()
         await expect(page.getByText('the red one!')).toBeVisible()
-        await expect(page.getByRole('link', { name: 'My space' }).first()).toBeVisible()
+        await expect(page.getByRole('link', { name: 'My lists' }).first()).toBeVisible()
         await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toBeVisible({
           visible: isDesktop,
         })
@@ -243,7 +243,9 @@ for (const colorScheme of COLOR_SCHEMES) {
         await itemsList(page)
           .getByRole('button', { name: 'Cast-iron casserole, 24 cm', exact: true })
           .click()
-        const sheet = page.getByRole('dialog', { name: 'Cast-iron casserole, 24 cm' })
+        const sheet = page
+          .getByRole('dialog', { name: 'Edit the gift' })
+          .filter({ hasText: 'Cast-iron casserole, 24 cm' })
         await expect(sheet.getByRole('textbox', { name: /Name/ })).toHaveValue(
           'Cast-iron casserole, 24 cm',
         )
@@ -252,22 +254,26 @@ for (const colorScheme of COLOR_SCHEMES) {
           'the red one!',
         )
         await expect(sheet.getByRole('heading', { name: 'Where to buy' })).toBeVisible()
-        await expect(sheet.getByText('€89')).toBeVisible()
-        await expect(sheet.getByRole('textbox', { name: /Your link/ })).toBeVisible()
+        await expect(sheet.getByText('€89').first()).toBeVisible()
+        await expect(sheet.getByText('the cheapest')).toBeVisible()
+        await expect(sheet.getByRole('button', { name: 'Add a shop' })).toBeVisible()
         await expectNoAccessibilityViolations(page)
       })
 
-      test(`an empty list invites the first wish at ${size}`, async ({ page, api }) => {
+      test(`an empty list offers ideas for its first gift at ${size}`, async ({ page, api }) => {
         await page.setViewportSize(viewport)
         respondWithList(api, [])
         await page.goto(`/lists/${LIST_ID}`)
 
-        const heading = isDesktop
-          ? 'Add gifts from any shop in one click'
-          : 'Your list is waiting for its first wish'
-        await expect(page.getByRole('heading', { name: heading })).toBeVisible()
-        await expect(page.getByRole('button', { name: 'Add a gift' }).first()).toBeVisible()
-        await expect(page.getByRole('button', { name: 'Add it by hand' })).toHaveCount(0)
+        await expect(page.getByRole('heading', { name: 'Add your first gift' })).toBeVisible()
+        await expect(
+          page
+            .getByRole('list', { name: 'Gift ideas' })
+            .getByText('Wireless headphones', { exact: true }),
+        ).toBeVisible()
+        await expect(page.getByRole('button', { name: 'Type it in' })).toBeVisible()
+        await expect(page.getByRole('button', { name: 'Paste a link' })).toBeVisible()
+        await expect(page.getByRole('button', { name: 'Add a gift', exact: true })).toHaveCount(0)
         await expectNoAccessibilityViolations(page)
       })
     }
@@ -346,7 +352,9 @@ test('an edited gift is saved and shows its new note at once', async ({ page, ap
   await page.goto(`/lists/${LIST_ID}`)
 
   await itemsList(page).getByRole('button', { name: 'Monstera deliciosa', exact: true }).click()
-  const sheet = page.getByRole('dialog', { name: 'Monstera deliciosa' })
+  const sheet = page
+    .getByRole('dialog', { name: 'Edit the gift' })
+    .filter({ hasText: 'Monstera deliciosa' })
   await sheet.getByRole('textbox', { name: /Note for your guests/ }).fill('for the living room')
   const saved = page.waitForRequest(
     (request) =>
@@ -386,7 +394,7 @@ test('a removed gift comes back on Undo, and is deleted once the undo window is 
   await itemsList(page).getByRole('button', { name: 'Remove Monstera deliciosa' }).click()
   const confirm = page.getByRole('alertdialog', { name: 'Remove Monstera deliciosa?' })
   await expectNoAccessibilityViolations(page)
-  await confirm.getByRole('button', { name: 'Remove' }).click()
+  await confirm.getByRole('button', { name: 'Remove from the list' }).click()
   await expect(monstera).toBeHidden()
   await expect(page.getByText('Monstera deliciosa removed from the list')).toBeVisible()
   await page.getByRole('button', { name: 'Undo' }).click()
@@ -402,8 +410,8 @@ test('a removed gift comes back on Undo, and is deleted once the undo window is 
     api,
     ITEMS.filter(({ id }) => id !== MONSTERA_ID),
   )
-  await page.getByRole('dialog').getByRole('button', { name: 'Remove' }).click()
-  await page.getByRole('alertdialog').getByRole('button', { name: 'Remove' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Remove from the list' }).click()
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Remove from the list' }).click()
   await expect(monstera).toBeHidden()
   await deleted
   await expect(page.getByText('2 editors · 2 items')).toBeVisible()

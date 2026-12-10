@@ -3,6 +3,7 @@
 import { useIsPresent } from 'motion/react'
 import Link from 'next/link'
 import { useCallback, useRef, useState } from 'react'
+import { MoreMenu, MoreMenuTones } from '@/components/shared/more-menu'
 import { Thumb, ThumbSizes } from '@/components/shared/thumb'
 import { WrappedGift, WrappedGiftModes } from '@/components/shared/wrapped-gift'
 import { Button } from '@/components/ui/button'
@@ -11,7 +12,7 @@ import type {
   MyReservation,
   MyReservationsLayout,
 } from '@/features/my-reservations/my-reservations'
-import { getCategoryIcon } from '@/features/public-list/category-icon'
+import { getGiftThumbStyle } from '@/lib/gift-thumb'
 import { getSourcesShopUrl } from '@/features/public-list/public-list'
 import { buildReservationPath } from '@/lib/app-paths'
 import { getTimeAgo, useFormatTimeAgo } from '@/lib/i18n/use-format-time-ago'
@@ -19,7 +20,6 @@ import { useFormatPrice } from '@/lib/i18n/use-format-price'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { getCheapestSourcePrice } from '@/lib/item-price'
 import { getGiftPattern } from '@/lib/occasions/gift-pattern'
-import { getItemPaper } from '@/lib/occasions/occasion-paper'
 import type { OccasionPaper } from '@/lib/occasions/occasion-paper'
 import { NEW_TAB_TARGET, SHOP_LINK_REL } from '@/lib/shop-link'
 import { cn } from '@/lib/utils'
@@ -91,23 +91,24 @@ export function ReservationRow({
         )}
       >
         <ShopLink myReservation={myReservation} />
-        <button
-          type="button"
-          disabled={isUnwrapping}
-          onClick={() => {
-            hasRequestedCancelRef.current = false
-            setIsUnwrapping(true)
-          }}
-          className={cn(
-            'touch-target cursor-pointer rounded-pill px-1.5 font-bold text-danger transition-press outline-none hover:underline focus-ring disabled:pointer-events-none disabled:opacity-50',
-            isSection ? 'text-[13px] lg:text-sm' : 'text-[13px]',
-          )}
-        >
-          {t('my_reservations.row.cancel')}{' '}
-          <span className="sr-only">
-            {t('my_reservations.row.cancel_details', { gift: giftName })}
-          </span>
-        </button>
+        <MoreMenu
+          label={t('my_reservations.row.options', { gift: giftName })}
+          trigger={null}
+          items={[
+            {
+              id: 'cancel',
+              label: t('my_reservations.row.cancel'),
+              icon: null,
+              tone: MoreMenuTones.DANGER,
+              onSelect: () => {
+                if (isUnwrapping) return
+                hasRequestedCancelRef.current = false
+                setIsUnwrapping(true)
+              },
+            },
+          ]}
+          footerItem={null}
+        />
       </div>
     </div>
   )
@@ -121,14 +122,7 @@ function ReservedThumb({ myReservation }: ReservedThumbProps): React.JSX.Element
   const { image, categories } = myReservation.listItem
   if (image === null) {
     const categorySlugs = categories.map(({ slug }) => slug)
-    return (
-      <Thumb
-        kind="drawing"
-        size={ThumbSizes.MD}
-        paper={getItemPaper(myReservation.listItem.id)}
-        icon={getCategoryIcon(categorySlugs)}
-      />
-    )
+    return <Thumb kind="drawing" size={ThumbSizes.MD} {...getGiftThumbStyle(categorySlugs)} />
   }
   return <Thumb kind="photo" size={ThumbSizes.MD} src={image.urls.sm} alt={DECORATIVE_ALT} />
 }

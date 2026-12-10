@@ -1,6 +1,5 @@
 {
   "browse.metadata.description": "Des idées cadeaux de toutes les boutiques, à ajouter à votre liste en un geste.",
-  "browse.catalog.title": "Parcourir les cadeaux",
   "browse.catalog.grid_label": "Cadeaux",
   "browse.catalog.loading": "Chargement des cadeaux…",
   "browse.catalog.error_title": "Les rayons ne se sont pas chargés",
@@ -38,8 +37,8 @@
   "browse.picker.lists_error": "Vos listes n'ont pas pu être chargées.",
   "browse.picker.last_used": "utilisée en dernier",
   "browse.picker.shared": "partagée avec vous",
-  "browse.picker.already_in": "déjà dans la liste",
-  "browse.picker.in_every_list": "Ce cadeau est déjà dans toutes vos listes. Créez-en une nouvelle pour l'y ajouter.",
+  "browse.picker.already_in": "déjà dedans",
+  "browse.picker.in_every_list": "Déjà dans toutes vos listes : ajoutez-en plus dans l'une d'elles, ou créez une nouvelle liste.",
   "browse.picker.quantity": "Quantité",
   "browse.picker.add_to": "Ajouter à {title}",
   "browse.picker.first_list_kicker": "votre toute première liste !",
@@ -64,5 +63,15 @@
   "browse.catalog.loading_more": "Chargement d'autres cadeaux…",
   "browse.catalog.retry_more": "Réessayer",
   "browse.filters.title": "Filtres",
-  "browse.card.wanted": "sur ma liste !"
+  "browse.card.wanted": "Dans ma liste",
+  "browse.picker.add_more_to": "En ajouter {count, plural, one {un de plus} other {# de plus}} à {title}",
+  "browse.search.label": "Rechercher un cadeau",
+  "browse.search.placeholder": "Une idée, une marque, un lien…",
+  "browse.search.submit": "Rechercher",
+  "browse.filters.title_active": "Filtres · {count}",
+  "browse.catalog.kicker": "des idées pour toutes les occasions",
+  "browse.catalog.popular_title": "Cadeaux populaires",
+  "browse.catalog.popular_kicker": "les plus ajoutés",
+  "browse.catalog.results_title": "Cadeaux",
+  "browse.examples.title": "Listes pour bien démarrer"
 }

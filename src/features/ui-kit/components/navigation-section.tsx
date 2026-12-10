@@ -10,6 +10,7 @@ import {
   UserIcon,
 } from '@/components/icons'
 import { CopyField } from '@/components/shared/copy-field'
+import { GuestLoginLink } from '@/components/shared/guest-login-link'
 import { MoreMenu, MoreMenuTones } from '@/components/shared/more-menu'
 import type { MoreMenuItem } from '@/components/shared/more-menu'
 import { ButtonRow, LinkRow, RowGroup } from '@/components/shared/row-group'
@@ -86,6 +87,9 @@ export function NavigationSection(): React.JSX.Element {
               },
             }}
           />
+        </KitSpecimen>
+        <KitSpecimen label={t('dev.kit.navigation.guest_login')}>
+          <GuestLoginLink />
         </KitSpecimen>
         <KitSpecimen label={t('dev.kit.navigation.copy_field')} className="w-full">
           <CopyField

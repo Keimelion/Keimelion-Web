@@ -25,6 +25,8 @@ interface OccasionPaperClassNames {
   gift: string
   paperFill: string
   giftFill: string
+  giftStroke: string
+  rule: string
 }
 
 export const OCCASION_PAPER_CLASS_NAMES: Readonly<Record<OccasionPaper, OccasionPaperClassNames>> =
@@ -34,30 +36,40 @@ export const OCCASION_PAPER_CLASS_NAMES: Readonly<Record<OccasionPaper, Occasion
       gift: 'bg-gift-lilac',
       paperFill: 'fill-paper-lilac',
       giftFill: 'fill-gift-lilac',
+      giftStroke: 'stroke-gift-lilac',
+      rule: 'border-gift-lilac dark:border-paper-lilac',
     },
     [OccasionPapers.ROSE]: {
       paper: 'bg-paper-rose',
       gift: 'bg-gift-rose',
       paperFill: 'fill-paper-rose',
       giftFill: 'fill-gift-rose',
+      giftStroke: 'stroke-gift-rose',
+      rule: 'border-gift-rose dark:border-paper-rose',
     },
     [OccasionPapers.SKY]: {
       paper: 'bg-paper-sky',
       gift: 'bg-gift-sky',
       paperFill: 'fill-paper-sky',
       giftFill: 'fill-gift-sky',
+      giftStroke: 'stroke-gift-sky',
+      rule: 'border-gift-sky dark:border-paper-sky',
     },
     [OccasionPapers.MUSTARD]: {
       paper: 'bg-paper-mustard',
       gift: 'bg-gift-mustard',
       paperFill: 'fill-paper-mustard',
       giftFill: 'fill-gift-mustard',
+      giftStroke: 'stroke-gift-mustard',
+      rule: 'border-gift-mustard dark:border-paper-mustard',
     },
     [OccasionPapers.MINT]: {
       paper: 'bg-paper-mint',
       gift: 'bg-gift-mint',
       paperFill: 'fill-paper-mint',
       giftFill: 'fill-gift-mint',
+      giftStroke: 'stroke-gift-mint',
+      rule: 'border-gift-mint dark:border-paper-mint',
     },
   }
 
@@ -81,10 +93,4 @@ export function getOccasionPaper(occasionSlug: string | null): OccasionPaper {
 export function getPersonPaper(personId: string, backgroundPaper: OccasionPaper): OccasionPaper {
   const contrastingPapers = OCCASION_PAPER_LIST.filter((paper) => paper !== backgroundPaper)
   return contrastingPapers[hashSeed(personId) % contrastingPapers.length] ?? FALLBACK_OCCASION_PAPER
-}
-
-export function getItemPaper(itemId: string): OccasionPaper {
-  return (
-    OCCASION_PAPER_LIST[hashSeed(itemId) % OCCASION_PAPER_LIST.length] ?? FALLBACK_OCCASION_PAPER
-  )
 }

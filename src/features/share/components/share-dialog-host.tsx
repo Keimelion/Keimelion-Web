@@ -6,7 +6,6 @@ import { QrDialog } from '@/features/share/components/qr-dialog'
 import { ShareLinkCard } from '@/features/share/components/share-link-card'
 import { canShareNatively } from '@/features/share/share'
 import { useTranslate } from '@/lib/i18n/use-translate'
-import { getOccasionPaper } from '@/lib/occasions/occasion-paper'
 
 export const ShareDialogs = {
   LINK: 'link',
@@ -42,7 +41,6 @@ export function ShareDialogHost({
       <ShareSheet
         list={list}
         role={role}
-        occasionSlug={occasionSlug}
         collaboration={collaboration}
         onOpenQrCode={() => {
           onOpenDialog(ShareDialogs.QR_CODE)
@@ -57,7 +55,6 @@ export function ShareDialogHost({
 interface ShareSheetProps {
   list: EditorList
   role: EditorRole
-  occasionSlug: string | null
   collaboration: React.ReactNode
   onOpenQrCode: () => void
   onClose: () => void
@@ -66,7 +63,6 @@ interface ShareSheetProps {
 function ShareSheet({
   list,
   role,
-  occasionSlug,
   collaboration,
   onOpenQrCode,
   onClose,
@@ -86,7 +82,6 @@ function ShareSheet({
       <ShareLinkCard
         list={list}
         role={role}
-        paper={getOccasionPaper(occasionSlug)}
         hasNativeShare={canShareNatively()}
         onOpenQrCode={onOpenQrCode}
       />

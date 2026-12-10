@@ -16,7 +16,6 @@ import {
 import { AddGiftFab } from '@/features/list-editor/components/add-gift-fab'
 import { EditorEmptyState } from '@/features/list-editor/components/editor-empty-state'
 import { EditorHeader } from '@/features/list-editor/components/editor-header'
-import { ExtensionPromo } from '@/features/list-editor/components/extension-promo'
 import { ExtensionTip } from '@/features/list-editor/components/extension-tip'
 import { ItemsList } from '@/features/list-editor/components/items-list'
 import { ItemsSkeleton } from '@/features/list-editor/components/items-skeleton'
@@ -27,20 +26,19 @@ import { useArrivedItemIds } from '@/features/list-editor/hooks/use-arrived-item
 import { useExtensionTip } from '@/features/list-editor/hooks/use-extension-tip'
 import { useReorderItems } from '@/features/list-editor/hooks/use-reorder-items'
 import type { EditorItems, EditorList, EditorRole } from '@/features/list-editor/list-editor'
-import { useExtensionTileDismissal } from '@/features/lists/hooks/use-extension-tile-dismissal'
 import { isAddedByHand } from '@/features/public-list/public-list'
-import type { PublicListItem } from '@/features/public-list/public-list'
+import type { EditorItem } from '@/features/list-editor/list-editor'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { getOccasionPaper } from '@/lib/occasions/occasion-paper'
 import type { OccasionPaper } from '@/lib/occasions/occasion-paper'
 import { useIsDesktopViewport } from '@/lib/use-is-desktop-viewport'
-import { cn } from '@/lib/utils'
 
 interface EditViewProps {
   list: EditorList
   occasion: OccasionTypeSummaryParsed | null
   role: EditorRole
   itemsQuery: UseQueryResult<EditorItems>
+  currentUserId: string
   isUnfolding: boolean
   onEdit: () => void
   onAddGift: (intent: AddGiftIntent) => void
@@ -50,6 +48,7 @@ export function EditView({
   list,
   occasion,
   role,
+  currentUserId,
   itemsQuery,
   isUnfolding,
   onEdit,
@@ -71,18 +70,23 @@ export function EditView({
         paper={getOccasionPaper(occasion?.slug ?? null)}
         items={items}
         itemsQuery={itemsQuery}
+        currentUserId={currentUserId}
         onAddGift={onAddGift}
       />
     </div>
   )
 }
 
-interface EditItemsProps {
+interface EditItemsProps extends FirstGiftContext {
   list: EditorList
   paper: OccasionPaper
-  items: readonly PublicListItem[] | undefined
+  items: readonly EditorItem[] | undefined
   itemsQuery: UseQueryResult<EditorItems>
   onAddGift: (intent: AddGiftIntent) => void
+}
+
+interface FirstGiftContext {
+  currentUserId: string
 }
 
 function EditItems({
@@ -90,10 +94,19 @@ function EditItems({
   paper,
   items,
   itemsQuery,
+  currentUserId,
   onAddGift,
 }: EditItemsProps): React.JSX.Element {
   if (items !== undefined) {
-    return <LoadedItems list={list} paper={paper} items={items} onAddGift={onAddGift} />
+    return (
+      <LoadedItems
+        list={list}
+        paper={paper}
+        items={items}
+        currentUserId={currentUserId}
+        onAddGift={onAddGift}
+      />
+    )
   }
   if (itemsQuery.isError) {
     return (
@@ -107,14 +120,20 @@ function EditItems({
   return <ItemsSkeleton />
 }
 
-interface LoadedItemsProps {
+interface LoadedItemsProps extends FirstGiftContext {
   list: EditorList
   paper: OccasionPaper
-  items: readonly PublicListItem[]
+  items: readonly EditorItem[]
   onAddGift: (intent: AddGiftIntent) => void
 }
 
-function LoadedItems({ list, paper, items, onAddGift }: LoadedItemsProps): React.JSX.Element {
+function LoadedItems({
+  list,
+  paper,
+  items,
+  currentUserId,
+  onAddGift,
+}: LoadedItemsProps): React.JSX.Element {
   const isDesktop = useIsDesktopViewport()
   const [isGivenShown, setIsGivenShown] = useState(false)
   const arrivedItemIds = useArrivedItemIds(items)
@@ -124,16 +143,15 @@ function LoadedItems({ list, paper, items, onAddGift }: LoadedItemsProps): React
   const extensionTip = useExtensionTip(isDesktop && hasArrivedByHand)
   return (
     <>
-      <ItemsToolbar
-        hasItems={items.length > 0}
-        isGivenShown={isGivenShown}
-        onGivenShownChange={setIsGivenShown}
-        onAddGift={onAddGift}
-      />
       {items.length === 0 ? (
-        <EmptyItems listTitle={list.title} isDesktop={isDesktop} onAddGift={onAddGift} />
+        <EditorEmptyState list={list} currentUserId={currentUserId} onAddGift={onAddGift} />
       ) : (
         <>
+          <ItemsToolbar
+            isGivenShown={isGivenShown}
+            onGivenShownChange={setIsGivenShown}
+            onAddGift={onAddGift}
+          />
           <EditableItems
             list={list}
             paper={paper}
@@ -152,7 +170,7 @@ function LoadedItems({ list, paper, items, onAddGift }: LoadedItemsProps): React
 interface EditableItemsProps {
   list: EditorList
   paper: OccasionPaper
-  items: readonly PublicListItem[]
+  items: readonly EditorItem[]
   isGivenShown: boolean
   arrivedItemIds: ReadonlySet<string>
 }
@@ -166,7 +184,7 @@ function EditableItems({
 }: EditableItemsProps): React.JSX.Element {
   const { reorderItems } = useReorderItems(list.id)
   const { editedItem, edit, close } = useEditedItem(items)
-  const [removedItem, setRemovedItem] = useState<PublicListItem | null>(null)
+  const [removedItem, setRemovedItem] = useState<EditorItem | null>(null)
   const removeListItem = useRemoveListItem(list.id)
   return (
     <>
@@ -206,26 +224,19 @@ function EditableItems({
 }
 
 interface ItemsToolbarProps {
-  hasItems: boolean
   isGivenShown: boolean
   onGivenShownChange: (isGivenShown: boolean) => void
   onAddGift: (intent: AddGiftIntent) => void
 }
 
 function ItemsToolbar({
-  hasItems,
   isGivenShown,
   onGivenShownChange,
   onAddGift,
 }: ItemsToolbarProps): React.JSX.Element {
   const t = useTranslate()
   return (
-    <div
-      className={cn(
-        'flex min-w-0 flex-col gap-3 lg:flex-row lg:items-center',
-        !hasItems && 'hidden lg:flex',
-      )}
-    >
+    <div className="flex min-w-0 flex-col gap-3 lg:flex-row lg:items-center">
       <Button
         className="hidden lg:inline-flex"
         onClick={() => {
@@ -238,21 +249,7 @@ function ItemsToolbar({
       <p className="hidden flex-1 text-sm text-muted-foreground lg:block">
         {t('lists.editor.paste_hint')}
       </p>
-      {hasItems ? (
-        <ShowGivenToggle isGivenShown={isGivenShown} onGivenShownChange={onGivenShownChange} />
-      ) : null}
+      <ShowGivenToggle isGivenShown={isGivenShown} onGivenShownChange={onGivenShownChange} />
     </div>
   )
-}
-
-interface EmptyItemsProps {
-  listTitle: string
-  isDesktop: boolean
-  onAddGift: (intent: AddGiftIntent) => void
-}
-
-function EmptyItems({ listTitle, isDesktop, onAddGift }: EmptyItemsProps): React.JSX.Element {
-  const { isDismissed, dismiss } = useExtensionTileDismissal()
-  if (isDesktop && !isDismissed) return <ExtensionPromo listTitle={listTitle} onDismiss={dismiss} />
-  return <EditorEmptyState onAddGift={onAddGift} />
 }

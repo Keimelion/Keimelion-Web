@@ -12,16 +12,22 @@ import { findCategoryNames } from '@/features/add-gift/categories'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { cn } from '@/lib/utils'
 import { CategoryField } from './category-field'
+import { DescriptionField } from './gift-form-fields'
 import type { GiftFormControl } from './gift-form-fields'
 
-const DETAIL_FIELDS = ['categories', 'tags'] as const
+const DETAIL_FIELDS = ['categories', 'tags', 'description'] as const
 
 interface MoreDetailsProps {
   control: GiftFormControl
   isDisabled: boolean
+  isDescriptionFilled: boolean
 }
 
-export function MoreDetails({ control, isDisabled }: MoreDetailsProps): React.JSX.Element {
+export function MoreDetails({
+  control,
+  isDisabled,
+  isDescriptionFilled,
+}: MoreDetailsProps): React.JSX.Element {
   const t = useTranslate()
   const panelId = useId()
   const [isOpen, setIsOpen] = useState(false)
@@ -39,7 +45,12 @@ export function MoreDetails({ control, isDisabled }: MoreDetailsProps): React.JS
         className="flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-xl text-left outline-none focus-ring"
       >
         <span className="flex min-w-0 flex-1 flex-col gap-1.5">
-          <span className="text-sm font-bold">{t('add_gift.details.title')}</span>
+          <span className="text-sm font-bold">
+            {t('add_gift.details.title')}{' '}
+            <span className="font-normal text-muted-foreground">
+              {t('add_gift.details.optional')}
+            </span>
+          </span>
           {isShown ? null : <DetailsSummary control={control} />}
         </span>
         <ChevronDownIcon
@@ -53,6 +64,11 @@ export function MoreDetails({ control, isDisabled }: MoreDetailsProps): React.JS
         <div id={panelId} className="flex min-w-0 flex-col gap-3.5">
           <CategoryField control={control} isDisabled={isDisabled} />
           <TagsField control={control} isDisabled={isDisabled} />
+          <DescriptionField
+            control={control}
+            isDisabled={isDisabled}
+            isFilled={isDescriptionFilled}
+          />
         </div>
       ) : null}
     </section>
@@ -65,9 +81,14 @@ interface DetailsSummaryProps {
 
 function DetailsSummary({ control }: DetailsSummaryProps): React.JSX.Element | null {
   const categoriesQuery = useCategories()
-  const [categoryIds, tags] = useWatch({ control, name: ['categories', 'tags'] })
+  const t = useTranslate()
+  const [categoryIds, tags, description] = useWatch({
+    control,
+    name: ['categories', 'tags', 'description'],
+  })
   const categoryNames = findCategoryNames(categoriesQuery.data ?? [], categoryIds)
-  if (categoryNames.length === 0 && tags.length === 0) return null
+  const hasDescription = description.trim() !== ''
+  if (categoryNames.length === 0 && tags.length === 0 && !hasDescription) return null
   return (
     <span className="flex flex-wrap items-center gap-1.5">
       {categoryNames.map((name) => (
@@ -80,6 +101,11 @@ function DetailsSummary({ control }: DetailsSummaryProps): React.JSX.Element | n
           {tag}
         </Tag>
       ))}
+      {hasDescription ? (
+        <span className="text-small text-muted-foreground">
+          {t('add_gift.details.description_filled')}
+        </span>
+      ) : null}
     </span>
   )
 }

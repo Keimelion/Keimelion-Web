@@ -1,0 +1,22 @@
+{
+  "examples.card.gift_count": "{count, plural, =0 {No gifts yet} one {# gift} other {# gifts}}",
+  "examples.card.price_range": "{min} to {max}",
+  "examples.card.start": "Start with this list",
+  "examples.card.choose_gifts": "Choose a few gifts",
+  "examples.others.title": "Other examples",
+  "examples.selection.label": "Chosen gifts",
+  "examples.selection.count": "{count, plural, =0 {Tick the gifts you like} one {# gift chosen} other {# gifts chosen}}",
+  "examples.selection.select_all": "Select all",
+  "examples.selection.cancel": "Cancel",
+  "examples.selection.add": "{count, plural, =0 {Add} one {Add it} other {Add the #}}",
+  "examples.selection.add_to": "Add to",
+  "examples.selection.list_label": "List to add them to",
+  "examples.selection.added": "{count, plural, =0 {They were already in {title}} one {# gift added to {title}} other {# gifts added to {title}}}",
+  "examples.selection.open_list": "Open",
+  "examples.selection.gate_title": "Create your free account to add {count, plural, one {this gift} other {these gifts}}",
+  "examples.selection.choose": "Choose {name}",
+  "examples.start.take_gifts": "Take the {count, plural, one {gift} other {# gifts}}",
+  "examples.start.private_note": "Your new list is private until you share it.",
+  "examples.start.submit": "Create my list",
+  "examples.metadata.description": "A list of gift ideas to start yours from."
+}

@@ -1,26 +1,10 @@
 'use client'
 
 import { useReducedMotion } from 'motion/react'
-import { useSyncExternalStore } from 'react'
+import { useIsHydrated } from '@/lib/use-is-hydrated'
 
 export function useShouldReduceMotion(): boolean {
   const prefersReducedMotion = useReducedMotion() ?? false
-  const isHydrated = useSyncExternalStore(
-    subscribeToNothing,
-    readClientSnapshot,
-    readServerSnapshot,
-  )
+  const isHydrated = useIsHydrated()
   return isHydrated && prefersReducedMotion
-}
-
-function subscribeToNothing(): () => void {
-  return () => undefined
-}
-
-function readClientSnapshot(): boolean {
-  return true
-}
-
-function readServerSnapshot(): boolean {
-  return false
 }

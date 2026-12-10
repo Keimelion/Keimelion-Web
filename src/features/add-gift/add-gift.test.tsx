@@ -253,13 +253,15 @@ describe('AddGiftDialog', () => {
     stubClipboard({ readText })
     renderAddGift()
 
-    expect(screen.getByText('Copied a link from a shop?')).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: /Fill from a link/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Paste the copied link' })).toBeInTheDocument()
     const link = screen.getByRole('textbox', { name: 'Product link' })
+    const byHand = screen.getByText('or fill it in by hand')
     const name = screen.getByRole('textbox', { name: 'Name' })
-    expect(link.compareDocumentPosition(name) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    expect(screen.getByRole('textbox', { name: 'Description' })).toBeInTheDocument()
+    expect(link.compareDocumentPosition(byHand) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(byHand.compareDocumentPosition(name) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(screen.queryByRole('textbox', { name: 'Description' })).not.toBeInTheDocument()
     expect(screen.queryByRole('tab')).not.toBeInTheDocument()
-    expect(screen.queryByText(/optional/i)).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: /More details/ })).toHaveAttribute(
       'aria-expanded',
       'false',
@@ -267,18 +269,16 @@ describe('AddGiftDialog', () => {
     expect(readText).not.toHaveBeenCalled()
   })
 
-  it('reads the clipboard only on Check, then Use it reads the page', async () => {
+  it('reads the clipboard only on Paste the copied link, then reads the page', async () => {
     const user = userEvent.setup()
     const readText = vi.fn(() => Promise.resolve(PRODUCT_URL))
     stubClipboard({ readText })
     itemsApi.previewItemFromUrl.mockResolvedValue(HEADPHONES_DRAFT)
     renderAddGift()
 
-    await user.click(screen.getByRole('button', { name: 'Check' }))
-    expect(readText).toHaveBeenCalledOnce()
-    expect(await screen.findByText(PRODUCT_URL)).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Use it' }))
+    await user.click(screen.getByRole('button', { name: 'Paste the copied link' }))
 
+    expect(readText).toHaveBeenCalledOnce()
     expect(await screen.findByDisplayValue('Studio Wireless Headphones')).toBeInTheDocument()
     expect(itemsApi.previewItemFromUrl).toHaveBeenCalledWith(PRODUCT_URL)
   })
@@ -307,15 +307,19 @@ describe('AddGiftDialog', () => {
 
     expect(await screen.findByDisplayValue('Studio Wireless Headphones')).toBeInTheDocument()
     expect(screen.getByDisplayValue('149.00')).toBeInTheDocument()
-    expect(screen.getByRole('textbox', { name: 'Description' })).toHaveValue(
-      'Over-ear, 40 hours of battery.',
-    )
+    expect(screen.getByRole('status')).toHaveTextContent(/Page read: \d+ fields filled/)
+    expect(screen.getByDisplayValue('Studio Wireless Headphones')).toHaveClass('ring-success-soft')
     expect(screen.getByRole('img', { name: 'Photo of the gift' })).toBeInTheDocument()
     expect(screen.getByRole('spinbutton', { name: 'Quantity wanted' })).toHaveValue(1)
     const details = screen.getByRole('button', { name: /More details/ })
     expect(details).toHaveAttribute('aria-expanded', 'false')
     expect(await within(details).findByText('Tech')).toBeInTheDocument()
     expect(within(details).getByText('music')).toBeInTheDocument()
+    expect(within(details).getByText('· description filled')).toBeInTheDocument()
+    await user.click(details)
+    expect(screen.getByRole('textbox', { name: 'Description' })).toHaveValue(
+      'Over-ear, 40 hours of battery.',
+    )
     expect(listsApi.addListItem).not.toHaveBeenCalled()
   })
 

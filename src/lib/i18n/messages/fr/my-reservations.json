@@ -6,16 +6,18 @@
   "my_reservations.row.meta": "{price} · {reserved}",
   "my_reservations.row.shop_details": "{gift}, s'ouvre dans un nouvel onglet",
   "my_reservations.row.cancel": "Annuler",
-  "my_reservations.row.cancel_details": "la réservation de « {gift} »",
   "my_reservations.privacy_note": "Les propriétaires de ces listes ne voient jamais votre nom. Vos plans changent ? Annulez : le cadeau redevient <b>disponible</b>.",
   "my_reservations.cancel.done": "Réservation annulée : {gift}",
   "my_reservations.cancel.undo": "Rétablir",
   "my_reservations.cancel.failed": "Impossible d'annuler la réservation de « {gift} »",
   "my_reservations.empty.title": "Aucun cadeau réservé pour l'instant",
-  "my_reservations.empty.description": "Les cadeaux que vous réservez avec votre compte sur la liste de quelqu'un apparaissent ici.",
+  "my_reservations.empty.description": "Quand un proche vous enverra sa liste, les cadeaux que vous lui offrez s'emballeront ici, avec le lien de la boutique.",
   "my_reservations.error.title": "Impossible de charger vos réservations",
   "my_reservations.error.description": "Vos réservations ne risquent rien. Réessayez dans un instant.",
   "my_reservations.error.connection": "Vérifiez votre connexion et réessayez. Vos réservations ne risquent rien.",
   "my_reservations.show_more": "Voir plus de réservations",
-  "my_reservations.show_more_error": "Impossible de charger plus de réservations. Réessayez."
+  "my_reservations.show_more_error": "Impossible de charger plus de réservations. Réessayez.",
+  "my_reservations.empty.sign_off": "à bientôt !",
+  "my_reservations.row.options": "Plus d'options pour {gift}",
+  "my_reservations.group.for_owner": "pour {name}"
 }

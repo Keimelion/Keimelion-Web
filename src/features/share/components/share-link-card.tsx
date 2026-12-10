@@ -7,23 +7,20 @@ import { ConfirmDialog, ConfirmTones } from '@/components/shared/confirm-dialog'
 import { CopyField } from '@/components/shared/copy-field'
 import { Button } from '@/components/ui/button'
 import { askAboutMoment } from '@/features/feedback/feedback-moments'
+import { useListItems } from '@/features/list-editor/hooks/use-list-items'
 import { EditorRoles } from '@/features/list-editor/list-editor'
 import type { EditorList, EditorRole } from '@/features/list-editor/list-editor'
 import { VisibilityTag } from '@/features/share/components/visibility-tag'
 import { useSetListVisibility } from '@/features/share/hooks/use-set-list-visibility'
-import { useShareGate } from '@/features/share/hooks/use-share-gate'
-import type { ShareGate } from '@/features/share/hooks/use-share-gate'
-import { buildShareLink, isListPublic, shareNatively } from '@/features/share/share'
+import { buildShareLink, copyShareLink, isListPublic, shareNatively } from '@/features/share/share'
 import { FeedbackMoments } from '@/lib/feedback'
+import { translate } from '@/lib/i18n/translate'
 import { useTranslate } from '@/lib/i18n/use-translate'
-import { OCCASION_PAPER_CLASS_NAMES } from '@/lib/occasions/occasion-paper'
-import type { OccasionPaper } from '@/lib/occasions/occasion-paper'
-import { cn } from '@/lib/utils'
+import { notifySuccess } from '@/lib/notify'
 
 interface ShareLinkCardProps {
   list: EditorList
   role: EditorRole
-  paper: OccasionPaper
   hasNativeShare: boolean
   onOpenQrCode: () => void
 }
@@ -31,30 +28,50 @@ interface ShareLinkCardProps {
 export function ShareLinkCard({
   list,
   role,
-  paper,
   hasNativeShare,
   onOpenQrCode,
 }: ShareLinkCardProps): React.JSX.Element {
-  const t = useTranslate()
   const titleId = useId()
-  const link = useMemo(() => buildShareLink(list.slug), [list.slug])
   const isOwner = role === EditorRoles.OWNER
-  const isPublic = isListPublic(list.visibility)
-  const setVisibility = useSetListVisibility(list.id)
-  const gate = useShareGate({
-    isGated: isOwner && !isPublic,
-    onAccept: () => {
-      setVisibility.mutate(ListVisibilities.PUBLIC)
-    },
-  })
   return (
     <section
       aria-labelledby={titleId}
-      className={cn(
-        'flex flex-col gap-2.5 rounded-field p-3.5 text-ink',
-        OCCASION_PAPER_CLASS_NAMES[paper].paper,
-      )}
+      className="flex flex-col gap-2.5 rounded-field bg-sunken p-3.5 text-ink"
     >
+      {isListPublic(list.visibility) ? (
+        <PublicLink
+          list={list}
+          isOwner={isOwner}
+          titleId={titleId}
+          hasNativeShare={hasNativeShare}
+          onOpenQrCode={onOpenQrCode}
+        />
+      ) : (
+        <PrivateNotice list={list} isOwner={isOwner} titleId={titleId} />
+      )}
+    </section>
+  )
+}
+
+interface PublicLinkProps {
+  list: EditorList
+  isOwner: boolean
+  titleId: string
+  hasNativeShare: boolean
+  onOpenQrCode: () => void
+}
+
+function PublicLink({
+  list,
+  isOwner,
+  titleId,
+  hasNativeShare,
+  onOpenQrCode,
+}: PublicLinkProps): React.JSX.Element {
+  const t = useTranslate()
+  const link = useMemo(() => buildShareLink(list.slug), [list.slug])
+  return (
+    <>
       <div className="flex items-center justify-between gap-2">
         <h3 id={titleId} className="font-sans text-sm font-bold tracking-normal">
           {t('share.link.title')}
@@ -66,53 +83,114 @@ export function ShareLinkCard({
         displayValue={link.shortLabel}
         label={t('share.link.label')}
         onCopyRequest={(copy) => {
-          gate.request(() => {
-            void copyAndAskAboutIt(copy)
-          })
+          void copyAndAskAboutIt(copy)
         }}
       />
-      {!isOwner && !isPublic ? (
-        <p className="text-[13px] leading-[18px]">{t('share.link.editor_private_hint')}</p>
-      ) : null}
-      {hasNativeShare ? (
-        <NativeShareButton listTitle={list.title} url={link.url} gate={gate} />
-      ) : null}
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <Button
-          variant="light"
-          size="sm"
-          onClick={() => {
-            gate.request(onOpenQrCode)
-          }}
-        >
-          <QrCodeIcon />
-          {t('share.qr.open')}
-        </Button>
-        {isOwner && isPublic ? <MakePrivateButton listId={list.id} /> : null}
-      </div>
-      <MakePublicDialog gate={gate} />
-    </section>
+      {hasNativeShare ? <NativeShareButton listTitle={list.title} url={link.url} /> : null}
+      <Button variant="light" size="sm" className="w-fit" onClick={onOpenQrCode}>
+        <QrCodeIcon />
+        {t('share.qr.open')}
+      </Button>
+      {isOwner ? <MakePrivateLine listId={list.id} /> : null}
+    </>
   )
+}
+
+interface PrivateNoticeProps {
+  list: EditorList
+  isOwner: boolean
+  titleId: string
+}
+
+function PrivateNotice({ list, isOwner, titleId }: PrivateNoticeProps): React.JSX.Element {
+  const t = useTranslate()
+  const itemsQuery = useListItems(list.id)
+  if (itemsQuery.data?.items.length === 0) {
+    return (
+      <>
+        <h3
+          id={titleId}
+          className="flex items-center gap-1.5 font-sans text-sm font-bold tracking-normal"
+        >
+          <LockIcon aria-hidden="true" className="size-4" />
+          {t('share.private.title')}
+        </h3>
+        <p className="text-[13px] leading-[18px]">{t('share.private.empty_body')}</p>
+      </>
+    )
+  }
+  return (
+    <>
+      <h3
+        id={titleId}
+        className="flex items-center gap-1.5 font-sans text-sm font-bold tracking-normal"
+      >
+        <LockIcon aria-hidden="true" className="size-4" />
+        {t('share.private.title')}
+      </h3>
+      <p className="text-[13px] leading-[18px]">
+        {t(isOwner ? 'share.private.owner_body' : 'share.private.editor_body')}
+      </p>
+      {isOwner ? <MakePublicAndCopyButton list={list} /> : null}
+    </>
+  )
+}
+
+interface MakePublicAndCopyButtonProps {
+  list: EditorList
+}
+
+function MakePublicAndCopyButton({ list }: MakePublicAndCopyButtonProps): React.JSX.Element {
+  const t = useTranslate()
+  const setVisibility = useSetListVisibility(list.id)
+  return (
+    <Button
+      size="sm"
+      className="w-full"
+      isLoading={setVisibility.isPending}
+      onClick={() => {
+        void makePublicThenCopy(setVisibility.mutateAsync, list.slug)
+      }}
+    >
+      {t('share.private.make_public_and_copy')}
+    </Button>
+  )
+}
+
+async function makePublicThenCopy(
+  makePublic: (visibility: typeof ListVisibilities.PUBLIC) => Promise<unknown>,
+  slug: string,
+): Promise<void> {
+  try {
+    await makePublic(ListVisibilities.PUBLIC)
+  } catch {
+    return
+  }
+  const isCopied = await copyShareLink(slug)
+  notifySuccess({
+    title: translate('share.visibility.made_public'),
+    description: translate(
+      isCopied ? 'share.private.link_copied' : 'share.visibility.made_public_description',
+    ),
+  })
+  if (isCopied) askAboutMoment(FeedbackMoments.FIRST_SHARE)
 }
 
 interface NativeShareButtonProps {
   listTitle: string
   url: string
-  gate: ShareGate
 }
 
-function NativeShareButton({ listTitle, url, gate }: NativeShareButtonProps): React.JSX.Element {
+function NativeShareButton({ listTitle, url }: NativeShareButtonProps): React.JSX.Element {
   const t = useTranslate()
   return (
     <Button
       className="w-full"
       onClick={() => {
-        gate.request(() => {
-          void shareAndAskAboutIt({
-            title: listTitle,
-            text: t('share.native.text', { title: listTitle }),
-            url,
-          })
+        void shareAndAskAboutIt({
+          title: listTitle,
+          text: t('share.native.text', { title: listTitle }),
+          url,
         })
       }}
     >
@@ -130,49 +208,28 @@ async function shareAndAskAboutIt(shareData: ShareData): Promise<void> {
   if (await shareNatively(shareData)) askAboutMoment(FeedbackMoments.FIRST_SHARE)
 }
 
-interface MakePublicDialogProps {
-  gate: ShareGate
-}
-
-function MakePublicDialog({ gate }: MakePublicDialogProps): React.JSX.Element {
-  const t = useTranslate()
-  return (
-    <ConfirmDialog
-      open={gate.isAsking}
-      onOpenChange={(open) => {
-        if (!open) gate.dismiss()
-      }}
-      title={t('share.make_public.title')}
-      description={t('share.make_public.description')}
-      confirmLabel={t('share.make_public.confirm')}
-      cancelLabel={null}
-      tone={ConfirmTones.DEFAULT}
-      isPending={false}
-      onConfirm={gate.accept}
-    />
-  )
-}
-
-interface MakePrivateButtonProps {
+interface MakePrivateLineProps {
   listId: string
 }
 
-function MakePrivateButton({ listId }: MakePrivateButtonProps): React.JSX.Element {
+function MakePrivateLine({ listId }: MakePrivateLineProps): React.JSX.Element {
   const t = useTranslate()
   const [isConfirming, setIsConfirming] = useState(false)
   const setVisibility = useSetListVisibility(listId)
   return (
     <>
-      <Button
-        variant="ghost"
-        size="sm"
-        onClick={() => {
-          setIsConfirming(true)
-        }}
-      >
-        <LockIcon />
-        {t('share.make_private.open')}
-      </Button>
+      <p className="text-[13px] leading-[18px] text-muted-foreground">
+        <button
+          type="button"
+          className="touch-target rounded-sm font-bold text-ink underline decoration-1 underline-offset-2 outline-none focus-ring"
+          onClick={() => {
+            setIsConfirming(true)
+          }}
+        >
+          {t('share.make_private.open')}
+        </button>{' '}
+        {t('share.make_private.warning')}
+      </p>
       <ConfirmDialog
         open={isConfirming}
         onOpenChange={setIsConfirming}
@@ -183,10 +240,21 @@ function MakePrivateButton({ listId }: MakePrivateButtonProps): React.JSX.Elemen
         tone={ConfirmTones.DEFAULT}
         isPending={false}
         onConfirm={() => {
-          setVisibility.mutate(ListVisibilities.PRIVATE)
+          void makePrivateThenAnnounce(setVisibility.mutateAsync)
           setIsConfirming(false)
         }}
       />
     </>
   )
+}
+
+async function makePrivateThenAnnounce(
+  makePrivate: (visibility: typeof ListVisibilities.PRIVATE) => Promise<unknown>,
+): Promise<void> {
+  try {
+    await makePrivate(ListVisibilities.PRIVATE)
+  } catch {
+    return
+  }
+  notifySuccess({ title: translate('share.visibility.made_private') })
 }

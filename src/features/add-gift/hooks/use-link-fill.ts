@@ -2,8 +2,13 @@
 
 import { useRef, useState } from 'react'
 import type { UseFormReturn } from 'react-hook-form'
-import { fillFromDraft, getShopHost, isUnreadableDraft } from '@/features/add-gift/add-gift'
-import type { ItemDraft } from '@/features/add-gift/add-gift'
+import {
+  fillFromDraft,
+  getShopHost,
+  isUnreadableDraft,
+  listFilledFields,
+} from '@/features/add-gift/add-gift'
+import type { FilledField, ItemDraft } from '@/features/add-gift/add-gift'
 import type { GiftFormOutput, GiftFormValues } from '@/features/add-gift/add-gift.input-schemas'
 import { useItemDraft } from '@/features/add-gift/hooks/use-item-draft'
 
@@ -17,7 +22,7 @@ export const LinkFillStates = {
 export type LinkFill =
   | { state: typeof LinkFillStates.IDLE }
   | { state: typeof LinkFillStates.READING }
-  | { state: typeof LinkFillStates.FILLED; shopHost: string }
+  | { state: typeof LinkFillStates.FILLED; shopHost: string; filledFields: readonly FilledField[] }
   | { state: typeof LinkFillStates.FAILED }
 
 interface LinkFillControls {
@@ -40,6 +45,7 @@ export function useLinkFill(
     setLinkFill({
       state: LinkFillStates.FILLED,
       shopHost: getShopHost(draft.sourceUrl ?? sourceUrl),
+      filledFields: listFilledFields(draft),
     })
   }
   const readLink = (sourceUrl: string): void => {

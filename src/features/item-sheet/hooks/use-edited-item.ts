@@ -3,13 +3,15 @@
 import { useEffect, useState } from 'react'
 import type { PublicListItem } from '@/features/public-list/public-list'
 
-interface EditedItem {
-  editedItem: PublicListItem | null
+interface EditedItem<ListItem extends PublicListItem> {
+  editedItem: ListItem | null
   edit: (listItemId: string) => void
   close: () => void
 }
 
-export function useEditedItem(items: readonly PublicListItem[]): EditedItem {
+export function useEditedItem<ListItem extends PublicListItem>(
+  items: readonly ListItem[],
+): EditedItem<ListItem> {
   const [editedItemId, setEditedItemId] = useState<string | null>(null)
   const editedItem =
     editedItemId === null ? null : (items.find(({ id }) => id === editedItemId) ?? null)

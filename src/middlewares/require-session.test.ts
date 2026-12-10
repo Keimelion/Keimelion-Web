@@ -45,6 +45,11 @@ describe('requireSession', () => {
     expect(requireSession(buildRequest('/lists', 'user'))).toBeNull()
   })
 
+  it('sends a signed-in user from the landing page to My lists, and keeps the landing for guests', () => {
+    expect(redirectTarget('/', 'user')).toBe(`${ORIGIN}/lists`)
+    expect(requireSession(buildRequest('/', null))).toBeNull()
+  })
+
   it('sends a signed-in user away from the login page to my lists by default', () => {
     expect(redirectTarget('/auth/login', 'user')).toBe(`${ORIGIN}/lists`)
   })

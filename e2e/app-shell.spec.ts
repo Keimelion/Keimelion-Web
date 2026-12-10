@@ -37,7 +37,7 @@ test.describe('mobile', () => {
     await expectNoAccessibilityViolations(page)
   })
 
-  test('a signed-in user gets Home, Browse, My space and Profile, My space active', async ({
+  test('a signed-in user gets My lists, Browse and Profile, My lists active', async ({
     page,
     context,
     baseURL,
@@ -45,8 +45,8 @@ test.describe('mobile', () => {
     await signIn(context, baseURL)
     await page.goto('/lists')
 
-    expect(await mainNavigationLinks(page)).toEqual(['Home', 'Browse', 'My space', 'Profile'])
-    await expect(page.getByRole('link', { name: 'My space' })).toHaveAttribute(
+    expect(await mainNavigationLinks(page)).toEqual(['My lists', 'Browse', 'Profile'])
+    await expect(page.getByRole('link', { name: 'My lists' })).toHaveAttribute(
       'aria-current',
       'page',
     )
@@ -78,7 +78,7 @@ test.describe('desktop', () => {
     await expect(header.getByRole('link', { name: 'Create my list' })).toBeVisible()
   })
 
-  test('a signed-in user gets My space underlined, no New list and the avatar linking to the profile', async ({
+  test('a signed-in user gets My lists underlined, no New list and the avatar menu opening the profile', async ({
     page,
     context,
     baseURL,
@@ -86,16 +86,35 @@ test.describe('desktop', () => {
     await signIn(context, baseURL)
     await page.goto('/lists')
 
-    expect(await mainNavigationLinks(page)).toEqual(['Browse', 'My space'])
-    await expect(page.getByRole('link', { name: 'My space' })).toHaveAttribute(
+    expect(await mainNavigationLinks(page)).toEqual(['My lists', 'Browse'])
+    await expect(page.getByRole('link', { name: 'My lists' })).toHaveAttribute(
       'aria-current',
       'page',
     )
     await expect(page.getByRole('banner').getByRole('link', { name: 'New list' })).toHaveCount(0)
     await expect(page.getByRole('button', { name: 'Select language' })).toHaveCount(0)
     await expect(page.getByRole('button', { name: 'Choose theme' })).toHaveCount(0)
-    await page.getByRole('link', { name: 'Your profile' }).click()
+    await page.getByRole('button', { name: 'Your account' }).click()
+    await expect(page.getByRole('menuitem', { name: 'Send feedback' })).toBeVisible()
+    await expect(page.getByRole('menuitem', { name: 'Log out' })).toBeVisible()
+    await page.getByRole('menuitem', { name: 'Profile' }).click()
     await expect(page).toHaveURL('/profile')
+  })
+
+  test('a signed-in user opening the home page lands on My lists, without the footer', async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    await signIn(context, baseURL)
+    await page.goto('/')
+
+    await expect(page).toHaveURL('/lists')
+    await expect(page.getByRole('heading', { level: 1, name: 'My lists' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 2, name: 'Need ideas?' })).toBeVisible()
+    await expect(page.getByRole('contentinfo')).toHaveCount(0)
+    await page.goto('/browse')
+    await expect(page.getByRole('contentinfo')).toHaveCount(0)
   })
 
   test('the footer carries one Legal link, Feedback, © and the app version', async ({ page }) => {

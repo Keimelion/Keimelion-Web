@@ -161,13 +161,14 @@ function lastUndoToast(): UndoToast {
   return toast
 }
 
-async function cancelTeaSet(): Promise<void> {
+async function cancelGift(giftName: string): Promise<void> {
   const user = userEvent.setup()
-  await user.click(
-    await screen.findByRole('button', {
-      name: 'Cancel the reservation of Stoneware tea set for six',
-    }),
-  )
+  await user.click(await screen.findByRole('button', { name: `More for ${giftName}` }))
+  await user.click(await screen.findByRole('menuitem', { name: 'Cancel' }))
+}
+
+async function cancelTeaSet(): Promise<void> {
+  await cancelGift('Stoneware tea set for six')
 }
 
 beforeEach(() => {
@@ -263,9 +264,7 @@ describe('MyReservations', () => {
     expect(shopLink.getAttribute('href')).toMatch(/\/v1\/public\/item-sources\/.+\/click$/)
     expect(shopLink).toHaveAttribute('target', '_blank')
     expect(screen.getAllByText('reserved 2 days ago')).toHaveLength(2)
-    expect(
-      screen.getByRole('button', { name: 'Cancel the reservation of Brass bedside lamp' }),
-    ).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'More for Brass bedside lamp' })).toBeInTheDocument()
   })
 
   it('removes a cancelled gift at once and deletes it only once the undo toast expires', async () => {
@@ -351,25 +350,23 @@ describe('MyReservations', () => {
     expect(
       await screen.findByRole('link', { name: 'Stoneware tea set for six' }),
     ).toBeInTheDocument()
-    expect(
-      screen.getByRole('button', { name: 'Cancel the reservation of Stoneware tea set for six' }),
-    ).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'More for Stoneware tea set for six' })).toBeEnabled()
     expect(reservationsApi.cancelReservation).not.toHaveBeenCalled()
     expect(notifications.notifyError).not.toHaveBeenCalled()
   })
 
   it('deletes once under StrictMode, even on a double tap', async () => {
-    const user = userEvent.setup()
     renderWithQueryClient(
       <StrictMode>
         <MyReservations layout={MyReservationsLayouts.SCREEN} />
       </StrictMode>,
     )
-    const cancelButton = await screen.findByRole('button', {
-      name: 'Cancel the reservation of Stoneware tea set for six',
-    })
 
-    await user.dblClick(cancelButton)
+    const user = userEvent.setup()
+    await user.click(
+      await screen.findByRole('button', { name: 'More for Stoneware tea set for six' }),
+    )
+    await user.dblClick(await screen.findByRole('menuitem', { name: 'Cancel' }))
     await waitFor(() => {
       expect(undoToasts.notifyWithUndo).toHaveBeenCalledTimes(1)
     })
@@ -384,13 +381,10 @@ describe('MyReservations', () => {
   })
 
   it('cancels several gifts in a row, each with its own toast', async () => {
-    const user = userEvent.setup()
     renderMyReservations()
 
     await cancelTeaSet()
-    await user.click(
-      screen.getByRole('button', { name: 'Cancel the reservation of Brass bedside lamp' }),
-    )
+    await cancelGift('Brass bedside lamp')
 
     await waitFor(() => {
       expect(undoToasts.notifyWithUndo).toHaveBeenCalledTimes(2)
@@ -491,7 +485,7 @@ describe('MyReservations', () => {
     expect(await screen.findByRole('heading', { name: 'No gift reserved yet' })).toBeInTheDocument()
     expect(
       screen.getByText(
-        "When you reserve a gift on someone's list while logged in, it shows up here.",
+        'When someone sends you their list, the gifts you give them get wrapped here, with the shop link.',
       ),
     ).toBeInTheDocument()
   })

@@ -43,12 +43,44 @@ const PRIVATE_LIST: ListFixture = {
 
 const PUBLIC_LIST: ListFixture = { ...PRIVATE_LIST, visibility: 'public' }
 
+const CASSEROLE_ID = '10000000-0000-4000-8000-000000000001'
+
+const ITEMS: ListsGetItemsResponseInput = {
+  items: [
+    {
+      id: CASSEROLE_ID,
+      listId: LIST_ID,
+      itemId: CASSEROLE_ID,
+      quantityDesired: 1,
+      quantityReservedTotal: 0,
+      itemStatus: 'available',
+      sortOrder: 1024,
+      creatorNote: null,
+      customName: null,
+      customUrl: null,
+      name: 'Cast-iron casserole',
+      item: {
+        id: CASSEROLE_ID,
+        name: 'Cast-iron casserole',
+        description: null,
+        imageId: null,
+        image: null,
+        sources: [],
+        categories: [],
+        tags: [],
+        createdAt: FIXTURE_TIMESTAMP,
+        updatedAt: FIXTURE_TIMESTAMP,
+      },
+      createdAt: FIXTURE_TIMESTAMP,
+      updatedAt: FIXTURE_TIMESTAMP,
+      addedBy: null,
+    },
+  ],
+}
+
 function respondWithList(api: MockApi, list: ListFixture): void {
   api.respond(LIST_ROUTE, { status: HTTP_OK, body: { list } satisfies ListsGetResponseInput })
-  api.respond(ITEMS_ROUTE, {
-    status: HTTP_OK,
-    body: { items: [] } satisfies ListsGetItemsResponseInput,
-  })
+  api.respond(ITEMS_ROUTE, { status: HTTP_OK, body: ITEMS })
 }
 
 function respondToMakePublic(api: MockApi): void {
@@ -71,7 +103,7 @@ for (const colorScheme of COLOR_SCHEMES) {
   test.describe(`${colorScheme} theme`, () => {
     test.use({ colorScheme })
 
-    test('the share sheet makes a private list public on the first copy at 390 px', async ({
+    test('the share sheet of a private list offers no link, then makes it public and copies it at 390 px', async ({
       page,
       api,
     }) => {
@@ -82,25 +114,21 @@ for (const colorScheme of COLOR_SCHEMES) {
 
       await page.getByRole('button', { name: 'Share', exact: true }).click()
       const sheet = page.getByRole('dialog', { name: 'Share your list' })
+      await expect(sheet.getByRole('heading', { name: 'Your list is private' })).toBeVisible()
+      await expect(sheet.getByRole('textbox', { name: 'Public link of your list' })).toHaveCount(0)
+      await expect(sheet.getByRole('button', { name: 'QR code' })).toHaveCount(0)
+      await expectNoAccessibilityViolations(page)
+
+      await sheet.getByRole('button', { name: 'Make it public and copy the link' }).click()
+
       const linkField = sheet.getByRole('textbox', { name: 'Public link of your list' })
       await expect(linkField).toHaveValue(SHORT_LINK_PATTERN)
-      await expect(sheet.getByText('Private', { exact: true })).toBeVisible()
-      await expectNoAccessibilityViolations(page)
-
-      await sheet.getByRole('button', { name: 'Copy' }).click()
-      const confirm = page.getByRole('alertdialog', { name: 'Make your list public?' })
-      await expect(confirm).toContainText(
-        'Sharing makes your list public: anyone with the link can see it.',
-      )
-      await expectNoAccessibilityViolations(page)
-      await confirm.getByRole('button', { name: 'Make it public' }).click()
-
-      await expect(sheet.getByRole('button', { name: 'Copied' })).toBeVisible()
       await expect(sheet.getByText('Public', { exact: true })).toBeVisible()
       await expect(sheet.getByRole('button', { name: 'Make it private again' })).toBeVisible()
-      expect(await readClipboard(page)).toMatch(SHARE_URL_PATTERN)
       await expect.poll(() => api.handledRequests.includes(VISIBILITY_ROUTE)).toBe(true)
-      await expect(sheet.getByRole('button', { name: 'Copy' })).toBeVisible()
+      await expect.poll(() => readClipboard(page)).toMatch(SHARE_URL_PATTERN)
+      await expect(page.getByText('The link is copied: paste it to your guests.')).toBeVisible()
+      await expectNoAccessibilityViolations(page)
     })
 
     test('the share panel shows the link and the QR code card at 1440 px', async ({

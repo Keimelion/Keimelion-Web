@@ -6,7 +6,7 @@ import { applySortOrderUpdates, computeSortOrderUpdates } from '@/features/list-
 import type { SortOrderUpdate } from '@/features/list-editor/item-order'
 import type { EditorItems } from '@/features/list-editor/list-editor'
 import { buildListItemsQueryKey } from '@/features/lists/lists-query-keys'
-import type { PublicListItem } from '@/features/public-list/public-list'
+import type { EditorItem } from '@/features/list-editor/list-editor'
 import { translate } from '@/lib/i18n/translate'
 import { notifyError } from '@/lib/notify'
 
@@ -15,7 +15,7 @@ const REORDER_MUTATION_KEY = 'reorder-list-items'
 const MAX_CONCURRENT_SAVES = 4
 
 interface ReorderVariables {
-  orderedItems: readonly PublicListItem[]
+  orderedItems: readonly EditorItem[]
   updates: readonly SortOrderUpdate[]
 }
 
@@ -24,7 +24,7 @@ interface ReorderContext {
 }
 
 interface ItemsReordering {
-  reorderItems: (orderedItems: readonly PublicListItem[], movedItemId: string) => void
+  reorderItems: (orderedItems: readonly EditorItem[], movedItemId: string) => void
 }
 
 export function useReorderItems(listId: string): ItemsReordering {

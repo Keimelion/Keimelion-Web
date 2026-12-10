@@ -18,6 +18,10 @@ export function requireSession(request: NextRequest): NextResponse | null {
     return NextResponse.redirect(new URL(returnPath, request.url))
   }
 
+  if (pathname === AppPaths.HOME && hasValidSession) {
+    return NextResponse.redirect(new URL(AppPaths.LISTS, request.url))
+  }
+
   if (isSignedInPath(pathname) && !hasValidSession) {
     return NextResponse.redirect(new URL(buildLoginPath(`${pathname}${search}`), request.url))
   }

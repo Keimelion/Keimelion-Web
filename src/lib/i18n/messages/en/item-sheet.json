@@ -6,7 +6,7 @@
   "item_sheet.shop_unknown": "Shop",
   "item_sheet.offer_link": "{name}, opens the shop in a new tab",
   "item_sheet.save": "Save",
-  "item_sheet.remove": "Remove",
+  "item_sheet.remove": "Remove from the list",
   "item_sheet.removed": "{name} removed from the list",
   "item_sheet.save_failed": "Your changes to {name} weren't saved",
   "item_sheet.remove_failed": "{name} wasn't removed",
@@ -14,5 +14,12 @@
   "item_sheet.errors.forbidden": "You can no longer edit this list.",
   "item_sheet.errors.connection": "We couldn't reach Keimêlion. Check your connection and try again.",
   "item_sheet.errors.invalid": "One of the fields can't be saved. Check it and try again.",
-  "item_sheet.errors.unexpected": "Something went wrong on our side. Try again in a moment."
+  "item_sheet.errors.unexpected": "Something went wrong on our side. Try again in a moment.",
+  "item_sheet.edit_title": "Edit the gift",
+  "item_sheet.add_shop": "Add a shop",
+  "item_sheet.your_link": "your link",
+  "item_sheet.open_shop": "Open {shop} in a new tab",
+  "item_sheet.remove_shop": "Remove {shop}",
+  "item_sheet.displayed_price": "Displayed price",
+  "item_sheet.cheapest": "the cheapest"
 }

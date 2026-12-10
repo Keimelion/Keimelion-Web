@@ -56,7 +56,7 @@ for (const colorScheme of COLOR_SCHEMES) {
         await expect(page.getByRole('button', { name: /^Reserve/ })).toHaveCount(3)
         await expect(page.getByText('Already reserved')).toBeVisible()
         await expect(page.getByRole('img', { name: '2 of 6 given' })).toBeVisible()
-        await expect(page.getByText('4 left')).toBeVisible()
+        await expect(page.getByText('2 of 6', { exact: true })).toBeVisible()
         await expectNoAccessibilityViolations(page)
       })
 
@@ -97,7 +97,7 @@ for (const colorScheme of COLOR_SCHEMES) {
         )
         await page.goto(WEDDING_PATH)
 
-        await expect(page.getByText('You reserved this')).toBeVisible()
+        await expect(page.getByText("You're giving this")).toBeVisible()
         await expectNoAccessibilityViolations(page)
       })
 

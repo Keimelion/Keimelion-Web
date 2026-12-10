@@ -8,7 +8,7 @@ import { AddAccesses, useAddAccess } from '@/features/browse/hooks/use-add-acces
 import { ItemThumb } from '@/features/public-list/components/item-thumb'
 import { toItemCopy } from '@/features/public-list/public-list'
 import type { PublicListItem } from '@/features/public-list/public-list'
-import { buildPublicListAddItemPath } from '@/lib/app-paths'
+import { buildExampleAddItemPath } from '@/lib/app-paths'
 
 const NO_LIST_IDS: readonly string[] = []
 
@@ -45,7 +45,7 @@ export function ExampleAddSheet({
         item={toItemCopy(listItem)}
         alreadyInListIds={NO_LIST_IDS}
         addAccess={addAccess}
-        signupReturnPath={buildPublicListAddItemPath(slug, listItem.id)}
+        signupReturnPath={buildExampleAddItemPath(slug, listItem.id)}
         onAdded={onClose}
       />
     </ResponsiveDialog>

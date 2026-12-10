@@ -27,7 +27,7 @@ export function FilterSection({
   onSelectedSlugChange,
 }: FilterSectionProps): React.JSX.Element {
   return (
-    <div className="flex flex-col gap-2 lg:border-t lg:border-rule lg:pt-4">
+    <div className="flex flex-col gap-2">
       <h3 className="hidden font-mono text-label tracking-normal text-muted-foreground uppercase lg:block">
         {title}
       </h3>

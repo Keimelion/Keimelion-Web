@@ -18,6 +18,15 @@ export function buildShareLink(slug: string): ShareLink {
   return { url, shortLabel: url.replace(PROTOCOL_PATTERN, '') }
 }
 
+export async function copyShareLink(slug: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(buildShareLink(slug).url)
+    return true
+  } catch {
+    return false
+  }
+}
+
 export function isListPublic(visibility: ListVisibility): boolean {
   return visibility === ListVisibilities.PUBLIC
 }

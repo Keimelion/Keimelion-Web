@@ -4,7 +4,8 @@ import type { OccasionTypesListResponseParsed } from '@keimelion/sdk/schemas'
 import { Button } from '@/components/ui/button'
 import { ExtensionTile } from '@/features/lists/components/extension-tile'
 import { ListCard } from '@/features/lists/components/list-card'
-import { ListsSection } from '@/features/lists/components/lists-section'
+import { LISTS_GRID_CLASS_NAME } from '@/features/lists/components/lists-section'
+import { SharedWithMe } from '@/features/lists/components/shared-with-me'
 import { NewListTile } from '@/features/lists/components/new-list-tile'
 import { splitListsByOwnership } from '@/features/lists/my-lists'
 import type { MyList } from '@/features/lists/my-lists'
@@ -13,6 +14,7 @@ import { useTranslate } from '@/lib/i18n/use-translate'
 interface ListsBoardProps {
   lists: readonly MyList[]
   currentUserId: string
+  isEmailVerified: boolean
   occasionTypes: OccasionTypesListResponseParsed
   createdListId: string | null
   hasMoreLists: boolean
@@ -24,6 +26,7 @@ interface ListsBoardProps {
 export function ListsBoard({
   lists,
   currentUserId,
+  isEmailVerified,
   occasionTypes,
   createdListId,
   hasMoreLists,
@@ -35,22 +38,29 @@ export function ListsBoard({
   const { mine, shared } = splitListsByOwnership(lists, currentUserId)
   return (
     <div className="flex flex-col gap-8 lg:gap-10">
-      <ListsSection title={t('lists.overview.mine')} kicker={null}>
-        <ListCards lists={mine} occasionTypes={occasionTypes} createdListId={createdListId} />
-        {mine.length === 0 ? (
-          <li className="text-muted-foreground lg:hidden">{t('lists.overview.mine_empty')}</li>
-        ) : null}
-        <NewListTile label={t('common.nav.new_list')} className={null} />
-        <ExtensionTile />
-      </ListsSection>
-      <ListsSection title={t('lists.overview.shared')} kicker={t('lists.overview.shared_kicker')}>
-        <ListCards lists={shared} occasionTypes={occasionTypes} createdListId={createdListId} />
-        {shared.length === 0 ? (
-          <li className="text-muted-foreground lg:col-span-3">
-            {t('lists.overview.shared_empty')}
-          </li>
-        ) : null}
-      </ListsSection>
+      <section aria-label={t('lists.overview.title')}>
+        <ul className={LISTS_GRID_CLASS_NAME}>
+          <ListCards
+            lists={mine}
+            occasionTypes={occasionTypes}
+            createdListId={createdListId}
+            isShared={false}
+          />
+          {mine.length === 0 ? (
+            <li className="text-muted-foreground lg:hidden">{t('lists.overview.mine_empty')}</li>
+          ) : null}
+          <NewListTile label={t('common.nav.new_list')} className={null} />
+          <ExtensionTile />
+        </ul>
+      </section>
+      <SharedWithMe isEmailVerified={isEmailVerified} hasSharedLists={shared.length > 0}>
+        <ListCards
+          lists={shared}
+          occasionTypes={occasionTypes}
+          createdListId={createdListId}
+          isShared
+        />
+      </SharedWithMe>
       {hasMoreLists ? (
         <div className="flex flex-col items-center gap-2">
           <Button variant="ghost" isLoading={isLoadingMoreLists} onClick={onShowMoreLists}>
@@ -71,9 +81,15 @@ interface ListCardsProps {
   lists: readonly MyList[]
   occasionTypes: OccasionTypesListResponseParsed
   createdListId: string | null
+  isShared: boolean
 }
 
-function ListCards({ lists, occasionTypes, createdListId }: ListCardsProps): React.JSX.Element {
+function ListCards({
+  lists,
+  occasionTypes,
+  createdListId,
+  isShared,
+}: ListCardsProps): React.JSX.Element {
   return (
     <>
       {lists.map((list) => (
@@ -82,6 +98,7 @@ function ListCards({ lists, occasionTypes, createdListId }: ListCardsProps): Rea
           list={list}
           occasion={occasionTypes.find(({ id }) => id === list.occasionTypeId) ?? null}
           isJustCreated={list.id === createdListId}
+          isShared={isShared}
         />
       ))}
     </>

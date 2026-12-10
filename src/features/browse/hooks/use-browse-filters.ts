@@ -14,6 +14,7 @@ import { BROWSE_CATEGORY_PARAM, BROWSE_QUERY_PARAM, BROWSE_TAG_PARAM } from '@/l
 
 export interface BrowseFiltersState {
   filters: BrowseFilters
+  setQuery: (query: string) => void
   setCategorySlug: (categorySlug: string | null) => void
   setTagSlug: (tagSlug: string | null) => void
   clearQuery: () => void
@@ -44,6 +45,12 @@ export function useBrowseFilters(): BrowseFiltersState {
     [router, pathname, searchParams],
   )
 
+  const setQuery = useCallback(
+    (nextQuery: string): void => {
+      applyFilters({ query: nextQuery.trim() })
+    },
+    [applyFilters],
+  )
   const setCategorySlug = useCallback(
     (nextCategorySlug: string | null): void => {
       applyFilters({ categorySlug: nextCategorySlug })
@@ -63,5 +70,5 @@ export function useBrowseFilters(): BrowseFiltersState {
     applyFilters({ categorySlug: null, tagSlug: null })
   }, [applyFilters])
 
-  return { filters, setCategorySlug, setTagSlug, clearQuery, clearFilters }
+  return { filters, setQuery, setCategorySlug, setTagSlug, clearQuery, clearFilters }
 }

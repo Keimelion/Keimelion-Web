@@ -2,13 +2,13 @@
 
 import { useState } from 'react'
 import { ConfirmDialog, ConfirmTones } from '@/components/shared/confirm-dialog'
-import type { PublicListItem } from '@/features/public-list/public-list'
+import type { EditorItem } from '@/features/list-editor/list-editor'
 import { useTranslate } from '@/lib/i18n/use-translate'
 
 interface RemoveItemDialogProps {
-  listItem: PublicListItem | null
+  listItem: EditorItem | null
   onClose: () => void
-  onConfirm: (listItem: PublicListItem) => void
+  onConfirm: (listItem: EditorItem) => void
 }
 
 export function RemoveItemDialog({

@@ -85,6 +85,29 @@ export function buildGiftFormDefaults(
   }
 }
 
+export const FilledFields = {
+  PHOTO: 'photo',
+  NAME: 'name',
+  PRICE: 'price',
+  CATEGORIES: 'categories',
+  TAGS: 'tags',
+  DESCRIPTION: 'description',
+} as const
+
+export type FilledField = (typeof FilledFields)[keyof typeof FilledFields]
+
+export function listFilledFields(draft: ItemDraft): readonly FilledField[] {
+  const filled: Record<FilledField, boolean> = {
+    photo: (draft.imageUrl ?? null) !== null,
+    name: draft.name !== '',
+    price: (draft.price ?? null) !== null,
+    categories: (draft.categories ?? []).length > 0,
+    tags: (draft.tags ?? []).length > 0,
+    description: (draft.description ?? '') !== '',
+  }
+  return Object.values(FilledFields).filter((field) => filled[field])
+}
+
 export function fillFromDraft(values: GiftFormValues, draft: ItemDraft): GiftFormValues {
   return {
     ...values,

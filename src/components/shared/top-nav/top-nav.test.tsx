@@ -35,10 +35,10 @@ function navLinkNames(): string[] {
 }
 
 describe('TopNav', () => {
-  it('shows Browse, My space and the profile link when signed in, without a New list button', async () => {
+  it('shows My lists, Browse and the profile link when signed in, without a New list button', async () => {
     await renderTopNav(true)
 
-    expect(navLinkNames()).toEqual(['Browse', 'My space'])
+    expect(navLinkNames()).toEqual(['My lists', 'Browse'])
     expect(screen.queryByRole('link', { name: 'New list' })).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Your profile' })).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Log in' })).not.toBeInTheDocument()
@@ -80,7 +80,7 @@ describe('TopNav', () => {
     navigation.pathname = '/lists/lea-axel'
     await renderTopNav(true)
 
-    const activeLink = screen.getByRole('link', { name: 'My space' })
+    const activeLink = screen.getByRole('link', { name: 'My lists' })
     expect(activeLink).toHaveAttribute('aria-current', 'page')
     expect(activeLink).toHaveClass('shadow-[inset_0_-2px_0_var(--brand)]')
     expect(screen.getByRole('link', { name: 'Browse' })).not.toHaveAttribute('aria-current')

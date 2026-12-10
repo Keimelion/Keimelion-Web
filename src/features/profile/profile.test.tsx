@@ -222,7 +222,8 @@ describe('ProfileScreen on desktop', () => {
     mockDesktopViewport(true)
   })
 
-  it('shows every section as a card with the sticky menu, Legal as a link out and Log out on the personal info card', async () => {
+  it('shows every section as a card with the sticky menu, then Feedback, Legal and a quiet Log out under it', async () => {
+    const user = userEvent.setup()
     renderWithQueryClient(<ProfileScreen />)
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Profile' })).toBeInTheDocument()
@@ -230,7 +231,14 @@ describe('ProfileScreen on desktop', () => {
     const menuLabels = within(menu)
       .getAllByRole('link')
       .map((link) => link.textContent)
-    expect(menuLabels).toEqual(['Personal info', 'Emails', 'Appearance', 'Privacy', 'Legal'])
+    expect(menuLabels).toEqual([
+      'Personal info',
+      'Emails',
+      'Appearance',
+      'Privacy',
+      'Send feedback',
+      'Legal',
+    ])
     expect(within(menu).getByRole('link', { name: 'Legal' })).toHaveAttribute('href', '/legal')
     expect(within(menu).getByRole('link', { name: 'Appearance' })).toHaveAttribute(
       'href',
@@ -239,16 +247,30 @@ describe('ProfileScreen on desktop', () => {
     expect(document.getElementById('appearance')).toHaveAccessibleName('Appearance')
     expect(screen.queryByRole('region', { name: 'My reservations' })).not.toBeInTheDocument()
     expect(screen.queryByRole('region', { name: 'Invitations' })).not.toBeInTheDocument()
-    expect(within(menu).queryByRole('button', { name: 'Log out' })).not.toBeInTheDocument()
+    expect(within(menu).getByRole('button', { name: 'Log out' })).toBeInTheDocument()
+    const personalInfo = screen.getByRole('region', { name: 'Personal info' })
+    expect(within(personalInfo).queryByRole('button', { name: 'Log out' })).not.toBeInTheDocument()
     expect(
-      within(screen.getByRole('region', { name: 'Personal info' })).getByRole('button', {
-        name: 'Log out',
-      }),
-    ).toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: /Send feedback/ })).not.toBeInTheDocument()
-    expect(screen.getByRole('heading', { level: 3, name: 'Change password' })).toBeInTheDocument()
+      within(personalInfo).queryByRole('button', { name: 'Save changes' }),
+    ).not.toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 3, name: 'Password' })).toBeInTheDocument()
+    expect(screen.queryByLabelText(/Current password/)).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Change' }))
     expect(screen.getByLabelText(/Current password/)).toBeInTheDocument()
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('shows Save only once something changed', async () => {
+    const user = userEvent.setup()
+    renderWithQueryClient(<ProfileScreen />)
+
+    const personalInfo = await screen.findByRole('region', { name: 'Personal info' })
+    expect(
+      within(personalInfo).queryByRole('button', { name: 'Save changes' }),
+    ).not.toBeInTheDocument()
+    await user.type(within(personalInfo).getByLabelText(/Username/), 'x')
+
+    expect(within(personalInfo).getByRole('button', { name: 'Save changes' })).toBeInTheDocument()
   })
 
   it('sends a reset link to the account email from Reset my password', async () => {
@@ -256,7 +278,8 @@ describe('ProfileScreen on desktop', () => {
     const user = userEvent.setup()
     renderWithQueryClient(<ProfileScreen />)
 
-    await user.click(await screen.findByRole('button', { name: 'Reset my password' }))
+    await user.click(await screen.findByRole('button', { name: 'Change' }))
+    await user.click(screen.getByRole('button', { name: 'Reset my password' }))
 
     await waitFor(() => {
       expect(notify.notifySuccess).toHaveBeenCalledWith({
@@ -271,7 +294,8 @@ describe('ProfileScreen on desktop', () => {
     const user = userEvent.setup()
     renderWithQueryClient(<ProfileScreen />)
 
-    await user.click(await screen.findByRole('button', { name: 'Reset my password' }))
+    await user.click(await screen.findByRole('button', { name: 'Change' }))
+    await user.click(screen.getByRole('button', { name: 'Reset my password' }))
 
     await waitFor(() => {
       expect(notify.notifyError).toHaveBeenCalledWith({

@@ -19,13 +19,13 @@ export type ClipboardLinkState =
 interface ClipboardLink {
   isSupported: boolean
   state: ClipboardLinkState
-  check: () => Promise<void>
+  check: () => Promise<string | null>
 }
 
 export function useClipboardLink(): ClipboardLink {
   const isSupported = useSyncExternalStore(subscribeToNothing, canReadClipboard, readServerSupport)
   const [state, setState] = useState<ClipboardLinkState>({ type: ClipboardLinkStates.IDLE })
-  const check = async (): Promise<void> => {
+  const check = async (): Promise<string | null> => {
     setState({ type: ClipboardLinkStates.READING })
     const url = await readClipboardProductUrl()
     setState(
@@ -33,6 +33,7 @@ export function useClipboardLink(): ClipboardLink {
         ? { type: ClipboardLinkStates.NOT_FOUND }
         : { type: ClipboardLinkStates.FOUND, url },
     )
+    return url
   }
   return { isSupported, state, check }
 }

@@ -131,10 +131,10 @@ for (const colorScheme of COLOR_SCHEMES) {
 
         await expect(page.getByRole('heading', { level: 1, name: /you keep/ })).toBeVisible()
         await expect(page.getByRole('link', { name: 'Create my list' }).first()).toBeVisible()
-        const inspiration = page.getByRole('region', { name: 'Your inspiration' })
+        const inspiration = page.getByRole('region', { name: 'Need ideas?' })
         await expect(inspiration.getByRole('link', { name: INSPIRATION_TITLE })).toHaveAttribute(
           'href',
-          `/l/${INSPIRATION_SLUG}`,
+          `/examples/${INSPIRATION_SLUG}`,
         )
         await expect(inspiration.getByText('2 gifts')).toBeVisible()
         await expect(page.getByRole('button', { name: HEADPHONES_NAME, exact: true })).toBeVisible()
@@ -152,14 +152,15 @@ for (const colorScheme of COLOR_SCHEMES) {
         await expectNoAccessibilityViolations(page)
       })
 
-      test(`browse narrows the gifts by category, without a search bar at ${size}`, async ({
+      test(`browse puts the search first and narrows the gifts by category at ${size}`, async ({
         page,
       }) => {
         await page.setViewportSize(viewport)
         await page.goto('/browse')
 
         await expect(page.getByRole('button', { name: CANDLES_NAME, exact: true })).toBeVisible()
-        await expect(page.getByRole('searchbox')).toHaveCount(0)
+        await expect(page.getByRole('searchbox', { name: 'Search gifts' })).toBeVisible()
+        await expect(page.getByRole('heading', { name: /Popular gifts/ })).toBeVisible()
         await page.getByRole('radio', { name: 'Tech' }).click()
         await expect(page).toHaveURL('/browse?category=tech')
         await expect(page.getByRole('button', { name: HEADPHONES_NAME, exact: true })).toBeVisible()
@@ -167,10 +168,11 @@ for (const colorScheme of COLOR_SCHEMES) {
         await expectNoAccessibilityViolations(page)
       })
 
-      test(`browse narrows the gifts by tag, next to the category at ${size}`, async ({ page }) => {
+      test(`browse narrows the gifts by tag, under Filters at ${size}`, async ({ page }) => {
         await page.setViewportSize(viewport)
         await page.goto('/browse?category=tech')
 
+        await page.getByRole('button', { name: 'Filters' }).click()
         const tags = page.getByRole('radiogroup', { name: 'Tags' })
         await expect(tags.getByRole('radio', { name: 'Any' })).toBeChecked()
         await tags.getByRole('radio', { name: MUSIC_TAG.name }).click()
@@ -205,7 +207,7 @@ for (const colorScheme of COLOR_SCHEMES) {
           .click()
         const dialog = page.getByRole('dialog')
         const weddingList = dialog.getByRole('radio', { name: new RegExp(WEDDING_TITLE) })
-        await expect(weddingList).toBeDisabled()
+        await expect(weddingList).not.toBeChecked()
         await expect(weddingList).toContainText('already in it')
         await expect(dialog.getByRole('radio', { name: new RegExp(PARTY_TITLE) })).toBeChecked()
         await expectNoAccessibilityViolations(page)

@@ -11,6 +11,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { MIN_QUANTITY_DESIRED } from '@/features/add-gift/add-gift.input-schemas'
 import type { GiftFormOutput, GiftFormValues } from '@/features/add-gift/add-gift.input-schemas'
 import { useTranslate } from '@/lib/i18n/use-translate'
+import { cn } from '@/lib/utils'
 
 export type GiftFormControl = Control<GiftFormValues, unknown, GiftFormOutput>
 
@@ -19,7 +20,17 @@ interface FieldProps {
   isDisabled: boolean
 }
 
-export function NameField({ control, isDisabled }: FieldProps): React.JSX.Element {
+interface FillableFieldProps extends FieldProps {
+  isFilled: boolean
+}
+
+export const FILLED_FIELD_CLASS_NAME = 'ring-4 ring-success-soft'
+
+export function NameField({
+  control,
+  isDisabled,
+  isFilled,
+}: FillableFieldProps): React.JSX.Element {
   const t = useTranslate()
   return (
     <FormField
@@ -33,7 +44,7 @@ export function NameField({ control, isDisabled }: FieldProps): React.JSX.Elemen
               autoComplete="off"
               placeholder={t('add_gift.form.name_placeholder')}
               disabled={isDisabled}
-              className="h-11 font-bold lg:h-13"
+              className={cn('h-11 font-bold lg:h-13', isFilled && FILLED_FIELD_CLASS_NAME)}
               {...field}
             />
           </FormControl>
@@ -44,11 +55,16 @@ export function NameField({ control, isDisabled }: FieldProps): React.JSX.Elemen
   )
 }
 
-interface PriceFieldProps extends FieldProps {
+interface PriceFieldProps extends FillableFieldProps {
   shopHost: string | null
 }
 
-export function PriceField({ control, shopHost, isDisabled }: PriceFieldProps): React.JSX.Element {
+export function PriceField({
+  control,
+  shopHost,
+  isDisabled,
+  isFilled,
+}: PriceFieldProps): React.JSX.Element {
   const t = useTranslate()
   const currency = useWatch({ control, name: 'currency' })
   return (
@@ -66,7 +82,10 @@ export function PriceField({ control, shopHost, isDisabled }: PriceFieldProps): 
                   autoComplete="off"
                   placeholder={t('add_gift.form.price_placeholder')}
                   disabled={isDisabled}
-                  className="h-11 pr-14 font-mono lg:h-13"
+                  className={cn(
+                    'h-11 pr-14 font-mono lg:h-13',
+                    isFilled && FILLED_FIELD_CLASS_NAME,
+                  )}
                   {...field}
                 />
               </FormControl>
@@ -144,7 +163,11 @@ export function NoteField({ control, isDisabled }: FieldProps): React.JSX.Elemen
   )
 }
 
-export function DescriptionField({ control, isDisabled }: FieldProps): React.JSX.Element {
+export function DescriptionField({
+  control,
+  isDisabled,
+  isFilled,
+}: FillableFieldProps): React.JSX.Element {
   const t = useTranslate()
   return (
     <FormField
@@ -157,7 +180,7 @@ export function DescriptionField({ control, isDisabled }: FieldProps): React.JSX
             <Textarea
               placeholder={t('add_gift.details.description_placeholder')}
               disabled={isDisabled}
-              className="min-h-[76px]"
+              className={cn('min-h-[76px]', isFilled && FILLED_FIELD_CLASS_NAME)}
               {...field}
             />
           </FormControl>

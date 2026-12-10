@@ -1,8 +1,7 @@
 import { Thumb, ThumbSizes } from '@/components/shared/thumb'
 import type { ThumbSize } from '@/components/shared/thumb'
-import { getCategoryIcon } from '@/features/public-list/category-icon'
+import { getGiftThumbStyle } from '@/lib/gift-thumb'
 import type { PublicListItem } from '@/features/public-list/public-list'
-import { getItemPaper } from '@/lib/occasions/occasion-paper'
 
 interface ItemThumbProps {
   listItem: PublicListItem
@@ -16,8 +15,7 @@ export function ItemThumb({ listItem, size }: ItemThumbProps): React.JSX.Element
       <Thumb
         kind="drawing"
         size={size}
-        paper={getItemPaper(listItem.id)}
-        icon={getCategoryIcon(listItem.item.categories.map(({ slug }) => slug))}
+        {...getGiftThumbStyle(listItem.item.categories.map(({ slug }) => slug))}
       />
     )
   }

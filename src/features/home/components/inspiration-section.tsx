@@ -11,23 +11,24 @@ import { HomeSectionHeader } from './home-section-header'
 interface InspirationSectionProps {
   inspiration: HomeInspiration
   isSignedIn: boolean
+  title: string
+  kicker: string | null
+  action: React.ReactNode
 }
 
 export async function InspirationSection({
   inspiration,
   isSignedIn,
+  title,
+  kicker,
+  action,
 }: InspirationSectionProps): Promise<React.JSX.Element | null> {
   const t = await getServerTranslate()
   const cards = buildInspirationCards({ inspiration, isSignedIn, t })
   if (cards.length === 0) return null
   return (
     <section aria-labelledby="home-inspiration" className="flex flex-col gap-2.5 lg:gap-3.5">
-      <HomeSectionHeader
-        titleId="home-inspiration"
-        title={t('home.inspiration.title')}
-        kicker={t('home.inspiration.kicker')}
-        action={null}
-      />
+      <HomeSectionHeader titleId="home-inspiration" title={title} kicker={kicker} action={action} />
       <ul className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-1 lg:mx-0 lg:gap-4 lg:px-0">
         {cards.map((card) => (
           <InspirationCardItem key={card.id} card={card} />

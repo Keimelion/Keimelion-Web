@@ -316,5 +316,6 @@
   "dev.kit.feedback.highlight_toast": "Toast mis en avant",
   "dev.kit.feedback.highlight_toast_title": "Tasse à thé ajoutée",
   "dev.kit.feedback.highlight_toast_description": "Désormais dans « Les 30 ans de Léa »",
-  "dev.kit.feedback.highlight_toast_show": "Afficher le toast"
+  "dev.kit.feedback.highlight_toast_show": "Afficher le toast",
+  "dev.kit.navigation.guest_login": "Connexion invité"
 }

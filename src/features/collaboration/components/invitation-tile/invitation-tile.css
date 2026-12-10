@@ -1,0 +1,16 @@
+.invitation-tile-paper {
+  --scallop-radius: 6px;
+  mask:
+    radial-gradient(
+        circle at center,
+        black calc(var(--scallop-radius) - 0.5px),
+        transparent var(--scallop-radius)
+      )
+      0 0 / calc(2 * var(--scallop-radius)) calc(2 * var(--scallop-radius)) round,
+    linear-gradient(black, black) var(--scallop-radius) var(--scallop-radius) /
+      calc(100% - 2 * var(--scallop-radius)) calc(100% - 2 * var(--scallop-radius)) no-repeat;
+}
+
+.quiet-hatch {
+  background-image: repeating-linear-gradient(-45deg, var(--rule) 0 1px, transparent 1px 10px);
+}

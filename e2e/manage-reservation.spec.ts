@@ -150,7 +150,7 @@ for (const viewport of [MOBILE_VIEWPORT, DESKTOP_VIEWPORT]) {
     await expect(
       page
         .getByRole('navigation', { name: 'Main navigation' })
-        .getByRole('link', { name: 'My space' }),
+        .getByRole('link', { name: 'My lists' }),
     ).toBeVisible()
     await expectNoAccessibilityViolations(page)
   })

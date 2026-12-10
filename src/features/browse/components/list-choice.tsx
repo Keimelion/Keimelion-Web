@@ -53,9 +53,18 @@ export function ListChoice({
     ? preferredListId
     : resolvePreselectedListId(addableLists, lastUsedListId)
   const selectedList =
-    addableLists.find(({ id }) => id === chosenListId) ??
-    addableLists.find(({ id }) => id === defaultListId) ??
+    lists.find(({ id }) => id === chosenListId) ??
+    lists.find(({ id }) => id === (defaultListId ?? lastUsedListId)) ??
+    lists[0] ??
     null
+  const isAddingMore = selectedList !== null && alreadyInListIds.has(selectedList.id)
+  const resolveAddLabel = (): string => {
+    if (selectedList === null) return t('browse.details.add')
+    if (isAddingMore) {
+      return t('browse.picker.add_more_to', { count: quantity, title: selectedList.title })
+    }
+    return t('browse.picker.add_to', { title: selectedList.title })
+  }
   return (
     <div className="flex min-w-0 flex-col gap-3.5">
       <p id={labelId} className="sr-only">
@@ -112,9 +121,7 @@ export function ListChoice({
           if (selectedList !== null) onAdd(selectedList, quantity)
         }}
       >
-        {selectedList === null
-          ? t('browse.details.add')
-          : t('browse.picker.add_to', { title: selectedList.title })}
+        {resolveAddLabel()}
       </Button>
     </div>
   )
@@ -144,11 +151,7 @@ function ListOption({
     isShared ? t('browse.picker.shared') : null,
   ].filter((detail) => detail !== null)
   return (
-    <RadioGroupCard
-      value={list.id}
-      disabled={isAlreadyIn}
-      className="flex-row items-center gap-3 rounded-[18px]"
-    >
+    <RadioGroupCard value={list.id} className="flex-row items-center gap-3 rounded-[18px]">
       <span
         aria-hidden="true"
         className={cn(

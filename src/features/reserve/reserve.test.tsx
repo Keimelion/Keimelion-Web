@@ -253,7 +253,7 @@ describe('reserve sheet', () => {
     expect(router.refresh).toHaveBeenCalled()
 
     await user.click(within(sheet()).getByRole('button', { name: 'Back to the list' }))
-    expect(await screen.findByText('You reserved this')).toBeInTheDocument()
+    expect(await screen.findByText("You're giving this")).toBeInTheDocument()
   })
 
   it('lets a signed-in user reserve directly, without a name field or manage link', async () => {
@@ -360,7 +360,7 @@ describe('reserve sheet', () => {
     usersApi.fetchMyReservations.mockResolvedValue(myReservations([TEA_SET]))
     renderList([TEA_SET, LAMP], true)
 
-    expect(await screen.findByText('You reserved this')).toBeInTheDocument()
+    expect(await screen.findByText("You're giving this")).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /^Reserve\s*Brass/ })).toBeInTheDocument()
   })
 
@@ -447,7 +447,7 @@ describe('reserve sheet', () => {
     )
     await user.keyboard('{Escape}')
 
-    expect(await screen.findByText('You reserved this')).toBeInTheDocument()
+    expect(await screen.findByText("You're giving this")).toBeInTheDocument()
   })
 })
 

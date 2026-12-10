@@ -4,6 +4,7 @@ import { useCurrentUser } from '@/features/auth/hooks/use-current-user'
 import { ListEditorLoadError } from '@/features/list-editor/components/list-editor-load-error'
 import { ListEditorSkeleton } from '@/features/list-editor/components/list-editor-skeleton'
 import { UnreachableList } from '@/features/list-editor/components/unreachable-list'
+import { useAddLinkParam } from '@/features/list-editor/hooks/use-add-link-param'
 import { useList } from '@/features/list-editor/hooks/use-list'
 import { getEditorRole } from '@/features/list-editor/list-editor'
 import { useCreatedListId } from '@/features/lists/hooks/use-created-list-id'
@@ -21,6 +22,7 @@ export function ListEditor({ listId }: ListEditorProps): React.JSX.Element {
   const userQuery = useCurrentUser()
   const occasionTypesQuery = useOccasionTypes()
   const createdListId = useCreatedListId()
+  const addLink = useAddLinkParam()
   const list = listQuery.data
   const user = userQuery.data
   if (list === undefined || user === undefined) {
@@ -57,6 +59,7 @@ export function ListEditor({ listId }: ListEditorProps): React.JSX.Element {
       role={role}
       occasion={occasionTypesQuery.data?.find(({ id }) => id === list.occasionTypeId) ?? null}
       isJustCreated={createdListId === listId}
+      initialAddLink={addLink}
     />
   )
 }

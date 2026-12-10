@@ -112,7 +112,7 @@ for (const colorScheme of COLOR_SCHEMES) {
   test.describe(`my reservations in the ${colorScheme} theme`, () => {
     test.use({ colorScheme })
 
-    test('My space on mobile groups the gifts by list and cancels with an undo', async ({
+    test('My lists on mobile groups the gifts by list and cancels with an undo', async ({
       page,
       api,
     }) => {
@@ -135,9 +135,12 @@ for (const colorScheme of COLOR_SCHEMES) {
       ).toHaveAttribute('href', `${API_URL}/v1/public/item-sources/${TEA_SET_SHOP_SOURCE_ID}/click`)
       await expectNoAccessibilityViolations(page)
 
-      const cancelTeaSet = page.getByRole('button', {
-        name: `Cancel the reservation of ${TEA_SET_NAME}`,
-      })
+      const cancelTeaSet = {
+        click: async (): Promise<void> => {
+          await page.getByRole('button', { name: `More for ${TEA_SET_NAME}` }).click()
+          await page.getByRole('menuitem', { name: 'Cancel' }).click()
+        },
+      }
       const cancelRequests: Request[] = []
       page.on('request', (request) => {
         if (isTeaSetCancel(request)) cancelRequests.push(request)
@@ -159,7 +162,7 @@ for (const colorScheme of COLOR_SCHEMES) {
       expect(cancelRequests).toHaveLength(1)
     })
 
-    test('My space on desktop shows the reservations full width in two columns', async ({
+    test('My lists on desktop shows the reservations full width in two columns', async ({
       page,
       api,
     }) => {
@@ -181,14 +184,14 @@ for (const colorScheme of COLOR_SCHEMES) {
       await expectNoAccessibilityViolations(page)
     })
 
-    test('My space shows the polka-dot gift when nothing is reserved', async ({ page }) => {
+    test('My lists shows the polka-dot gift when nothing is reserved', async ({ page }) => {
       await page.setViewportSize(MOBILE_VIEWPORT)
       await page.goto('/lists')
 
       await expect(page.getByRole('heading', { name: 'No gift reserved yet' })).toBeVisible()
       await expect(
         page.getByText(
-          "When you reserve a gift on someone's list while logged in, it shows up here.",
+          'When someone sends you their list, the gifts you give them get wrapped here, with the shop link.',
         ),
       ).toBeVisible()
       await expectNoAccessibilityViolations(page)

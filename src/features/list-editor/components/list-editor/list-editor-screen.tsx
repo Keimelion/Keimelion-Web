@@ -25,6 +25,7 @@ interface ListEditorScreenProps {
   role: EditorRole
   occasion: OccasionTypeSummaryParsed | null
   isJustCreated: boolean
+  initialAddLink: string | null
 }
 
 export function ListEditorScreen({
@@ -33,8 +34,11 @@ export function ListEditorScreen({
   role,
   occasion,
   isJustCreated,
+  initialAddLink,
 }: ListEditorScreenProps): React.JSX.Element {
-  const [addGiftIntent, setAddGiftIntent] = useState<AddGiftIntent | null>(null)
+  const [addGiftIntent, setAddGiftIntent] = useState<AddGiftIntent | null>(
+    initialAddLink === null ? null : { type: AddGiftIntents.LINK, sourceUrl: initialAddLink },
+  )
   const [isEditOpen, setIsEditOpen] = useState(false)
   const [shareDialog, setShareDialog] = useState<ShareDialog | null>(null)
   const itemsQuery = useListItems(list.id)
@@ -61,6 +65,7 @@ export function ListEditorScreen({
             list={list}
             occasion={occasion}
             role={role}
+            currentUserId={currentUserId}
             itemsQuery={itemsQuery}
             isUnfolding={isJustCreated}
             onEdit={() => {

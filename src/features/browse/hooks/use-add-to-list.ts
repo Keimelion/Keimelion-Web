@@ -3,7 +3,9 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import type { UseMutationResult } from '@tanstack/react-query'
 import type { ListItemDetailParsed, ListsAddItemByIdRequestInput } from '@keimelion/sdk/schemas'
+import { updateListItemQuantity } from '@/data-access/list-items/list-items.api'
 import { addCatalogItemToList } from '@/data-access/lists/lists.api'
+import { readAlreadyInList } from '@/features/add-gift/add-gift'
 import { isAlreadyInListError } from '@/features/browse/browse'
 import { CATALOG_QUERY_KEY } from '@/features/browse/browse-query-keys'
 import { rememberLastUsedList } from '@/features/lists/last-used-list'
@@ -20,6 +22,7 @@ export interface AddToListRequest {
   list: AddToListTarget
   item: ItemToAdd
   quantityDesired: number
+  isAddingMore: boolean
 }
 
 export function useAddToList(
@@ -27,8 +30,18 @@ export function useAddToList(
 ): UseMutationResult<ListItemDetailParsed, Error, AddToListRequest> {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: ({ list, item, quantityDesired }: AddToListRequest) =>
-      addCatalogItemToList({ listId: list.id, item: { ...item, quantityDesired } }),
+    mutationFn: async ({ list, item, quantityDesired, isAddingMore }: AddToListRequest) => {
+      try {
+        return await addCatalogItemToList({ listId: list.id, item: { ...item, quantityDesired } })
+      } catch (error) {
+        const existing = isAddingMore ? readAlreadyInList(error) : null
+        if (existing === null) throw error
+        return updateListItemQuantity(
+          existing.listItemId,
+          existing.quantityDesired + quantityDesired,
+        )
+      }
+    },
     meta: { silent: true },
     onSuccess: async (_listItem, { list }) => {
       rememberLastUsedList(userId, list.id)

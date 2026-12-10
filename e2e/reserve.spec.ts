@@ -95,7 +95,7 @@ for (const colorScheme of COLOR_SCHEMES) {
         await expect.poll(() => api.handledRequests.includes(SEND_FEEDBACK_ROUTE)).toBe(true)
 
         await sheet(page).getByRole('button', { name: 'Back to the list' }).click()
-        await expect(page.getByText('You reserved this')).toBeVisible()
+        await expect(page.getByText("You're giving this")).toBeVisible()
         const stored = await page.evaluate(
           (key) => localStorage.getItem(key),
           DEVICE_RESERVATIONS_KEY,

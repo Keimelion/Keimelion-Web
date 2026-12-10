@@ -1,22 +1,40 @@
+import Link from 'next/link'
+import { ChevronRightIcon } from '@/components/icons'
+import { InspirationSection } from '@/features/home/components/inspiration-section'
+import { loadHomeInspiration } from '@/features/home/load-home-inspiration'
 import { ListsOverviewHeader } from '@/features/lists/components/lists-overview-header'
-import {
-  PendingInvitationsSection,
-  ReservationsSection,
-} from '@/features/lists/components/lists-overview-sections'
+import { ReservationsSection } from '@/features/lists/components/lists-overview-sections'
 import { MyLists } from '@/features/lists/components/my-lists'
+import { AppPaths } from '@/lib/app-paths'
+import { getServerTranslate } from '@/lib/i18n/server-translate'
 
 interface ListsOverviewProps {
   dialog: React.ReactNode
 }
 
-export function ListsOverview({ dialog }: ListsOverviewProps): React.JSX.Element {
+export async function ListsOverview({ dialog }: ListsOverviewProps): Promise<React.JSX.Element> {
+  const [t, inspiration] = await Promise.all([getServerTranslate(), loadHomeInspiration()])
   return (
     <section className="flex flex-col gap-5 py-6 lg:gap-6 lg:py-10">
       <ListsOverviewHeader />
       <div className="flex min-w-0 flex-col gap-10 lg:gap-12">
-        <PendingInvitationsSection />
         <MyLists />
         <ReservationsSection />
+        <InspirationSection
+          inspiration={inspiration}
+          isSignedIn
+          title={t('home.inspiration.title')}
+          kicker={t('home.inspiration.kicker')}
+          action={
+            <Link
+              href={AppPaths.BROWSE}
+              className="touch-target inline-flex shrink-0 items-center gap-1 rounded-sm text-[15px] font-bold text-brand underline-offset-4 outline-none hover:underline focus-ring"
+            >
+              {t('lists.overview.ideas_link')}
+              <ChevronRightIcon aria-hidden="true" className="size-4" />
+            </Link>
+          }
+        />
       </div>
       {dialog}
     </section>

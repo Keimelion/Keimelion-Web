@@ -1,13 +1,13 @@
 import { ApiError } from '@keimelion/sdk/client'
 import { ListVisibilities } from '@keimelion/sdk/enums'
-import type { ListDetailParsed } from '@keimelion/sdk/schemas'
+import type { ListDetailParsed, ListsGetItemsResponseParsed } from '@keimelion/sdk/schemas'
 import { QueryClientProvider } from '@tanstack/react-query'
 import type { QueryClient } from '@tanstack/react-query'
 import { act, render, renderHook, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { create } from 'qrcode'
 import { IntlProvider } from 'react-intl'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useList } from '@/features/list-editor/hooks/use-list'
 import { EditorRoles } from '@/features/list-editor/list-editor'
 import type { EditorRole } from '@/features/list-editor/list-editor'
@@ -18,7 +18,6 @@ import { useSetListVisibility } from '@/features/share/hooks/use-set-list-visibi
 import { buildQrLayout } from '@/features/share/qr-layout'
 import { buildShareLink } from '@/features/share/share'
 import { enMessages } from '@/lib/i18n/messages/en'
-import { OccasionPapers } from '@/lib/occasions/occasion-paper'
 import { buildEditorList, WEDDING_LIST_ID, WEDDING_SLUG } from '@/test/list-fixtures'
 import { createTestQueryClient } from '@/test/test-utils'
 
@@ -26,6 +25,7 @@ const listsApi = vi.hoisted(() => ({
   fetchList: vi.fn<(listId: string) => Promise<ListDetailParsed>>(),
   setListVisibility:
     vi.fn<(input: { listId: string; visibility: string }) => Promise<ListDetailParsed>>(),
+  fetchListItems: vi.fn<(listId: string) => Promise<ListsGetItemsResponseParsed>>(),
 }))
 const notifications = vi.hoisted(() => ({ notifyError: vi.fn(), notifySuccess: vi.fn() }))
 
@@ -40,6 +40,7 @@ const PUBLIC_LIST = buildEditorList({ visibility: ListVisibilities.PUBLIC, slug:
 const PRIVATE_LIST = buildEditorList({ visibility: ListVisibilities.PRIVATE, slug: SHARE_CODE })
 const SHARE_URL = new URL(`/l/${SHARE_CODE}`, window.location.origin).href
 const SHORT_LINK = SHARE_URL.replace(/^https?:\/\//, '')
+const CARD_TITLE_PATTERN = /Public link for guests|Your list is private/
 
 function wrapperFor(queryClient: QueryClient): React.ComponentType<{ children: React.ReactNode }> {
   return function Wrapper({ children }: { children: React.ReactNode }): React.JSX.Element {
@@ -64,7 +65,6 @@ function CardHarness({ role, hasNativeShare, onOpenQrCode }: CardHarnessProps): 
     <ShareLinkCard
       list={listQuery.data}
       role={role}
-      paper={OccasionPapers.LILAC}
       hasNativeShare={hasNativeShare}
       onOpenQrCode={onOpenQrCode}
     />
@@ -85,13 +85,17 @@ async function renderCard(
     />,
     { wrapper: wrapperFor(createTestQueryClient()) },
   )
-  await screen.findByRole('region', { name: 'Public link for guests' })
+  await screen.findByRole('region', { name: CARD_TITLE_PATTERN })
   return { onOpenQrCode }
 }
 
 function linkCard(): HTMLElement {
-  return screen.getByRole('region', { name: 'Public link for guests' })
+  return screen.getByRole('region', { name: CARD_TITLE_PATTERN })
 }
+
+beforeEach(() => {
+  listsApi.fetchListItems.mockReturnValue(new Promise(() => undefined))
+})
 
 afterEach(() => {
   vi.useRealTimers()
@@ -135,7 +139,7 @@ describe('useSetListVisibility', () => {
       ?.visibility
   }
 
-  it('makes the list public at once, keeps the saved list and says so', async () => {
+  it('makes the list public at once and keeps the saved list, leaving the success message to the caller', async () => {
     listsApi.setListVisibility.mockResolvedValue(PUBLIC_LIST)
     const { queryClient, mutate } = renderVisibilityHook()
 
@@ -146,12 +150,7 @@ describe('useSetListVisibility', () => {
     await waitFor(() => {
       expect(cachedVisibility(queryClient)).toBe(ListVisibilities.PUBLIC)
     })
-    await waitFor(() => {
-      expect(notifications.notifySuccess).toHaveBeenCalledWith({
-        title: 'Your list is public',
-        description: 'Anyone with the link can see it.',
-      })
-    })
+    expect(notifications.notifySuccess).not.toHaveBeenCalled()
     expect(listsApi.setListVisibility).toHaveBeenCalledWith({
       listId: WEDDING_LIST_ID,
       visibility: ListVisibilities.PUBLIC,
@@ -204,54 +203,64 @@ describe('ShareLinkCard', () => {
     expect(within(linkCard()).getByRole('button', { name: 'Copy' })).toBeInTheDocument()
   })
 
-  it('explains that sharing makes a private list public, then makes it public and copies', async () => {
+  it('offers no link on a private list: the owner makes it public, then the link is copied', async () => {
     listsApi.setListVisibility.mockResolvedValue(PUBLIC_LIST)
     await renderCard(PRIVATE_LIST)
     const user = userEvent.setup()
 
-    expect(within(linkCard()).getByText('Private')).toBeInTheDocument()
-    await user.click(within(linkCard()).getByRole('button', { name: 'Copy' }))
-
-    const dialog = await screen.findByRole('alertdialog', { name: 'Make your list public?' })
-    expect(dialog).toHaveTextContent(
-      'Sharing makes your list public: anyone with the link can see it.',
+    expect(linkCard()).toHaveAccessibleName('Your list is private')
+    expect(within(linkCard()).queryByRole('textbox')).not.toBeInTheDocument()
+    expect(within(linkCard()).queryByRole('button', { name: 'Copy' })).not.toBeInTheDocument()
+    expect(within(linkCard()).queryByRole('button', { name: 'QR code' })).not.toBeInTheDocument()
+    await user.click(
+      within(linkCard()).getByRole('button', { name: 'Make it public and copy the link' }),
     )
-    await expect(navigator.clipboard.readText()).resolves.toBe('')
-    await user.click(within(dialog).getByRole('button', { name: 'Make it public' }))
 
-    await expect(navigator.clipboard.readText()).resolves.toBe(SHARE_URL)
     expect(listsApi.setListVisibility).toHaveBeenCalledWith({
       listId: WEDDING_LIST_ID,
       visibility: ListVisibilities.PUBLIC,
     })
-    expect(await within(linkCard()).findByText('Public')).toBeInTheDocument()
+    await waitFor(() => {
+      expect(notifications.notifySuccess).toHaveBeenCalledWith({
+        title: 'Your list is public',
+        description: 'The link is copied: paste it to your guests.',
+      })
+    })
+    await expect(navigator.clipboard.readText()).resolves.toBe(SHARE_URL)
+    expect(linkCard()).toHaveAccessibleName('Public link for guests')
     expect(
-      within(linkCard()).getByRole('button', { name: 'Make it private again' }),
-    ).toBeInTheDocument()
+      within(linkCard()).getByRole('textbox', { name: 'Public link of your list' }),
+    ).toHaveValue(SHORT_LINK)
   })
 
-  it('keeps the list private and copies nothing when the owner cancels', async () => {
+  it('copies nothing and keeps the list private when making it public fails', async () => {
+    listsApi.setListVisibility.mockRejectedValue(
+      new ApiError({
+        status: HTTP_FORBIDDEN,
+        code: 'FORBIDDEN',
+        message: 'Forbidden',
+        metadata: {},
+      }),
+    )
     await renderCard(PRIVATE_LIST)
     const user = userEvent.setup()
 
-    await user.click(within(linkCard()).getByRole('button', { name: 'QR code' }))
-    const dialog = await screen.findByRole('alertdialog', { name: 'Make your list public?' })
-    await user.click(within(dialog).getByRole('button', { name: 'Cancel' }))
+    await user.click(
+      within(linkCard()).getByRole('button', { name: 'Make it public and copy the link' }),
+    )
 
     await waitFor(() => {
-      expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+      expect(notifications.notifyError).toHaveBeenCalledTimes(1)
     })
-    expect(listsApi.setListVisibility).not.toHaveBeenCalled()
-    expect(within(linkCard()).getByText('Private')).toBeInTheDocument()
+    await expect(navigator.clipboard.readText()).resolves.toBe('')
+    expect(notifications.notifySuccess).not.toHaveBeenCalled()
+    expect(linkCard()).toHaveAccessibleName('Your list is private')
   })
 
-  it('opens the QR code after the list is made public', async () => {
-    listsApi.setListVisibility.mockResolvedValue(PUBLIC_LIST)
-    const { onOpenQrCode } = await renderCard(PRIVATE_LIST)
-    const user = userEvent.setup()
+  it('opens the QR code from a public list', async () => {
+    const { onOpenQrCode } = await renderCard(PUBLIC_LIST)
 
-    await user.click(within(linkCard()).getByRole('button', { name: 'QR code' }))
-    await user.click(await screen.findByRole('button', { name: 'Make it public' }))
+    await userEvent.setup().click(within(linkCard()).getByRole('button', { name: 'QR code' }))
 
     expect(onOpenQrCode).toHaveBeenCalledTimes(1)
   })
@@ -269,19 +278,30 @@ describe('ShareLinkCard', () => {
       listId: WEDDING_LIST_ID,
       visibility: ListVisibilities.PRIVATE,
     })
-    expect(await within(linkCard()).findByText('Private')).toBeInTheDocument()
+    expect(await within(linkCard()).findByText('Your list is private')).toBeInTheDocument()
+    expect(notifications.notifySuccess).toHaveBeenCalledWith({
+      title: 'Your list is private again',
+    })
   })
 
-  it('lets an editor copy the link of a private list but never change who sees it', async () => {
+  it('tells an editor of a private list that only the owner can share it, without a link', async () => {
     await renderCard(PRIVATE_LIST, { role: EditorRoles.EDITOR })
-    const user = userEvent.setup()
 
-    expect(linkCard()).toHaveTextContent("guests can't open this link until the owner shares")
-    await user.click(within(linkCard()).getByRole('button', { name: 'Copy' }))
+    expect(linkCard()).toHaveTextContent('The owner can make it public to send it to guests.')
+    expect(within(linkCard()).queryByRole('textbox')).not.toBeInTheDocument()
+    expect(within(linkCard()).queryByRole('button')).not.toBeInTheDocument()
+  })
 
-    await expect(navigator.clipboard.readText()).resolves.toBe(SHARE_URL)
-    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
-    expect(listsApi.setListVisibility).not.toHaveBeenCalled()
+  it('waits for the first gifts before offering to share a private list', async () => {
+    listsApi.fetchListItems.mockResolvedValue({ items: [] })
+    await renderCard(PRIVATE_LIST)
+
+    expect(
+      await within(linkCard()).findByText(
+        "Add a few gifts first: you'll make it public and send the link afterwards.",
+      ),
+    ).toBeInTheDocument()
+    expect(within(linkCard()).queryByRole('button')).not.toBeInTheDocument()
   })
 
   it('hides Make it private again from an editor of a public list', async () => {
@@ -290,7 +310,6 @@ describe('ShareLinkCard', () => {
     expect(
       within(linkCard()).queryByRole('button', { name: 'Make it private again' }),
     ).not.toBeInTheDocument()
-    expect(linkCard()).not.toHaveTextContent('until the owner shares')
   })
 
   it('opens the native share sheet with the list link when the device has one', async () => {

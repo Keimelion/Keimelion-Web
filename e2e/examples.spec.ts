@@ -26,12 +26,14 @@ const COLOR_SCHEMES = ['light', 'dark'] as const
 const HTTP_OK = 200
 const HTTP_CREATED = 201
 const FIXTURE_TIMESTAMP = '2026-11-01T00:00:00.000Z'
-const INSPIRATION_PATH = `/l/${INSPIRATION_SLUG}`
+const INSPIRATION_PATH = `/examples/${INSPIRATION_SLUG}`
+const LEGACY_PATH = `/l/${INSPIRATION_SLUG}`
 const ADD_ITEM_ROUTE = `POST /v1/lists/${OWNER_LIST_ID}/items`
 const INSPIRATION_LIST_ID = INSPIRATION_LIST_RESPONSE.list.id
 const DUPLICATE_ROUTE = `POST /v1/lists/${INSPIRATION_LIST_ID}/duplicate`
-const USE_AS_START = 'Use as a start'
-const BANNER_TEXT = 'Like it? Start yours from it.'
+const USE_AS_START = 'Start with this list'
+const CHOOSE_GIFTS = 'Choose a few gifts'
+const LONG_PRESS_MS = 800
 
 const STROLLER_ADDED: ListsAddItemResponseInput = {
   listItem: {
@@ -82,7 +84,7 @@ async function signIn(page: Page, baseURL: string | undefined): Promise<void> {
 }
 
 for (const colorScheme of COLOR_SCHEMES) {
-  test.describe(`inspiration list in the ${colorScheme} theme`, () => {
+  test.describe(`example page in the ${colorScheme} theme`, () => {
     test.use({ colorScheme })
 
     for (const viewport of [MOBILE_VIEWPORT, DESKTOP_VIEWPORT]) {
@@ -94,7 +96,7 @@ for (const colorScheme of COLOR_SCHEMES) {
 
         await expect(page.getByRole('heading', { level: 1, name: INSPIRATION_TITLE })).toBeVisible()
         await expect(page.getByText('inspiration · Birth')).toBeVisible()
-        await expect(page.getByText(BANNER_TEXT).locator('visible=true')).toBeVisible()
+        await expect(page.getByRole('button', { name: CHOOSE_GIFTS })).toBeVisible()
         await expect(page.getByRole('progressbar')).toHaveCount(0)
         await expect(page.getByRole('button', { name: /^Reserve/ })).toHaveCount(0)
         await expect(page.getByRole('button', { name: /^Add / })).toHaveCount(2)
@@ -137,7 +139,6 @@ test('the example list is rendered on the server', async ({ request }) => {
 
   expect(html).toContain(INSPIRATION_TITLE)
   expect(html).toContain(STROLLER_NAME)
-  expect(html).toContain(BANNER_TEXT)
   expect(html).toContain(USE_AS_START)
 })
 
@@ -201,8 +202,11 @@ test('a signed-in user starts a list from the example and lands in its copy', as
     (request) => request.method() === 'POST' && request.url().endsWith('/duplicate'),
   )
   await useAsStart(page).click()
+  const dialog = page.getByRole('dialog', { name: 'Start your list from this one?' })
+  await dialog.getByRole('textbox', { name: /Name/ }).fill('Our first year')
+  await dialog.getByRole('button', { name: 'Create my list' }).click()
 
-  expect((await duplicated).postDataJSON()).toEqual({})
+  expect((await duplicated).postDataJSON()).toEqual({ title: 'Our first year' })
   await expect(page).toHaveURL(`/lists/${OWNER_LIST_ID}`)
   await expect(page.getByRole('heading', { level: 1, name: OWNER_LIST.title })).toBeVisible()
 })
@@ -212,6 +216,60 @@ test('after signing up the start sheet reopens on the example', async ({ page, b
   await page.goto(`${INSPIRATION_PATH}?start=${INSPIRATION_LIST_ID}`)
 
   const dialog = page.getByRole('dialog', { name: 'Start your list from this one?' })
-  await expect(dialog.getByRole('button', { name: USE_AS_START })).toBeVisible()
+  await expect(dialog.getByRole('button', { name: 'Create my list' })).toBeVisible()
   await expect(page).toHaveURL(INSPIRATION_PATH)
+})
+
+test('the French address of an example opens its example page', async ({ page }) => {
+  await page.goto(`/exemples/${INSPIRATION_SLUG}`)
+
+  await expect(page).toHaveURL(INSPIRATION_PATH)
+  await expect(page.getByRole('heading', { level: 1, name: INSPIRATION_TITLE })).toBeVisible()
+})
+
+test('the old shared link of an example opens its example page', async ({ page }) => {
+  await page.goto(`${LEGACY_PATH}?add=${STROLLER_ID}`)
+
+  const returnPath = encodeURIComponent(`${INSPIRATION_PATH}?add=${STROLLER_ID}`)
+  await expect(
+    page.getByRole('dialog').getByRole('link', { name: 'Sign up with email' }),
+  ).toHaveAttribute('href', `/auth/signup?next=${returnPath}`)
+  await expect(page).toHaveURL(INSPIRATION_PATH)
+})
+
+for (const viewport of [MOBILE_VIEWPORT, DESKTOP_VIEWPORT]) {
+  test(`a signed-in user adds every gift of the example in one go at ${String(viewport.width)} px`, async ({
+    page,
+    baseURL,
+    api,
+  }) => {
+    await page.setViewportSize(viewport)
+    await signIn(page, baseURL)
+    api.respond(LISTS_ROUTE, { status: HTTP_OK, body: OWNER_LISTS_RESPONSE })
+    api.respond(ADD_ITEM_ROUTE, { status: HTTP_CREATED, body: STROLLER_ADDED })
+    await page.goto(INSPIRATION_PATH)
+
+    await page.getByRole('button', { name: CHOOSE_GIFTS }).click()
+    const bar = page.getByRole('region', { name: 'Chosen gifts' })
+    await bar.getByRole('button', { name: 'Select all' }).click()
+    await expect(bar.getByText('2 gifts chosen')).toBeVisible()
+    await expectNoAccessibilityViolations(page)
+    await bar.getByRole('button', { name: 'Add the 2' }).click()
+
+    await expect(page.getByText(`2 gifts added to ${OWNER_LIST.title}`)).toBeVisible()
+    await expect(bar).toBeHidden()
+  })
+}
+
+test('a long press on a gift starts the selection on mobile', async ({ page }) => {
+  await page.setViewportSize(MOBILE_VIEWPORT)
+  await page.goto(INSPIRATION_PATH)
+
+  await page.getByText(STROLLER_NAME, { exact: true }).first().hover()
+  await page.mouse.down()
+  await page.waitForTimeout(LONG_PRESS_MS)
+  await page.mouse.up()
+
+  await expect(page.getByRole('checkbox', { name: `Choose ${STROLLER_NAME}` })).toBeChecked()
+  await expect(page.getByText('1 gift chosen')).toBeVisible()
 })

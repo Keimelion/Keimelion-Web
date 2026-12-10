@@ -1,15 +1,10 @@
 {
   "add_gift.title": "Add a gift",
   "add_gift.added": "{name} added",
-  "add_gift.clipboard.prompt": "Copied a link from a shop?",
-  "add_gift.clipboard.check": "Check",
-  "add_gift.clipboard.found": "Link in your clipboard",
-  "add_gift.clipboard.use": "Use it",
-  "add_gift.clipboard.not_found": "No product link in your clipboard. Paste it below instead.",
+  "add_gift.clipboard.not_found": "No product link in your clipboard.",
   "add_gift.link.label": "Product link",
   "add_gift.link.placeholder": "Paste a product link",
   "add_gift.link.submit": "Read the page",
-  "add_gift.link.hint": "Paste a link from any shop: the photo, name and price fill themselves in.",
   "add_gift.link.invalid": "That doesn't look like a product link. Copy the full address from the shop's page.",
   "add_gift.reading.title": "unwrapping the page…",
   "add_gift.read_failed.title": "We couldn't read this page",
@@ -58,5 +53,12 @@
   "add_gift.already.update_error": "The quantity couldn't be updated. Try again.",
   "add_gift.errors.forbidden": "You can no longer add gifts to this list.",
   "add_gift.errors.not_found": "This list no longer exists.",
-  "add_gift.added_to": "Now on {title}"
+  "add_gift.added_to": "Now on {title}",
+  "add_gift.link.title": "Fill from a link",
+  "add_gift.link.subtitle": "· the photo, name and price fill themselves in",
+  "add_gift.link.filled": "Page read: {count, plural, =0 {nothing filled, fill the gift in below.} one {# field filled, check it below.} other {# fields filled, check them below.}}",
+  "add_gift.clipboard.paste": "Paste the copied link",
+  "add_gift.form.by_hand": "or fill it in by hand",
+  "add_gift.details.optional": "· optional",
+  "add_gift.details.description_filled": "· description filled"
 }

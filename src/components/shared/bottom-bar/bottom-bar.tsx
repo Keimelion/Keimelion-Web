@@ -23,9 +23,8 @@ const BROWSE_TAB: BottomBarTab = {
 }
 
 const SIGNED_IN_TABS: readonly BottomBarTab[] = [
-  HOME_TAB,
-  BROWSE_TAB,
   { href: AppPaths.LISTS, labelId: 'common.nav.my_lists', icon: ListIcon },
+  BROWSE_TAB,
   { href: AppPaths.PROFILE, labelId: 'common.nav.profile', icon: UserIcon },
 ]
 

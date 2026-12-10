@@ -10,6 +10,7 @@ import { giftFormInputSchema, PHOTO_MIME_TYPES } from '@/features/add-gift/add-g
 import type { GiftFormOutput, GiftFormValues } from '@/features/add-gift/add-gift.input-schemas'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { cn } from '@/lib/utils'
+import { FILLED_FIELD_CLASS_NAME } from './gift-form-fields'
 import type { GiftFormControl } from './gift-form-fields'
 
 const PHOTO_ACCEPT = PHOTO_MIME_TYPES.join(',')
@@ -17,9 +18,10 @@ const PHOTO_ACCEPT = PHOTO_MIME_TYPES.join(',')
 interface PhotoFieldProps {
   control: GiftFormControl
   isDisabled: boolean
+  isFilled: boolean
 }
 
-export function PhotoField({ control, isDisabled }: PhotoFieldProps): React.JSX.Element {
+export function PhotoField({ control, isDisabled, isFilled }: PhotoFieldProps): React.JSX.Element {
   const t = useTranslate()
   const inputRef = useRef<HTMLInputElement>(null)
   const { setValue } = useFormContext<GiftFormValues, unknown, GiftFormOutput>()
@@ -43,7 +45,13 @@ export function PhotoField({ control, isDisabled }: PhotoFieldProps): React.JSX.
       name="photo"
       render={() => (
         <FormItem className="w-fit shrink-0">
-          <div className={cn('relative', THUMB_PREVIEW_BOX_CLASS_NAME)}>
+          <div
+            className={cn(
+              'relative',
+              THUMB_PREVIEW_BOX_CLASS_NAME,
+              isFilled && FILLED_FIELD_CLASS_NAME,
+            )}
+          >
             {shownImage === null ? null : (
               <Thumb
                 kind="photo"
