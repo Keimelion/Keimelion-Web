@@ -23,6 +23,12 @@ export const SEND_FEEDBACK_ROUTE = 'POST /v1/feedback'
 export const CURRENT_USER_ID = '6f1c2a4e-0b7d-4c35-9e21-3a8f5d6b7c90'
 
 const FIXTURE_TIMESTAMP = '2026-11-01T00:00:00.000Z'
+const MS_PER_DAY = 24 * 60 * 60 * 1000
+const CALENDAR_DATE_LENGTH = 10
+
+export function calendarDateIn(days: number): string {
+  return new Date(Date.now() + days * MS_PER_DAY).toISOString().slice(0, CALENDAR_DATE_LENGTH)
+}
 
 export const CURRENT_USER_RESPONSE: UsersGetProfileResponseInput = {
   user: {
@@ -162,6 +168,7 @@ export const HEADPHONES_ITEM: CatalogItemFixture = {
   categories: [TECH_CATEGORY],
   tags: [MUSIC_TAG],
   inMyListIds: [],
+  trendingScore: 0,
 }
 
 const CANDLES_ITEM: CatalogItemFixture = {

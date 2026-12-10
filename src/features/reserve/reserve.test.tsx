@@ -127,6 +127,7 @@ function myReservations(listItems: PublicListItem[]): UsersListReservationsRespo
         slug: WEDDING_SLUG,
         title: 'Wedding',
         occasionTypeId: null,
+        eventDate: null,
         ownerDisplayName: null,
       },
     })),

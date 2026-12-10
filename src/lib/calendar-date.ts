@@ -9,3 +9,7 @@ export function fromCalendarDate(calendarDate: Date): Date {
     calendarDate.getUTCDate(),
   )
 }
+
+export function readEventDay(eventDate: string | null): Date | null {
+  return eventDate === null ? null : fromCalendarDate(new Date(eventDate))
+}

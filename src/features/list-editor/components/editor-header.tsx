@@ -20,7 +20,7 @@ import {
   TitleEdit,
 } from '@/features/list-editor/components/list-inline-edits'
 import { VisibilityTag } from '@/features/share/components/visibility-tag'
-import { fromCalendarDate } from '@/lib/calendar-date'
+import { readEventDay } from '@/lib/calendar-date'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { unfold, useShouldReduceMotion } from '@/lib/motion'
 import {
@@ -56,7 +56,7 @@ export function EditorHeader({
   const isPlaying = isUnfolding && !shouldReduceMotion
   const occasionSlug = occasion?.slug ?? null
   const paper = getOccasionPaper(occasionSlug)
-  const eventDay = list.eventDate === null ? null : fromCalendarDate(new Date(list.eventDate))
+  const eventDay = readEventDay(list.eventDate)
   return (
     <motion.header
       {...whenUnfolding(isPlaying, unfold)}

@@ -101,6 +101,7 @@ const RESERVATION: UsersListReservationsResponseParsed['items'][number] = {
     slug: 'baby-nour',
     title: 'Baby Nour',
     occasionTypeId: null,
+    eventDate: null,
     ownerDisplayName: null,
   },
 }

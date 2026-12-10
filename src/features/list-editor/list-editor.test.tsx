@@ -140,6 +140,7 @@ const LAMP_IDEA: ItemsListResponseParsed['items'][number] = {
   categories: [],
   tags: [],
   inMyListIds: [],
+  trendingScore: 0,
 }
 const TRIP = buildListItem({ id: TRIP_ID, name: 'A weekend in Lisbon' })
 

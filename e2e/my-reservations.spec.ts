@@ -3,7 +3,7 @@ import type {
   UserReservationSummaryInput,
   UsersListReservationsResponseInput,
 } from '@keimelion/sdk/schemas'
-import { MY_RESERVATIONS_ROUTE } from './support/api-fixtures'
+import { calendarDateIn, MY_RESERVATIONS_ROUTE } from './support/api-fixtures'
 import {
   EMPTY_LIST_RESPONSE,
   EMPTY_LIST_SLUG,
@@ -29,6 +29,7 @@ const TEA_SET_RESERVATION_ID = '60000000-0000-4000-8000-000000000011'
 const LAMP_RESERVATION_ID = '60000000-0000-4000-8000-000000000012'
 const FLAT_RESERVATION_ID = '60000000-0000-4000-8000-000000000013'
 const FLAT_ITEM_ID = '10000000-0000-4000-8000-000000000099'
+const WEDDING_IN_DAYS = 26
 const CANCEL_TEA_SET_ROUTE = `DELETE /v1/reservations/${TEA_SET_RESERVATION_ID}`
 const TEA_SET_NAME = 'Stoneware tea set for six'
 const FLAT_TITLE = EMPTY_LIST_RESPONSE.list.title
@@ -66,6 +67,7 @@ const WEDDING_LIST = {
   slug: WEDDING_SLUG,
   title: WEDDING_TITLE,
   occasionTypeId: WEDDING_LIST_RESPONSE.list.occasionTypeId,
+  eventDate: calendarDateIn(WEDDING_IN_DAYS),
   ownerDisplayName: 'Léa',
 }
 
@@ -74,6 +76,7 @@ const FLAT_LIST = {
   slug: EMPTY_LIST_SLUG,
   title: FLAT_TITLE,
   occasionTypeId: null,
+  eventDate: null,
   ownerDisplayName: null,
 }
 
@@ -124,7 +127,13 @@ for (const colorScheme of COLOR_SCHEMES) {
       await expect(page.getByRole('heading', { level: 2, name: 'My reservations' })).toBeVisible()
       const wedding = page.getByRole('region', { name: WEDDING_TITLE })
       await expect(wedding.getByRole('listitem')).toHaveCount(2)
-      await expect(page.getByRole('region', { name: FLAT_TITLE })).toBeVisible()
+      await expect(wedding.getByText(/^in \d+ days$/)).toBeVisible()
+      const flat = page.getByRole('region', { name: FLAT_TITLE })
+      await expect(flat).toBeVisible()
+      await expect(flat.getByText(/^in \d+ (days|months)$/)).toHaveCount(0)
+      await expect(
+        page.getByRole('region', { name: 'My reservations', exact: true }).getByText('Add a date'),
+      ).toHaveCount(0)
       await expect(page.getByRole('link', { name: TEA_SET_NAME, exact: true })).toHaveAttribute(
         'href',
         `/r/${TEA_SET_RESERVATION_ID}`,
