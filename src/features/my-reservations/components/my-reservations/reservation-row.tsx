@@ -3,6 +3,7 @@
 import { useIsPresent } from 'motion/react'
 import Link from 'next/link'
 import { useCallback, useRef, useState } from 'react'
+import { MoreMenu, MoreMenuTones } from '@/components/shared/more-menu'
 import { Thumb, ThumbSizes } from '@/components/shared/thumb'
 import { WrappedGift, WrappedGiftModes } from '@/components/shared/wrapped-gift'
 import { Button } from '@/components/ui/button'
@@ -90,23 +91,24 @@ export function ReservationRow({
         )}
       >
         <ShopLink myReservation={myReservation} />
-        <button
-          type="button"
-          disabled={isUnwrapping}
-          onClick={() => {
-            hasRequestedCancelRef.current = false
-            setIsUnwrapping(true)
-          }}
-          className={cn(
-            'touch-target cursor-pointer rounded-pill px-1.5 font-bold text-danger transition-press outline-none hover:underline focus-ring disabled:pointer-events-none disabled:opacity-50',
-            isSection ? 'text-[13px] lg:text-sm' : 'text-[13px]',
-          )}
-        >
-          {t('my_reservations.row.cancel')}{' '}
-          <span className="sr-only">
-            {t('my_reservations.row.cancel_details', { gift: giftName })}
-          </span>
-        </button>
+        <MoreMenu
+          label={t('my_reservations.row.options', { gift: giftName })}
+          trigger={null}
+          items={[
+            {
+              id: 'cancel',
+              label: t('my_reservations.row.cancel'),
+              icon: null,
+              tone: MoreMenuTones.DANGER,
+              onSelect: () => {
+                if (isUnwrapping) return
+                hasRequestedCancelRef.current = false
+                setIsUnwrapping(true)
+              },
+            },
+          ]}
+          footerItem={null}
+        />
       </div>
     </div>
   )

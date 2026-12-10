@@ -135,9 +135,12 @@ for (const colorScheme of COLOR_SCHEMES) {
       ).toHaveAttribute('href', `${API_URL}/v1/public/item-sources/${TEA_SET_SHOP_SOURCE_ID}/click`)
       await expectNoAccessibilityViolations(page)
 
-      const cancelTeaSet = page.getByRole('button', {
-        name: `Cancel the reservation of ${TEA_SET_NAME}`,
-      })
+      const cancelTeaSet = {
+        click: async (): Promise<void> => {
+          await page.getByRole('button', { name: `More for ${TEA_SET_NAME}` }).click()
+          await page.getByRole('menuitem', { name: 'Cancel' }).click()
+        },
+      }
       const cancelRequests: Request[] = []
       page.on('request', (request) => {
         if (isTeaSetCancel(request)) cancelRequests.push(request)
