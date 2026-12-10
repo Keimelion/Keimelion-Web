@@ -1,9 +1,14 @@
 'use client'
 
+import { ChipGroup, ChipGroupLayouts } from '@/components/shared/chip-group'
+import { Skeleton } from '@/components/ui/skeleton'
 import { useCategories } from '@/features/add-gift/hooks/use-categories'
 import { listTopLevelCategories } from '@/features/browse/browse'
+import { getGiftThumbStyle } from '@/lib/gift-thumb'
 import { useTranslate } from '@/lib/i18n/use-translate'
-import { FilterSection } from './filter-section'
+
+const ALL_VALUE = ''
+const SKELETON_CHIP_KEYS = ['first', 'second', 'third', 'fourth', 'fifth'] as const
 
 interface CategoryFilterProps {
   categorySlug: string | null
@@ -17,16 +22,42 @@ export function CategoryFilter({
   const t = useTranslate()
   const categoriesQuery = useCategories()
   if (categoriesQuery.isError) return null
+  if (categoriesQuery.data === undefined) {
+    return (
+      <div role="status" className="flex min-w-0 gap-2.5 overflow-hidden">
+        <span className="sr-only">{t('browse.filters.categories_loading')}</span>
+        {SKELETON_CHIP_KEYS.map((chipKey) => (
+          <Skeleton key={chipKey} className="h-[34px] w-24 shrink-0 rounded-pill" />
+        ))}
+      </div>
+    )
+  }
+  const categories = listTopLevelCategories(categoriesQuery.data)
   return (
-    <FilterSection
-      title={t('browse.filters.category')}
-      allLabel={t('browse.filters.all_categories')}
-      loadingLabel={t('browse.filters.categories_loading')}
-      choices={
-        categoriesQuery.data === undefined ? null : listTopLevelCategories(categoriesQuery.data)
-      }
-      selectedSlug={categorySlug}
-      onSelectedSlugChange={onCategorySlugChange}
+    <ChipGroup
+      selectionMode="single"
+      layout={ChipGroupLayouts.SCROLL_BELOW_DESKTOP}
+      label={t('browse.filters.category')}
+      options={[
+        {
+          value: ALL_VALUE,
+          label: t('browse.filters.all_categories'),
+          count: null,
+          icon: null,
+          swatchClassName: null,
+        },
+        ...categories.map(({ slug, name }) => ({
+          value: slug,
+          label: name,
+          count: null,
+          icon: getGiftThumbStyle([slug]).icon,
+          swatchClassName: null,
+        })),
+      ]}
+      value={categorySlug ?? ALL_VALUE}
+      onValueChange={(value) => {
+        onCategorySlugChange(value === ALL_VALUE ? null : value)
+      }}
     />
   )
 }

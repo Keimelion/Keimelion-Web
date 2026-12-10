@@ -27,6 +27,7 @@ import {
   WEDDING_LIST_ID,
   WEDDING_TYPE_ID,
 } from '@/test/list-fixtures'
+import { saveStoredUser } from '@/data-access/_shared/auth-storage'
 import { renderWithQueryClient } from '@/test/test-utils'
 import { mockDesktopViewport } from '@/test/viewport-mock'
 import { buildBrowseSearch, listShopOffers, resolvePreselectedListId } from './browse'
@@ -39,6 +40,10 @@ import {
 } from './browse.input-schemas'
 import { BrowseCatalog } from './components/browse-catalog'
 
+const listItemsApi = vi.hoisted(() => ({
+  updateListItemQuantity:
+    vi.fn<(listItemId: string, quantityDesired: number) => Promise<ListItemDetailParsed>>(),
+}))
 vi.mock('motion/react', async (importOriginal) => {
   const { mockMotionWithReducedMotionPreference } = await import('@/test/reduced-motion-mock')
   return mockMotionWithReducedMotionPreference(importOriginal)
@@ -83,9 +88,11 @@ vi.mock('@/data-access/lists/lists.api', () => listsApi)
 vi.mock('@/data-access/occasion-types/occasion-types.api', () => occasionTypesApi)
 vi.mock('@/data-access/users/users.api', () => usersApi)
 vi.mock('@/data-access/categories/categories.api', () => categoriesApi)
+vi.mock('@/data-access/list-items/list-items.api', () => listItemsApi)
 
 const HEADPHONES_ID = '7a7a7a7a-7a7a-4a7a-8a7a-7a7a7a7a7a7a'
 const CANDLES_ID = '8b8b8b8b-8b8b-4b8b-8b8b-8b8b8b8b8b8b'
+const EXISTING_LIST_ITEM_ID = 'c7c7c7c7-c7c7-4c7c-8c7c-c7c7c7c7c7c7'
 const PARTY_LIST_ID = 'e5e5e5e5-e5e5-4e5e-8e5e-e5e5e5e5e5e5'
 const SHARED_LIST_ID = 'f6f6f6f6-f6f6-4f6f-8f6f-f6f6f6f6f6f6'
 const VIEWED_LIST_ID = 'a4a4a4a4-a4a4-4a4a-8a4a-a4a4a4a4a4a4'
@@ -242,7 +249,7 @@ const OUTDOORS_CATEGORY: CategoryTreeNodeParsed = {
 }
 
 function renderBrowse(): void {
-  renderWithQueryClient(<BrowseCatalog heading={<h1>Browse</h1>} />)
+  renderWithQueryClient(<BrowseCatalog heading={<h1>Browse</h1>} examples={null} />)
 }
 
 function catalogPage(items: CatalogItem[], totalPages = 1): ItemsListResponseParsed {
@@ -398,18 +405,62 @@ describe('BrowseCatalog', () => {
 })
 
 describe('Browse filters', () => {
-  it('groups the filters in sections, Category then Tags, with no search bar', async () => {
+  it('puts the search first, the categories as chips, and the tags under Filters', async () => {
+    const user = userEvent.setup()
     renderBrowse()
+    const search = screen.getByRole('searchbox', { name: 'Search gifts' })
     const filters = screen.getByRole('region', { name: 'Filters' })
     const category = await within(filters).findByRole('radiogroup', { name: 'Category' })
-    const tags = await within(filters).findByRole('radiogroup', { name: 'Tags' })
-    expect(category.compareDocumentPosition(tags)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
-    expect(screen.queryByRole('searchbox')).not.toBeInTheDocument()
+    expect(search.compareDocumentPosition(category)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+    expect(within(filters).queryByRole('radiogroup', { name: 'Tags' })).not.toBeInTheDocument()
+
+    await user.click(within(filters).getByRole('button', { name: 'Filters' }))
+
+    expect(await within(filters).findByRole('radiogroup', { name: 'Tags' })).toBeInTheDocument()
+  })
+
+  it('opens the add form of the last used list when a product link is searched', async () => {
+    const user = userEvent.setup()
+    session.state = 'active'
+    saveStoredUser(LEA)
+    rememberLastUsedList(LEA_ID, WEDDING_LIST_ID)
+    renderBrowse()
+
+    await user.type(
+      screen.getByRole('searchbox', { name: 'Search gifts' }),
+      'https://shop.example/lamp{Enter}',
+    )
+
+    expect(router.push).toHaveBeenCalledWith(
+      `/lists/${WEDDING_LIST_ID}?link=${encodeURIComponent('https://shop.example/lamp')}`,
+    )
+  })
+
+  it('sends a signed-out visitor who searches a link to log in first', async () => {
+    const user = userEvent.setup()
+    renderBrowse()
+
+    await user.type(
+      screen.getByRole('searchbox', { name: 'Search gifts' }),
+      'https://shop.example/lamp{Enter}',
+    )
+
+    expect(router.push).toHaveBeenCalledWith(expect.stringMatching(/^\/auth\/login\?next=/))
+  })
+
+  it('searches the typed words and writes them to the URL', async () => {
+    const user = userEvent.setup()
+    renderBrowse()
+
+    await user.type(screen.getByRole('searchbox', { name: 'Search gifts' }), ' lamp {Enter}')
+
+    expect(router.replace).toHaveBeenCalledWith('/browse?q=lamp', { scroll: false })
   })
 
   it('shows the catalog tags as chips and writes the chosen one to the URL', async () => {
     navigation.search = 'category=kitchen'
     renderBrowse()
+    await userEvent.click(screen.getByRole('button', { name: 'Filters' }))
     const chips = await screen.findByRole('radiogroup', { name: 'Tags' })
     expect(within(chips).getByRole('radio', { name: 'Any' })).toBeChecked()
     await userEvent.click(within(chips).getByRole('radio', { name: 'cosy' }))
@@ -562,16 +613,16 @@ describe('List picker', () => {
     const addAgain = await screen.findByRole('button', {
       name: `${HEADPHONES_NAME} is already in your lists. Add it to another list`,
     })
-    expect(screen.getAllByText('wanted!')).toHaveLength(1)
+    expect(screen.getAllByText('In my list')).toHaveLength(1)
     await userEvent.click(addAgain)
     const dialog = await screen.findByRole('dialog')
     const weddingList = await within(dialog).findByRole('radio', { name: /Léa & Axel's wedding/ })
-    expect(weddingList).toBeDisabled()
+    expect(weddingList).not.toBeChecked()
     expect(weddingList).toHaveTextContent('already in it')
     expect(within(dialog).getByRole('radio', { name: /Ben turns 6/ })).toBeChecked()
   })
 
-  it('never shows a duplicate error: a list found to hold the gift becomes unavailable', async () => {
+  it('never shows a duplicate error: a list found to hold the gift is marked and left', async () => {
     listsApi.addCatalogItemToList.mockRejectedValueOnce(
       new ApiError({
         status: 409,
@@ -586,12 +637,12 @@ describe('List picker', () => {
     )
     expect(
       await within(dialog).findByRole('radio', { name: /Léa & Axel's wedding/ }),
-    ).toBeDisabled()
+    ).toHaveTextContent('already in it')
     expect(within(dialog).queryByRole('alert')).not.toBeInTheDocument()
     expect(within(dialog).getByRole('radio', { name: /Ben turns 6/ })).toBeChecked()
   })
 
-  it('says so when every list already holds the gift, leaving New list open', async () => {
+  it('offers to add more or start a new list when every list already holds the gift', async () => {
     itemsApi.fetchCatalogItems.mockResolvedValue(
       catalogPage([
         { ...HEADPHONES, inMyListIds: [WEDDING_LIST_ID, PARTY_LIST_ID, SHARED_LIST_ID] },
@@ -602,11 +653,25 @@ describe('List picker', () => {
     const dialog = await screen.findByRole('dialog')
     expect(
       await within(dialog).findByText(
-        'This gift is already in all your lists. Create a new one to add it there.',
+        'Already in all your lists: add more to one of them, or start a new list.',
       ),
     ).toBeInTheDocument()
-    expect(within(dialog).getByRole('button', { name: 'Add to a list' })).toBeDisabled()
     expect(within(dialog).getByRole('button', { name: 'New list' })).toBeEnabled()
+
+    listsApi.addCatalogItemToList.mockRejectedValueOnce(
+      new ApiError({
+        status: 409,
+        code: 'LIST_ITEM_ALREADY_EXISTS',
+        message: 'exists',
+        metadata: { listItemId: EXISTING_LIST_ITEM_ID, quantityDesired: 2 },
+      }),
+    )
+    listItemsApi.updateListItemQuantity.mockResolvedValue({} as ListItemDetailParsed)
+    await userEvent.click(within(dialog).getByRole('button', { name: /^Add one more to / }))
+
+    await waitFor(() => {
+      expect(listItemsApi.updateListItemQuantity).toHaveBeenCalledWith(EXISTING_LIST_ITEM_ID, 3)
+    })
   })
 
   it('refreshes the catalog after an add so the card shows the gift is in a list', async () => {

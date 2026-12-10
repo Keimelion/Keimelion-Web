@@ -65,6 +65,7 @@ const listsApi = vi.hoisted(() => ({
 }))
 const itemsApi = vi.hoisted(() => ({
   fetchCatalogItems: vi.fn<() => Promise<ItemsListResponseParsed>>(),
+  previewItemFromUrl: vi.fn<(sourceUrl: string) => Promise<unknown>>(),
 }))
 const categoriesApi = vi.hoisted(() => ({
   fetchCategories: vi.fn<() => Promise<CategoryTreeNodeParsed[]>>(),
@@ -669,6 +670,19 @@ describe('ListEditor', () => {
     await screen.findByRole('heading', { level: 1, name: "Léa & Axel's wedding" })
     expect(screen.queryByRole('tab', { name: 'Guest view' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'More options' })).not.toBeInTheDocument()
+  })
+
+  it('opens the add form on the link searched in Browse, then drops it from the URL', async () => {
+    navigation.search = `link=${encodeURIComponent('https://shop.example/lamp')}`
+    itemsApi.previewItemFromUrl.mockReturnValue(new Promise(() => undefined))
+    renderEditor()
+
+    const dialog = await screen.findByRole('dialog', { name: 'Add a gift' })
+    expect(within(dialog).getByRole('textbox', { name: 'Product link' })).toHaveValue(
+      'https://shop.example/lamp',
+    )
+    expect(itemsApi.previewItemFromUrl).toHaveBeenCalledWith('https://shop.example/lamp')
+    expect(router.replace).toHaveBeenCalledWith(`/lists/${WEDDING_LIST_ID}`, { scroll: false })
   })
 
   it('opens the add flow from the floating button', async () => {

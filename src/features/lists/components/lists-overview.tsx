@@ -23,6 +23,8 @@ export async function ListsOverview({ dialog }: ListsOverviewProps): Promise<Rea
         <InspirationSection
           inspiration={inspiration}
           isSignedIn
+          title={t('home.inspiration.title')}
+          kicker={t('home.inspiration.kicker')}
           action={
             <Link
               href={AppPaths.BROWSE}

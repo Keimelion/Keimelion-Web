@@ -21,6 +21,7 @@ import { ProductCard } from './product-card'
 import { ProductGrid } from './product-grid'
 import { ProductGridSkeleton } from './product-grid-skeleton'
 import { ProductSheet } from './product-sheet'
+import { SearchBar } from './search-bar'
 import { TagFilter } from './tag-filter'
 
 const SKELETON_CARD_COUNT = 6
@@ -30,29 +31,47 @@ type CatalogQuery = ReturnType<typeof useCatalogItems>
 
 interface BrowseCatalogProps {
   heading: React.ReactNode
+  examples: React.ReactNode
 }
 
-export function BrowseCatalog({ heading }: BrowseCatalogProps): React.JSX.Element {
+export function BrowseCatalog({ heading, examples }: BrowseCatalogProps): React.JSX.Element {
+  const t = useTranslate()
   const sheet = useProductSheet()
-  const { filters, setCategorySlug, setTagSlug, clearQuery, clearFilters } = useBrowseFilters()
+  const { filters, setQuery, setCategorySlug, setTagSlug, clearQuery, clearFilters } =
+    useBrowseFilters()
   useResumeAdd(sheet)
+  const isFiltering = hasActiveFilters(filters)
   return (
-    <div className="grid gap-4 lg:grid-cols-[240px_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-9 lg:gap-y-5">
-      <div className="lg:col-start-2 lg:row-start-1">{heading}</div>
-      <BrowseFiltersPanel>
-        <CategoryFilter
-          categorySlug={filters.categorySlug}
-          onCategorySlugChange={setCategorySlug}
-        />
+    <div className="flex min-w-0 flex-col gap-5 lg:gap-6">
+      {heading}
+      <SearchBar key={filters.query} query={filters.query} onQueryChange={setQuery} />
+      <BrowseFiltersPanel
+        activeCount={filters.tagSlug === null ? 0 : 1}
+        categories={
+          <CategoryFilter
+            categorySlug={filters.categorySlug}
+            onCategorySlugChange={setCategorySlug}
+          />
+        }
+      >
         <TagFilter tagSlug={filters.tagSlug} onTagSlugChange={setTagSlug} />
       </BrowseFiltersPanel>
-      <div className="min-w-0 lg:col-start-2">
+      {isFiltering ? null : examples}
+      <section aria-labelledby="browse-popular" className="flex min-w-0 flex-col gap-3">
+        <h2 id="browse-popular" className="flex flex-wrap items-baseline gap-x-2.5 text-title">
+          {isFiltering ? t('browse.catalog.results_title') : t('browse.catalog.popular_title')}
+          {isFiltering ? null : (
+            <span className="font-hand text-xl font-semibold text-hand">
+              {t('browse.catalog.popular_kicker')}
+            </span>
+          )}
+        </h2>
         <CatalogResults
           sheet={sheet}
           filters={filters}
           onClearFilters={filters.query === '' ? clearFilters : clearQuery}
         />
-      </div>
+      </section>
       <ProductSheet sheet={sheet} />
     </div>
   )

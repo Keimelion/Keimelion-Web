@@ -41,6 +41,8 @@ export const NEW_LIST_OCCASION_PARAM = 'occasion'
 
 export const ADD_ITEM_PARAM = 'add'
 
+export const ADD_LINK_PARAM = 'link'
+
 export const START_FROM_LIST_PARAM = 'start'
 
 export const BROWSE_QUERY_PARAM = 'q'
@@ -51,6 +53,12 @@ export const BROWSE_TAG_PARAM = 'tag'
 
 export function buildListPath(listId: string): string {
   return `${AppPaths.LISTS}/${encodeURIComponent(listId)}`
+}
+
+export function buildListAddLinkPath(listId: string, sourceUrl: string): string {
+  const query = new URLSearchParams()
+  query.set(ADD_LINK_PARAM, sourceUrl)
+  return `${buildListPath(listId)}?${query.toString()}`
 }
 
 export function buildListPrintPath(listId: string): string {

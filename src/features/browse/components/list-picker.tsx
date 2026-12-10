@@ -37,9 +37,10 @@ export function ListPicker({
   const [isCreating, setIsCreating] = useState(false)
   const [createdListId, setCreatedListId] = useState<string | null>(null)
   const [discoveredListIds, setDiscoveredListIds] = useState<readonly string[]>([])
+  const alreadyInIds = new Set([...alreadyInListIds, ...discoveredListIds])
   const add = (list: AddToListTarget, quantityDesired: number): void => {
     addToList.mutate(
-      { list, item, quantityDesired },
+      { list, item, quantityDesired, isAddingMore: alreadyInIds.has(list.id) },
       {
         onSuccess: () => {
           onAdded(list)
@@ -52,7 +53,7 @@ export function ListPicker({
   }
   const addToCreatedList = (list: AddToListTarget): void => {
     addToList.mutate(
-      { list, item, quantityDesired: DEFAULT_QUANTITY_DESIRED },
+      { list, item, quantityDesired: DEFAULT_QUANTITY_DESIRED, isAddingMore: false },
       {
         onSuccess: () => {
           onAdded(list)
@@ -115,7 +116,7 @@ export function ListPicker({
   return (
     <ListChoice
       lists={lists}
-      alreadyInListIds={new Set([...alreadyInListIds, ...discoveredListIds])}
+      alreadyInListIds={alreadyInIds}
       userId={userId}
       preferredListId={createdListId}
       isAdding={addToList.isPending || addToList.isSuccess}

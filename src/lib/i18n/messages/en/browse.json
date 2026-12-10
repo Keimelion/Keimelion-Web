@@ -1,6 +1,5 @@
 {
   "browse.metadata.description": "Gift ideas from every shop, ready to add to your list in one tap.",
-  "browse.catalog.title": "Browse gifts",
   "browse.catalog.grid_label": "Gifts",
   "browse.catalog.loading": "Loading gifts…",
   "browse.catalog.error_title": "The shelves didn't load",
@@ -39,7 +38,7 @@
   "browse.picker.last_used": "last used",
   "browse.picker.shared": "shared with you",
   "browse.picker.already_in": "already in it",
-  "browse.picker.in_every_list": "This gift is already in all your lists. Create a new one to add it there.",
+  "browse.picker.in_every_list": "Already in all your lists: add more to one of them, or start a new list.",
   "browse.picker.quantity": "Quantity",
   "browse.picker.add_to": "Add to {title}",
   "browse.picker.first_list_kicker": "your very first list!",
@@ -64,5 +63,15 @@
   "browse.catalog.loading_more": "Loading more gifts…",
   "browse.catalog.retry_more": "Try again",
   "browse.filters.title": "Filters",
-  "browse.card.wanted": "wanted!"
+  "browse.card.wanted": "In my list",
+  "browse.picker.add_more_to": "Add {count, plural, one {one more} other {# more}} to {title}",
+  "browse.search.label": "Search gifts",
+  "browse.search.placeholder": "An idea, a brand, a link…",
+  "browse.search.submit": "Search",
+  "browse.filters.title_active": "Filters · {count}",
+  "browse.catalog.kicker": "ideas for every occasion",
+  "browse.catalog.popular_title": "Popular gifts",
+  "browse.catalog.popular_kicker": "the most added",
+  "browse.catalog.results_title": "Gifts",
+  "browse.examples.title": "Lists to get started"
 }

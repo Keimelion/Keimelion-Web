@@ -180,6 +180,7 @@ function Ideas({ list, categorySlug, currentUserId }: IdeasProps): React.JSX.Ele
         list: { id: list.id, title: list.title },
         item: { itemId: item.id },
         quantityDesired: 1,
+        isAddingMore: false,
       })
     } catch {
       notifyError({ title: translate('lists.editor.empty_add_failed', { name: item.name }) })
