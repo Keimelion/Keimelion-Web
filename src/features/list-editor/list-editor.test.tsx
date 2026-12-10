@@ -600,6 +600,38 @@ describe('ListEditor', () => {
     expect(screen.getAllByText('4 of 6 given').length).toBeGreaterThan(0)
   })
 
+  it('labels a fully given gift and drops the label once the toggle is off again', async () => {
+    const user = userEvent.setup()
+    renderEditor()
+
+    const toggle = await screen.findByRole('switch', { name: /Show what's been given/ })
+    await user.click(toggle)
+    expect(screen.getByText('given')).toBeInTheDocument()
+
+    await user.click(toggle)
+    expect(screen.queryByText('given')).not.toBeInTheDocument()
+  })
+
+  it('invites a word for the guests on a gift without a note', async () => {
+    renderEditor()
+
+    await screen.findByRole('button', { name: 'Monstera deliciosa' })
+    expect(screen.getByText('the red one!')).toBeInTheDocument()
+    expect(screen.getAllByText('+ a word for your guests')).toHaveLength(2)
+  })
+
+  it('removes a gift from its … menu', async () => {
+    const user = userEvent.setup()
+    renderEditor()
+
+    await user.click(await screen.findByRole('button', { name: 'More for Monstera deliciosa' }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Remove from the list' }))
+
+    expect(
+      await screen.findByRole('alertdialog', { name: 'Remove Monstera deliciosa?' }),
+    ).toBeInTheDocument()
+  })
+
   it('has no guest view switch and no "…" menu', async () => {
     renderEditor()
 
@@ -821,7 +853,7 @@ describe('useReorderItems', () => {
     const { queryClient, reorder } = renderReorder()
 
     act(() => {
-      reorder.reorderItems([CASSEROLE, MONSTERA, PLATES], MONSTERA_ID)
+      reorder.reorderItems(buildEditorItems([CASSEROLE, MONSTERA, PLATES]).items, MONSTERA_ID)
     })
 
     await waitFor(() => {
@@ -840,7 +872,7 @@ describe('useReorderItems', () => {
     const { queryClient, reorder } = renderReorder()
 
     act(() => {
-      reorder.reorderItems([MONSTERA, CASSEROLE, PLATES], MONSTERA_ID)
+      reorder.reorderItems(buildEditorItems([MONSTERA, CASSEROLE, PLATES]).items, MONSTERA_ID)
     })
 
     await waitFor(() => {

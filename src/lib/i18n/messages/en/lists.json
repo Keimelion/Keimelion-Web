@@ -149,5 +149,14 @@
   "lists.card.for_owner": "for {name}",
   "lists.overview.shared_quiet_title": "No shared list yet",
   "lists.overview.shared_quiet_body": "When someone invites you to prepare their list with them, their invitation card lands here.",
-  "lists.overview.invitations_error": "We couldn't load your invitations."
+  "lists.overview.invitations_error": "We couldn't load your invitations.",
+  "lists.editor.note_prompt": "+ a word for your guests",
+  "lists.editor.no_price": "—",
+  "lists.editor.no_shop": "no shop",
+  "lists.editor.added_by": "Added by",
+  "lists.editor.added_by_unknown": "A former member",
+  "lists.editor.menu_edit": "Edit",
+  "lists.editor.menu_open_shop": "Open the shop",
+  "lists.editor.menu_remove": "Remove from the list",
+  "lists.editor.item_options": "More for {name}"
 }

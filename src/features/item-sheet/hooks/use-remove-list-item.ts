@@ -67,10 +67,10 @@ export function useRemoveListItem(listId: string): (listItem: PublicListItem) =>
   }
 }
 
-export function useVisibleListItems(
+export function useVisibleListItems<ListItem extends PublicListItem>(
   listId: string,
-  items: readonly PublicListItem[] | undefined,
-): readonly PublicListItem[] | undefined {
+  items: readonly ListItem[] | undefined,
+): readonly ListItem[] | undefined {
   const removingIds = useRemovingListItemIds(listId)
   return useMemo(() => items?.filter(({ id }) => !removingIds.has(id)), [items, removingIds])
 }

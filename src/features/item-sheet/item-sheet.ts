@@ -24,10 +24,10 @@ export function listWhereToBuy(listItem: PublicListItem): ShopOffer[] {
   )
 }
 
-export function applyListItemChanges(
-  listItem: PublicListItem,
+export function applyListItemChanges<ListItem extends PublicListItem>(
+  listItem: ListItem,
   changes: ListItemChanges,
-): PublicListItem {
+): ListItem {
   const customName = keepUnlessChanged(changes.customName, listItem.customName)
   return {
     ...listItem,

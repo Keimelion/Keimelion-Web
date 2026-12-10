@@ -8,6 +8,7 @@ import { applyListItemChanges, resolveItemErrorId } from '@/features/item-sheet/
 import type { ListItemChanges } from '@/features/item-sheet/item-sheet'
 import type { EditorItems } from '@/features/list-editor/list-editor'
 import { buildListItemsQueryKey } from '@/features/lists/lists-query-keys'
+import type { EditorItem } from '@/features/list-editor/list-editor'
 import type { PublicListItem } from '@/features/public-list/public-list'
 import { isSessionEnded } from '@/lib/api-errors'
 import { translate } from '@/lib/i18n/translate'
@@ -22,7 +23,7 @@ interface ListItemUpdate {
 }
 
 interface ListItemUpdateContext {
-  previousListItem: PublicListItem | null
+  previousListItem: EditorItem | null
 }
 
 export function useUpdateListItem(
@@ -77,7 +78,7 @@ export function useUpdateListItem(
 function replaceListItem(
   listItems: EditorItems | undefined,
   listItemId: string,
-  buildListItem: (currentListItem: PublicListItem) => PublicListItem,
+  buildListItem: (currentListItem: EditorItem) => EditorItem,
 ): EditorItems | undefined {
   if (listItems === undefined) return listItems
   return {

@@ -17,7 +17,7 @@ import {
 } from '@dnd-kit/sortable'
 import { useId } from 'react'
 import { ItemRow } from '@/features/list-editor/components/item-row'
-import type { PublicListItem } from '@/features/public-list/public-list'
+import type { EditorItem } from '@/features/list-editor/list-editor'
 import type { TranslateFn } from '@/lib/i18n/use-translate'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import type { OccasionPaper } from '@/lib/occasions/occasion-paper'
@@ -25,13 +25,13 @@ import type { OccasionPaper } from '@/lib/occasions/occasion-paper'
 const POINTER_ACTIVATION_DISTANCE_PX = 4
 
 interface ItemsListProps {
-  items: readonly PublicListItem[]
+  items: readonly EditorItem[]
   paper: OccasionPaper
   isGivenShown: boolean
   arrivedItemIds: ReadonlySet<string>
-  onReorder: (orderedItems: readonly PublicListItem[], movedItemId: string) => void
+  onReorder: (orderedItems: readonly EditorItem[], movedItemId: string) => void
   onOpenItem: (listItemId: string) => void
-  onRemoveItem: (listItem: PublicListItem) => void
+  onRemoveItem: (listItem: EditorItem) => void
 }
 
 export function ItemsList({
@@ -95,7 +95,7 @@ export function ItemsList({
   )
 }
 
-function buildAnnouncements(items: readonly PublicListItem[], t: TranslateFn): Announcements {
+function buildAnnouncements(items: readonly EditorItem[], t: TranslateFn): Announcements {
   const total = items.length
   const describe = (id: UniqueIdentifier): { name: string; position: number } => {
     const position = items.findIndex((listItem) => listItem.id === id)

@@ -29,7 +29,7 @@ import { useReorderItems } from '@/features/list-editor/hooks/use-reorder-items'
 import type { EditorItems, EditorList, EditorRole } from '@/features/list-editor/list-editor'
 import { useExtensionTileDismissal } from '@/features/lists/hooks/use-extension-tile-dismissal'
 import { isAddedByHand } from '@/features/public-list/public-list'
-import type { PublicListItem } from '@/features/public-list/public-list'
+import type { EditorItem } from '@/features/list-editor/list-editor'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { getOccasionPaper } from '@/lib/occasions/occasion-paper'
 import type { OccasionPaper } from '@/lib/occasions/occasion-paper'
@@ -80,7 +80,7 @@ export function EditView({
 interface EditItemsProps {
   list: EditorList
   paper: OccasionPaper
-  items: readonly PublicListItem[] | undefined
+  items: readonly EditorItem[] | undefined
   itemsQuery: UseQueryResult<EditorItems>
   onAddGift: (intent: AddGiftIntent) => void
 }
@@ -110,7 +110,7 @@ function EditItems({
 interface LoadedItemsProps {
   list: EditorList
   paper: OccasionPaper
-  items: readonly PublicListItem[]
+  items: readonly EditorItem[]
   onAddGift: (intent: AddGiftIntent) => void
 }
 
@@ -152,7 +152,7 @@ function LoadedItems({ list, paper, items, onAddGift }: LoadedItemsProps): React
 interface EditableItemsProps {
   list: EditorList
   paper: OccasionPaper
-  items: readonly PublicListItem[]
+  items: readonly EditorItem[]
   isGivenShown: boolean
   arrivedItemIds: ReadonlySet<string>
 }
@@ -166,7 +166,7 @@ function EditableItems({
 }: EditableItemsProps): React.JSX.Element {
   const { reorderItems } = useReorderItems(list.id)
   const { editedItem, edit, close } = useEditedItem(items)
-  const [removedItem, setRemovedItem] = useState<PublicListItem | null>(null)
+  const [removedItem, setRemovedItem] = useState<EditorItem | null>(null)
   const removeListItem = useRemoveListItem(list.id)
   return (
     <>
