@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { INLINE_LINK_CLASS_NAME } from '@/components/shared/inline-link-styles'
 import { Button } from '@/components/ui/button'
 import { ReserveRootError } from '@/features/reserve/components/reserve-root-error'
@@ -16,16 +16,27 @@ import { buildLoginPath } from '@/lib/login-return-path'
 interface SignedInReserveProps {
   listSlug: string
   isPending: boolean
+  shouldReserveAtOnce: boolean
   onReserve: ReserveFlow['reserve']
 }
 
 export function SignedInReserve({
   listSlug,
   isPending,
+  shouldReserveAtOnce,
   onReserve,
 }: SignedInReserveProps): React.JSX.Element {
   const t = useTranslate()
   const [error, setError] = useState<ReserveError | null>(null)
+  const hasReservedRef = useRef(false)
+  const reserveAtOnce = useEffectEvent(() => {
+    if (!shouldReserveAtOnce || hasReservedRef.current) return
+    hasReservedRef.current = true
+    onReserve(null, setError)
+  })
+  useEffect(() => {
+    reserveAtOnce()
+  }, [])
   return (
     <div className="flex flex-col gap-3.5">
       <SignedInReserveError error={error} listSlug={listSlug} />

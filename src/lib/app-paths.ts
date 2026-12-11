@@ -1,3 +1,5 @@
+import { buildLinkTokenFragment } from '@/lib/url-fragment'
+
 export const AppPaths = {
   HOME: '/',
   BROWSE: '/browse',
@@ -117,6 +119,10 @@ export function buildExampleSelectionPath(slug: string, listItemIds: readonly st
 
 export function buildReservationPath(reservationId: string): string {
   return `${AppPaths.MANAGE_RESERVATION}/${encodeURIComponent(reservationId)}`
+}
+
+export function buildManageReservationPath(reservationId: string, token: string): string {
+  return `${buildReservationPath(reservationId)}${buildLinkTokenFragment(token)}`
 }
 
 export function isPathWithin(pathname: string, prefix: string): boolean {

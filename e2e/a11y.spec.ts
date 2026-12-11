@@ -390,20 +390,26 @@ test.describe('reduced motion', () => {
 
   for (const viewport of VIEWPORTS) {
     const size = `${String(viewport.width)} px`
-    const isDesktop = viewport === DESKTOP_VIEWPORT
 
-    test(`reserving shows the wrapped gift at once at ${size}`, async ({ page, api }) => {
+    test(`reserving shows the wrapped gift at once, without confetti, at ${size}`, async ({
+      page,
+      api,
+    }) => {
       await page.setViewportSize(viewport)
       api.respond(CREATE_RESERVATION_ROUTE, { status: HTTP_CREATED, body: NEW_RESERVATION })
       await openPublicList(page)
 
       await reserveTrigger(page).click()
       const dialog = page.getByRole('dialog')
-      if (!isDesktop) await dialog.getByRole('button', { name: 'Continue as a guest' }).click()
       await dialog.getByLabel(/^Your first name/).fill('Camille')
       await dialog.getByRole('button', { name: 'Reserve this gift' }).click()
 
-      await expect(dialog).toHaveCount(0)
+      await expect(dialog.getByText("it's yours, Camille!")).toBeVisible()
+      await expect(page.getByTestId('confetti')).toHaveCount(0)
+      await expectNoInfiniteAnimation(page)
+      await expectNothingMoves(page)
+
+      await dialog.getByRole('button', { name: 'Back to the list' }).click()
       await expect(page.locator('[data-mode="wrap"] > svg')).toHaveCount(1)
       await expectNothingMoves(page)
     })

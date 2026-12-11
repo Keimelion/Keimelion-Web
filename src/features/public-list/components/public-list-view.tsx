@@ -15,7 +15,6 @@ import { ReserveSheet } from '@/features/reserve/components/reserve-sheet'
 import { countReservedItems, translateListKicker } from '@/features/public-list/public-list'
 import type { PublicList } from '@/features/public-list/public-list'
 import { useTranslate } from '@/lib/i18n/use-translate'
-import { notifySuccess } from '@/lib/notify'
 import { getOccasionPaper } from '@/lib/occasions/occasion-paper'
 
 interface PublicListViewProps {
@@ -38,19 +37,6 @@ export function PublicListView({
     cancellation.listItem === null ? null : (myReservations.get(cancellation.listItem.id) ?? null)
   const reserving = useReservingGift(list.items)
   const paper = getOccasionPaper(occasion?.slug ?? null)
-  const notifyReserved = (listItemId: string): void => {
-    const listItem = list.items.find(({ id }) => id === listItemId)
-    if (listItem === undefined) return
-    notifySuccess({
-      title: t('reserve.done.title', { gift: listItem.name }),
-      action: {
-        label: t('my_reservations.row.cancel'),
-        onClick: () => {
-          cancellation.open(listItem)
-        },
-      },
-    })
-  }
   return (
     <div className="grid min-w-0 gap-3 pt-1 lg:grid-cols-[340px_minmax(0,1fr)] lg:items-start lg:gap-8 lg:pt-8 xl:grid-cols-[400px_minmax(0,1fr)] xl:px-12">
       <PublicListHeader
@@ -101,13 +87,12 @@ export function PublicListView({
           key={reserving.sheetKey}
           list={list}
           listItem={reserving.listItem}
+          paper={paper}
           isSignedIn={isSignedIn}
           open={reserving.isOpen}
           onOpenChange={reserving.setIsOpen}
-          onReserved={(listItemId) => {
-            reserving.markReserved(listItemId)
-            notifyReserved(listItemId)
-          }}
+          onReserved={reserving.markReserved}
+          onCancelled={cancellation.markCancelled}
           onShowAvailable={() => {
             reserving.setIsOpen(false)
             giftFilter.selectFilter(GiftFilters.AVAILABLE)

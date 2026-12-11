@@ -11,8 +11,8 @@ import {
   ReserveGiftSummary,
 } from '@/features/reserve/components/reserve-gift-summary'
 import { ReserveReassurance } from '@/features/reserve/components/reserve-reassurance'
+import { ReservedConfirmation } from '@/features/reserve/components/reserved-confirmation'
 import { SignedInReserve } from '@/features/reserve/components/signed-in-reserve'
-import { ReserveSteps } from '@/features/reserve/hooks/use-reserve-flow'
 import type { ReserveFlow } from '@/features/reserve/hooks/use-reserve-flow'
 import { ReserveViews } from '@/features/reserve/reserve-views'
 import type { ReserveView } from '@/features/reserve/reserve-views'
@@ -26,20 +26,23 @@ interface ReserveSheetBodyProps {
   flow: ReserveFlow
   list: PublicList
   listItem: PublicListItem
+  shouldReserveAtOnce: boolean
+  onClose: () => void
+  onCancelled: (listItemId: string) => void
   onShowAvailable: () => void
 }
 
 export function ReserveSheetBody(props: ReserveSheetBodyProps): React.JSX.Element {
-  const { view, flow, list } = props
+  const { view } = props
   switch (view) {
-    case ReserveViews.CHOICE:
-      return <ChoiceView {...props} />
     case ReserveViews.GUEST_MOBILE:
-      return <GuestMobileView flow={flow} ownerName={list.owner?.username ?? null} />
+      return <GuestMobileView {...props} />
     case ReserveViews.GUEST_DESKTOP:
       return <GuestDesktopView {...props} />
     case ReserveViews.SIGNED_IN:
       return <SignedInView {...props} />
+    case ReserveViews.DONE:
+      return <DoneView {...props} />
     case ReserveViews.CONFLICT:
       return <ConflictView onShowAvailable={props.onShowAvailable} />
     default:
@@ -53,30 +56,63 @@ function SignedInView(props: ReserveSheetBodyProps): React.JSX.Element {
       <SignedInReserve
         listSlug={props.list.slug}
         isPending={props.flow.isPending}
+        shouldReserveAtOnce={props.shouldReserveAtOnce}
         onReserve={props.flow.reserve}
       />
     </GiftIntro>
   )
 }
 
-interface GuestMobileViewProps {
-  flow: ReserveFlow
-  ownerName: string | null
+function DoneView({
+  flow,
+  list,
+  listItem,
+  onClose,
+  onCancelled,
+}: ReserveSheetBodyProps): React.JSX.Element {
+  return (
+    <ReservedConfirmation
+      listSlug={list.slug}
+      listItem={listItem}
+      ownerName={list.owner?.username ?? null}
+      confirmation={flow.confirmation}
+      onBackToList={onClose}
+      onCancelled={() => {
+        onClose()
+        onCancelled(listItem.id)
+      }}
+    />
+  )
 }
 
-function GuestMobileView({ flow, ownerName }: GuestMobileViewProps): React.JSX.Element {
-  const t = useTranslate()
+function GuestMobileView(props: ReserveSheetBodyProps): React.JSX.Element {
   return (
-    <GuestForm ownerName={ownerName} isPending={flow.isPending} onReserve={flow.reserve}>
-      <Button
-        variant="ghost"
-        className="w-full"
-        onClick={() => {
-          flow.goTo(ReserveSteps.CHOOSE)
-        }}
-      >
-        {t('reserve.guest.back')}
-      </Button>
+    <GiftIntro {...props}>
+      <GuestReserve {...props} />
+    </GiftIntro>
+  )
+}
+
+function GuestReserve({ flow, list }: ReserveSheetBodyProps): React.JSX.Element {
+  const translateRich = useTranslateRich()
+  return (
+    <GuestForm
+      ownerName={list.owner?.username ?? null}
+      isPending={flow.isPending}
+      onReserve={flow.reserve}
+    >
+      <p className="text-center text-sm text-muted-foreground lg:text-left">
+        {translateRich('reserve.guest.have_account', {
+          login: (chunks) => (
+            <Link
+              href={buildLoginPath(buildPublicListPath(list.slug))}
+              className={INLINE_LINK_CLASS_NAME}
+            >
+              {chunks}
+            </Link>
+          ),
+        })}
+      </p>
     </GuestForm>
   )
 }
@@ -114,59 +150,15 @@ function ReserveQuantity({ flow, listItem }: ReserveQuantityProps): React.JSX.El
   )
 }
 
-function ChoiceView(props: ReserveSheetBodyProps): React.JSX.Element {
-  const t = useTranslate()
-  return (
-    <GiftIntro {...props}>
-      <div className="mt-1 flex flex-col gap-2.5">
-        <Button
-          className="w-full"
-          onClick={() => {
-            props.flow.goTo(ReserveSteps.GUEST)
-          }}
-        >
-          {t('reserve.sheet.continue_as_guest')}
-        </Button>
-        <Button asChild variant="ghost" className="w-full">
-          <Link href={buildLoginPath(buildPublicListPath(props.list.slug))}>
-            {t('reserve.sheet.have_account')}
-          </Link>
-        </Button>
-      </div>
-      <p className="text-center text-[13px] leading-[18px] text-muted-foreground">
-        {t('reserve.sheet.guest_note')}
-      </p>
-    </GiftIntro>
-  )
-}
-
 function GuestDesktopView(props: ReserveSheetBodyProps): React.JSX.Element {
   const { flow, list, listItem } = props
-  const translateRich = useTranslateRich()
   return (
     <div className="grid grid-cols-[260px_minmax(0,1fr)] gap-7">
       <ReserveGiftSummary listItem={listItem} layout={GiftSummaryLayouts.STACKED} />
       <div className="flex min-w-0 flex-col gap-3.5">
         <ReserveReassurance ownerName={list.owner?.username ?? null} />
         <ReserveQuantity flow={flow} listItem={listItem} />
-        <GuestForm
-          ownerName={list.owner?.username ?? null}
-          isPending={flow.isPending}
-          onReserve={flow.reserve}
-        >
-          <p className="text-sm text-muted-foreground">
-            {translateRich('reserve.guest.have_account', {
-              login: (chunks) => (
-                <Link
-                  href={buildLoginPath(buildPublicListPath(list.slug))}
-                  className={INLINE_LINK_CLASS_NAME}
-                >
-                  {chunks}
-                </Link>
-              ),
-            })}
-          </p>
-        </GuestForm>
+        <GuestReserve {...props} />
       </div>
     </div>
   )

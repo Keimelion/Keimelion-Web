@@ -11,6 +11,10 @@ export function readLinkToken(urlFragment: string): string | null {
   return readFragmentParams(urlFragment).get(LINK_TOKEN_PARAM)
 }
 
+export function buildLinkTokenFragment(token: string): string {
+  return `${URL_FRAGMENT_PREFIX}${new URLSearchParams({ [LINK_TOKEN_PARAM]: token }).toString()}`
+}
+
 export function hasLinkToken(urlFragment: string): boolean {
   return readFragmentParams(urlFragment).has(LINK_TOKEN_PARAM)
 }

@@ -61,6 +61,7 @@ export function GiftCard({ listItem, paper, mode }: GiftCardProps): React.JSX.El
       {...longPress}
       className={cn(
         'relative flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 rounded-[20px] bg-raised py-2.5 pr-3 pl-2.5 lg:flex-col lg:flex-nowrap lg:items-stretch lg:gap-x-2 lg:gap-y-[3px] lg:rounded-card lg:p-2 lg:pb-3.5 lg:shadow-card',
+        mode.kind === 'live' && view.shopUrl !== null && 'lg:hover:shadow-float',
         selection?.selectedIds.has(listItem.id) === true && 'outline-2 outline-ink',
       )}
     >
@@ -77,7 +78,17 @@ export function GiftCard({ listItem, paper, mode }: GiftCardProps): React.JSX.El
         ) : null}
         <GiftDetails listItem={listItem} view={view} />
       </div>
-      <div className="flex w-full items-center justify-between gap-2 lg:order-5 lg:mt-auto lg:pt-1.5 lg:px-1.5">
+      {mode.kind === 'live' && view.shopUrl !== null ? (
+        <a
+          href={view.shopUrl}
+          target={NEW_TAB_TARGET}
+          rel={SHOP_LINK_REL}
+          tabIndex={-1}
+          aria-hidden="true"
+          className="absolute inset-0 rounded-[inherit]"
+        />
+      ) : null}
+      <div className="relative flex w-full items-center justify-between gap-2 lg:order-5 lg:mt-auto lg:pt-1.5 lg:px-1.5">
         {view.shopUrl === null ? null : <ShopButton listItem={listItem} shopUrl={view.shopUrl} />}
         <div className="ml-auto">
           <GiftAction listItem={listItem} view={view} mode={mode} />
