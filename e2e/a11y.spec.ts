@@ -390,7 +390,6 @@ test.describe('reduced motion', () => {
 
   for (const viewport of VIEWPORTS) {
     const size = `${String(viewport.width)} px`
-    const isDesktop = viewport === DESKTOP_VIEWPORT
 
     test(`reserving shows the wrapped gift at once, without confetti, at ${size}`, async ({
       page,
@@ -402,7 +401,6 @@ test.describe('reduced motion', () => {
 
       await reserveTrigger(page).click()
       const dialog = page.getByRole('dialog')
-      if (!isDesktop) await dialog.getByRole('button', { name: 'Continue as a guest' }).click()
       await dialog.getByLabel(/^Your first name/).fill('Camille')
       await dialog.getByRole('button', { name: 'Reserve this gift' }).click()
 

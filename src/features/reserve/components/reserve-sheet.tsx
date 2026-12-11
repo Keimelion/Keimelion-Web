@@ -1,5 +1,6 @@
 'use client'
 
+import { useState } from 'react'
 import { ResponsiveDialog, ResponsiveDialogSizes } from '@/components/shared/responsive-dialog'
 import type { ResponsiveDialogSize } from '@/components/shared/responsive-dialog'
 import { ReserveSheetBody } from '@/features/reserve/components/reserve-sheet-body'
@@ -24,6 +25,7 @@ interface ReserveSheetProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   onReserved: (listItemId: string) => void
+  onCancelled: (listItemId: string) => void
   onShowAvailable: () => void
 }
 
@@ -31,6 +33,9 @@ export function ReserveSheet(props: ReserveSheetProps): React.JSX.Element {
   const { list, listItem, open, onOpenChange, onReserved, onShowAvailable } = props
   const flow = useReserveFlow({ listSlug: list.slug, listItem, onReserved })
   const view = useReserveView(flow.step, props.isSignedIn)
+  const [shouldReserveAtOnce] = useState(
+    view === ReserveViews.SIGNED_IN && listItem.quantityDesired <= 1,
+  )
   return (
     <ResponsiveDialog
       open={open}
@@ -45,6 +50,8 @@ export function ReserveSheet(props: ReserveSheetProps): React.JSX.Element {
         flow={flow}
         list={list}
         listItem={listItem}
+        shouldReserveAtOnce={shouldReserveAtOnce}
+        onCancelled={props.onCancelled}
         onClose={() => {
           onOpenChange(false)
         }}
@@ -92,9 +99,8 @@ function ReserveSheetTitle({
 
 const VIEW_TITLE_IDS: Readonly<Record<Exclude<ReserveView, typeof ReserveViews.DONE>, MessageId>> =
   {
-    [ReserveViews.CHOICE]: 'reserve.sheet.title',
     [ReserveViews.SIGNED_IN]: 'reserve.sheet.title',
     [ReserveViews.GUEST_DESKTOP]: 'reserve.sheet.title',
-    [ReserveViews.GUEST_MOBILE]: 'reserve.guest.title',
+    [ReserveViews.GUEST_MOBILE]: 'reserve.sheet.title',
     [ReserveViews.CONFLICT]: 'reserve.conflict.title',
   }

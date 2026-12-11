@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { ExampleListView } from '@/features/examples/components/example-list-view'
 import { loadOtherExamples } from '@/features/examples/load-other-examples'
-import { AffiliateNote } from '@/features/public-list/components/affiliate-note'
+import { MobileAffiliateNote } from '@/features/public-list/components/mobile-affiliate-note'
 import { loadPublicListPage } from '@/features/public-list/load-public-list-page'
 import { hasShopLinks } from '@/features/public-list/public-list'
 import { buildExamplePath } from '@/lib/app-paths'
@@ -42,7 +42,7 @@ export default async function ExamplePage({
   return (
     <>
       <ExampleListView list={page.list} occasion={page.occasion} otherExamples={otherExamples} />
-      {hasShopLinks(page.list.items) ? <AffiliateNote /> : null}
+      {hasShopLinks(page.list.items) ? <MobileAffiliateNote /> : null}
     </>
   )
 }

@@ -17,7 +17,7 @@ export function GiftGrid({ items, paper, mode }: GiftGridProps): React.JSX.Eleme
   return (
     <ul
       aria-label={t('public_list.items.label')}
-      className="flex min-w-0 flex-col gap-2 lg:grid lg:grid-cols-3 lg:gap-5"
+      className="flex min-w-0 flex-col gap-2 lg:grid lg:grid-cols-2 lg:gap-[18px] min-[90rem]:grid-cols-3"
     >
       {items.map((listItem) => (
         <GiftCard key={listItem.id} listItem={listItem} paper={paper} mode={mode} />

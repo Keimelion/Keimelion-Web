@@ -1,14 +1,14 @@
 import type { Metadata } from 'next'
 import { notFound, redirect } from 'next/navigation'
 import { hasServerSession } from '@/data-access/_shared/auth-storage/server-session'
-import { AffiliateNote } from '@/features/public-list/components/affiliate-note'
+import { MobileAffiliateNote } from '@/features/public-list/components/mobile-affiliate-note'
 import { RecordListVisit } from '@/features/public-list/components/record-list-visit'
 import { PublicListView } from '@/features/public-list/components/public-list-view'
 import { loadPublicListPage } from '@/features/public-list/load-public-list-page'
 import type { LoadedPublicList } from '@/features/public-list/load-public-list-page'
-import { hasShopLinks, hideReservations } from '@/features/public-list/public-list'
+import { hasShopLinks } from '@/features/public-list/public-list'
 import { appendSearch } from '@/lib/append-search'
-import { buildExamplePath, buildPublicListPath, GUEST_PREVIEW_PARAM } from '@/lib/app-paths'
+import { buildExamplePath, buildPublicListPath } from '@/lib/app-paths'
 import { getServerTranslate } from '@/lib/i18n/server-translate'
 
 const NOINDEX: Metadata['robots'] = { index: false, follow: false }
@@ -52,12 +52,11 @@ export default async function PublicListPage({
   if (page.list.isInspiration) {
     redirect(appendSearch(buildExamplePath(slug), toSearch(search)))
   }
-  const list = search[GUEST_PREVIEW_PARAM] === undefined ? page.list : hideReservations(page.list)
   return (
     <>
-      <PublicListView list={list} occasion={page.occasion} isSignedIn={isSignedIn} />
+      <PublicListView list={page.list} occasion={page.occasion} isSignedIn={isSignedIn} />
       {isSignedIn ? <RecordListVisit slug={slug} /> : null}
-      {hasShopLinks(page.list.items) ? <AffiliateNote /> : null}
+      {hasShopLinks(page.list.items) ? <MobileAffiliateNote /> : null}
     </>
   )
 }

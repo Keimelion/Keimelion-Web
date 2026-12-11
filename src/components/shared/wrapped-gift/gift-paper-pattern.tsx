@@ -8,6 +8,7 @@ interface GiftPaperPatternProps {
   id: string
   pattern: GiftPattern
   paper: OccasionPaper
+  scale?: number
 }
 
 const DOT_PATTERN_SIZE = 16
@@ -17,7 +18,12 @@ const TINT_OPACITY = 0.45
 const GINGHAM_OPACITY = 0.4
 const MOTIF_CLASS_NAME = 'fill-gift-ribbon'
 
-export function GiftPaperPattern({ id, pattern, paper }: GiftPaperPatternProps): React.JSX.Element {
+export function GiftPaperPattern({
+  id,
+  pattern,
+  paper,
+  scale = 1,
+}: GiftPaperPatternProps): React.JSX.Element {
   const backgroundClassName = OCCASION_PAPER_CLASS_NAMES[paper].giftFill
   switch (pattern) {
     case GiftPatterns.DOTS:
@@ -27,6 +33,7 @@ export function GiftPaperPattern({ id, pattern, paper }: GiftPaperPatternProps):
           width={DOT_PATTERN_SIZE}
           height={DOT_PATTERN_SIZE}
           patternUnits="userSpaceOnUse"
+          patternTransform={scale === 1 ? undefined : `scale(${String(scale)})`}
         >
           <rect
             width={DOT_PATTERN_SIZE}
@@ -39,14 +46,14 @@ export function GiftPaperPattern({ id, pattern, paper }: GiftPaperPatternProps):
       )
     case GiftPatterns.STRIPES:
       return (
-        <BoardPattern id={id} size={22} extraTransform="rotate(45)">
+        <BoardPattern id={id} scale={scale} size={22} extraTransform="rotate(45)">
           <rect width="22" height="22" className={backgroundClassName} />
           <rect width="8" height="22" opacity={TINT_OPACITY} className={MOTIF_CLASS_NAME} />
         </BoardPattern>
       )
     case GiftPatterns.GINGHAM:
       return (
-        <BoardPattern id={id} size={28} extraTransform="">
+        <BoardPattern id={id} scale={scale} size={28} extraTransform="">
           <rect width="28" height="28" className={backgroundClassName} />
           <rect width="14" height="28" opacity={GINGHAM_OPACITY} className={MOTIF_CLASS_NAME} />
           <rect width="28" height="14" opacity={GINGHAM_OPACITY} className={MOTIF_CLASS_NAME} />
@@ -54,7 +61,7 @@ export function GiftPaperPattern({ id, pattern, paper }: GiftPaperPatternProps):
       )
     case GiftPatterns.CONFETTI:
       return (
-        <BoardPattern id={id} size={60} extraTransform="">
+        <BoardPattern id={id} scale={scale} size={60} extraTransform="">
           <rect width="60" height="60" className={backgroundClassName} />
           <g className={MOTIF_CLASS_NAME}>
             <circle cx="10" cy="12" r="3" />
@@ -67,7 +74,7 @@ export function GiftPaperPattern({ id, pattern, paper }: GiftPaperPatternProps):
       )
     case GiftPatterns.BOWS:
       return (
-        <BoardPattern id={id} size={44} extraTransform="">
+        <BoardPattern id={id} scale={scale} size={44} extraTransform="">
           <rect width="44" height="44" className={backgroundClassName} />
           <g className="text-gift-ribbon">
             <g transform="translate(11 12) scale(0.13) translate(-50 -46)">
@@ -81,7 +88,7 @@ export function GiftPaperPattern({ id, pattern, paper }: GiftPaperPatternProps):
       )
     case GiftPatterns.STARS:
       return (
-        <BoardPattern id={id} size={40} extraTransform="">
+        <BoardPattern id={id} scale={scale} size={40} extraTransform="">
           <rect width="40" height="40" className={backgroundClassName} />
           <g className={MOTIF_CLASS_NAME}>
             <path d="M10 5l1.5 3.5 3.5 1.5-3.5 1.5-1.5 3.5-1.5-3.5-3.5-1.5 3.5-1.5z" />
@@ -96,6 +103,7 @@ export function GiftPaperPattern({ id, pattern, paper }: GiftPaperPatternProps):
 
 interface BoardPatternProps {
   id: string
+  scale: number
   size: number
   extraTransform: string
   children: React.ReactNode
@@ -103,6 +111,7 @@ interface BoardPatternProps {
 
 function BoardPattern({
   id,
+  scale,
   size,
   extraTransform,
   children,
@@ -114,7 +123,7 @@ function BoardPattern({
       width={size}
       height={size}
       patternUnits="userSpaceOnUse"
-      patternTransform={`${extraTransform} scale(${String(BOARD_SCALE)})`.trim()}
+      patternTransform={`${extraTransform} scale(${String(BOARD_SCALE * scale)})`.trim()}
     >
       {children}
     </pattern>

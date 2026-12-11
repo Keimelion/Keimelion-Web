@@ -22,7 +22,6 @@ import { mockDesktopViewport } from '@/test/viewport-mock'
 import { FeedbackHost } from './components/feedback-host'
 import { FeedbackTab } from './components/feedback-tab'
 import { FeedbackMomentCard } from './components/feedback-moment-card'
-import { ReservationFeedback } from './components/reservation-feedback'
 import { askAboutMoment, clearPendingMoment } from './feedback-moments'
 
 const feedbackApi = vi.hoisted(() => ({
@@ -436,23 +435,5 @@ describe('one-tap faces', () => {
     const sheet = await screen.findByRole('dialog')
     expect(within(sheet).getByRole('radio', { name: 'Frustration' })).toBeChecked()
     expect(lastSentPayload()).toMatchObject({ title: 'Sad · First share' })
-  })
-
-  it('asks a guest after reserving, under the cancel block', async () => {
-    const user = userEvent.setup()
-    renderWithQueryClient(<ReservationFeedback />)
-
-    expect(screen.getByRole('status')).toHaveTextContent('Was reserving easy?')
-    await user.click(
-      within(screen.getByRole('group', { name: 'Was reserving easy?' })).getByRole('button', {
-        name: 'Neutral face',
-      }),
-    )
-
-    expect(screen.getByRole('status')).toHaveTextContent('Thanks, noted!')
-    expect(lastSentPayload()).toMatchObject({
-      title: 'Meh · Reservation',
-      context: { mood: 'meh', moment: 'reservation', answerByEmail: false },
-    })
   })
 })

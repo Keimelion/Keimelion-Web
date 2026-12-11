@@ -1,68 +1,47 @@
 'use client'
 
-import { Fragment } from 'react'
-import { getCheapestPrice } from '@/features/public-list/public-list'
+import { countShops, getCheapestPrice } from '@/features/public-list/public-list'
 import type { PublicListItem } from '@/features/public-list/public-list'
 import { useFormatPrice } from '@/lib/i18n/use-format-price'
 import { useTranslate } from '@/lib/i18n/use-translate'
-import { NEW_TAB_TARGET, SHOP_LINK_REL } from '@/lib/shop-link'
 import { cn } from '@/lib/utils'
 
 interface GiftMetaProps {
   listItem: PublicListItem
-  shopUrl: string | null
+  isExample: boolean
   className: string
 }
 
 export function GiftMeta({
   listItem,
-  shopUrl,
+  isExample,
   className,
 }: GiftMetaProps): React.JSX.Element | null {
   const t = useTranslate()
-  const formatPrice = useFormatPrice()
-  const price = getCheapestPrice(listItem)
+  const priceLabel = usePriceLabel(listItem)
+  const shopCount = countShops(listItem)
   const parts = [
-    price === null
-      ? null
-      : t('public_list.item.from_price', { price: formatPrice(price.amount, price.currency) }),
-    listItem.quantityDesired > 1
+    priceLabel,
+    isExample && listItem.quantityDesired > 1
       ? t('public_list.item.quantity_label', { count: listItem.quantityDesired })
       : null,
-    shopUrl === null ? null : <ShopLink key="shop" listItem={listItem} shopUrl={shopUrl} />,
+    shopCount === 0 ? null : t('browse.card.shops', { count: shopCount }),
   ].filter((part) => part !== null)
   if (parts.length === 0) return null
   return (
-    <p className={cn('font-mono text-xs text-muted-foreground', className)}>
-      {parts.map((part, position) => (
-        <Fragment key={position}>
-          {position === 0 ? null : t('common.separator')}
-          {part}
-        </Fragment>
-      ))}
+    <p className={cn('min-w-0 font-mono text-xs text-muted-foreground', className)}>
+      {parts.join(t('common.separator'))}
     </p>
   )
 }
 
-interface ShopLinkProps {
-  listItem: PublicListItem
-  shopUrl: string
-}
-
-function ShopLink({ listItem, shopUrl }: ShopLinkProps): React.JSX.Element {
+function usePriceLabel(listItem: PublicListItem): string | null {
   const t = useTranslate()
-  return (
-    <a
-      href={shopUrl}
-      target={NEW_TAB_TARGET}
-      rel={SHOP_LINK_REL}
-      className="touch-target font-sans font-semibold text-ink underline underline-offset-4"
-    >
-      {t('public_list.item.shop')}
-      <span className="sr-only">
-        {' '}
-        {listItem.name} {t('public_list.item.opens_in_new_tab')}
-      </span>
-    </a>
-  )
+  const formatPrice = useFormatPrice()
+  const price = getCheapestPrice(listItem)
+  if (price === null) return null
+  const label = t('public_list.item.from_price', {
+    price: formatPrice(price.amount, price.currency),
+  })
+  return listItem.quantityDesired > 1 ? t('public_list.item.per_unit', { price: label }) : label
 }

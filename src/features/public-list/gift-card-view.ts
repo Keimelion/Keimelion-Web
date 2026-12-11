@@ -9,7 +9,11 @@ interface GiftCardLiveMode {
   kind: 'live'
   reservedByMeIds: ReadonlySet<string>
   justReservedIds: ReadonlySet<string>
+  unwrappingId: string | null
+  releasedId: string | null
+  onUnwrapped: () => void
   onReserve: (listItem: PublicListItem) => void
+  onCancel: (listItem: PublicListItem) => void
 }
 
 export interface GiftSelectionMode {
@@ -44,6 +48,7 @@ export type GiftStatus = (typeof GiftStatuses)[keyof typeof GiftStatuses]
 export interface GiftView extends GiftViewBase {
   status: GiftStatus
   isJustReserved: boolean
+  isUnwrapping: boolean
 }
 
 export function resolveGiftView(listItem: PublicListItem, mode: GiftCardMode): GiftView {
@@ -53,6 +58,7 @@ export function resolveGiftView(listItem: PublicListItem, mode: GiftCardMode): G
       remaining: listItem.quantityDesired,
       shopUrl: getShopUrl(listItem),
       isJustReserved: false,
+      isUnwrapping: false,
     }
   }
   const base: GiftViewBase = {
@@ -64,9 +70,21 @@ export function resolveGiftView(listItem: PublicListItem, mode: GiftCardMode): G
       ...base,
       status: GiftStatuses.YOURS,
       isJustReserved: mode.justReservedIds.has(listItem.id),
+      isUnwrapping: false,
     }
   }
-  if (isItemReserved(listItem))
-    return { ...base, status: GiftStatuses.RESERVED, isJustReserved: false }
-  return { ...base, status: GiftStatuses.AVAILABLE, isJustReserved: false }
+  if (isItemReserved(listItem) && mode.releasedId !== listItem.id) {
+    return {
+      ...base,
+      status: GiftStatuses.RESERVED,
+      isJustReserved: false,
+      isUnwrapping: false,
+    }
+  }
+  return {
+    ...base,
+    status: GiftStatuses.AVAILABLE,
+    isJustReserved: false,
+    isUnwrapping: mode.unwrappingId === listItem.id,
+  }
 }

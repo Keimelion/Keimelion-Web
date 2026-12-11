@@ -5,11 +5,8 @@
   "public_list.header.kicker_first_home": "we've got a new home!",
   "public_list.header.kicker_birthday": "it's party time!",
   "public_list.header.kicker_other": "a little celebration!",
-  "public_list.header.date_weekday": "{date, date, ::EEE}",
-  "public_list.header.date_day": "{date, date, ::MMMMd}",
-  "public_list.header.date_with_year": "{date, date, ::yMMMMd}.",
   "public_list.header.progress_label": "Gifts reserved",
-  "public_list.header.progress": "{reserved} of {total} reserved",
+  "public_list.header.progress": "{reserved} of {total} gifts reserved",
   "public_list.filters.label": "Filter the gifts",
   "public_list.filters.all": "All",
   "public_list.filters.available": "Available",
@@ -23,7 +20,6 @@
   "public_list.item.from_price": "from {price}",
   "public_list.item.quantity": "×{count}",
   "public_list.item.quantity_label": "{count} wanted",
-  "public_list.item.note": "“{note}”",
   "public_list.item.reserve": "Reserve",
   "public_list.item.already_reserved": "Already reserved",
   "public_list.item.you_reserved": "You're giving this",
@@ -36,8 +32,10 @@
   "public_list.example.start_gate_title": "Create your free account to start your list from this one",
   "public_list.example.start_title": "Start your list from this one?",
   "public_list.example.add": "Add",
-  "public_list.affiliate.note": "Some shop links are affiliate links: Keimêlion may earn a small commission, at no extra cost to you.",
+  "public_list.affiliate.note": "Some shop links are affiliate links: the shop pays us a small commission, at no extra cost to you.",
   "public_list.affiliate.learn_more": "About affiliate links",
   "public_list.item.given_short": "{given} of {wanted}",
-  "public_list.header.owner": "a list by {name}"
+  "public_list.header.owner": "a list by {name}",
+  "public_list.header.date_long": "{date, date, ::EEEEMMMMd}",
+  "public_list.item.per_unit": "{price} each"
 }

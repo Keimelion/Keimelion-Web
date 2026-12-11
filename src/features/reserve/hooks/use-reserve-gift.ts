@@ -8,7 +8,7 @@ import type {
   ReservationsCreateResponseParsed,
 } from '@keimelion/sdk/schemas'
 import { createReservation } from '@/data-access/reservations/reservations.api'
-import { rememberMyReservation } from '@/features/reserve/hooks/use-my-reserved-item-ids'
+import { rememberMyReservation } from '@/features/reserve/hooks/use-my-reserved-items'
 import { ReserveErrorKinds, resolveReserveError } from '@/features/reserve/reserve-errors'
 import { saveDeviceReservation } from '@/lib/device-reservations'
 
@@ -52,7 +52,12 @@ function rememberReservation({
   response: { reservation, token },
 }: RememberReservationInput): void {
   if (token === undefined) {
-    rememberMyReservation({ queryClient, listSlug, listItemId: reservation.listItemId })
+    rememberMyReservation({
+      queryClient,
+      listSlug,
+      listItemId: reservation.listItemId,
+      reservationId: reservation.id,
+    })
     return
   }
   saveDeviceReservation({

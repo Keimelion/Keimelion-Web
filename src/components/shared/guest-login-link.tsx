@@ -11,7 +11,7 @@ export function GuestLoginLink(): React.JSX.Element {
   return (
     <Link
       href={buildLoginPath(pathname)}
-      className="touch-target rounded-pill px-2 text-sm font-semibold text-muted-foreground underline-offset-4 hover:text-ink hover:underline focus-ring"
+      className="touch-target rounded-pill px-2 text-sm font-semibold text-muted-foreground underline-offset-4 hover:text-ink hover:underline focus-ring lg:order-last lg:ml-1 lg:inline-flex lg:h-9 lg:items-center lg:px-3.5 lg:font-bold lg:text-ink lg:shadow-[inset_0_0_0_1.5px_var(--rule-strong)] lg:hover:no-underline"
     >
       {t('common.nav.log_in')}
     </Link>

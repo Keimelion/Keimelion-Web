@@ -155,7 +155,6 @@ function sheet(): HTMLElement {
 
 async function openGuestForm(user: ReturnType<typeof userEvent.setup>): Promise<void> {
   await user.click(screen.getByRole('button', { name: /^Reserve\s*Stoneware/ }))
-  await user.click(within(sheet()).getByRole('button', { name: 'Continue as a guest' }))
 }
 
 beforeEach(() => {
@@ -172,7 +171,7 @@ afterEach(() => {
 })
 
 describe('reserve sheet', () => {
-  it('reassures the guest and offers both paths, the login one coming back here', async () => {
+  it('opens the guest form at once, with a way to log in that comes back here', async () => {
     const user = userEvent.setup()
     renderList([TEA_SET], false)
 
@@ -180,8 +179,8 @@ describe('reserve sheet', () => {
 
     expect(within(sheet()).getByRole('heading', { name: 'Reserve this gift' })).toBeInTheDocument()
     expect(sheet()).toHaveTextContent("Reserve it so nobody else buys it. Léa won't know it's you.")
-    expect(within(sheet()).getByRole('button', { name: 'Continue as a guest' })).toBeInTheDocument()
-    expect(within(sheet()).getByRole('link', { name: 'I have an account' })).toHaveAttribute(
+    expect(within(sheet()).getByLabelText(/^Your first name/)).toBeInTheDocument()
+    expect(within(sheet()).getByRole('link', { name: 'Log in instead' })).toHaveAttribute(
       'href',
       `/auth/login?next=%2Fl%2F${WEDDING_SLUG}`,
     )
@@ -266,7 +265,6 @@ describe('reserve sheet', () => {
 
     await user.click(screen.getByRole('button', { name: /^Reserve\s*Stoneware/ }))
     expect(within(sheet()).queryByLabelText(/^Your first name/)).not.toBeInTheDocument()
-    await user.click(within(sheet()).getByRole('button', { name: 'Reserve this gift' }))
 
     expect(reservationsApi.createReservation).toHaveBeenCalledWith({
       listItemId: TEA_SET_ID,
@@ -307,7 +305,6 @@ describe('reserve sheet', () => {
     renderList([TEA_SET, LAMP], true)
 
     await user.click(screen.getByRole('button', { name: /^Reserve\s*Stoneware/ }))
-    await user.click(within(sheet()).getByRole('button', { name: 'Reserve this gift' }))
 
     expect(
       await within(sheet()).findByRole('heading', { name: 'Someone was quicker!' }),
@@ -371,7 +368,7 @@ describe('reserve sheet', () => {
 
     await user.click(screen.getByRole('button', { name: /^Reserve\s*Stoneware/ }))
 
-    expect(within(sheet()).getByRole('button', { name: 'Continue as a guest' })).toBeInTheDocument()
+    expect(within(sheet()).getByLabelText(/^Your first name/)).toBeInTheDocument()
     expect(usersApi.fetchMyReservations).not.toHaveBeenCalled()
   })
 
@@ -383,7 +380,6 @@ describe('reserve sheet', () => {
     renderList([TEA_SET], true)
 
     await user.click(screen.getByRole('button', { name: /^Reserve\s*Stoneware/ }))
-    await user.click(within(sheet()).getByRole('button', { name: 'Reserve this gift' }))
 
     const alert = await within(sheet()).findByRole('alert')
     expect(alert).toHaveTextContent('Your session has expired. Log in again to reserve this gift.')
@@ -423,7 +419,6 @@ describe('reserve sheet', () => {
     const { rerender } = renderList([TEA_SET], true)
 
     await user.click(screen.getByRole('button', { name: /^Reserve\s*Stoneware/ }))
-    await user.click(within(sheet()).getByRole('button', { name: 'Reserve this gift' }))
     expect(await within(sheet()).findByRole('alert')).toBeInTheDocument()
     rerender(listView([], true))
 
@@ -439,7 +434,6 @@ describe('reserve sheet', () => {
     renderList([TEA_SET, LAMP], true)
 
     await user.click(screen.getByRole('button', { name: /^Reserve\s*Stoneware/ }))
-    await user.click(within(sheet()).getByRole('button', { name: 'Reserve this gift' }))
     await user.keyboard('{Escape}')
     await user.click(await screen.findByRole('button', { name: /^Reserve\s*Brass/ }))
     usersApi.fetchMyReservations.mockResolvedValue(myReservations([TEA_SET]))

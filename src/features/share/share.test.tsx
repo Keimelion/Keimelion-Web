@@ -184,11 +184,11 @@ describe('useSetListVisibility', () => {
 })
 
 describe('ShareLinkCard', () => {
-  it('opens the guest page without spoiling what was reserved', async () => {
+  it('opens the guest page in a new tab', async () => {
     await renderCard(PUBLIC_LIST)
 
     const link = screen.getByRole('link', { name: /View as a guest/ })
-    expect(link).toHaveAttribute('href', `/l/${SHARE_CODE}?preview=1`)
+    expect(link).toHaveAttribute('href', `/l/${SHARE_CODE}`)
     expect(link).toHaveAttribute('target', '_blank')
   })
 

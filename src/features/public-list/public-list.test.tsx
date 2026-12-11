@@ -1,4 +1,4 @@
-import { act, screen, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { OccasionTypeSummaryParsed } from '@keimelion/sdk/schemas'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -29,7 +29,6 @@ import {
   getShopUrl,
   isAddedByHand,
   translateListKicker,
-  hideReservations,
 } from './public-list'
 import type { PublicListItem } from './public-list'
 import { countCategories, filterGifts, getBudget, GiftFilters } from './public-list-filters'
@@ -43,6 +42,9 @@ const router = vi.hoisted(() => ({ refresh: vi.fn(), push: vi.fn(), replace: vi.
 const navigation = vi.hoisted(() => ({ search: '' }))
 const session = vi.hoisted(() => ({ state: 'none' }))
 
+const reservationsApi = vi.hoisted(() => ({ cancelReservation: vi.fn() }))
+
+vi.mock('@/data-access/reservations/reservations.api', () => reservationsApi)
 vi.mock('next/navigation', () => ({
   useRouter: () => router,
   usePathname: () => '/l/first-year-essentials',
@@ -98,6 +100,10 @@ const LIVE_MODE: GiftCardMode = {
   reservedByMeIds: new Set(),
   justReservedIds: new Set(),
   onReserve: vi.fn(),
+  unwrappingId: null,
+  releasedId: null,
+  onUnwrapped: vi.fn(),
+  onCancel: vi.fn(),
 }
 
 function renderGrid(items: PublicListItem[], mode: GiftCardMode): void {
@@ -294,7 +300,7 @@ describe('GiftCard', () => {
     renderGrid([TEA_SET], LIVE_MODE)
 
     const card = giftCard('Stoneware tea set for six')
-    expect(within(card).getByText('“for Sunday brunch”')).toBeInTheDocument()
+    expect(within(card).getByText('for Sunday brunch')).toBeInTheDocument()
     expect(within(card).getByText(/from €64/)).toBeInTheDocument()
     expect(within(card).getByRole('button', { name: /^Reserve/ })).toBeEnabled()
     const shopLink = within(card).getByRole('link', { name: /^Shop/ })
@@ -312,7 +318,6 @@ describe('GiftCard', () => {
     const card = giftCard('Cast-iron casserole, 24 cm')
     expect(within(card).getByText('Already reserved')).toBeInTheDocument()
     expect(within(card).queryByRole('button', { name: /^Reserve/ })).not.toBeInTheDocument()
-    expect(card).toHaveClass('opacity-(--reserved-opacity)')
   })
 
   it('fills the little tags of a gift wanted several times and keeps Reserve open', () => {
@@ -321,7 +326,7 @@ describe('GiftCard', () => {
     const card = giftCard('Brass bedside lamp')
     expect(within(card).getByRole('img', { name: '2 of 6 given' })).toBeInTheDocument()
     expect(within(card).getByText('2 of 6', { exact: true })).toBeInTheDocument()
-    expect(within(card).getByText(/6 wanted/)).toBeInTheDocument()
+    expect(within(card).getByText(/from €120 each/)).toBeInTheDocument()
     expect(within(card).getByRole('button', { name: /^Reserve/ })).toBeEnabled()
   })
 
@@ -344,13 +349,38 @@ describe('GiftCard', () => {
   })
 })
 
-describe('hideReservations', () => {
-  it('shows every gift as free, so the owner keeps the surprise', () => {
-    const { items } = hideReservations(buildPublicList([LAMP]))
+describe('cancelling from the list', () => {
+  it('cancels the reservation of this device after a confirmation', async () => {
+    saveDeviceReservation({
+      reservationId: RESERVATION_ID,
+      listSlug: LIST_SLUG,
+      listItemId: CASSEROLE_ID,
+      token: RESERVATION_TOKEN,
+    })
+    reservationsApi.cancelReservation.mockResolvedValue(undefined)
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime.bind(vi) })
+    renderPublicList([TEA_SET, CASSEROLE])
 
-    expect(
-      items.map(({ itemStatus, quantityReservedTotal }) => [itemStatus, quantityReservedTotal]),
-    ).toEqual([['available', 0]])
+    await user.click(screen.getByRole('button', { name: 'Cancel Cast-iron casserole, 24 cm' }))
+    expect(reservationsApi.cancelReservation).not.toHaveBeenCalled()
+    const confirm = await screen.findByRole('alertdialog')
+    const [confirmButton] = within(confirm).getAllByRole('button', { name: /cancel/i })
+    if (confirmButton === undefined) throw new Error('No confirm button')
+    await user.click(confirmButton)
+
+    await waitFor(() => {
+      expect(reservationsApi.cancelReservation).toHaveBeenCalledWith(
+        RESERVATION_ID,
+        RESERVATION_TOKEN,
+      )
+    })
+    await waitFor(() => {
+      expect(router.refresh).toHaveBeenCalled()
+    })
+    const card = giftCard('Cast-iron casserole, 24 cm')
+    expect(within(card).queryByText("You're giving this")).not.toBeInTheDocument()
+    expect(within(card).getByRole('button', { name: /^Reserve/ })).toBeInTheDocument()
+    expect(card.querySelector('[data-mode="unwrap"]')).toBeInTheDocument()
   })
 })
 
@@ -362,12 +392,10 @@ describe('PublicListView', () => {
     expect(screen.getByRole('heading', { level: 1, name: "Léa & Axel's wedding" })).toBeVisible()
     expect(screen.getByText('a list by Léa')).toBeInTheDocument()
     expect(screen.getByText('199 days to go')).toBeInTheDocument()
-    expect(screen.getByText('Mon')).toBeInTheDocument()
-    expect(screen.getByText('June 14')).toBeInTheDocument()
-    expect(screen.getByText(/June 14, 2027\./)).toBeInTheDocument()
+    expect(screen.getByText('Wedding · Monday, June 14')).toBeInTheDocument()
     expect(screen.getByRole('progressbar', { name: 'Gifts reserved' })).toHaveAttribute(
       'aria-valuetext',
-      '1 of 3 reserved',
+      '1 of 3 gifts reserved',
     )
   })
 
@@ -380,7 +408,7 @@ describe('PublicListView', () => {
     expect(within(filters).getByRole('radio', { name: 'All 3' })).toBeChecked()
     expect(within(filters).getByRole('radio', { name: 'Available 2' })).toBeInTheDocument()
     expect(within(filters).getByRole('radio', { name: 'Under €50 0' })).toBeInTheDocument()
-    expect(within(filters).getByRole('radio', { name: 'Kitchen 2' })).toBeInTheDocument()
+    expect(within(filters).getByRole('radio', { name: 'Kitchen' })).toBeInTheDocument()
 
     await user.click(within(filters).getByRole('radio', { name: 'Available 2' }))
 
