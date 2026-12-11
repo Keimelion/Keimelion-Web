@@ -155,7 +155,7 @@ test('shop links go through the click route and the affiliate note links to the 
 }) => {
   await page.goto(WEDDING_PATH)
 
-  const shopLink = page.getByRole('link', { name: /^\d+ shops? / })
+  const shopLink = page.getByRole('link', { name: /^Shop/ })
   await expect(shopLink).toHaveAttribute(
     'href',
     `${API_URL}/v1/public/item-sources/${TEA_SET_SHOP_SOURCE_ID}/click`,

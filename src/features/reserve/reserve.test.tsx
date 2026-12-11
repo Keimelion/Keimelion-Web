@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import type { RenderResult } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { ApiError, ClientErrorCode } from '@keimelion/sdk/client'
@@ -206,7 +206,7 @@ describe('reserve sheet', () => {
     expect(reservationsApi.createReservation).not.toHaveBeenCalled()
   })
 
-  it('reserves as a guest, keeps the token on this device and shows the manage link', async () => {
+  it('reserves as a guest, keeps the token on this device and comes back to the list', async () => {
     const user = userEvent.setup()
     reservationsApi.createReservation.mockResolvedValue(
       successResponse({
@@ -228,21 +228,10 @@ describe('reserve sheet', () => {
       reserverName: 'Camille',
       reserverEmail: null,
     })
-    expect(
-      await within(sheet()).findByRole('heading', {
-        name: /it's yours, Camille!\s*Stoneware tea set for six reserved/,
-      }),
-    ).toBeInTheDocument()
-    expect(within(sheet()).getByRole('link', { name: /^Go to the shop · €64/ })).toHaveAttribute(
-      'href',
-      `/v1/public/item-sources/${TEA_SET.item.sources[0]?.id ?? ''}/click`,
-    )
-    const manageLink = within(sheet()).getByRole('textbox', {
-      name: 'Link to cancel your reservation',
+    expect(await screen.findByText("You're giving this")).toBeInTheDocument()
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     })
-    expect(manageLink).toHaveValue(
-      `${window.location.origin}/r/${RESERVATION_ID}#token=${RESERVATION_TOKEN}`,
-    )
     expect(parseDeviceReservations(localStorage.getItem(DEVICE_RESERVATIONS_KEY))).toEqual([
       {
         reservationId: RESERVATION_ID,
@@ -252,12 +241,9 @@ describe('reserve sheet', () => {
       },
     ])
     expect(router.refresh).toHaveBeenCalled()
-
-    await user.click(within(sheet()).getByRole('button', { name: 'Back to the list' }))
-    expect(await screen.findByText("You're giving this")).toBeInTheDocument()
   })
 
-  it('lets a signed-in user reserve directly, without a name field or manage link', async () => {
+  it('lets a signed-in user reserve directly, without a name field or a second pop-up', async () => {
     const user = userEvent.setup()
     reservationsApi.createReservation.mockResolvedValue(
       successResponse({ listItem: TEA_SET, quantityBooked: 1, reserverName: null, token: null }),
@@ -274,8 +260,9 @@ describe('reserve sheet', () => {
       reserverName: null,
       reserverEmail: null,
     })
-    expect(await within(sheet()).findByText("it's yours!")).toBeInTheDocument()
-    expect(within(sheet()).queryByRole('textbox')).not.toBeInTheDocument()
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    })
     expect(localStorage.getItem(DEVICE_RESERVATIONS_KEY)).toBeNull()
   })
 

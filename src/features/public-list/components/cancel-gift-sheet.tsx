@@ -10,6 +10,7 @@ interface CancelGiftSheetProps {
   reservation: GiftReservation
   listSlug: string
   onClose: () => void
+  onCancelled: (listItemId: string) => void
 }
 
 export function CancelGiftSheet({
@@ -17,6 +18,7 @@ export function CancelGiftSheet({
   reservation,
   listSlug,
   onClose,
+  onCancelled,
 }: CancelGiftSheetProps): React.JSX.Element {
   const router = useRouter()
   const { cancel, isPending } = useCancelReservation({
@@ -25,6 +27,7 @@ export function CancelGiftSheet({
     listSlug,
     onSettledAway: () => {
       onClose()
+      onCancelled(listItem.id)
       router.refresh()
     },
   })

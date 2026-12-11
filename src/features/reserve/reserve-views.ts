@@ -6,7 +6,6 @@ export const ReserveViews = {
   GUEST_MOBILE: 'guest-mobile',
   GUEST_DESKTOP: 'guest-desktop',
   SIGNED_IN: 'signed-in',
-  DONE: 'done',
   CONFLICT: 'conflict',
 } as const
 
@@ -19,7 +18,6 @@ interface ReserveViewInput {
 }
 
 export function resolveReserveView({ step, isSignedIn, isDesktop }: ReserveViewInput): ReserveView {
-  if (step === ReserveSteps.DONE) return ReserveViews.DONE
   if (step === ReserveSteps.CONFLICT) return ReserveViews.CONFLICT
   if (isSignedIn) return ReserveViews.SIGNED_IN
   if (isDesktop) return ReserveViews.GUEST_DESKTOP

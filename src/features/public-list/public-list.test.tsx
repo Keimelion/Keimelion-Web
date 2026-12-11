@@ -101,6 +101,9 @@ const LIVE_MODE: GiftCardMode = {
   reservedByMeIds: new Set(),
   justReservedIds: new Set(),
   onReserve: vi.fn(),
+  unwrappingId: null,
+  releasedId: null,
+  onUnwrapped: vi.fn(),
   onCancel: vi.fn(),
 }
 
@@ -301,7 +304,7 @@ describe('GiftCard', () => {
     expect(within(card).getByText('for Sunday brunch')).toBeInTheDocument()
     expect(within(card).getByText(/from €64/)).toBeInTheDocument()
     expect(within(card).getByRole('button', { name: /^Reserve/ })).toBeEnabled()
-    const shopLink = within(card).getByRole('link', { name: /^1 shop/ })
+    const shopLink = within(card).getByRole('link', { name: /^Shop/ })
     expect(shopLink).toHaveAttribute(
       'href',
       `/v1/public/item-sources/${TEA_SET.item.sources[0]?.id ?? ''}/click`,
@@ -324,7 +327,7 @@ describe('GiftCard', () => {
     const card = giftCard('Brass bedside lamp')
     expect(within(card).getByRole('img', { name: '2 of 6 given' })).toBeInTheDocument()
     expect(within(card).getByText('2 of 6', { exact: true })).toBeInTheDocument()
-    expect(within(card).getByText('from €120 each')).toBeInTheDocument()
+    expect(within(card).getByText(/from €120 each/)).toBeInTheDocument()
     expect(within(card).getByRole('button', { name: /^Reserve/ })).toBeEnabled()
   })
 
@@ -375,7 +378,10 @@ describe('cancelling from the list', () => {
     await waitFor(() => {
       expect(router.refresh).toHaveBeenCalled()
     })
-    expect(screen.queryByText("You're giving this")).not.toBeInTheDocument()
+    const card = giftCard('Cast-iron casserole, 24 cm')
+    expect(within(card).queryByText("You're giving this")).not.toBeInTheDocument()
+    expect(within(card).getByRole('button', { name: /^Reserve/ })).toBeInTheDocument()
+    expect(card.querySelector('[data-mode="unwrap"]')).toBeInTheDocument()
   })
 })
 

@@ -11,7 +11,6 @@ import {
   ReserveGiftSummary,
 } from '@/features/reserve/components/reserve-gift-summary'
 import { ReserveReassurance } from '@/features/reserve/components/reserve-reassurance'
-import { ReservedConfirmation } from '@/features/reserve/components/reserved-confirmation'
 import { SignedInReserve } from '@/features/reserve/components/signed-in-reserve'
 import { ReserveSteps } from '@/features/reserve/hooks/use-reserve-flow'
 import type { ReserveFlow } from '@/features/reserve/hooks/use-reserve-flow'
@@ -27,7 +26,6 @@ interface ReserveSheetBodyProps {
   flow: ReserveFlow
   list: PublicList
   listItem: PublicListItem
-  onClose: () => void
   onShowAvailable: () => void
 }
 
@@ -42,8 +40,6 @@ export function ReserveSheetBody(props: ReserveSheetBodyProps): React.JSX.Elemen
       return <GuestDesktopView {...props} />
     case ReserveViews.SIGNED_IN:
       return <SignedInView {...props} />
-    case ReserveViews.DONE:
-      return <DoneView {...props} />
     case ReserveViews.CONFLICT:
       return <ConflictView onShowAvailable={props.onShowAvailable} />
     default:
@@ -60,17 +56,6 @@ function SignedInView(props: ReserveSheetBodyProps): React.JSX.Element {
         onReserve={props.flow.reserve}
       />
     </GiftIntro>
-  )
-}
-
-function DoneView({ flow, list, listItem, onClose }: ReserveSheetBodyProps): React.JSX.Element {
-  return (
-    <ReservedConfirmation
-      listItem={listItem}
-      ownerName={list.owner?.username ?? null}
-      manageUrl={flow.confirmation?.manageUrl ?? null}
-      onBackToList={onClose}
-    />
   )
 }
 

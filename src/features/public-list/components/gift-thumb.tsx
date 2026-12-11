@@ -13,6 +13,7 @@ interface GiftThumbProps {
   listItem: PublicListItem
   paper: OccasionPaper
   wrapMode: WrappedGiftMode | null
+  onWrapDone: (() => void) | null
   className: string
 }
 
@@ -20,6 +21,7 @@ export function GiftThumb({
   listItem,
   paper,
   wrapMode,
+  onWrapDone,
   className,
 }: GiftThumbProps): React.JSX.Element {
   const thumb = <ItemThumb listItem={listItem} size={ThumbSizes.CARD} />
@@ -29,7 +31,7 @@ export function GiftThumb({
       paper={paper}
       pattern={getGiftPattern(listItem.id)}
       mode={wrapMode}
-      onDone={ignoreDone}
+      onDone={onWrapDone ?? ignoreDone}
       isWideOnDesktop
       className={cn('shrink-0', THUMB_CARD_BOX_CLASS_NAME, className)}
     >
