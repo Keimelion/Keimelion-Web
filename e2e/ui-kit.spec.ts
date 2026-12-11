@@ -18,6 +18,16 @@ async function inverseColour(page: Page): Promise<string> {
     return colour
   })
 }
+
+async function openKit(page: Page): Promise<void> {
+  await page.goto(KIT_PATH)
+  await page.waitForFunction(() =>
+    Array.from(document.querySelectorAll('button')).every((button) =>
+      Object.keys(button).some((key) => key.startsWith('__reactProps$')),
+    ),
+  )
+}
+
 const COLOR_SCHEMES = ['light', 'dark'] as const
 
 for (const colorScheme of COLOR_SCHEMES) {
@@ -25,7 +35,7 @@ for (const colorScheme of COLOR_SCHEMES) {
     test.use({ colorScheme })
 
     test('the dialog opens, passes axe and closes with Escape', async ({ page }) => {
-      await page.goto(KIT_PATH)
+      await openKit(page)
       await page.getByRole('button', { name: 'Dialog', exact: true }).click()
 
       await expect(page.getByRole('dialog', { name: 'Cancel this reservation?' })).toBeVisible()
@@ -35,7 +45,7 @@ for (const colorScheme of COLOR_SCHEMES) {
     })
 
     test('the responsive dialog and the confirm dialog pass axe', async ({ page }) => {
-      await page.goto(KIT_PATH)
+      await openKit(page)
       await page.getByRole('button', { name: 'Responsive dialog', exact: true }).click()
       await expect(page.getByRole('dialog', { name: 'Invite an editor' })).toBeVisible()
       await expectNoAccessibilityViolations(page)
@@ -50,7 +60,7 @@ for (const colorScheme of COLOR_SCHEMES) {
     })
 
     test('the bottom sheet rises, passes axe and closes from its action', async ({ page }) => {
-      await page.goto(KIT_PATH)
+      await openKit(page)
       await page.getByRole('button', { name: 'Bottom sheet' }).click()
 
       const sheet = page.getByRole('dialog', { name: 'Bottom sheet' })
@@ -61,7 +71,7 @@ for (const colorScheme of COLOR_SCHEMES) {
     })
 
     test('the date picker opens, passes axe, picks a day and clears it', async ({ page }) => {
-      await page.goto(KIT_PATH)
+      await openKit(page)
       const trigger = page.getByRole('button', { name: 'Event date', exact: true })
       const calendar = page.getByRole('dialog', { name: 'Event date' })
       await expect(async () => {
@@ -78,7 +88,7 @@ for (const colorScheme of COLOR_SCHEMES) {
 
     for (const { trigger, message } of COLOURED_TOASTS) {
       test(`the ${trigger.toLowerCase()} stands out and passes axe`, async ({ page }) => {
-        await page.goto(KIT_PATH)
+        await openKit(page)
         await page.getByRole('button', { name: trigger, exact: true }).click()
 
         const toast = page.locator('[data-sonner-toast]', { hasText: message })
@@ -92,7 +102,7 @@ for (const colorScheme of COLOR_SCHEMES) {
     }
 
     test('the select opens, passes axe and picks an option', async ({ page }) => {
-      await page.goto(KIT_PATH)
+      await openKit(page)
       const trigger = page.getByRole('combobox', { name: 'Language' })
       const options = page.getByRole('listbox')
       await expect(async () => {
@@ -107,7 +117,7 @@ for (const colorScheme of COLOR_SCHEMES) {
     })
 
     test('the more menu opens, passes axe and runs an item', async ({ page }) => {
-      await page.goto(KIT_PATH)
+      await openKit(page)
       const trigger = page.getByRole('button', { name: 'More actions' })
       const menu = page.getByRole('menu')
       await expect(async () => {
@@ -121,7 +131,7 @@ for (const colorScheme of COLOR_SCHEMES) {
     })
 
     test('removing a gift can be undone from the toast', async ({ page }) => {
-      await page.goto(KIT_PATH)
+      await openKit(page)
       const gifts = page.getByRole('list', { name: 'Gifts' })
       await expect(gifts.getByRole('listitem')).toHaveCount(3)
 
@@ -135,7 +145,7 @@ for (const colorScheme of COLOR_SCHEMES) {
 
     test('the copy field copies and says so', async ({ page, context }) => {
       await context.grantPermissions(['clipboard-read', 'clipboard-write'])
-      await page.goto(KIT_PATH)
+      await openKit(page)
       const copyField = page.getByRole('figure', { name: 'Copy field', exact: true })
       await copyField.getByRole('button', { name: 'Copy', exact: true }).click()
 
@@ -159,7 +169,7 @@ for (const colorScheme of COLOR_SCHEMES) {
     })
 
     test('the popover and the toast pass axe', async ({ page }) => {
-      await page.goto(KIT_PATH)
+      await openKit(page)
       await page.getByRole('button', { name: 'Popover' }).click()
       await expect(
         page.getByText('Only you and the list team can see who reserved what.'),
@@ -178,7 +188,7 @@ test.describe('with reduced motion', () => {
   test.use({ reducedMotion: 'reduce' })
 
   test('wrap and unwrap jump to their end state at once', async ({ page }) => {
-    await page.goto(KIT_PATH)
+    await openKit(page)
 
     await expect(page.getByText('Finished once')).toHaveCount(2)
     await page.getByRole('button', { name: 'Replay the Wrap · reserving animation' }).click()
@@ -189,7 +199,7 @@ test.describe('with reduced motion', () => {
 for (const width of [390, 1440]) {
   test(`inline controls hug their content at ${String(width)} px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
-    await page.goto(KIT_PATH)
+    await openKit(page)
 
     const stretchedControls = await page.evaluate(findStretchedInlineControls)
 
@@ -223,7 +233,7 @@ test.describe('on a phone', () => {
   test.use({ viewport: { width: 390, height: 844 } })
 
   test('every interactive element offers at least a 44 × 44 px touch target', async ({ page }) => {
-    await page.goto(KIT_PATH)
+    await openKit(page)
 
     const undersizedTargets = await page.evaluate(findUndersizedTouchTargets, MIN_TOUCH_TARGET_PX)
 
@@ -244,10 +254,17 @@ function findUndersizedTouchTargets(minimumSize: number): string[] {
     )
     .filter((element) => {
       const box = element.getBoundingClientRect()
-      const extension = getComputedStyle(element, '::before')
-      const hasExtension = extension.content !== 'none' && extension.position === 'absolute'
-      const width = Math.max(box.width, hasExtension ? parseFloat(extension.width) : 0)
-      const height = Math.max(box.height, hasExtension ? parseFloat(extension.height) : 0)
+      const extensions = ['::before', '::after']
+        .map((pseudoElement) => getComputedStyle(element, pseudoElement))
+        .filter(({ content, position }) => content !== 'none' && position === 'absolute')
+      const width = Math.max(
+        box.width,
+        ...extensions.map((extension) => parseFloat(extension.width)),
+      )
+      const height = Math.max(
+        box.height,
+        ...extensions.map((extension) => parseFloat(extension.height)),
+      )
       return Math.round(width) < minimumSize || Math.round(height) < minimumSize
     })
     .map((element) => element.outerHTML.slice(0, 120))

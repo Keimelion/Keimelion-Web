@@ -1,5 +1,5 @@
 import { CasseroleIcon, DragHandleIcon, PlusIcon, TeacupIcon } from '@/components/icons'
-import { AvatarStack } from '@/components/shared/avatar-stack'
+import { AvatarStack, AvatarStackSizes } from '@/components/shared/avatar-stack'
 import { ShopOfferList } from '@/components/shared/shop-offer-list'
 import { Thumb, ThumbSizes } from '@/components/shared/thumb'
 import { Button } from '@/components/ui/button'
@@ -75,6 +75,18 @@ export async function CardSection(): Promise<React.JSX.Element> {
             people={KIT_PEOPLE}
             maxVisible={STACK_MAX_VISIBLE}
             label={t('dev.kit.cards.editors')}
+          />
+          <AvatarStack
+            people={KIT_PEOPLE}
+            maxVisible={STACK_MAX_VISIBLE}
+            label={t('dev.kit.cards.editors')}
+            size={AvatarStackSizes.SM}
+          />
+          <AvatarStack
+            people={KIT_PEOPLE.slice(0, 1)}
+            maxVisible={STACK_MAX_VISIBLE}
+            label={t('dev.kit.cards.editors')}
+            size={AvatarStackSizes.XS}
           />
         </KitSpecimen>
         <KitSpecimen label={t('dev.kit.cards.shop_offers')}>

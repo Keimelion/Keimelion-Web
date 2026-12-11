@@ -1,10 +1,12 @@
 import Image from 'next/image'
+import { LineIconWeights } from '@/components/icons'
 import type { LineIconProps } from '@/components/icons'
 import { OCCASION_PAPER_CLASS_NAMES } from '@/lib/occasions/occasion-paper'
 import type { OccasionPaper } from '@/lib/occasions/occasion-paper'
 import { cn } from '@/lib/utils'
 
 export const ThumbSizes = {
+  XS: 'xs',
   SM: 'sm',
   MD: 'md',
   LG: 'lg',
@@ -26,9 +28,16 @@ interface ThumbSizeStyle {
   box: string
   icon: string
   sizes: string
+  iconProps?: Pick<LineIconProps, 'weight'>
 }
 
 const THUMB_SIZE_STYLES: Readonly<Record<ThumbSize, ThumbSizeStyle>> = {
+  [ThumbSizes.XS]: {
+    box: 'size-[34px] rounded-[10px]',
+    icon: 'size-[19px]',
+    sizes: '34px',
+    iconProps: { weight: LineIconWeights.MEDIUM },
+  },
   [ThumbSizes.SM]: { box: 'size-10 rounded-[10px]', icon: 'size-6', sizes: '40px' },
   [ThumbSizes.MD]: { box: 'size-16 rounded-[14px]', icon: 'size-[39px]', sizes: '64px' },
   [ThumbSizes.LG]: { box: 'size-[90px] rounded-thumb', icon: 'size-[55px]', sizes: '90px' },
@@ -100,7 +109,7 @@ export function Thumb(props: ThumbProps): React.JSX.Element {
         sizeStyle.box,
       )}
     >
-      <Icon className={sizeStyle.icon} />
+      <Icon className={sizeStyle.icon} {...sizeStyle.iconProps} />
     </span>
   )
 }

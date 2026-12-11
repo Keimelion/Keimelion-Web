@@ -225,10 +225,9 @@ describe('MyLists', () => {
     expect(within(card('Baby Nour')).getByText(/^for /)).toBeInTheDocument()
     expect(within(card("Léa & Axel's wedding")).queryByText(/^for /)).not.toBeInTheDocument()
     expect(within(card("Léa & Axel's wedding")).getByText(/^(Private|Public)$/)).toBeInTheDocument()
-    expect(within(mine).getByRole('link', { name: 'New list' })).toHaveAttribute(
-      'href',
-      '/lists/new',
-    )
+    expect(
+      within(mine).getByRole('link', { name: 'New list Wedding, birth, birthday…' }),
+    ).toHaveAttribute('href', '/lists/new')
     expect(listsApi.fetchLists).toHaveBeenCalledWith({
       page: 1,
       limit: 100,
@@ -409,7 +408,7 @@ describe('MyLists', () => {
     )
 
     const count = await screen.findByText('4 gifts')
-    expect(count.nextElementSibling?.children).toHaveLength(3)
+    expect(count.previousElementSibling?.children).toHaveLength(3)
     expect(card("Léa & Axel's wedding")).not.toHaveTextContent(/given|reserved/i)
   })
 

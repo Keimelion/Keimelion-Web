@@ -168,7 +168,6 @@
   "dev.kit.feedback.yay": "youpi !",
   "dev.kit.list_cards.title": "Cartes de liste",
   "dev.kit.list_cards.kicker": "un bord de papier pour chaque occasion",
-  "dev.kit.list_cards.public": "Publique",
   "dev.kit.list_cards.progress_label": "Cadeaux réservés",
   "dev.kit.list_cards.progress_value": "{reserved, plural, one {# réservé} other {# réservés}} sur {wanted}",
   "dev.kit.choices.title": "Onglets et boutons radio",
