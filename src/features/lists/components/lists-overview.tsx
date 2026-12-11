@@ -6,7 +6,10 @@ import {
 } from '@/features/home/components/inspiration-section'
 import { loadHomeInspiration } from '@/features/home/load-home-inspiration'
 import { ListsOverviewHeader } from '@/features/lists/components/lists-overview-header'
-import { ReservationsSection } from '@/features/lists/components/lists-overview-sections'
+import {
+  FriendsListsSection,
+  ReservationsSection,
+} from '@/features/lists/components/lists-overview-sections'
 import { MyLists } from '@/features/lists/components/my-lists'
 import { AppPaths } from '@/lib/app-paths'
 import { getServerTranslate } from '@/lib/i18n/server-translate'
@@ -22,6 +25,7 @@ export async function ListsOverview({ dialog }: ListsOverviewProps): Promise<Rea
       <ListsOverviewHeader />
       <div className="flex min-w-0 flex-col gap-10">
         <MyLists />
+        <FriendsListsSection />
         <ReservationsSection />
         <InspirationSection
           inspiration={inspiration}

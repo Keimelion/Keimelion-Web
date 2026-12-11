@@ -158,5 +158,9 @@
   "lists.editor.column_gift": "Gift",
   "lists.editor.column_price": "Price",
   "lists.editor.column_quantity": "Qty",
-  "lists.editor.column_added_by": "By"
+  "lists.editor.column_added_by": "By",
+  "lists.overview.friends": "My friends' lists",
+  "lists.overview.friends_kicker": "the ones I've opened",
+  "lists.overview.friends_quiet_title": "No friend's list yet",
+  "lists.overview.friends_quiet_body": "The lists your friends and family send you will be kept here as soon as you open them, even if you reserve nothing, so you can come back in one click."
 }
