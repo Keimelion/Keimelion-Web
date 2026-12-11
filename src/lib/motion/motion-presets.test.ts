@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   bob,
+  envelopeRise,
   flip,
   land,
   landGlow,
@@ -27,6 +28,7 @@ describe('motion presets', () => {
   })
 
   it('uses the springy curve for arrivals', () => {
+    expect(envelopeRise.transition).toEqual(expect.objectContaining({ ease: MotionEasings.SPRING }))
     expect(land.transition).toEqual(expect.objectContaining({ ease: MotionEasings.SPRING }))
     expect(toastIn.transition).toEqual(expect.objectContaining({ ease: MotionEasings.SPRING }))
   })

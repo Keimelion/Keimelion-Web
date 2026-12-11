@@ -32,7 +32,7 @@ export function MyReservationsSkeleton({
               key={rowKey}
               className="flex items-center gap-3 rounded-[18px] bg-raised py-2.5 pr-3 pl-2.5"
             >
-              <Skeleton className="size-16 rounded-[14px]" />
+              <Skeleton className="size-[52px] rounded-[12px]" />
               <div className="flex flex-1 flex-col gap-2">
                 <Skeleton className="h-4 w-3/4" />
                 <Skeleton className="h-3 w-1/2" />

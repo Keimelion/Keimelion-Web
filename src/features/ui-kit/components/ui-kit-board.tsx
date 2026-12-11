@@ -12,6 +12,7 @@ import { FormControlSection } from './form-control-section'
 import { GiftPaperSection } from './gift-paper-section'
 import { GiftSection } from './gift-section'
 import { IconSection } from './icon-section'
+import { InvitationSection } from './invitation-section'
 import { ListActivitySection } from './list-activity-section'
 import { ListCardSection } from './list-card-section'
 import { MotionSection } from './motion-section'
@@ -34,6 +35,7 @@ export function UiKitBoard(): React.JSX.Element {
       <ChoiceSection />
       <CardSection />
       <ListCardSection />
+      <InvitationSection />
       <OverlaySection />
       <NavigationSection />
       <AuthShellSection />

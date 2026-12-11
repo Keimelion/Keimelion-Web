@@ -146,8 +146,7 @@ for (const colorScheme of COLOR_SCHEMES) {
 
       const cancelTeaSet = {
         click: async (): Promise<void> => {
-          await page.getByRole('button', { name: `More for ${TEA_SET_NAME}` }).click()
-          await page.getByRole('menuitem', { name: 'Cancel' }).click()
+          await page.getByRole('button', { name: `Cancel ${TEA_SET_NAME}` }).click()
         },
       }
       const cancelRequests: Request[] = []

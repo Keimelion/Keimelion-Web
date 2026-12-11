@@ -8,6 +8,7 @@ import { cn } from '@/lib/utils'
 export const ThumbSizes = {
   XS: 'xs',
   SM: 'sm',
+  ROW: 'row',
   MD: 'md',
   LG: 'lg',
   CARD: 'card',
@@ -39,6 +40,7 @@ const THUMB_SIZE_STYLES: Readonly<Record<ThumbSize, ThumbSizeStyle>> = {
     iconProps: { weight: LineIconWeights.MEDIUM },
   },
   [ThumbSizes.SM]: { box: 'size-10 rounded-[10px]', icon: 'size-6', sizes: '40px' },
+  [ThumbSizes.ROW]: { box: 'size-[52px] rounded-[12px]', icon: 'size-8', sizes: '52px' },
   [ThumbSizes.MD]: { box: 'size-16 rounded-[14px]', icon: 'size-[39px]', sizes: '64px' },
   [ThumbSizes.LG]: { box: 'size-[90px] rounded-thumb', icon: 'size-[55px]', sizes: '90px' },
   [ThumbSizes.CARD]: {

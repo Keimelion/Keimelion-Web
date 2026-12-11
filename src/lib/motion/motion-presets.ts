@@ -23,6 +23,9 @@ const SHAKE_PX = 6
 const SHAKE_SETTLE_PX = 3
 const BOB_PX = -6
 const BOB_PERIOD_S = 3
+const ENVELOPE_RISE_PX = 44
+const ENVELOPE_START_SCALE = 0.92
+const ENVELOPE_START_DEGREES = 3
 const ROW_EXIT_DURATION_S = 0.25
 const STAMP_START_SCALE = 1.8
 const STAMP_DELAY_S = 0.5
@@ -128,6 +131,12 @@ export const stamp: MotionPreset = {
   initial: { opacity: 0, scale: STAMP_START_SCALE },
   animate: { opacity: 1, scale: 1 },
   transition: { duration: MotionDurations.M, ease: MotionEasings.POP, delay: STAMP_DELAY_S },
+}
+
+export const envelopeRise: MotionPreset = {
+  initial: { y: ENVELOPE_RISE_PX, scale: ENVELOPE_START_SCALE, rotate: ENVELOPE_START_DEGREES },
+  animate: { y: 0, scale: 1, rotate: 0 },
+  transition: { duration: MotionDurations.L, ease: MotionEasings.SPRING },
 }
 
 export const pageIn: MotionPreset = {

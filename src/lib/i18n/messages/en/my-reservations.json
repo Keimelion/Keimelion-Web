@@ -18,6 +18,5 @@
   "my_reservations.show_more": "Show more reservations",
   "my_reservations.show_more_error": "We couldn't load more reservations. Try again.",
   "my_reservations.empty.sign_off": "see you soon!",
-  "my_reservations.row.options": "More for {gift}",
   "my_reservations.group.for_owner": "for {name}"
 }

@@ -86,7 +86,7 @@
   "collaboration.errors.connection": "Vérifiez votre connexion, puis réessayez.",
   "collaboration.errors.unexpected": "Un problème est survenu de notre côté. Réessayez dans un instant.",
   "collaboration.invitation_tile.kicker": "vous êtes invité·e !",
-  "collaboration.invitation_tile.from": "{name} aimerait la préparer avec vous",
+  "collaboration.invitation_tile.from": "<b>{name}</b> aimerait la préparer avec vous",
   "collaboration.invitation_tile.later": "Plus tard",
   "collaboration.invitation_tile.later_label": "Autres choix pour l'invitation à {list}",
   "collaboration.invitation_tile.rsvp_by": "RSVP avant le {date, date, ::MMMd}"

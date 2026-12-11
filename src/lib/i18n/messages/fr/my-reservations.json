@@ -18,6 +18,5 @@
   "my_reservations.show_more": "Voir plus de réservations",
   "my_reservations.show_more_error": "Impossible de charger plus de réservations. Réessayez.",
   "my_reservations.empty.sign_off": "à bientôt !",
-  "my_reservations.row.options": "Plus d'options pour {gift}",
   "my_reservations.group.for_owner": "pour {name}"
 }

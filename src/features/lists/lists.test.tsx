@@ -506,7 +506,9 @@ describe('My lists sections', () => {
     const shared = await screen.findByRole('region', { name: 'Shared with me' })
     expect(await within(shared).findByText('Baby Nour')).toBeInTheDocument()
     expect(within(shared).getByText("you're invited!")).toBeInTheDocument()
-    expect(within(shared).getByText('Sam would like to prepare it with you')).toBeInTheDocument()
+    expect(within(shared).getByRole('article')).toHaveTextContent(
+      'Sam would like to prepare it with you',
+    )
     expect(within(shared).getByText(/^RSVP by /)).toBeInTheDocument()
     expect(within(shared).queryByText('No shared list yet')).not.toBeInTheDocument()
     await user.click(within(shared).getByRole('button', { name: 'Later' }))

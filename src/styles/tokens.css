@@ -42,6 +42,12 @@
   --gift-mint: var(--paper-mint);
   --gift-ribbon: #fffaf0;
 
+  --tint-lilac: #8f73d9;
+  --tint-rose: #e07a96;
+  --tint-sky: #4a94d6;
+  --tint-mustard: #c48d0a;
+  --tint-mint: #3f9f76;
+
   --footer: #1c1a33;
   --on-footer: #cdc6d8;
   --on-footer-muted: #8f87a2;
@@ -122,6 +128,12 @@
   --gift-mustard: #e0a422;
   --gift-mint: #3cc39c;
   --gift-ribbon: #f4ecdf;
+
+  --tint-lilac: var(--gift-lilac);
+  --tint-rose: var(--gift-rose);
+  --tint-sky: var(--gift-sky);
+  --tint-mustard: var(--gift-mustard);
+  --tint-mint: var(--gift-mint);
 
   --footer: #0f0e16;
   --on-footer: #cdc6d8;

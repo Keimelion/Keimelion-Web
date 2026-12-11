@@ -1,14 +1,16 @@
 .invitation-tile-paper {
-  --scallop-radius: 6px;
+  --notch: 4px;
+  --notch-step: 11px;
   mask:
-    radial-gradient(
-        circle at center,
-        black calc(var(--scallop-radius) - 0.5px),
-        transparent var(--scallop-radius)
-      )
-      0 0 / calc(2 * var(--scallop-radius)) calc(2 * var(--scallop-radius)) round,
-    linear-gradient(black, black) var(--scallop-radius) var(--scallop-radius) /
-      calc(100% - 2 * var(--scallop-radius)) calc(100% - 2 * var(--scallop-radius)) no-repeat;
+    radial-gradient(circle var(--notch) at 50% 0, transparent 98%, black) 0 0 / var(--notch-step)
+      51% round no-repeat,
+    radial-gradient(circle var(--notch) at 50% 100%, transparent 98%, black) 0 100% /
+      var(--notch-step) 51% round no-repeat;
+
+  @media (width >= 1024px) {
+    --notch: 5px;
+    --notch-step: 14px;
+  }
 }
 
 .quiet-hatch {
