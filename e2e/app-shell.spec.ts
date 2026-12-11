@@ -23,16 +23,13 @@ async function mainNavigationLinks(page: Page): Promise<string[]> {
 test.describe('mobile', () => {
   test.use({ viewport: MOBILE_VIEWPORT })
 
-  test('a guest gets Home, Browse and Log in in the bottom bar, Home active', async ({ page }) => {
+  test('a guest only gets the logo and Log in, without a bottom bar', async ({ page }) => {
     await page.goto('/')
 
-    expect(await mainNavigationLinks(page)).toEqual(['Home', 'Browse', 'Log in'])
-    await expect(page.getByRole('button', { name: 'Select language' })).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Choose theme' })).toBeVisible()
-    await expect(page.getByRole('link', { name: 'Home', exact: true })).toHaveAttribute(
-      'aria-current',
-      'page',
-    )
+    await expect(page.getByRole('navigation', { name: 'Main navigation' })).toHaveCount(0)
+    await expect(page.getByRole('banner').getByRole('link', { name: 'Log in' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Select language' })).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Choose theme' })).toHaveCount(0)
     await expect(page.getByRole('contentinfo')).toBeVisible()
     await expectNoAccessibilityViolations(page)
   })
@@ -69,16 +66,17 @@ test.describe('mobile', () => {
 test.describe('desktop', () => {
   test.use({ viewport: DESKTOP_VIEWPORT })
 
-  test('a guest gets Browse, Log in and Create my list in the top nav', async ({ page }) => {
+  test('a guest only gets the logo and Log in in the top nav', async ({ page }) => {
     await page.goto('/')
 
-    expect(await mainNavigationLinks(page)).toEqual(['Browse'])
+    await expect(page.getByRole('navigation', { name: 'Main navigation' })).toHaveCount(0)
     const header = page.getByRole('banner')
     await expect(header.getByRole('link', { name: 'Log in' })).toBeVisible()
-    await expect(header.getByRole('link', { name: 'Create my list' })).toBeVisible()
+    await expect(header.getByRole('link', { name: 'Create my list' })).toHaveCount(0)
+    await expect(header.getByRole('link', { name: 'Browse' })).toHaveCount(0)
   })
 
-  test('a signed-in user gets My lists underlined, no New list and the avatar menu opening the profile', async ({
+  test('a signed-in user gets My lists underlined, no New list and the account link opening the profile', async ({
     page,
     context,
     baseURL,
@@ -94,14 +92,11 @@ test.describe('desktop', () => {
     await expect(page.getByRole('banner').getByRole('link', { name: 'New list' })).toHaveCount(0)
     await expect(page.getByRole('button', { name: 'Select language' })).toHaveCount(0)
     await expect(page.getByRole('button', { name: 'Choose theme' })).toHaveCount(0)
-    await page.getByRole('button', { name: 'Your account' }).click()
-    await expect(page.getByRole('menuitem', { name: 'Send feedback' })).toBeVisible()
-    await expect(page.getByRole('menuitem', { name: 'Log out' })).toBeVisible()
-    await page.getByRole('menuitem', { name: 'Profile' }).click()
+    await page.getByRole('link', { name: 'My profile' }).click()
     await expect(page).toHaveURL('/profile')
   })
 
-  test('a signed-in user opening the home page lands on My lists, without the footer', async ({
+  test('a signed-in user opening the home page lands on My lists, with the desktop footer', async ({
     page,
     context,
     baseURL,
@@ -112,18 +107,22 @@ test.describe('desktop', () => {
     await expect(page).toHaveURL('/lists')
     await expect(page.getByRole('heading', { level: 1, name: 'My lists' })).toBeVisible()
     await expect(page.getByRole('heading', { level: 2, name: 'Need ideas?' })).toBeVisible()
-    await expect(page.getByRole('contentinfo')).toHaveCount(0)
+    const footer = page.getByRole('contentinfo')
+    await expect(footer).toContainText(/© \d{4} Keimêlion · v\d+\.\d+\.\d+/)
+    expect(await footer.getByRole('navigation').getByRole('link').allInnerTexts()).toEqual([
+      'Legal information',
+    ])
+    await expect(footer.getByRole('link', { name: 'Feedback' })).toHaveCount(0)
     await page.goto('/browse')
-    await expect(page.getByRole('contentinfo')).toHaveCount(0)
+    await expect(page.getByRole('contentinfo')).toBeVisible()
   })
 
-  test('the footer carries one Legal link, Feedback, © and the app version', async ({ page }) => {
+  test('the footer carries one Legal link, © and the app version', async ({ page }) => {
     await page.goto('/')
 
     const footer = page.getByRole('contentinfo')
     expect(await footer.getByRole('navigation').getByRole('link').allInnerTexts()).toEqual([
       'Legal information',
-      'Feedback',
     ])
     await expect(footer).toContainText(/© \d{4} Keimêlion · v\d+\.\d+\.\d+/)
   })

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
-import { screen, waitFor, within } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { LOCALES } from '@/lib/i18n/locale'
@@ -13,7 +13,7 @@ import { LegalDocument } from './components/legal-document'
 import { LegalDocumentSheet } from './components/legal-document-sheet'
 import { LegalNav } from './components/legal-nav'
 import { LegalPageChips } from './components/legal-page-chips'
-import { LEGAL_PAGES, LegalPages, isLegalPage } from './legal-pages'
+import { LEGAL_PAGES, LegalPages } from './legal-pages'
 
 const requestLocale = vi.hoisted((): { current: Locale } => ({ current: 'en' }))
 
@@ -154,23 +154,18 @@ describe('LegalContact', () => {
 })
 
 describe('LegalPageChips', () => {
-  it('links every legal page and marks the one being read', () => {
-    renderWithIntl(<LegalPageChips currentPage={LegalPages.PRIVACY} />)
+  it('jumps to every section of the one legal page', () => {
+    renderWithIntl(<LegalPageChips />)
 
     const nav = screen.getByRole('navigation', { name: 'Legal pages' })
     const links = within(nav).getAllByRole('link')
     expect(links.map((link) => link.getAttribute('href'))).toEqual([
-      '/legal/notice',
-      '/legal/terms',
-      '/legal/privacy',
-      '/legal/affiliate-links',
-      '/legal/cookies',
+      '/legal#notice',
+      '/legal#terms',
+      '/legal#privacy',
+      '/legal#affiliate-links',
+      '/legal#cookies',
     ])
-    expect(within(nav).getByRole('link', { name: 'Privacy' })).toHaveAttribute(
-      'aria-current',
-      'page',
-    )
-    expect(scrollIntoView).toHaveBeenCalledWith({ block: 'nearest', inline: 'center' })
   })
 })
 
@@ -178,7 +173,7 @@ describe('LegalNav', () => {
   function renderNavWithSections(): void {
     renderWithIntl(
       <>
-        <LegalNav currentPage={LegalPages.COOKIES} trailing={null} />
+        <LegalNav trailing={null} />
         {LEGAL_PAGES.map((page) => (
           <section key={page} id={page} />
         ))}
@@ -186,31 +181,15 @@ describe('LegalNav', () => {
     )
   }
 
-  it('scrolls to the page of the link on desktop', async () => {
+  it('links each entry to its section so a copied URL opens it', () => {
     mockDesktopViewport(true)
 
     renderNavWithSections()
 
-    await waitFor(() => {
-      expect(screen.getByRole('link', { name: 'Cookies' })).toHaveAttribute(
-        'aria-current',
-        'location',
-      )
-    })
-    expect(scrollIntoView).toHaveBeenCalledWith({ block: 'start' })
+    expect(screen.getByRole('link', { name: 'Privacy' })).toHaveAttribute('href', '#privacy')
   })
 
-  it('links each entry to the page path so a copied URL opens that page', () => {
-    mockDesktopViewport(true)
-
-    renderNavWithSections()
-
-    expect(screen.getByRole('link', { name: 'Privacy' })).toHaveAttribute('href', '/legal/privacy')
-  })
-
-  it('leaves the page where it is on mobile', () => {
-    mockDesktopViewport(false)
-
+  it('leaves the page where it is when the URL names no section', () => {
     renderNavWithSections()
 
     expect(scrollIntoView).not.toHaveBeenCalled()
@@ -235,12 +214,5 @@ describe('LegalDocumentSheet', () => {
     await user.keyboard('{Escape}')
 
     expect(onClose).toHaveBeenCalled()
-  })
-})
-
-describe('isLegalPage', () => {
-  it('accepts the five legal pages only', () => {
-    expect(LEGAL_PAGES.every(isLegalPage)).toBe(true)
-    expect(isLegalPage('imprint')).toBe(false)
   })
 })

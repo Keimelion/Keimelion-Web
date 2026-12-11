@@ -48,7 +48,7 @@ export function useChangePasswordForm({
   const sendToLogin = useLoginAfterPasswordChange()
   const form = useForm<ChangePasswordInput>({
     resolver: zodResolver(changePasswordInputSchema),
-    mode: 'onTouched',
+    mode: 'onSubmit',
     defaultValues: { currentPassword: '', newPassword: '', confirmation: '' },
   })
   const submit = ({ currentPassword, newPassword }: ChangePasswordInput): void => {

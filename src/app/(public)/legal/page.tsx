@@ -8,5 +8,5 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function LegalIndexPage(): React.JSX.Element {
-  return <LegalScreen currentPage={null} />
+  return <LegalScreen />
 }

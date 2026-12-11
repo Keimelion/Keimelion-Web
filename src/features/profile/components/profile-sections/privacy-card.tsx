@@ -17,7 +17,7 @@ export function PrivacyCard({ userId }: PrivacyCardProps): React.JSX.Element {
       title={t('profile.sections.privacy')}
       kicker={null}
     >
-      <div className="grid grid-cols-2 gap-[18px]">
+      <div className="grid gap-3 lg:grid-cols-2 lg:gap-[18px]">
         <DownloadDataCard layout={PrivacyCardLayouts.TILE} />
         <DeleteAccountCard layout={PrivacyCardLayouts.TILE} userId={userId} />
       </div>

@@ -1,11 +1,7 @@
 import { Skeleton } from '@/components/ui/skeleton'
 
-const MOBILE_GROUPS = [
-  { key: 'gifts', rowKeys: ['first', 'second'] },
-  { key: 'account', rowKeys: ['first', 'second', 'third'] },
-] as const
-const DESKTOP_NAV_KEYS = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth'] as const
-const DESKTOP_CARD_KEYS = ['first', 'second'] as const
+const NAV_KEYS = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth'] as const
+const CARD_KEYS = ['first', 'second'] as const
 
 interface ProfileSkeletonProps {
   loadingLabel: string
@@ -15,57 +11,28 @@ export function ProfileSkeleton({ loadingLabel }: ProfileSkeletonProps): React.J
   return (
     <div role="status">
       <span className="sr-only">{loadingLabel}</span>
-      <MobileSkeleton />
-      <DesktopSkeleton />
+      <SectionsSkeleton />
     </div>
   )
 }
 
-function MobileSkeleton(): React.JSX.Element {
+function SectionsSkeleton(): React.JSX.Element {
   return (
-    <div className="flex flex-col gap-3.5 py-4 lg:hidden">
-      <div className="flex flex-col items-center gap-2.5 pb-2.5">
-        <Skeleton className="size-[76px] rounded-pill" />
-        <Skeleton className="h-5 w-35" />
-        <Skeleton className="h-3 w-50" />
-      </div>
-      {MOBILE_GROUPS.map((group) => (
-        <div key={group.key} className="rounded-[20px] bg-raised px-4 py-1.5">
-          {group.rowKeys.map((rowKey) => (
-            <SkeletonRow key={rowKey} />
-          ))}
-        </div>
-      ))}
-    </div>
-  )
-}
-
-function SkeletonRow(): React.JSX.Element {
-  return (
-    <div className="flex items-center gap-3.5 py-3">
-      <Skeleton className="size-9" />
-      <div className="flex flex-1 flex-col gap-1.5">
-        <Skeleton className="h-3 w-3/5" />
-        <Skeleton className="h-2.5 w-[35%]" />
-      </div>
-    </div>
-  )
-}
-
-function DesktopSkeleton(): React.JSX.Element {
-  return (
-    <div className="hidden grid-cols-[260px_minmax(0,1fr)] items-start gap-9 py-8 lg:grid">
+    <div className="flex flex-col gap-4 py-4 lg:grid lg:grid-cols-[260px_minmax(0,1fr)] lg:items-start lg:gap-9 lg:py-8">
       <div className="flex flex-col gap-2">
-        <Skeleton className="mb-3 h-9 w-32" />
-        {DESKTOP_NAV_KEYS.map((navKey) => (
-          <Skeleton key={navKey} className="h-11 w-full" />
+        <Skeleton className="h-9 w-32 lg:mb-3" />
+        {NAV_KEYS.map((navKey) => (
+          <Skeleton key={navKey} className="hidden h-11 w-full lg:block" />
         ))}
       </div>
       <div className="flex flex-col gap-5">
-        {DESKTOP_CARD_KEYS.map((cardKey) => (
-          <div key={cardKey} className="flex flex-col gap-4 rounded-card bg-raised px-7 py-[26px]">
+        {CARD_KEYS.map((cardKey) => (
+          <div
+            key={cardKey}
+            className="flex flex-col gap-4 rounded-card bg-raised px-5 py-[22px] lg:px-7 lg:py-[26px]"
+          >
             <Skeleton className="h-7 w-48" />
-            <div className="grid grid-cols-2 gap-3.5">
+            <div className="grid gap-3.5 lg:grid-cols-2">
               <Skeleton className="h-13" />
               <Skeleton className="h-13" />
             </div>

@@ -18,7 +18,7 @@ import { useLocaleStore } from '@/lib/i18n/locale-store'
 import { renderWithQueryClient } from '@/test/test-utils'
 import { mockDesktopViewport } from '@/test/viewport-mock'
 import { ChangePasswordForm } from './components/change-password-form'
-import { PersonalInfoForm, PersonalInfoLayouts } from './components/personal-info-form'
+import { PersonalInfoForm } from './components/personal-info-form'
 import { ProfileScreen } from './components/profile-screen'
 
 const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }))
@@ -137,57 +137,37 @@ afterEach(() => {
 })
 
 describe('ProfileScreen on mobile', () => {
-  it('shows the header and the account and privacy groups, without reservations or invitations', async () => {
+  it('shows every section on one page, then Send feedback, Legal and Log out', async () => {
     renderWithQueryClient(<ProfileScreen />)
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Léa' })).toBeInTheDocument()
-    expect(screen.getByText('lea@example.com')).toBeInTheDocument()
-    expect(screen.queryByRole('region', { name: 'Gifts & invites' })).not.toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Profile' })).toBeInTheDocument()
+    for (const section of ['Personal info', 'Emails', 'Appearance', 'Privacy']) {
+      expect(screen.getByRole('region', { name: section })).toBeInTheDocument()
+    }
+    expect(screen.getByLabelText(/Current password/)).toBeInTheDocument()
+    expect(screen.getByRole('switch', { name: 'News & ideas by email' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Delete my account/ })).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: /My reservations/ })).not.toBeInTheDocument()
-    const account = screen.getByRole('region', { name: 'Account' })
-    expect(within(account).getByRole('link', { name: /Password/ })).toBeInTheDocument()
-    expect(within(account).getByRole('button', { name: /Appearance\s*System/ })).toBeInTheDocument()
-    expect(
-      within(account).getByRole('link', { name: /Emails\s*News off · Gift reserved off/ }),
-    ).toBeInTheDocument()
-    const privacy = screen.getByRole('region', { name: 'Privacy' })
-    expect(within(privacy).getByRole('link', { name: 'Delete my account' })).toHaveAttribute(
-      'href',
-      AppPaths.PROFILE_PRIVACY,
-    )
-    expect(within(privacy).getByRole('link', { name: /Legal/ })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Send feedback' })).toBeInTheDocument()
+    expect(screen.getAllByRole('link', { name: /Legal/ })[0]).toHaveAttribute(
       'href',
       AppPaths.LEGAL,
     )
-    expect(within(privacy).getByRole('button', { name: /Send feedback/ })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Log out' })).toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: 'Log out' }).length).toBeGreaterThan(0)
   })
 
-  it('sums up both email preferences on the Emails row', async () => {
-    usersApi.fetchCurrentUser.mockResolvedValue({
-      ...LEA,
-      emailPreferences: { news: true, giftReserved: false },
-    })
-    renderWithQueryClient(<ProfileScreen />)
-
-    expect(
-      await screen.findByRole('link', { name: /Emails\s*News on · Gift reserved off/ }),
-    ).toBeInTheDocument()
-  })
-
-  it('hides the password entry for an account without a password', async () => {
+  it('hides the password form for an account without a password', async () => {
     usersApi.fetchCurrentUser.mockResolvedValue({ ...LEA, authProvider: 'google' })
     renderWithQueryClient(<ProfileScreen />)
 
-    await screen.findByRole('heading', { level: 1, name: 'Léa' })
-    expect(screen.queryByRole('link', { name: /Password/ })).not.toBeInTheDocument()
+    await screen.findByRole('heading', { level: 1, name: 'Profile' })
+    expect(screen.queryByLabelText(/Current password/)).not.toBeInTheDocument()
   })
 
-  it('opens the appearance sheet and applies the chosen theme', async () => {
+  it('applies the theme chosen in the appearance section', async () => {
     const user = userEvent.setup()
     renderWithQueryClient(<ProfileScreen />)
 
-    await user.click(await screen.findByRole('button', { name: /Appearance/ }))
     const picker = await screen.findByRole('radiogroup', { name: 'Appearance' })
     expect(within(picker).getByRole('radio', { name: 'System' })).toBeChecked()
     await user.click(within(picker).getByRole('radio', { name: 'Dark' }))
@@ -214,7 +194,7 @@ describe('ProfileScreen on mobile', () => {
     usersApi.fetchCurrentUser.mockResolvedValue(LEA)
     await user.click(screen.getByRole('button', { name: 'Try again' }))
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Léa' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Profile' })).toBeInTheDocument()
   })
 })
 
@@ -223,8 +203,7 @@ describe('ProfileScreen on desktop', () => {
     mockDesktopViewport(true)
   })
 
-  it('shows every section as a card with the sticky menu, then Feedback, Legal and a quiet Log out under it', async () => {
-    const user = userEvent.setup()
+  it('shows every section as a card with the sticky menu, then Legal and Log out under it', async () => {
     renderWithQueryClient(<ProfileScreen />)
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Profile' })).toBeInTheDocument()
@@ -232,14 +211,7 @@ describe('ProfileScreen on desktop', () => {
     const menuLabels = within(menu)
       .getAllByRole('link')
       .map((link) => link.textContent)
-    expect(menuLabels).toEqual([
-      'Personal info',
-      'Emails',
-      'Appearance',
-      'Privacy',
-      'Send feedback',
-      'Legal',
-    ])
+    expect(menuLabels).toEqual(['Personal info', 'Emails', 'Appearance', 'Privacy', 'Legal'])
     expect(within(menu).getByRole('link', { name: 'Legal' })).toHaveAttribute('href', '/legal')
     expect(within(menu).getByRole('link', { name: 'Appearance' })).toHaveAttribute(
       'href',
@@ -251,27 +223,23 @@ describe('ProfileScreen on desktop', () => {
     expect(within(menu).getByRole('button', { name: 'Log out' })).toBeInTheDocument()
     const personalInfo = screen.getByRole('region', { name: 'Personal info' })
     expect(within(personalInfo).queryByRole('button', { name: 'Log out' })).not.toBeInTheDocument()
-    expect(
-      within(personalInfo).queryByRole('button', { name: 'Save changes' }),
-    ).not.toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 3, name: 'Password' })).toBeInTheDocument()
-    expect(screen.queryByLabelText(/Current password/)).not.toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Change' }))
     expect(screen.getByLabelText(/Current password/)).toBeInTheDocument()
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
-  it('shows Save only once something changed', async () => {
+  it('keeps Save visible, enabled only while something differs from the saved profile', async () => {
     const user = userEvent.setup()
     renderWithQueryClient(<ProfileScreen />)
 
     const personalInfo = await screen.findByRole('region', { name: 'Personal info' })
-    expect(
-      within(personalInfo).queryByRole('button', { name: 'Save changes' }),
-    ).not.toBeInTheDocument()
-    await user.type(within(personalInfo).getByLabelText(/Username/), 'x')
-
-    expect(within(personalInfo).getByRole('button', { name: 'Save changes' })).toBeInTheDocument()
+    const save = within(personalInfo).getByRole('button', { name: 'Save changes' })
+    expect(save).toBeDisabled()
+    const username = within(personalInfo).getByLabelText(/Username/)
+    await user.type(username, 'x')
+    expect(save).toBeEnabled()
+    await user.type(username, '{Backspace}')
+    expect(save).toBeDisabled()
   })
 
   it('sends a reset link to the account email from Reset my password', async () => {
@@ -279,8 +247,7 @@ describe('ProfileScreen on desktop', () => {
     const user = userEvent.setup()
     renderWithQueryClient(<ProfileScreen />)
 
-    await user.click(await screen.findByRole('button', { name: 'Change' }))
-    await user.click(screen.getByRole('button', { name: 'Reset my password' }))
+    await user.click(await screen.findByRole('button', { name: 'Reset my password' }))
 
     await waitFor(() => {
       expect(notify.notifySuccess).toHaveBeenCalledWith({
@@ -295,8 +262,7 @@ describe('ProfileScreen on desktop', () => {
     const user = userEvent.setup()
     renderWithQueryClient(<ProfileScreen />)
 
-    await user.click(await screen.findByRole('button', { name: 'Change' }))
-    await user.click(screen.getByRole('button', { name: 'Reset my password' }))
+    await user.click(await screen.findByRole('button', { name: 'Reset my password' }))
 
     await waitFor(() => {
       expect(notify.notifyError).toHaveBeenCalledWith({
@@ -326,6 +292,7 @@ describe('Email preferences', () => {
     expect(notify.notifyError).toHaveBeenCalledWith({
       title: "We couldn't save your email preference. Try again.",
     })
+    expect(notify.notifySuccess).not.toHaveBeenCalled()
   })
 
   it('turns the switch on at once and keeps it on once the server confirms', async () => {
@@ -341,11 +308,15 @@ describe('Email preferences', () => {
     const toggle = await screen.findByRole('switch', { name: 'News & ideas by email' })
     await user.click(toggle)
     expect(toggle).toBeChecked()
+    expect(notify.notifySuccess).not.toHaveBeenCalled()
     confirmSave(withEmailPreferences({ news: true }))
 
     await waitFor(() => {
-      expect(usersApi.updateCurrentUser).toHaveBeenCalledTimes(1)
+      expect(notify.notifySuccess).toHaveBeenCalledExactlyOnceWith({
+        title: 'Email preference saved',
+      })
     })
+    expect(usersApi.updateCurrentUser).toHaveBeenCalledTimes(1)
     expect(toggle).toBeChecked()
   })
 
@@ -375,10 +346,12 @@ describe('Email preferences', () => {
     })
 
     expect(toggle).not.toBeChecked()
+    expect(notify.notifySuccess).not.toHaveBeenCalled()
     confirmTurnOff?.(withEmailPreferences({ news: false }))
     await waitFor(() => {
-      expect(toggle).not.toBeChecked()
+      expect(notify.notifySuccess).toHaveBeenCalledOnce()
     })
+    expect(toggle).not.toBeChecked()
   })
 })
 
@@ -443,15 +416,16 @@ describe('Gift reserved email preference', () => {
     expect(news).toBeChecked()
     confirmNews(withEmailPreferences({ news: true }))
     await waitFor(() => {
-      expect(news).toBeChecked()
+      expect(notify.notifySuccess).toHaveBeenCalledOnce()
     })
+    expect(news).toBeChecked()
     expect(notify.notifyError).toHaveBeenCalledOnce()
   })
 })
 
 describe('PersonalInfoForm', () => {
   function renderForm(): void {
-    renderWithQueryClient(<PersonalInfoForm user={LEA} layout={PersonalInfoLayouts.STACKED} />)
+    renderWithQueryClient(<PersonalInfoForm user={LEA} />)
   }
 
   it('keeps the email read-only', () => {
@@ -526,7 +500,7 @@ describe('PersonalInfoForm', () => {
     const user = userEvent.setup()
     renderWithQueryClient(
       <I18nProvider requestLocale="en">
-        <PersonalInfoForm user={LEA} layout={PersonalInfoLayouts.GRID} />
+        <PersonalInfoForm user={LEA} />
       </I18nProvider>,
     )
 
@@ -577,6 +551,20 @@ describe('ChangePasswordForm', () => {
     expect(await screen.findByText("That's not your current password.")).toBeVisible()
     expect(screen.getByLabelText('Current password')).toHaveAttribute('aria-invalid', 'true')
     expect(onChanged).not.toHaveBeenCalled()
+  })
+
+  it('leaves empty fields alone until the form is submitted', async () => {
+    const user = userEvent.setup()
+    renderWithQueryClient(<ChangePasswordForm email={LEA.email} onChanged={null} />)
+    const currentPassword = screen.getByLabelText('Current password')
+    await user.click(currentPassword)
+    await user.click(screen.getByLabelText('New password'))
+
+    expect(currentPassword).not.toHaveAttribute('aria-invalid', 'true')
+    await user.click(screen.getByRole('button', { name: 'Change password' }))
+    await waitFor(() => {
+      expect(currentPassword).toHaveAttribute('aria-invalid', 'true')
+    })
   })
 
   it('flags a confirmation that does not match before calling the API', async () => {

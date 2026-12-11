@@ -8,7 +8,7 @@ import { CURRENT_USER_QUERY_KEY } from '@/features/auth/hooks/use-current-user'
 import { writeCurrentUser } from '@/features/profile/current-user-cache'
 import { isSessionEnded } from '@/lib/api-errors'
 import { translate } from '@/lib/i18n/translate'
-import { notifyError } from '@/lib/notify'
+import { notifyError, notifySuccess } from '@/lib/notify'
 
 export type EmailPreference = keyof EmailPreferencesParsed
 
@@ -52,6 +52,7 @@ export function useUpdateEmailPreference(
       notifyError({ title: translate('profile.emails.save_failed') })
     },
     onSuccess: (user) => {
+      if (!hasNewerToggle()) notifySuccess({ title: translate('profile.emails.saved') })
       if (hasOtherPendingToggle()) return
       writeCurrentUser(queryClient, user)
     },

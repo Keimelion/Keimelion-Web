@@ -64,7 +64,3 @@ export const LEGAL_PAGE_DETAILS: Readonly<Record<LegalPage, LegalPageDetails>> =
     icon: PlateIcon,
   },
 }
-
-export function isLegalPage(value: string): value is LegalPage {
-  return (LEGAL_PAGES as readonly string[]).includes(value)
-}

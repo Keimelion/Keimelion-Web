@@ -28,24 +28,14 @@ import { usePersonalInfoForm } from '@/features/profile/hooks/use-personal-info-
 import type { PersonalInfoInput } from '@/features/profile/profile.input-schemas'
 import { LOCALES, LOCALE_NATIVE_NAMES } from '@/lib/i18n/locale'
 import { useTranslate } from '@/lib/i18n/use-translate'
-import { cn } from '@/lib/utils'
-
-export const PersonalInfoLayouts = {
-  STACKED: 'stacked',
-  GRID: 'grid',
-} as const
-
-type PersonalInfoLayout = (typeof PersonalInfoLayouts)[keyof typeof PersonalInfoLayouts]
 
 interface PersonalInfoFormProps {
   user: UserDetailParsed
-  layout: PersonalInfoLayout
 }
 
-export function PersonalInfoForm({ user, layout }: PersonalInfoFormProps): React.JSX.Element {
+export function PersonalInfoForm({ user }: PersonalInfoFormProps): React.JSX.Element {
   const t = useTranslate()
   const { form, submit, isPending, isDirty, isSaved } = usePersonalInfoForm(user)
-  const isGrid = layout === PersonalInfoLayouts.GRID
   return (
     <Form {...form}>
       <form
@@ -55,7 +45,7 @@ export function PersonalInfoForm({ user, layout }: PersonalInfoFormProps): React
           void form.handleSubmit(submit)(event)
         }}
       >
-        <div className={cn('grid gap-3.5', isGrid && 'grid-cols-2')}>
+        <div className="grid gap-3.5 lg:grid-cols-2">
           <AuthTextField
             control={form.control}
             name="username"
@@ -68,14 +58,10 @@ export function PersonalInfoForm({ user, layout }: PersonalInfoFormProps): React
           <LanguageField control={form.control} isDisabled={isPending} />
         </div>
         <FormRootError message={form.formState.errors.root?.server?.message} />
-        <div
-          className={cn('flex flex-wrap items-center gap-2.5', !isGrid && 'flex-col items-stretch')}
-        >
-          {isDirty || isPending ? (
-            <Button type="submit" size={isGrid ? 'sm' : 'md'} isLoading={isPending}>
-              {t('profile.personal_info.save')}
-            </Button>
-          ) : null}
+        <div className="flex flex-col items-stretch gap-2.5 lg:flex-row lg:flex-wrap lg:items-center">
+          <Button type="submit" disabled={!isDirty} isLoading={isPending}>
+            {t('profile.personal_info.save')}
+          </Button>
           <SavedStatus isSaved={isSaved} />
         </div>
       </form>

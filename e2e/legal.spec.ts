@@ -45,42 +45,29 @@ for (const colorScheme of COLOR_SCHEMES) {
   test.describe(`${colorScheme} theme`, () => {
     test.use({ colorScheme })
 
-    test('on mobile, /legal lists the five pages and chips switch pages', async ({ page }) => {
+    test('on mobile, /legal shows every page on one screen and chips jump to them', async ({
+      page,
+    }) => {
       await page.setViewportSize(MOBILE_VIEWPORT)
       await page.goto('/legal')
 
       await expect(page.getByRole('heading', { level: 1, name: 'Legal' })).toBeVisible()
-      const index = page.getByRole('navigation', { name: 'Legal pages' })
       for (const title of LEGAL_PAGE_TITLES) {
-        await expect(index.getByRole('link', { name: new RegExp(title) })).toBeVisible()
+        await expect(page.getByRole('heading', { level: 2, name: title })).toBeAttached()
       }
       await expectNoAccessibilityViolations(page)
 
-      await index.getByRole('link', { name: /Privacy/ }).click()
-      await expect(page).toHaveURL('/legal/privacy')
-      await expect(page.getByRole('heading', { level: 2, name: 'Privacy' })).toBeVisible()
-      await expect(page.getByRole('complementary', { name: 'in short' })).toBeVisible()
       const chips = page.getByRole('navigation', { name: 'Legal pages' })
-      await expect(chips.getByRole('link', { name: 'Privacy' })).toHaveAttribute(
-        'aria-current',
-        'page',
-      )
-      await expectNoAccessibilityViolations(page)
-
       await chips.getByRole('link', { name: 'Cookies' }).click()
-      await expect(page).toHaveURL('/legal/cookies')
-      await expect(page.getByRole('heading', { level: 2, name: 'Cookies' })).toBeVisible()
-      await expect(page.getByRole('heading', { level: 2, name: 'Privacy' })).toBeHidden()
-
-      await page.getByRole('link', { name: 'Legal', exact: true }).click()
-      await expect(page).toHaveURL('/legal')
+      await expect(page).toHaveURL('/legal#cookies')
+      await expect(page.getByRole('heading', { level: 2, name: 'Cookies' })).toBeInViewport()
     })
 
     test('on desktop, /legal is one page with a sticky menu that follows the reading', async ({
       page,
     }) => {
       await page.setViewportSize(DESKTOP_VIEWPORT)
-      await page.goto('/legal/cookies')
+      await page.goto('/legal#cookies')
 
       const menu = page.getByRole('navigation', { name: 'Legal pages' })
       await expect(menu.getByRole('link', { name: 'Cookies' })).toHaveAttribute(
@@ -128,9 +115,7 @@ test('a guest browsing public pages only gets strictly necessary storage', async
   context,
 }) => {
   await page.goto('/')
-  await page.getByRole('button', { name: 'Select language' }).click()
-  await page.getByRole('menuitem', { name: 'Français' }).click()
-  await page.goto('/legal/cookies')
+  await page.goto('/legal#cookies')
   await expect(page.getByRole('heading', { level: 2, name: 'Cookies' })).toBeVisible()
 
   const cookieNames = (await context.cookies()).map((cookie) => cookie.name)

@@ -22,7 +22,7 @@ export function AuthJourney(): React.JSX.Element {
   return (
     <div
       data-journey-phase={phase}
-      className="relative h-[680px] w-[560px] shrink-0 scale-[0.8] xl:scale-95 [@media(min-width:1400px)_and_(min-height:860px)]:scale-[1.2]"
+      className="relative h-[680px] w-[560px] shrink-0 scale-[0.8] xl:scale-90"
     >
       <JourneyScenery />
       <JourneyStop phase={phase} stop={JOURNEY_STOPS.ADD}>

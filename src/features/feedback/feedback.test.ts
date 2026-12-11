@@ -175,7 +175,7 @@ describe('resolveFeedbackPage', () => {
     ['/r/7f2c', 'reservation'],
     ['/invites/accept', 'invitation'],
     ['/auth/login', 'account'],
-    ['/legal/privacy', 'legal'],
+    ['/legal', 'legal'],
     ['/wishlist', 'other'],
   ])('names %s as %s', (pathname, page) => {
     expect(resolveFeedbackPage(pathname)).toBe(page)

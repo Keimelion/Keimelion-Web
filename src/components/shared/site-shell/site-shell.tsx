@@ -1,12 +1,13 @@
 import { BottomBar } from '@/components/shared/bottom-bar'
+import { GuestLoginLink } from '@/components/shared/guest-login-link'
 import { SiteFooter } from '@/components/shared/site-footer'
 import { TopNav } from '@/components/shared/top-nav'
+import { cn } from '@/lib/utils'
 import { BrandHeader } from './brand-header'
 
 export const FooterPlacements = {
   EVERYWHERE: 'everywhere',
   DESKTOP_ONLY: 'desktop-only',
-  NONE: 'none',
 } as const
 
 export type FooterPlacement = (typeof FooterPlacements)[keyof typeof FooterPlacements]
@@ -14,7 +15,6 @@ export type FooterPlacement = (typeof FooterPlacements)[keyof typeof FooterPlace
 const FOOTER_CLASS_NAMES: Readonly<Record<FooterPlacement, string | undefined>> = {
   [FooterPlacements.EVERYWHERE]: undefined,
   [FooterPlacements.DESKTOP_ONLY]: 'hidden lg:block',
-  [FooterPlacements.NONE]: undefined,
 }
 
 interface SiteShellProps {
@@ -33,21 +33,22 @@ export function SiteShell({
   children,
 }: SiteShellProps): React.JSX.Element {
   return (
-    <div className="flex min-h-screen flex-col pb-bottom-bar lg:pb-0">
+    <div className={cn('flex min-h-screen flex-col', isSignedIn && 'pb-bottom-bar lg:pb-0')}>
       <BrandHeader
-        isLogoCentered
-        hasPreferencePickers={!isSignedIn}
-        action={null}
+        isLogoCentered={isSignedIn}
+        action={isSignedIn ? null : <GuestLoginLink />}
         className="lg:hidden"
       />
       <TopNav isSignedIn={isSignedIn} accountLink={accountLink} />
       <main className="mx-auto flex w-full flex-1 flex-col px-4 pb-22 md:max-w-tablet lg:max-w-desktop lg:px-12 lg:pb-12">
         {children}
       </main>
-      {footer === FooterPlacements.NONE ? null : (
-        <SiteFooter className={FOOTER_CLASS_NAMES[footer]} hasAffiliateNote={hasAffiliateNote} />
-      )}
-      <BottomBar isSignedIn={isSignedIn} />
+      <SiteFooter
+        className={FOOTER_CLASS_NAMES[footer]}
+        hasAffiliateNote={hasAffiliateNote}
+        hasFeedbackTab={isSignedIn}
+      />
+      {isSignedIn ? <BottomBar /> : null}
     </div>
   )
 }

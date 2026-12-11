@@ -5,8 +5,8 @@ import Link from 'next/link'
 import { ArrowUpRight } from 'lucide-react'
 import { EyeIcon, LockIcon, MailIcon, UserIcon } from '@/components/icons'
 import { AppearancePicker } from '@/components/shared/appearance-picker'
-import { INLINE_LINK_CLASS_NAME } from '@/components/shared/inline-link-styles'
 import { FeedbackLink } from '@/components/shared/feedback-link'
+import { INLINE_LINK_CLASS_NAME } from '@/components/shared/inline-link-styles'
 import { ScrollSpyNav } from '@/components/shared/scroll-spy-nav'
 import type { ScrollSpySection } from '@/components/shared/scroll-spy-nav'
 import { LogOutButton } from '@/features/account/components/log-out-button'
@@ -20,11 +20,11 @@ import { PersonalInfoCard } from './personal-info-card'
 import { PrivacyCard } from './privacy-card'
 import { ProfileSectionCard } from './profile-section-card'
 
-interface ProfileDesktopProps {
+interface ProfileSectionsProps {
   user: UserDetailParsed
 }
 
-export function ProfileDesktop({ user }: ProfileDesktopProps): React.JSX.Element {
+export function ProfileSections({ user }: ProfileSectionsProps): React.JSX.Element {
   const t = useTranslate()
   const sections: readonly ScrollSpySection[] = [
     {
@@ -53,21 +53,17 @@ export function ProfileDesktop({ user }: ProfileDesktopProps): React.JSX.Element
     },
   ]
   return (
-    <div className="grid grid-cols-[260px_minmax(0,1fr)] items-start gap-9 py-8">
-      <div className="sticky top-6 flex flex-col gap-3">
-        <h1 className="text-[34px] leading-[38px]">{t('profile.title')}</h1>
+    <div className="flex flex-col gap-4 py-4 lg:grid lg:grid-cols-[260px_minmax(0,1fr)] lg:items-start lg:gap-9 lg:py-8">
+      <div className="flex flex-col gap-3 lg:sticky lg:top-6">
+        <h1 className="text-[30px] leading-[34px] lg:text-[34px] lg:leading-[38px]">
+          {t('profile.title')}
+        </h1>
         <ScrollSpyNav
           label={t('profile.nav_label')}
           sections={sections}
           initialSectionId={null}
           trailing={
             <div className="mt-2 flex flex-col items-start gap-1 border-t border-rule pt-3">
-              <FeedbackLink
-                request={DEFAULT_FEEDBACK_REQUEST}
-                className={cn(INLINE_LINK_CLASS_NAME, 'inline-flex min-h-11 items-center px-3.5')}
-              >
-                {t('common.account_menu.send_feedback')}
-              </FeedbackLink>
               <LegalLink />
               <LogOutButton className="mt-2" />
             </div>
@@ -92,7 +88,24 @@ export function ProfileDesktop({ user }: ProfileDesktopProps): React.JSX.Element
           <p className="text-[13px] text-muted-foreground">{t('profile.appearance.system_note')}</p>
         </ProfileSectionCard>
         <PrivacyCard userId={user.id} />
+        <MobileAccountLinks />
       </div>
+    </div>
+  )
+}
+
+function MobileAccountLinks(): React.JSX.Element {
+  const t = useTranslate()
+  return (
+    <div className="flex flex-col items-center gap-1 pt-2 lg:hidden">
+      <FeedbackLink
+        request={DEFAULT_FEEDBACK_REQUEST}
+        className={cn(INLINE_LINK_CLASS_NAME, 'inline-flex min-h-11 items-center px-3.5')}
+      >
+        {t('common.account_menu.send_feedback')}
+      </FeedbackLink>
+      <LegalLink />
+      <LogOutButton className="mt-2" />
     </div>
   )
 }
