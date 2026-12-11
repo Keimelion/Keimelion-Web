@@ -244,10 +244,17 @@ function findUndersizedTouchTargets(minimumSize: number): string[] {
     )
     .filter((element) => {
       const box = element.getBoundingClientRect()
-      const extension = getComputedStyle(element, '::before')
-      const hasExtension = extension.content !== 'none' && extension.position === 'absolute'
-      const width = Math.max(box.width, hasExtension ? parseFloat(extension.width) : 0)
-      const height = Math.max(box.height, hasExtension ? parseFloat(extension.height) : 0)
+      const extensions = ['::before', '::after']
+        .map((pseudoElement) => getComputedStyle(element, pseudoElement))
+        .filter(({ content, position }) => content !== 'none' && position === 'absolute')
+      const width = Math.max(
+        box.width,
+        ...extensions.map((extension) => parseFloat(extension.width)),
+      )
+      const height = Math.max(
+        box.height,
+        ...extensions.map((extension) => parseFloat(extension.height)),
+      )
       return Math.round(width) < minimumSize || Math.round(height) < minimumSize
     })
     .map((element) => element.outerHTML.slice(0, 120))

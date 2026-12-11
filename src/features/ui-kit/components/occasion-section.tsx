@@ -57,6 +57,7 @@ export async function OccasionSection(): Promise<React.JSX.Element> {
             icon={SAMPLE_DRAWINGS[paper]}
           />
         ))}
+        <Thumb kind="drawing" size={ThumbSizes.XS} paper={OccasionPapers.MINT} icon={PlantIcon} />
         <Thumb kind="drawing" size={ThumbSizes.SM} paper={OccasionPapers.LILAC} icon={LampIcon} />
         <Thumb kind="drawing" size={ThumbSizes.LG} paper={OccasionPapers.SKY} icon={TeacupIcon} />
         <Thumb

@@ -168,7 +168,6 @@
   "dev.kit.feedback.yay": "yay!",
   "dev.kit.list_cards.title": "List cards",
   "dev.kit.list_cards.kicker": "a paper edge for every occasion",
-  "dev.kit.list_cards.public": "Public",
   "dev.kit.list_cards.progress_label": "Reserved gifts",
   "dev.kit.list_cards.progress_value": "{reserved} of {wanted} reserved",
   "dev.kit.choices.title": "Tabs and radios",

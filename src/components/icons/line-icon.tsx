@@ -2,6 +2,7 @@ import { cn } from '@/lib/utils'
 
 export const LineIconWeights = {
   REGULAR: 5,
+  MEDIUM: 4,
   FINE: 2.2,
 } as const
 

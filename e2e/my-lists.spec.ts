@@ -138,7 +138,7 @@ for (const colorScheme of COLOR_SCHEMES) {
           .filter({ hasText: WEDDING_TITLE })
         await expect(weddingCard.getByText('4 gifts')).toBeVisible()
         await expect(weddingCard).not.toContainText(/given|reserved/i)
-        await expect(section(page, 'Shared with me').getByText('No gifts yet')).toBeVisible()
+        await expect(section(page, 'Shared with me').getByText('0 gifts')).toBeVisible()
         await expect(page.getByRole('link', { name: 'Get it' })).toBeVisible({
           visible: viewport === DESKTOP_VIEWPORT,
         })
@@ -188,7 +188,7 @@ test('a list whose gifts cannot load keeps its card, without a count or a toast'
   api.respond(weddingItemsRoute, { status: HTTP_SERVER_ERROR, body: SERVER_ERROR_BODY })
   await page.goto('/lists')
 
-  await expect(section(page, 'Shared with me').getByText('No gifts yet')).toBeVisible()
+  await expect(section(page, 'Shared with me').getByText('0 gifts')).toBeVisible()
   await expect
     .poll(() => api.handledRequests.filter((route) => route === weddingItemsRoute).length)
     .toBeGreaterThan(1)
@@ -214,6 +214,19 @@ test.describe('desktop', () => {
     await expect(page.getByRole('link', { name: 'Get it' })).toBeHidden()
   })
 
+  test('the cards and the New list tile share the height of their row', async ({ page, api }) => {
+    api.respond(LISTS_ROUTE, { status: HTTP_OK, body: TWO_LISTS_RESPONSE })
+    await page.goto('/lists')
+
+    const myLists = section(page, 'My lists')
+    const card = myLists.getByRole('listitem').filter({ hasText: WEDDING_TITLE })
+    const tile = myLists.getByRole('link', { name: 'New list Wedding, birth, birthday…' })
+    await expect(card).toBeVisible()
+    const [cardBox, tileBox] = await Promise.all([card.boundingBox(), tile.boundingBox()])
+    expect(tileBox?.y).toBe(cardBox?.y)
+    expect(tileBox?.height).toBe(cardBox?.height)
+  })
+
   test('a card opens the list editor', async ({ page, api }) => {
     api.respond(LISTS_ROUTE, { status: HTTP_OK, body: TWO_LISTS_RESPONSE })
     await page.goto('/lists')
@@ -223,7 +236,7 @@ test.describe('desktop', () => {
       status: HTTP_OK,
       body: { items: [] } satisfies ListsGetItemsResponseInput,
     })
-    await page.getByRole('link', { name: BIRTH_TITLE }).click()
+    await section(page, 'Shared with me').getByText('0 gifts').click({ force: true })
     await expect(page).toHaveURL(`/lists/${BIRTH_LIST_ID}`)
     await expect(page.getByRole('heading', { level: 1, name: BIRTH_TITLE })).toBeVisible()
     await expect(page.getByText('you · editor').locator('visible=true')).toBeVisible()
