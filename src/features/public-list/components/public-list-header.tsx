@@ -7,6 +7,7 @@ import { OccasionIcon } from '@/components/shared/occasion-icon'
 import { PaperEdge, PaperEdgeVariants } from '@/components/shared/paper-edge'
 import { Progress } from '@/components/shared/progress'
 import type { PublicList } from '@/features/public-list/public-list'
+import type { ReservedProgress } from '@/features/public-list/reserved-progress'
 import { fromCalendarDate } from '@/lib/calendar-date'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import {
@@ -17,11 +18,6 @@ import {
 import type { OccasionPaper } from '@/lib/occasions/occasion-paper'
 import { OCCASION_SHAPE_BY_PAPER } from '@/lib/occasions/occasion-shape'
 import { cn } from '@/lib/utils'
-
-export interface ReservedProgress {
-  reserved: number
-  total: number
-}
 
 interface PublicListHeaderProps {
   list: Pick<PublicList, 'title' | 'description' | 'eventDate' | 'owner'>
@@ -76,7 +72,7 @@ export function PublicListHeader({
       {progress === null ? null : (
         <Progress
           isStacked
-          value={progress.reserved}
+          value={progress.share}
           max={progress.total}
           label={t('public_list.header.progress_label')}
           valueText={t('public_list.header.progress', {

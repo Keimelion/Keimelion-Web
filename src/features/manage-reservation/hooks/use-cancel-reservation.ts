@@ -11,7 +11,7 @@ import {
 } from '@/features/manage-reservation/manage-reservation-errors'
 import { runWithFreshSession } from '@/features/manage-reservation/manage-reservation-session'
 import { buildPublicListQueryKey } from '@/features/public-list/hooks/use-public-list'
-import { MY_RESERVATIONS_QUERY_KEY } from '@/features/reserve/hooks/use-my-reserved-items'
+import { forgetMyReservation } from '@/features/reserve/hooks/use-my-reserved-items'
 import { forgetDeviceReservation } from '@/lib/device-reservations'
 import { translate } from '@/lib/i18n/translate'
 import { notifyError } from '@/lib/notify'
@@ -51,14 +51,14 @@ export function useCancelReservation({
         (loaded) => (loaded === undefined ? undefined : { ...loaded, isCancelled: true }),
       )
       void queryClient.invalidateQueries({ queryKey: buildPublicListQueryKey(listSlug) })
-      void queryClient.invalidateQueries({ queryKey: MY_RESERVATIONS_QUERY_KEY })
+      forgetMyReservation({ queryClient, listSlug, reservationId })
       onSettledAway?.()
     },
     onError: (error) => {
       isRequestedRef.current = false
       if (isReservationGone(error)) {
         forgetDeviceReservation(reservationId)
-        void queryClient.invalidateQueries({ queryKey: MY_RESERVATIONS_QUERY_KEY })
+        forgetMyReservation({ queryClient, listSlug, reservationId })
         onSettledAway?.()
         return
       }

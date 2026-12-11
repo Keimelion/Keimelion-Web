@@ -43,10 +43,6 @@ export function getRemainingQuantity(listItem: PublicListItem): number {
   return Math.max(0, listItem.quantityDesired - listItem.quantityReservedTotal)
 }
 
-export function countReservedItems(items: readonly PublicListItem[]): number {
-  return items.filter(isItemReserved).length
-}
-
 export function getShopUrl(listItem: PublicListItem): string | null {
   return getSourcesShopUrl(listItem.item.sources)
 }

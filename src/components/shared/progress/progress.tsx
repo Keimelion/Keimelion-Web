@@ -33,7 +33,7 @@ export function Progress({
         )}
       >
         <div
-          className="h-full rounded-[9px] bg-brand"
+          className="h-full rounded-[9px] bg-brand transition-[width] duration-700 ease-soft-out"
           style={{ width: `${String(percentage)}%` }}
         />
       </div>

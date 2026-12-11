@@ -54,6 +54,18 @@ export function rememberMyReservation({
   void queryClient.invalidateQueries({ queryKey: MY_RESERVATIONS_QUERY_KEY })
 }
 
+export function forgetMyReservation({
+  queryClient,
+  listSlug,
+  reservationId,
+}: Omit<MyReservationInput, 'listItemId'>): void {
+  queryClient.setQueryData<readonly MyReservedItem[]>(
+    buildMyReservedItemsQueryKey(listSlug),
+    (reservedItems) => reservedItems?.filter((item) => item.reservationId !== reservationId),
+  )
+  void queryClient.invalidateQueries({ queryKey: MY_RESERVATIONS_QUERY_KEY })
+}
+
 async function fetchMyReservedItems(
   listSlug: string,
   page: number,

@@ -12,8 +12,9 @@ import { useGiftFilter } from '@/features/public-list/hooks/use-gift-filter'
 import { useReservingGift } from '@/features/public-list/hooks/use-reserving-gift'
 import { GiftFilters } from '@/features/public-list/public-list-filters'
 import { ReserveSheet } from '@/features/reserve/components/reserve-sheet'
-import { countReservedItems, translateListKicker } from '@/features/public-list/public-list'
+import { translateListKicker } from '@/features/public-list/public-list'
 import type { PublicList } from '@/features/public-list/public-list'
+import { getReservedProgress } from '@/features/public-list/reserved-progress'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { getOccasionPaper } from '@/lib/occasions/occasion-paper'
 
@@ -43,7 +44,11 @@ export function PublicListView({
         list={list}
         occasion={occasion}
         kicker={translateListKicker({ isInspiration: false, occasion }, t)}
-        progress={{ reserved: countReservedItems(list.items), total: list.items.length }}
+        progress={getReservedProgress({
+          items: list.items,
+          reservedByMeIds,
+          releasedId: cancellation.releasedId,
+        })}
         className="lg:sticky lg:top-6"
       />
       <div className="flex min-w-0 flex-col gap-3 lg:gap-[18px]">
