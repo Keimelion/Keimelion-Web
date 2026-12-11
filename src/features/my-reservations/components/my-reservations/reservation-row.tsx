@@ -85,11 +85,11 @@ export function ReservationRow({
         <ReservationMeta myReservation={myReservation} now={now} />
       </div>
       <div className="flex w-full items-center justify-end gap-2 lg:w-auto lg:shrink-0">
-        <ShopLink myReservation={myReservation} isSection={isSection} />
+        <ShopLink myReservation={myReservation} />
         <Button
-          variant="ghost"
+          variant="light"
           size="sm"
-          className="text-muted-foreground"
+          className="bg-danger-soft text-danger shadow-none hover:bg-danger-soft hover:brightness-95 dark:hover:brightness-110"
           onClick={() => {
             if (isUnwrapping) return
             hasRequestedCancelRef.current = false
@@ -145,21 +145,15 @@ function ReservationMeta({ myReservation, now }: ReservationMetaProps): React.JS
 
 interface ShopLinkProps {
   myReservation: MyReservation
-  isSection: boolean
 }
 
-function ShopLink({ myReservation, isSection }: ShopLinkProps): React.JSX.Element | null {
+function ShopLink({ myReservation }: ShopLinkProps): React.JSX.Element | null {
   const t = useTranslate()
   const shopUrl = getSourcesShopUrl(myReservation.listItem.sources)
   if (shopUrl === null) return null
   const giftName = myReservation.listItem.name
   return (
-    <Button
-      variant="light"
-      size="sm"
-      className={cn('shadow-none', isSection && 'bg-surface')}
-      asChild
-    >
+    <Button variant="ghost" size="sm" asChild>
       <a href={shopUrl} target={NEW_TAB_TARGET} rel={SHOP_LINK_REL}>
         {t('public_list.item.shop')} <ExternalIcon />
         <span className="sr-only">{t('my_reservations.row.shop_details', { gift: giftName })}</span>
