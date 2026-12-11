@@ -23,9 +23,24 @@ const SHAKE_PX = 6
 const SHAKE_SETTLE_PX = 3
 const BOB_PX = -6
 const BOB_PERIOD_S = 3
-const ENVELOPE_RISE_PX = 44
-const ENVELOPE_START_SCALE = 0.92
-const ENVELOPE_START_DEGREES = 3
+const ENVELOPE_DURATION_S = 2.2
+const ENVELOPE_CARD_SCALE = 0.82
+const ENVELOPE_CARD_DEGREES = 3.2
+const ENVELOPE_PERSPECTIVE_PX = 700
+const ENVELOPE_FLAP_OPEN_DEGREES = 180
+const ENVELOPE_LAYERS = { FLAP_OPEN: 1, CARD_INSIDE: 2, FLAP_CLOSED: 4, CARD_OUTSIDE: 5 } as const
+const ENVELOPE_TIMES = {
+  OPENING: 0.1,
+  EDGE_ON: 0.21,
+  OPEN: 0.32,
+  CARD_OUT: 0.6,
+  CLOSING: 0.8,
+  CARD_PLACED: 0.85,
+} as const
+const ENVELOPE_SLIDE = {
+  keyframes: ['0%', '0%', '22%', '0%', '0%'],
+  times: [0, ENVELOPE_TIMES.OPEN, ENVELOPE_TIMES.CARD_OUT, ENVELOPE_TIMES.CARD_PLACED, 1],
+}
 const ROW_EXIT_DURATION_S = 0.25
 const STAMP_START_SCALE = 1.8
 const STAMP_DELAY_S = 0.5
@@ -133,10 +148,74 @@ export const stamp: MotionPreset = {
   transition: { duration: MotionDurations.M, ease: MotionEasings.POP, delay: STAMP_DELAY_S },
 }
 
-export const envelopeRise: MotionPreset = {
-  initial: { y: ENVELOPE_RISE_PX, scale: ENVELOPE_START_SCALE, rotate: ENVELOPE_START_DEGREES },
-  animate: { y: 0, scale: 1, rotate: 0 },
-  transition: { duration: MotionDurations.L, ease: MotionEasings.SPRING },
+export const envelopeBody: MotionPreset = {
+  initial: { y: '0%' },
+  animate: { y: ENVELOPE_SLIDE.keyframes },
+  transition: { duration: ENVELOPE_DURATION_S, times: ENVELOPE_SLIDE.times, ease: 'easeInOut' },
+}
+
+export const envelopeFlapLayer: MotionPreset = {
+  style: { zIndex: 'var(--envelope-layer)' },
+  initial: { y: '0%', '--envelope-layer': ENVELOPE_LAYERS.FLAP_CLOSED },
+  animate: {
+    y: ENVELOPE_SLIDE.keyframes,
+    '--envelope-layer': [
+      ENVELOPE_LAYERS.FLAP_CLOSED,
+      ENVELOPE_LAYERS.FLAP_CLOSED,
+      ENVELOPE_LAYERS.FLAP_OPEN,
+      ENVELOPE_LAYERS.FLAP_OPEN,
+    ],
+  },
+  transition: {
+    duration: ENVELOPE_DURATION_S,
+    times: ENVELOPE_SLIDE.times,
+    ease: 'easeInOut',
+    '--envelope-layer': {
+      duration: ENVELOPE_DURATION_S,
+      times: [0, ENVELOPE_TIMES.EDGE_ON, ENVELOPE_TIMES.EDGE_ON, 1],
+    },
+  },
+}
+
+export const envelopeFlap: MotionPreset = {
+  style: { originY: 0, transformPerspective: ENVELOPE_PERSPECTIVE_PX },
+  initial: { rotateX: 0 },
+  animate: { rotateX: [0, 0, ENVELOPE_FLAP_OPEN_DEGREES, ENVELOPE_FLAP_OPEN_DEGREES, 0] },
+  transition: {
+    duration: ENVELOPE_DURATION_S,
+    times: [0, ENVELOPE_TIMES.OPENING, ENVELOPE_TIMES.OPEN, ENVELOPE_TIMES.CLOSING, 1],
+    ease: 'easeInOut',
+  },
+}
+
+export const envelopeCard: MotionPreset = {
+  style: { zIndex: 'var(--envelope-layer)' },
+  initial: {
+    y: '0%',
+    scale: ENVELOPE_CARD_SCALE,
+    rotate: ENVELOPE_CARD_DEGREES,
+    '--envelope-layer': ENVELOPE_LAYERS.CARD_INSIDE,
+  },
+  animate: {
+    y: ['0%', '0%', '-75%', '0%', '0%'],
+    scale: [ENVELOPE_CARD_SCALE, ENVELOPE_CARD_SCALE, ENVELOPE_CARD_SCALE, 1, 1],
+    rotate: [ENVELOPE_CARD_DEGREES, ENVELOPE_CARD_DEGREES, ENVELOPE_CARD_DEGREES, 0, 0],
+    '--envelope-layer': [
+      ENVELOPE_LAYERS.CARD_INSIDE,
+      ENVELOPE_LAYERS.CARD_INSIDE,
+      ENVELOPE_LAYERS.CARD_OUTSIDE,
+      ENVELOPE_LAYERS.CARD_OUTSIDE,
+    ],
+  },
+  transition: {
+    duration: ENVELOPE_DURATION_S,
+    times: ENVELOPE_SLIDE.times,
+    ease: 'easeInOut',
+    '--envelope-layer': {
+      duration: ENVELOPE_DURATION_S,
+      times: [0, ENVELOPE_TIMES.CARD_OUT, ENVELOPE_TIMES.CARD_OUT, 1],
+    },
+  },
 }
 
 export const pageIn: MotionPreset = {

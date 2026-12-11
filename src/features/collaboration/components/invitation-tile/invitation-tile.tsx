@@ -1,7 +1,6 @@
 'use client'
 
 import { motion } from 'motion/react'
-import type { MotionProps } from 'motion/react'
 import { OccasionIcon } from '@/components/shared/occasion-icon'
 import { MoreMenu, MoreMenuTones } from '@/components/shared/more-menu'
 import { PersonAvatar } from '@/components/shared/person-avatar'
@@ -10,14 +9,13 @@ import { getInviterName } from '@/features/collaboration/collaboration'
 import type { ReceivedInvite } from '@/features/collaboration/collaboration'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { useTranslateRich } from '@/lib/i18n/use-translate-rich'
-import { envelopeRise, useShouldReduceMotion } from '@/lib/motion'
+import { envelopeCard, useShouldReduceMotion } from '@/lib/motion'
 import type { OccasionPaper } from '@/lib/occasions/occasion-paper'
 import { getOccasionPaper, OCCASION_PAPER_CLASS_NAMES } from '@/lib/occasions/occasion-paper'
 import { OCCASION_SHAPE_BY_PAPER } from '@/lib/occasions/occasion-shape'
 import { cn } from '@/lib/utils'
+import { InvitationEnvelope, STILL } from './invitation-envelope'
 import { InvitationFrame } from './invitation-frame'
-
-const STILL: MotionProps = { initial: false, transition: { duration: 0 } }
 
 interface InvitationTileProps {
   invite: ReceivedInvite
@@ -41,27 +39,10 @@ export function InvitationTile({
   const paper = getOccasionPaper(occasionSlug)
   const paperClassNames = OCCASION_PAPER_CLASS_NAMES[paper]
   return (
-    <article className="relative h-full min-h-[180px] px-2.5 pt-1 pb-2 lg:px-4 lg:pt-1.5 lg:pb-2.5">
-      <span
-        aria-hidden="true"
-        className={cn(
-          'absolute inset-x-3 top-2 bottom-0.5 rotate-2 overflow-hidden rounded-[14px] lg:inset-x-3.5 lg:top-3 lg:bottom-0 lg:rounded-[18px]',
-          paperClassNames.paper,
-        )}
-      >
-        <svg
-          viewBox="0 0 100 40"
-          preserveAspectRatio="none"
-          className={cn(
-            'absolute inset-x-0 top-0 hidden h-14 w-full fill-none lg:block',
-            paperClassNames.giftStroke,
-          )}
-        >
-          <path d="M0 0L50 34L100 0" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
-        </svg>
-      </span>
+    <article className="relative isolate h-full min-h-[180px] px-2.5 pt-1 pb-2 lg:px-4 lg:pt-1.5 lg:pb-2.5">
+      <InvitationEnvelope paper={paper} />
       <motion.div
-        {...envelopeRise}
+        {...envelopeCard}
         {...(shouldReduceMotion ? STILL : {})}
         className="relative h-full -rotate-1 drop-shadow-lg lg:-rotate-[1.2deg] dark:drop-shadow-none"
       >

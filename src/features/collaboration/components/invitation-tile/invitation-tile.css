@@ -13,6 +13,14 @@
   }
 }
 
+.invitation-envelope-pocket {
+  clip-path: polygon(0 0, 50% 50%, 100% 0, 100% 100%, 0 100%);
+}
+
+.invitation-envelope-flap {
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
 .quiet-hatch {
   background-image: repeating-linear-gradient(
     -45deg,

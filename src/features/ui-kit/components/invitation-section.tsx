@@ -2,6 +2,7 @@
 
 import { InvitationTile } from '@/features/collaboration/components/invitation-tile'
 import type { ReceivedInvite } from '@/features/collaboration/collaboration'
+import { SharedQuietPlaceholder } from '@/features/lists/components/shared-quiet-placeholder'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { OccasionSlugs } from '@/lib/occasions/occasion-paper'
 import type { OccasionSlug } from '@/lib/occasions/occasion-paper'
@@ -21,7 +22,7 @@ export function InvitationSection(): React.JSX.Element {
       <ul className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {SAMPLE_SLUGS.map((slug) => (
           <li key={slug} className="min-w-0">
-            <ReplayStage animationName={`envelope-rise ${slug}`} onReplay={null}>
+            <ReplayStage animationName={`envelope ${slug}`} onReplay={null}>
               <InvitationTile
                 invite={buildSampleInvite(slug, t('dev.kit.countdown.wedding_title'))}
                 occasionSlug={slug}
@@ -33,6 +34,9 @@ export function InvitationSection(): React.JSX.Element {
             </ReplayStage>
           </li>
         ))}
+      </ul>
+      <ul>
+        <SharedQuietPlaceholder />
       </ul>
     </KitSection>
   )

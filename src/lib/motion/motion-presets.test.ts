@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
   bob,
-  envelopeRise,
+  envelopeCard,
+  envelopeFlap,
   flip,
   land,
   landGlow,
@@ -27,8 +28,13 @@ describe('motion presets', () => {
     expect(seq(0)).toEqual(expect.objectContaining({ initial: { scale: 0 } }))
   })
 
+  it('ends the envelope with its flap closed and the card in place', () => {
+    expect(envelopeFlap.animate).toEqual({ rotateX: [0, 0, 180, 180, 0] })
+    const { y, rotate, scale } = envelopeCard.animate as Record<string, unknown[]>
+    expect([y?.at(-1), rotate?.at(-1), scale?.at(-1)]).toEqual(['0%', 0, 1])
+  })
+
   it('uses the springy curve for arrivals', () => {
-    expect(envelopeRise.transition).toEqual(expect.objectContaining({ ease: MotionEasings.SPRING }))
     expect(land.transition).toEqual(expect.objectContaining({ ease: MotionEasings.SPRING }))
     expect(toastIn.transition).toEqual(expect.objectContaining({ ease: MotionEasings.SPRING }))
   })
