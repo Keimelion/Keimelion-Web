@@ -31,6 +31,7 @@ export function SharedWithMe({
     !hasSharedLists && invites.length === 0 && (!isEmailVerified || pages !== undefined)
   return (
     <ListsSection title={t('lists.overview.shared')} kicker={t('lists.overview.shared_kicker')}>
+      {children}
       {invites.map((invite) => (
         <li key={invite.id} className="min-w-0">
           <InvitationTile
@@ -42,7 +43,6 @@ export function SharedWithMe({
           />
         </li>
       ))}
-      {children}
       {invitesQuery.isError && pages === undefined ? (
         <li className="flex flex-wrap items-center gap-3 lg:col-span-3">
           <p role="alert" className="text-small text-danger">
@@ -66,7 +66,7 @@ export function SharedWithMe({
 function SharedQuietPlaceholder(): React.JSX.Element {
   const t = useTranslate()
   return (
-    <li className="quiet-hatch flex flex-col items-center gap-4 rounded-card border border-dashed border-rule-strong p-5 sm:flex-row lg:col-span-3 lg:p-6">
+    <li className="quiet-hatch flex flex-col items-center gap-4 rounded-[24px] border-2 border-rule p-5 sm:flex-row lg:col-span-3 lg:gap-6 lg:px-[26px] lg:py-[18px]">
       <span
         aria-hidden="true"
         className="invitation-tile-paper h-[92px] w-[150px] shrink-0 bg-raised p-1.5"
@@ -74,7 +74,9 @@ function SharedQuietPlaceholder(): React.JSX.Element {
         <span className="block size-full rounded-[8px] border-2 border-dashed border-rule-strong" />
       </span>
       <div className="flex flex-col gap-1 text-center sm:text-left">
-        <p className="font-bold">{t('lists.overview.shared_quiet_title')}</p>
+        <p className="font-display text-xl font-extrabold tracking-[-0.035em]">
+          {t('lists.overview.shared_quiet_title')}
+        </p>
         <p className="text-small text-muted-foreground">{t('lists.overview.shared_quiet_body')}</p>
       </div>
     </li>

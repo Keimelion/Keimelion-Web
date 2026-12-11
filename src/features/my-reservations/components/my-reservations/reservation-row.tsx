@@ -60,8 +60,8 @@ export function ReservationRow({
   return (
     <div
       className={cn(
-        'flex items-center gap-3 rounded-[18px] py-2.5 pr-3 pl-2.5',
-        isSection ? 'bg-surface lg:gap-3.5' : 'bg-raised',
+        'flex items-center gap-3 py-2.5',
+        isSection ? 'border-b border-rule px-1 lg:gap-3.5' : 'rounded-[18px] bg-raised pr-3 pl-2.5',
       )}
     >
       <WrappedGift
@@ -90,7 +90,7 @@ export function ReservationRow({
             : 'flex-col items-end gap-1.5',
         )}
       >
-        <ShopLink myReservation={myReservation} />
+        <ShopLink myReservation={myReservation} isSection={isSection} />
         <MoreMenu
           label={t('my_reservations.row.options', { gift: giftName })}
           trigger={null}
@@ -156,15 +156,16 @@ function ReservationMeta({ myReservation, now }: ReservationMetaProps): React.JS
 
 interface ShopLinkProps {
   myReservation: MyReservation
+  isSection: boolean
 }
 
-function ShopLink({ myReservation }: ShopLinkProps): React.JSX.Element | null {
+function ShopLink({ myReservation, isSection }: ShopLinkProps): React.JSX.Element | null {
   const t = useTranslate()
   const shopUrl = getSourcesShopUrl(myReservation.listItem.sources)
   if (shopUrl === null) return null
   const giftName = myReservation.listItem.name
   return (
-    <Button variant="light" size="sm" asChild>
+    <Button variant="light" size="sm" className={isSection ? 'bg-surface' : undefined} asChild>
       <a href={shopUrl} target={NEW_TAB_TARGET} rel={SHOP_LINK_REL}>
         {t('public_list.item.shop')}{' '}
         <span className="sr-only">{t('my_reservations.row.shop_details', { gift: giftName })}</span>

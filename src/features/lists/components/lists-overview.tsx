@@ -1,6 +1,9 @@
 import Link from 'next/link'
 import { ChevronRightIcon } from '@/components/icons'
-import { InspirationSection } from '@/features/home/components/inspiration-section'
+import {
+  InspirationLayouts,
+  InspirationSection,
+} from '@/features/home/components/inspiration-section'
 import { loadHomeInspiration } from '@/features/home/load-home-inspiration'
 import { ListsOverviewHeader } from '@/features/lists/components/lists-overview-header'
 import { ReservationsSection } from '@/features/lists/components/lists-overview-sections'
@@ -23,6 +26,7 @@ export async function ListsOverview({ dialog }: ListsOverviewProps): Promise<Rea
         <InspirationSection
           inspiration={inspiration}
           isSignedIn
+          layout={InspirationLayouts.GRID}
           title={t('home.inspiration.title')}
           kicker={t('home.inspiration.kicker')}
           action={

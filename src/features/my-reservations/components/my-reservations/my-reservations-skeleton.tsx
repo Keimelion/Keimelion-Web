@@ -21,7 +21,7 @@ export function MyReservationsSkeleton({
   return (
     <div
       role="status"
-      className={cn('grid gap-4', isSection && 'items-start gap-[18px] lg:grid-cols-2')}
+      className={cn('grid gap-4', isSection && 'items-start gap-5 lg:grid-cols-2')}
     >
       <span className="sr-only">{loadingLabel}</span>
       {SKELETON_GROUPS.map(({ groupKey, rowKeys }) => (
@@ -30,10 +30,7 @@ export function MyReservationsSkeleton({
           {rowKeys.map((rowKey) => (
             <div
               key={rowKey}
-              className={cn(
-                'flex items-center gap-3 rounded-[18px] py-2.5 pr-3 pl-2.5',
-                isSection ? 'bg-surface' : 'bg-raised',
-              )}
+              className="flex items-center gap-3 rounded-[18px] bg-raised py-2.5 pr-3 pl-2.5"
             >
               <Skeleton className="size-16 rounded-[14px]" />
               <div className="flex flex-1 flex-col gap-2">

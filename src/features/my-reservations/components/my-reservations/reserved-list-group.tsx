@@ -3,7 +3,7 @@
 import { useId } from 'react'
 import { AnimatedList, AnimatedListItem } from '@/components/shared/animated-list'
 import { OccasionIcon } from '@/components/shared/occasion-icon'
-import { PaperEdge } from '@/components/shared/paper-edge'
+import { PaperEdge, PaperEdgeVariants } from '@/components/shared/paper-edge'
 import { ListCountdown } from '@/features/lists/components/list-countdown'
 import { useOccasionTypes } from '@/features/lists/hooks/use-occasion-types'
 import { MyReservationsLayouts } from '@/features/my-reservations/my-reservations'
@@ -47,30 +47,37 @@ export function ReservedListGroup({
   return (
     <section
       aria-labelledby={titleId}
-      className="flex flex-col overflow-hidden rounded-card bg-surface"
+      className={cn(
+        'flex flex-col overflow-hidden',
+        isSection ? 'rounded-[24px] bg-raised shadow-card' : 'rounded-card bg-surface',
+      )}
     >
       <div
         className={cn(
-          'relative flex items-center justify-between gap-3 px-4 pt-3.5 pb-6 text-ink',
+          'relative flex items-center justify-between gap-3 px-[18px] pt-3.5 pb-6 text-ink',
           OCCASION_PAPER_CLASS_NAMES[paper].paper,
         )}
       >
-        <div className="flex min-w-0 flex-col gap-0.5">
-          <Heading
-            id={titleId}
-            className={cn(
-              'flex min-w-0 items-center gap-2 font-sans font-bold tracking-normal',
-              isSection ? 'text-base' : 'text-[15px]',
+        <div className="flex min-w-0 items-center gap-2.5">
+          <OccasionIcon shape={OCCASION_SHAPE_BY_PAPER[paper]} className="size-5 shrink-0" />
+          <div className="flex min-w-0 flex-col gap-0.5">
+            <Heading
+              id={titleId}
+              className={cn(
+                'flex min-w-0',
+                isSection
+                  ? 'text-[19px] leading-[22px]'
+                  : 'font-sans text-[15px] font-bold tracking-normal',
+              )}
+            >
+              <span className="truncate">{group.list.title}</span>
+            </Heading>
+            {group.list.ownerDisplayName === null ? null : (
+              <p className="text-[13px] font-semibold">
+                {t('my_reservations.group.for_owner', { name: group.list.ownerDisplayName })}
+              </p>
             )}
-          >
-            <OccasionIcon shape={OCCASION_SHAPE_BY_PAPER[paper]} className="size-5 shrink-0" />
-            <span className="truncate">{group.list.title}</span>
-          </Heading>
-          {group.list.ownerDisplayName === null ? null : (
-            <p className="text-[13px] font-semibold">
-              {t('my_reservations.group.for_owner', { name: group.list.ownerDisplayName })}
-            </p>
-          )}
+          </div>
         </div>
         <div className="shrink-0">
           <ListCountdown
@@ -79,12 +86,15 @@ export function ReservedListGroup({
           />
         </div>
         <span className="absolute inset-x-0 bottom-0 h-3">
-          <PaperEdge occasionSlug={occasion?.slug ?? null} />
+          <PaperEdge
+            occasionSlug={occasion?.slug ?? null}
+            variant={isSection ? PaperEdgeVariants.BITES : PaperEdgeVariants.RIBBON}
+          />
         </span>
       </div>
       <AnimatedList
         label={t('my_reservations.group.label', { list: group.list.title })}
-        className="gap-2 p-2"
+        className={isSection ? 'px-4 pt-1 pb-1.5' : 'gap-2 p-2'}
       >
         {group.reservations.map((myReservation) => (
           <AnimatedListItem key={myReservation.reservation.id}>

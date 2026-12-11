@@ -13,11 +13,13 @@ export function ListsSection({ title, kicker, children }: ListsSectionProps): Re
   return (
     <section aria-labelledby={titleId} className="flex flex-col gap-3 lg:gap-4">
       <div className="flex items-baseline gap-2.5">
-        <h2 id={titleId} className="text-2xl leading-7">
+        <h2 id={titleId} className="text-2xl leading-7 lg:text-[26px]">
           {title}
         </h2>
         {kicker === null ? null : (
-          <p className="font-hand text-[22px] leading-none font-semibold text-hand">{kicker}</p>
+          <p className="font-hand text-[22px] leading-none font-semibold text-hand lg:text-2xl">
+            {kicker}
+          </p>
         )}
       </div>
       <ul className={LISTS_GRID_CLASS_NAME}>{children}</ul>
