@@ -41,7 +41,7 @@ for (const colorScheme of COLOR_SCHEMES) {
     for (const viewport of [MOBILE_VIEWPORT, DESKTOP_VIEWPORT]) {
       const size = `${String(viewport.width)} px`
 
-      test(`a guest sees the list and its gifts at ${size}`, async ({ page }) => {
+      test(`a guest sees the list and its gifts at ${size}`, async ({ page, api }) => {
         await page.setViewportSize(viewport)
         await page.goto(WEDDING_PATH)
 
@@ -57,6 +57,7 @@ for (const colorScheme of COLOR_SCHEMES) {
         await expect(page.getByText('Already reserved')).toBeVisible()
         await expect(page.getByRole('img', { name: '2 of 6 given' })).toBeVisible()
         await expect(page.getByText('2 of 6', { exact: true })).toBeVisible()
+        expect(api.handledRequests.filter((route) => route.includes('viewed-lists'))).toEqual([])
         await expectNoAccessibilityViolations(page)
       })
 

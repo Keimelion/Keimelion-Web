@@ -3,6 +3,7 @@ import type {
   ApiErrorBodyInput,
   ListsGetItemsResponseInput,
   ListsListResponseInput,
+  UsersListViewedListsResponseInput,
 } from '@keimelion/sdk/schemas'
 import { OWNER_LIST_ITEMS_RESPONSE } from './support/a11y-fixtures'
 import {
@@ -11,7 +12,9 @@ import {
   CURRENT_USER_RESPONSE,
   LISTS_ROUTE,
   OCCASION_TYPES_RESPONSE,
+  VIEWED_LISTS_ROUTE,
 } from './support/api-fixtures'
+import { WEDDING_LIST_RESPONSE } from './support/public-list-fixtures'
 import { expect, expectNoAccessibilityViolations, test } from './support/test'
 
 type ListFixture = ListsListResponseInput['items'][number]
@@ -21,6 +24,8 @@ const MOBILE_VIEWPORT = { width: 390, height: 844 }
 const DESKTOP_VIEWPORT = { width: 1440, height: 900 }
 const COLOR_SCHEMES = ['light', 'dark'] as const
 const HTTP_OK = 200
+const HTTP_NO_CONTENT = 204
+const VIEWED_LISTS_PATH = '/v1/users/me/viewed-lists'
 const HTTP_SERVER_ERROR = 500
 const FAILED_RESOURCE_ERROR = 'Failed to load resource: the server responded with a status of'
 const WEDDING_IN_DAYS = 200
@@ -86,6 +91,17 @@ const TWO_LISTS_RESPONSE: ListsListResponseInput = {
   pagination: { page: 1, limit: 20, total: 2, totalPages: 1 },
 }
 
+const FRIEND_LIST_TITLE = 'Our big day'
+const FRIEND_LISTS_RESPONSE: UsersListViewedListsResponseInput = {
+  items: [{ ...WEDDING_LIST_RESPONSE.list, title: FRIEND_LIST_TITLE }],
+  pagination: { page: 1, limit: 12, total: 1, totalPages: 1 },
+}
+
+const NO_FRIEND_LISTS_RESPONSE: UsersListViewedListsResponseInput = {
+  items: [],
+  pagination: { page: 1, limit: 12, total: 0, totalPages: 0 },
+}
+
 const SERVER_ERROR_BODY: ApiErrorBodyInput = {
   message: 'Internal error',
   code: 'INTERNAL_ERROR',
@@ -115,6 +131,30 @@ for (const colorScheme of COLOR_SCHEMES) {
 
     for (const viewport of [MOBILE_VIEWPORT, DESKTOP_VIEWPORT]) {
       const size = `${String(viewport.width)} px`
+
+      test(`a friend's list is kept, then removed at ${size}`, async ({ page, api }) => {
+        await page.setViewportSize(viewport)
+        api.respond(VIEWED_LISTS_ROUTE, { status: HTTP_OK, body: FRIEND_LISTS_RESPONSE })
+        await page.goto('/lists')
+
+        const friends = section(page, "My friends' lists")
+        await expect(friends.getByRole('link', { name: FRIEND_LIST_TITLE })).toHaveAttribute(
+          'href',
+          `/l/${WEDDING_LIST_RESPONSE.list.slug}`,
+        )
+        await expect(friends.getByText('4 gifts')).toBeVisible()
+        await expectNoAccessibilityViolations(page)
+
+        api.respond(`DELETE ${VIEWED_LISTS_PATH}/${WEDDING_LIST_RESPONSE.list.slug}`, {
+          status: HTTP_NO_CONTENT,
+          body: null,
+        })
+        api.respond(VIEWED_LISTS_ROUTE, { status: HTTP_OK, body: NO_FRIEND_LISTS_RESPONSE })
+        await friends
+          .getByRole('button', { name: `Remove ${FRIEND_LIST_TITLE} from my friends' lists` })
+          .click()
+        await expect(friends.getByRole('heading', { name: "No friend's list yet" })).toBeVisible()
+      })
 
       test(`my lists and the lists shared with me at ${size}`, async ({ page, api }) => {
         await page.setViewportSize(viewport)
@@ -249,4 +289,12 @@ test.describe('desktop', () => {
     await expect(page.getByRole('link', { name: WEDDING_TITLE })).toBeVisible()
     await expect(page).toHaveURL('/lists')
   })
+})
+
+test('opening a public list while signed in records the visit', async ({ page, api }) => {
+  const { slug, title } = WEDDING_LIST_RESPONSE.list
+  await page.goto(`/l/${slug}`)
+
+  await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible()
+  await expect.poll(() => api.handledRequests).toContain(`PUT ${VIEWED_LISTS_PATH}/${slug}`)
 })

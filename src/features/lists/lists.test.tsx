@@ -11,6 +11,8 @@ import type {
   UserDetailParsed,
   UsersListReservationsQueryInput,
   UsersListReservationsResponseParsed,
+  UsersListViewedListsQueryInput,
+  UsersListViewedListsResponseParsed,
 } from '@keimelion/sdk/schemas'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { OccasionPapers } from '@/lib/occasions/occasion-paper'
@@ -19,13 +21,15 @@ import { renderWithQueryClient } from '@/test/test-utils'
 import { FriendsListsSection, ReservationsSection } from './components/lists-overview-sections'
 import { ListsGreeting } from './components/lists-greeting'
 import { saveSession } from '@/data-access/_shared/auth-storage'
-import { buildEditorItems, buildListItem } from '@/test/list-fixtures'
+import { buildEditorItems, buildListItem, buildPublicList } from '@/test/list-fixtures'
+import { RecordListVisit } from '@/features/public-list/components/record-list-visit'
 import { MyLists } from './components/my-lists'
 import { MyListsLibraryLoader } from './components/my-lists-library-loader'
 import { resolveDuplicateListErrorId } from './duplicate-list'
 import { parseCreatedListId } from './lists.input-schemas'
 import { getListPeople, splitListsByOwnership } from './my-lists'
 import type { MyList } from './my-lists'
+import type { ViewedList } from './viewed-lists'
 
 vi.mock('motion/react', async (importOriginal) => {
   const { mockMotionWithReducedMotionPreference } = await import('@/test/reduced-motion-mock')
@@ -47,7 +51,12 @@ const usersApi = vi.hoisted(() => ({
     vi.fn<
       (query: UsersListReservationsQueryInput) => Promise<UsersListReservationsResponseParsed>
     >(),
+  fetchViewedLists:
+    vi.fn<(query: UsersListViewedListsQueryInput) => Promise<UsersListViewedListsResponseParsed>>(),
+  recordViewedList: vi.fn<(slug: string) => Promise<void>>(),
+  removeViewedList: vi.fn<(slug: string) => Promise<void>>(),
 }))
+const notify = vi.hoisted(() => ({ notifyError: vi.fn() }))
 const collaboratorsApi = vi.hoisted(() => ({
   fetchMyListInvites:
     vi.fn<
@@ -63,6 +72,10 @@ vi.mock('next/navigation', () => ({
 vi.mock('@/data-access/lists/lists.api', () => listsApi)
 vi.mock('@/data-access/occasion-types/occasion-types.api', () => occasionTypesApi)
 vi.mock('@/data-access/users/users.api', () => usersApi)
+vi.mock('@/lib/notify', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  ...notify,
+}))
 vi.mock('@/data-access/collaborators/collaborators.api', () => collaboratorsApi)
 
 const TODAY = new Date(2026, 10, 17, 9, 30)
@@ -490,11 +503,126 @@ describe('My lists sections', () => {
     usersApi.fetchMyReservations.mockResolvedValue(NO_RESERVATIONS)
   })
 
-  it("shows the placeholder of My friends' lists", () => {
-    renderWithQueryClient(<FriendsListsSection />)
+  describe("My friends' lists", () => {
+    const NOUR_LIST: ViewedList = {
+      ...buildPublicList([buildListItem({ id: PARTY_LIST_ID, name: 'Tea set' })]),
+      id: BIRTH_LIST_ID,
+      title: 'Baby Nour',
+      slug: 'baby-nour',
+      eventDate: null,
+      owner: { id: SAM_ID, username: 'Sam', avatar: null },
+    }
+    const WEDDING_VIEWED: ViewedList = { ...buildPublicList([]), title: 'Our wedding' }
 
-    const section = screen.getByRole('region', { name: "My friends' lists" })
-    expect(within(section).getByRole('heading', { name: "No friend's list yet" })).toBeVisible()
+    function viewedPage(items: ViewedList[], page = 1, totalPages = 1) {
+      return { items, pagination: { page, limit: 12, total: items.length, totalPages } }
+    }
+
+    function cardTitles(): (string | null)[] {
+      return screen.getAllByRole('heading', { level: 3 }).map(({ textContent }) => textContent)
+    }
+
+    it('shows the placeholder when no list was opened', async () => {
+      usersApi.fetchViewedLists.mockResolvedValue(viewedPage([]))
+      renderWithQueryClient(<FriendsListsSection />)
+
+      const section = screen.getByRole('region', { name: "My friends' lists" })
+      expect(
+        await within(section).findByRole('heading', { name: "No friend's list yet" }),
+      ).toBeVisible()
+    })
+
+    it('shows one card per list in the order of the API, linked to the public page', async () => {
+      usersApi.fetchViewedLists.mockResolvedValue(
+        viewedPage([NOUR_LIST, WEDDING_VIEWED, NOUR_LIST]),
+      )
+      renderWithQueryClient(<FriendsListsSection />)
+
+      const link = await screen.findByRole('link', { name: 'Baby Nour' })
+      expect(link).toHaveAttribute('href', '/l/baby-nour')
+      expect(cardTitles()).toEqual(['Baby Nour', 'Our wedding'])
+      expect(within(card('Baby Nour')).getByText('for Sam')).toBeInTheDocument()
+      expect(within(card('Baby Nour')).getByText('1 gift')).toBeInTheDocument()
+      expect(within(card('Baby Nour')).queryByText('Add a date')).not.toBeInTheDocument()
+    })
+
+    it('loads the next page on demand', async () => {
+      usersApi.fetchViewedLists.mockImplementation(({ page }) =>
+        Promise.resolve(
+          page === 1 ? viewedPage([NOUR_LIST], 1, 2) : viewedPage([WEDDING_VIEWED], 2, 2),
+        ),
+      )
+      const user = userEvent.setup()
+      renderWithQueryClient(<FriendsListsSection />)
+
+      await user.click(await screen.findByRole('button', { name: 'Show more lists' }))
+
+      expect(await screen.findByRole('link', { name: 'Our wedding' })).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Show more lists' })).not.toBeInTheDocument()
+    })
+
+    it('removes a card at once, before the API answers', async () => {
+      usersApi.fetchViewedLists.mockResolvedValueOnce(viewedPage([NOUR_LIST, WEDDING_VIEWED]))
+      usersApi.fetchViewedLists.mockResolvedValue(viewedPage([WEDDING_VIEWED]))
+      const removal = Promise.withResolvers<undefined>()
+      usersApi.removeViewedList.mockReturnValue(removal.promise)
+      const user = userEvent.setup()
+      renderWithQueryClient(<FriendsListsSection />)
+
+      await user.click(
+        await screen.findByRole('button', { name: "Remove Baby Nour from my friends' lists" }),
+      )
+
+      await waitFor(() => {
+        expect(cardTitles()).toEqual(['Our wedding'])
+      })
+      removal.resolve(undefined)
+      await waitFor(() => {
+        expect(usersApi.fetchViewedLists).toHaveBeenCalledTimes(2)
+      })
+      expect(usersApi.removeViewedList).toHaveBeenCalledWith('baby-nour')
+      expect(cardTitles()).toEqual(['Our wedding'])
+    })
+
+    it('brings the card back with an error message when the removal fails', async () => {
+      usersApi.fetchViewedLists.mockResolvedValue(viewedPage([NOUR_LIST]))
+      usersApi.removeViewedList.mockRejectedValue(new Error('Network down'))
+      const user = userEvent.setup()
+      renderWithQueryClient(<FriendsListsSection />)
+
+      await user.click(
+        await screen.findByRole('button', { name: "Remove Baby Nour from my friends' lists" }),
+      )
+
+      await waitFor(() => {
+        expect(notify.notifyError).toHaveBeenCalledOnce()
+      })
+      expect(await screen.findByRole('link', { name: 'Baby Nour' })).toBeInTheDocument()
+    })
+
+    it('offers to try again when the lists cannot be loaded', async () => {
+      usersApi.fetchViewedLists.mockRejectedValueOnce(new Error('Server down'))
+      usersApi.fetchViewedLists.mockResolvedValue(viewedPage([NOUR_LIST]))
+      const user = userEvent.setup()
+      renderWithQueryClient(<FriendsListsSection />)
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(
+        "We couldn't load your friends' lists.",
+      )
+      await user.click(screen.getByRole('button', { name: 'Try again' }))
+
+      expect(await screen.findByRole('link', { name: 'Baby Nour' })).toBeInTheDocument()
+    })
+
+    it('records the visit of a public list and stays silent when it fails', async () => {
+      usersApi.recordViewedList.mockRejectedValue(new Error('Server down'))
+      renderWithQueryClient(<RecordListVisit slug="baby-nour" />)
+
+      await waitFor(() => {
+        expect(usersApi.recordViewedList).toHaveBeenCalledExactlyOnceWith('baby-nour')
+      })
+      expect(notify.notifyError).not.toHaveBeenCalled()
+    })
   })
 
   it('shows My reservations with its empty state', async () => {

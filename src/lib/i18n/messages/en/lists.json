@@ -162,5 +162,11 @@
   "lists.overview.friends": "My friends' lists",
   "lists.overview.friends_kicker": "the ones I've opened",
   "lists.overview.friends_quiet_title": "No friend's list yet",
-  "lists.overview.friends_quiet_body": "The lists your friends and family send you will be kept here as soon as you open them, even if you reserve nothing, so you can come back in one click."
+  "lists.overview.friends_quiet_body": "The lists your friends and family send you will be kept here as soon as you open them, even if you reserve nothing, so you can come back in one click.",
+  "lists.friends.loading": "Loading your friends' lists…",
+  "lists.friends.error": "We couldn't load your friends' lists.",
+  "lists.friends.show_more": "Show more lists",
+  "lists.friends.remove": "Remove {list} from my friends' lists",
+  "lists.friends.remove_failed": "{list} couldn't be removed",
+  "lists.friends.remove_failed_hint": "Check your connection and try again."
 }

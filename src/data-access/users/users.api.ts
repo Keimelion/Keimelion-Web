@@ -4,6 +4,8 @@ import type {
   UsersExportQueryInput,
   UsersListReservationsQueryInput,
   UsersListReservationsResponseParsed,
+  UsersListViewedListsQueryInput,
+  UsersListViewedListsResponseParsed,
   UsersUpdateProfileRequestInput,
 } from '@keimelion/sdk/schemas'
 import { apiClient } from '@/data-access/_shared/client'
@@ -30,6 +32,20 @@ export async function fetchMyReservations(
   query: UsersListReservationsQueryInput,
 ): Promise<UsersListReservationsResponseParsed> {
   return apiClient.users.listReservations(query)
+}
+
+export async function fetchViewedLists(
+  query: UsersListViewedListsQueryInput,
+): Promise<UsersListViewedListsResponseParsed> {
+  return apiClient.users.listViewedLists(query)
+}
+
+export async function recordViewedList(slug: string): Promise<void> {
+  await apiClient.users.recordViewedList(slug)
+}
+
+export async function removeViewedList(slug: string): Promise<void> {
+  await apiClient.users.removeViewedList(slug)
 }
 
 export async function exportMyDataArchive(): Promise<Blob> {
