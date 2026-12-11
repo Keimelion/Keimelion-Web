@@ -915,7 +915,7 @@ describe('SignupScreen', () => {
     expect(screen.getByLabelText('Username')).toHaveValue('Léa')
     expect(screen.getByRole('link', { name: 'Privacy policy' })).toHaveAttribute(
       'href',
-      '/legal/privacy',
+      '/legal#privacy',
     )
   })
 })

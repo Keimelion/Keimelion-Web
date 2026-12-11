@@ -69,6 +69,5 @@
   "common.mood_faces.meh": "Neutral face",
   "common.mood_faces.happy": "Happy face",
   "common.date_picker.inline_value": "{date, date, ::yMMMMd}",
-  "common.account_menu.label": "Your account",
-  "common.account_menu.profile": "Profile"
+  "common.account_link.label": "My profile"
 }

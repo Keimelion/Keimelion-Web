@@ -97,11 +97,11 @@ for (const colorScheme of COLOR_SCHEMES) {
   test.describe(`${colorScheme} theme`, () => {
     test.use({ colorScheme, reducedMotion: 'reduce' })
 
-    test('the mobile privacy page walks through both deletion steps', async ({ page }) => {
+    test('the privacy section walks through both deletion steps on mobile', async ({ page }) => {
       await page.setViewportSize(MOBILE_VIEWPORT)
-      await page.goto('/profile/privacy')
+      await page.goto('/profile#privacy')
 
-      await expect(page.getByRole('heading', { level: 1, name: 'Privacy' })).toBeVisible()
+      await expect(page.getByRole('heading', { level: 2, name: 'Privacy' })).toBeVisible()
       await expect(page.getByRole('button', { name: 'Get my data' })).toBeVisible()
       await expectNoAccessibilityViolations(page)
 

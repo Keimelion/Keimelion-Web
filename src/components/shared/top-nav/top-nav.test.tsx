@@ -51,22 +51,17 @@ describe('TopNav', () => {
     expect(screen.queryByRole('button', { name: /theme/i })).not.toBeInTheDocument()
   })
 
-  it('keeps the language and theme pickers for a guest', async () => {
+  it('shows only the logo and Log in to a guest', async () => {
     await renderTopNav(false)
 
-    expect(screen.getByRole('button', { name: /select language/i })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /theme/i })).toBeInTheDocument()
-  })
-
-  it('shows Browse, Log in and Create my list to a guest', async () => {
-    await renderTopNav(false)
-
-    expect(navLinkNames()).toEqual(['Browse'])
-    expect(screen.getByRole('link', { name: 'Log in' })).toHaveAttribute('href', '/auth/login')
-    expect(screen.getByRole('link', { name: 'Create my list' })).toHaveAttribute(
+    expect(screen.queryByRole('navigation', { name: 'Main navigation' })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Log in' })).toHaveAttribute(
       'href',
-      '/lists/new',
+      '/auth/login?next=%2F',
     )
+    expect(screen.queryByRole('link', { name: 'Create my list' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /select language/i })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /theme/i })).not.toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Your profile' })).not.toBeInTheDocument()
   })
 

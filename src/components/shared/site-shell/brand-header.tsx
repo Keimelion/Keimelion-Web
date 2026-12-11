@@ -1,21 +1,17 @@
 import Link from 'next/link'
 import { BowLogo, BowLogoTones } from '@/components/shared/bow-logo'
-import { LocalePicker } from '@/components/shared/locale-picker'
-import { ThemePicker } from '@/components/shared/theme-picker'
 import { AppPaths } from '@/lib/app-paths'
 import { getServerTranslate } from '@/lib/i18n/server-translate'
 import { cn } from '@/lib/utils'
 
 interface BrandHeaderProps {
   isLogoCentered: boolean
-  hasPreferencePickers: boolean
   action: React.ReactNode
   className?: string | undefined
 }
 
 export async function BrandHeader({
   isLogoCentered,
-  hasPreferencePickers,
   action,
   className,
 }: BrandHeaderProps): Promise<React.JSX.Element> {
@@ -33,13 +29,7 @@ export async function BrandHeader({
         <BowLogo tone={BowLogoTones.BRAND} hasWordmark />
         <span className="sr-only">{t('common.nav.home_link')}</span>
       </Link>
-      {hasPreferencePickers ? (
-        <div className="flex items-center gap-2 justify-self-end">
-          {action}
-          <LocalePicker />
-          <ThemePicker />
-        </div>
-      ) : null}
+      {action === null ? null : <div className="flex items-center justify-self-end">{action}</div>}
     </header>
   )
 }

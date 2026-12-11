@@ -2,15 +2,11 @@
 
 import type { UserDetailParsed } from '@keimelion/sdk/schemas'
 import { getUserDisplayName } from '@/features/account/user-identity'
-import {
-  PersonalInfoForm,
-  PersonalInfoLayouts,
-} from '@/features/profile/components/personal-info-form'
+import { PersonalInfoForm } from '@/features/profile/components/personal-info-form'
 import { UserAvatar } from '@/features/profile/components/user-avatar'
 import { ProfileSectionIds } from '@/features/profile/profile-sections'
 import { hasPassword } from '@/features/profile/profile-user'
-import { useId, useState } from 'react'
-import { Button } from '@/components/ui/button'
+import { useId } from 'react'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { ChangePasswordForm } from '@/features/profile/components/change-password-form'
 import { ResetPasswordButton } from '@/features/profile/components/reset-password-button'
@@ -29,7 +25,7 @@ export function PersonalInfoCard({ user }: PersonalInfoCardProps): React.JSX.Ele
       kicker={null}
     >
       <div className="flex items-center gap-4">
-        <UserAvatar user={user} className="size-16 text-[30px]" />
+        <UserAvatar user={user} className="size-14 text-[26px] lg:size-16 lg:text-[30px]" />
         <div className="flex min-w-0 flex-1 flex-col">
           <p className="font-display text-2xl font-extrabold tracking-[-0.035em] wrap-anywhere">
             {getUserDisplayName(user)}
@@ -39,7 +35,7 @@ export function PersonalInfoCard({ user }: PersonalInfoCardProps): React.JSX.Ele
           </p>
         </div>
       </div>
-      <PersonalInfoForm user={user} layout={PersonalInfoLayouts.GRID} />
+      <PersonalInfoForm user={user} />
       {hasPassword(user) ? <PasswordSection email={user.email} /> : null}
     </ProfileSectionCard>
   )
@@ -52,37 +48,13 @@ interface PasswordSectionProps {
 function PasswordSection({ email }: PasswordSectionProps): React.JSX.Element {
   const t = useTranslate()
   const titleId = useId()
-  const panelId = useId()
-  const [isOpen, setIsOpen] = useState(false)
   return (
     <section aria-labelledby={titleId} className="flex flex-col gap-3.5 border-t border-rule pt-5">
-      <div className="flex items-center justify-between gap-3">
-        <h3 id={titleId} className="font-sans text-lg font-bold tracking-normal">
-          {t('profile.password.row_title')}
-        </h3>
-        <Button
-          variant="ghost"
-          size="sm"
-          aria-expanded={isOpen}
-          aria-controls={panelId}
-          onClick={() => {
-            setIsOpen((wasOpen) => !wasOpen)
-          }}
-        >
-          {isOpen ? t('profile.password.close') : t('profile.password.open')}
-        </Button>
-      </div>
-      {isOpen ? (
-        <div id={panelId} className="flex flex-col gap-3.5">
-          <ChangePasswordForm
-            email={email}
-            onChanged={() => {
-              setIsOpen(false)
-            }}
-          />
-          <ResetPasswordButton email={email} />
-        </div>
-      ) : null}
+      <h3 id={titleId} className="font-sans text-lg font-bold tracking-normal">
+        {t('profile.password.row_title')}
+      </h3>
+      <ChangePasswordForm email={email} onChanged={null} />
+      <ResetPasswordButton email={email} />
     </section>
   )
 }

@@ -4,7 +4,7 @@ import type { UserDetailParsed } from '@keimelion/sdk/schemas'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { readPendingInviteToken, savePendingInviteToken } from '@/lib/pending-invite'
 import { renderWithQueryClient } from '@/test/test-utils'
-import { AccountMenu } from './components/account-menu'
+import { AccountLink } from './components/account-link'
 import { LogOutButton } from './components/log-out-button'
 
 const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }))
@@ -17,6 +17,9 @@ const authApi = vi.hoisted(() => ({
   logout: vi.fn<(refreshToken: string | null) => Promise<void>>(),
 }))
 
+const LEA = { username: 'léa', email: 'lea@example.com' }
+const EMAIL_ONLY_USER = { username: null, email: 'axel@example.com' }
+
 const navigation = vi.hoisted(() => ({ pathname: '/' }))
 
 vi.mock('next/navigation', () => ({
@@ -28,7 +31,7 @@ vi.mock('@/data-access/auth/auth.api', () => authApi)
 
 beforeEach(() => {
   vi.clearAllMocks()
-  authStorage.getStoredUser.mockReturnValue({ username: 'léa', email: 'lea@example.com' })
+  authStorage.getStoredUser.mockReturnValue(LEA)
   authStorage.getRefreshToken.mockReturnValue('refresh-token')
   authApi.logout.mockResolvedValue(undefined)
   navigation.pathname = '/'
@@ -40,40 +43,39 @@ async function logOut(): Promise<void> {
   await user.click(screen.getByRole('button', { name: 'Log out' }))
 }
 
-describe('AccountMenu', () => {
-  it('shows the initial of the signed-in user and opens the profile from its menu', async () => {
-    const user = userEvent.setup()
-    renderWithQueryClient(<AccountMenu />)
+describe('AccountLink', () => {
+  it('shows the initial and the name of the signed-in user and leads straight to the profile', () => {
+    renderWithQueryClient(<AccountLink />)
 
-    const trigger = screen.getByRole('button', { name: 'Your account' })
-    expect(trigger).toHaveTextContent('L')
-    await user.click(trigger)
-    await user.click(await screen.findByRole('menuitem', { name: 'Profile' }))
-
-    await waitFor(() => {
-      expect(router.push).toHaveBeenCalledWith('/profile')
-    })
+    const link = screen.getByRole('link', { name: 'My profile léa' })
+    expect(link).toHaveAttribute('href', '/profile')
+    expect(link).toHaveTextContent('L')
+    expect(link).not.toHaveAttribute('aria-current')
+    expect(screen.queryByRole('button')).not.toBeInTheDocument()
   })
 
-  it('falls back to the email initial when the user has no username', () => {
-    authStorage.getStoredUser.mockReturnValue({ username: null, email: 'axel@example.com' })
-    renderWithQueryClient(<AccountMenu />)
+  it('is marked as current on the profile pages', () => {
+    navigation.pathname = '/profile/info'
+    renderWithQueryClient(<AccountLink />)
 
-    expect(screen.getByRole('button', { name: 'Your account' })).toHaveTextContent('A')
+    expect(screen.getByRole('link', { name: 'My profile léa' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    )
   })
 
-  it('logs out from its menu', async () => {
-    const user = userEvent.setup()
-    renderWithQueryClient(<AccountMenu />)
+  it('falls back to the email when the user has no username', () => {
+    authStorage.getStoredUser.mockReturnValue(EMAIL_ONLY_USER)
+    renderWithQueryClient(<AccountLink />)
 
-    await user.click(screen.getByRole('button', { name: 'Your account' }))
-    expect(await screen.findByRole('menuitem', { name: 'Send feedback' })).toBeInTheDocument()
-    await user.click(screen.getByRole('menuitem', { name: 'Log out' }))
+    expect(screen.getByRole('link', { name: 'My profile axel@example.com' })).toHaveTextContent('A')
+  })
 
-    await waitFor(() => {
-      expect(router.replace).toHaveBeenCalledWith('/')
-    })
-    expect(authStorage.clearSession).toHaveBeenCalled()
+  it('shows its label when the user is not known on this device', () => {
+    authStorage.getStoredUser.mockReturnValue(null)
+    renderWithQueryClient(<AccountLink />)
+
+    expect(screen.getByRole('link', { name: 'My profile' })).toHaveAttribute('href', '/profile')
   })
 })
 

@@ -1,11 +1,8 @@
 import Link from 'next/link'
 import { BowLogo, BowLogoTones } from '@/components/shared/bow-logo'
-import { LocalePicker } from '@/components/shared/locale-picker'
-import { ThemePicker } from '@/components/shared/theme-picker'
-import { Button } from '@/components/ui/button'
+import { GuestLoginLink } from '@/components/shared/guest-login-link'
 import { AppPaths } from '@/lib/app-paths'
 import { getServerTranslate } from '@/lib/i18n/server-translate'
-import type { TranslateFn } from '@/lib/i18n/use-translate'
 import { TopNavLink } from './top-nav-link'
 
 interface TopNavProps {
@@ -23,40 +20,15 @@ export async function TopNav({ isSignedIn, accountLink }: TopNavProps): Promise<
             <BowLogo tone={BowLogoTones.BRAND} hasWordmark />
             <span className="sr-only">{t('common.nav.home_link')}</span>
           </Link>
-          <nav aria-label={t('common.nav.label')} className="flex gap-7">
-            {isSignedIn ? (
+          {isSignedIn ? (
+            <nav aria-label={t('common.nav.label')} className="flex gap-7">
               <TopNavLink href={AppPaths.LISTS}>{t('common.nav.my_lists')}</TopNavLink>
-            ) : null}
-            <TopNavLink href={AppPaths.BROWSE}>{t('common.nav.browse')}</TopNavLink>
-          </nav>
+              <TopNavLink href={AppPaths.BROWSE}>{t('common.nav.browse')}</TopNavLink>
+            </nav>
+          ) : null}
         </div>
-        <div className="flex items-center gap-3.5">
-          {isSignedIn ? null : (
-            <>
-              <LocalePicker />
-              <ThemePicker />
-            </>
-          )}
-          {isSignedIn ? accountLink : <GuestActions t={t} />}
-        </div>
+        {isSignedIn ? accountLink : <GuestLoginLink />}
       </div>
     </header>
-  )
-}
-
-interface GuestActionsProps {
-  t: TranslateFn
-}
-
-function GuestActions({ t }: GuestActionsProps): React.JSX.Element {
-  return (
-    <>
-      <Button asChild variant="ghost" size="sm">
-        <Link href={AppPaths.LOGIN}>{t('common.nav.log_in')}</Link>
-      </Button>
-      <Button asChild size="sm">
-        <Link href={AppPaths.NEW_LIST}>{t('common.nav.create_my_list')}</Link>
-      </Button>
-    </>
   )
 }

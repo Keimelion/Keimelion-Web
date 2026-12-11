@@ -39,6 +39,7 @@
   "profile.emails.account_description": "Invitations, your own reservations, security. Always on.",
   "profile.emails.required": "required",
   "profile.emails.summary": "{news, select, on {News on} other {News off}} · {giftReserved, select, on {Gift reserved on} other {Gift reserved off}}",
+  "profile.emails.saved": "Email preference saved",
   "profile.emails.save_failed": "We couldn't save your email preference. Try again.",
   "profile.reservations.kicker": "gifts I'm offering",
   "profile.invitations.kicker": "you're wanted!",
@@ -51,7 +52,5 @@
   "profile.password.reset": "Reset my password",
   "profile.password.reset_sent": "We sent a link to {email} to choose a new password.",
   "profile.password.reset_failed": "The link wasn't sent. Try again in a moment.",
-  "profile.password.row_title": "Password",
-  "profile.password.open": "Change",
-  "profile.password.close": "Close"
+  "profile.password.row_title": "Password"
 }

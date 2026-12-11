@@ -176,16 +176,9 @@ const GUEST_PAGES = [
   '/auth/signup',
   '/auth/forgot-password',
   '/feedback',
-  '/legal/terms',
   '/extension',
 ]
-const SIGNED_IN_PAGES = [
-  '/lists/new',
-  '/profile/info',
-  '/profile/password',
-  '/profile/emails',
-  '/profile/privacy',
-]
+const SIGNED_IN_PAGES = ['/lists/new', '/profile']
 
 function addGiftTrigger(page: Page): Locator {
   return page.getByRole('button', { name: 'Add a gift', exact: true }).locator('visible=true')

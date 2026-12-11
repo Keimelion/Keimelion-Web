@@ -164,7 +164,7 @@ test('shop links go through the click route and the affiliate note links to the 
   await expect(page.locator(`a[href="${TEA_SET_RAW_SHOP_URL}"]`)).toHaveCount(0)
   await expect(
     page.getByRole('link', { name: 'About affiliate links' }).locator('visible=true'),
-  ).toHaveAttribute('href', '/legal/affiliate-links')
+  ).toHaveAttribute('href', '/legal#affiliate-links')
 })
 
 test('a failing API shows the error state with a retry', async ({ page, consoleErrors }) => {

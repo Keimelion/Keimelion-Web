@@ -195,7 +195,7 @@ describe('reserve sheet', () => {
     expect(within(sheet()).getByText('Only to send you the link to cancel.')).toBeInTheDocument()
     expect(within(sheet()).getByRole('link', { name: 'privacy policy' })).toHaveAttribute(
       'href',
-      '/legal/privacy',
+      '/legal#privacy',
     )
     await user.type(within(sheet()).getByLabelText(/^Email/), 'not-an-email')
     await user.click(within(sheet()).getByRole('button', { name: 'Reserve this gift' }))

@@ -39,6 +39,7 @@
   "profile.emails.account_description": "Invitations, vos propres réservations, sécurité. Toujours actifs.",
   "profile.emails.required": "obligatoire",
   "profile.emails.summary": "Nouveautés : {news, select, on {oui} other {non}} · Cadeau réservé : {giftReserved, select, on {oui} other {non}}",
+  "profile.emails.saved": "Préférence e-mail enregistrée",
   "profile.emails.save_failed": "Votre préférence n'a pas pu être enregistrée. Réessayez.",
   "profile.reservations.kicker": "les cadeaux que j'offre",
   "profile.invitations.kicker": "on vous attend !",
@@ -51,7 +52,5 @@
   "profile.password.reset": "Réinitialiser mon mot de passe",
   "profile.password.reset_sent": "Nous avons envoyé à {email} un lien pour choisir un nouveau mot de passe.",
   "profile.password.reset_failed": "Le lien n'est pas parti. Réessayez dans un instant.",
-  "profile.password.row_title": "Mot de passe",
-  "profile.password.open": "Changer",
-  "profile.password.close": "Fermer"
+  "profile.password.row_title": "Mot de passe"
 }

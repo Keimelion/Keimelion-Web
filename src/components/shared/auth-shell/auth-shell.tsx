@@ -36,23 +36,24 @@ export function AuthShell({
   children,
 }: AuthShellProps): React.JSX.Element {
   return (
-    <div
-      className={cn(
-        'flex min-h-dvh flex-col lg:grid lg:grid-cols-2 lg:grid-rows-[1fr_auto_auto_1fr]',
-        className,
-      )}
-    >
-      <div className="relative isolate h-[340px] shrink-0 overflow-hidden lg:contents">
-        <AuthShellBackdrops backdrop={backdrop} desktopPanel={desktopPanel} />
-        <AuthShellHeader backHref={backHref} />
-        <AuthShellArt art={art} desktopPanel={desktopPanel} />
-        <AuthShellHeading kicker={kicker} title={title} />
-      </div>
-      <main className="relative z-10 -mt-[22px] flex-1 rounded-t-sheet bg-surface px-[22px] pt-[22px] pb-12 lg:col-start-2 lg:row-start-3 lg:mt-0 lg:rounded-none lg:bg-transparent lg:px-0 lg:pt-0">
-        <div className="mx-auto flex w-full min-w-0 flex-col gap-4 md:max-w-tablet lg:max-w-form">
-          {children}
+    <div className={cn('relative flex min-h-dvh flex-col lg:min-h-0 lg:flex-1', className)}>
+      <AuthShellHeader backHref={backHref} />
+      <div className="flex flex-1 flex-col lg:mx-auto lg:grid lg:w-full lg:max-w-desktop lg:grid-cols-[minmax(0,1fr)_460px] lg:grid-rows-[1fr_auto_auto_1fr] lg:gap-x-7 lg:px-12 lg:py-10 xl:px-24">
+        <div className="relative isolate h-[340px] shrink-0 overflow-hidden lg:contents">
+          <AuthShellBackdrops backdrop={backdrop} desktopPanel={desktopPanel} />
+          <AuthShellArt art={art} desktopPanel={desktopPanel} />
+          <div
+            aria-hidden="true"
+            className="hidden rounded-card bg-raised shadow-card lg:col-start-2 lg:row-span-2 lg:row-start-2 lg:block"
+          />
+          <AuthShellHeading kicker={kicker} title={title} />
         </div>
-      </main>
+        <main className="relative z-10 -mt-[22px] flex-1 rounded-t-sheet bg-surface px-[22px] pt-[22px] pb-12 lg:col-start-2 lg:row-start-3 lg:mt-0 lg:rounded-none lg:bg-transparent lg:px-[30px] lg:pt-0 lg:pb-[30px]">
+          <div className="mx-auto flex w-full min-w-0 flex-col gap-4 md:max-w-tablet lg:max-w-none">
+            {children}
+          </div>
+        </main>
+      </div>
     </div>
   )
 }
@@ -74,14 +75,14 @@ function AuthShellBackdrops({
       <AuthBackdropFill
         backdrop={backdrop}
         className={cn(
-          'absolute inset-0 -z-10 lg:static lg:z-auto lg:col-start-1 lg:row-span-full',
+          'absolute inset-0 -z-10 lg:static lg:z-auto lg:col-start-1 lg:row-span-full lg:min-h-[640px] lg:overflow-hidden lg:rounded-card',
           desktopPanel !== null && 'lg:hidden',
         )}
       />
       {desktopPanel === null ? null : (
         <AuthBackdropFill
           backdrop={desktopPanel.backdrop}
-          className="hidden lg:col-start-1 lg:row-span-full lg:block"
+          className="hidden lg:col-start-1 lg:row-span-full lg:block lg:min-h-[640px] lg:overflow-hidden lg:rounded-card"
         />
       )}
     </>
@@ -96,10 +97,10 @@ function AuthShellArt({ art, desktopPanel }: AuthShellArtProps): React.JSX.Eleme
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-x-0 top-[100px] flex h-[132px] items-center justify-center lg:static lg:col-start-1 lg:row-span-full lg:h-auto lg:min-w-0 lg:overflow-hidden"
+      className="pointer-events-none absolute inset-x-0 top-[100px] flex h-[132px] items-center justify-center lg:static lg:col-start-1 lg:row-span-full lg:h-auto lg:min-w-0 lg:overflow-hidden lg:rounded-card"
     >
       {desktopPanel === null ? (
-        <div className="lg:scale-[1.8]">{art}</div>
+        <div className="lg:scale-[1.6]">{art}</div>
       ) : (
         <>
           <div className="lg:hidden">{art}</div>
@@ -119,11 +120,11 @@ interface AuthShellHeadingProps {
 
 function AuthShellHeading({ kicker, title }: AuthShellHeadingProps): React.JSX.Element {
   return (
-    <hgroup className="absolute inset-x-0 bottom-9 mx-auto flex w-full flex-col px-[22px] md:max-w-tablet lg:static lg:col-start-2 lg:row-start-2 lg:max-w-form lg:px-0 lg:pb-4">
-      <p className="font-hand text-[26px] leading-[26px] font-semibold text-hand-on-paper lg:text-[30px] lg:leading-[34px] lg:text-hand">
+    <hgroup className="absolute inset-x-0 bottom-9 mx-auto flex w-full flex-col px-[22px] md:max-w-tablet lg:static lg:z-10 lg:col-start-2 lg:row-start-2 lg:max-w-none lg:px-[30px] lg:pt-[30px] lg:pb-4">
+      <p className="font-hand text-[26px] leading-[26px] font-semibold text-hand-on-paper lg:text-hand">
         {kicker}
       </p>
-      <h1 className="text-display-m wrap-anywhere lg:text-[44px] lg:leading-[48px]">{title}</h1>
+      <h1 className="text-display-m wrap-anywhere lg:text-4xl">{title}</h1>
     </hgroup>
   )
 }
@@ -135,23 +136,33 @@ interface AuthShellHeaderProps {
 function AuthShellHeader({ backHref }: AuthShellHeaderProps): React.JSX.Element {
   const t = useTranslate()
   return (
-    <header className="relative z-10 mx-auto flex h-13 w-full items-center justify-between gap-2 px-4 md:max-w-tablet lg:col-span-2 lg:col-start-1 lg:row-start-1 lg:h-top-nav lg:max-w-none lg:self-start lg:px-12">
-      {backHref === null ? (
-        <span aria-hidden="true" className="size-9 lg:hidden" />
-      ) : (
-        <Link
-          href={backHref}
-          className="touch-target inline-flex size-9 items-center justify-center rounded-pill text-ink transition-press outline-none hover:bg-raised/40 focus-ring lg:hidden"
-        >
-          <ChevronLeftIcon className="size-[22px]" />
-          <span className="sr-only">{t('common.nav.back')}</span>
+    <header className="absolute inset-x-0 top-0 z-20 lg:static lg:border-b lg:border-rule">
+      <div className="mx-auto flex h-13 w-full items-center justify-between gap-2 px-4 md:max-w-tablet lg:h-top-nav lg:max-w-desktop lg:px-12">
+        {backHref === null ? (
+          <span aria-hidden="true" className="size-9 lg:hidden" />
+        ) : (
+          <Link
+            href={backHref}
+            className="touch-target inline-flex size-9 items-center justify-center rounded-pill text-ink transition-press outline-none hover:bg-raised/40 focus-ring lg:hidden"
+          >
+            <ChevronLeftIcon className="size-[22px]" />
+            <span className="sr-only">{t('common.nav.back')}</span>
+          </Link>
+        )}
+        <Link href={AppPaths.HOME} className="touch-target rounded-pill text-xl lg:text-[22px]">
+          <BowLogo tone={BowLogoTones.INK} hasWordmark className="lg:hidden" />
+          <BowLogo tone={BowLogoTones.BRAND} hasWordmark className="hidden lg:inline-flex" />
+          <span className="sr-only">{t('common.nav.home_link')}</span>
         </Link>
-      )}
-      <Link href={AppPaths.HOME} className="touch-target rounded-pill text-xl lg:text-2xl">
-        <BowLogo tone={BowLogoTones.INK} hasWordmark />
-        <span className="sr-only">{t('common.nav.home_link')}</span>
-      </Link>
-      <span aria-hidden="true" className="size-9 lg:hidden" />
+        <span aria-hidden="true" className="size-9 lg:hidden" />
+        <Link
+          href={AppPaths.HOME}
+          className="hidden items-center gap-1 rounded-pill px-1 py-1.5 text-[15px] font-semibold text-muted-foreground transition-press outline-none hover:text-ink focus-ring lg:inline-flex"
+        >
+          <ChevronLeftIcon className="size-4" />
+          {t('common.nav.home')}
+        </Link>
+      </div>
     </header>
   )
 }
