@@ -15,9 +15,9 @@ interface ListsOverviewProps {
 export async function ListsOverview({ dialog }: ListsOverviewProps): Promise<React.JSX.Element> {
   const [t, inspiration] = await Promise.all([getServerTranslate(), loadHomeInspiration()])
   return (
-    <section className="flex flex-col gap-5 py-6 lg:gap-6 lg:py-10">
+    <section className="flex flex-col gap-5 py-6 lg:gap-10 lg:px-12 lg:pt-8">
       <ListsOverviewHeader />
-      <div className="flex min-w-0 flex-col gap-10 lg:gap-12">
+      <div className="flex min-w-0 flex-col gap-10">
         <MyLists />
         <ReservationsSection />
         <InspirationSection
