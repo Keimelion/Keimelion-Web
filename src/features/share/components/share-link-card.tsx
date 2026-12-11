@@ -2,7 +2,7 @@
 
 import { ListVisibilities } from '@keimelion/sdk/enums'
 import { useId, useMemo, useState } from 'react'
-import { ExternalIcon, EyeIcon, LockIcon, QrCodeIcon, ShareIcon } from '@/components/icons'
+import { EyeIcon, LockIcon, QrCodeIcon, ShareIcon } from '@/components/icons'
 import { ConfirmDialog, ConfirmTones } from '@/components/shared/confirm-dialog'
 import { CopyField } from '@/components/shared/copy-field'
 import { Button } from '@/components/ui/button'
@@ -102,15 +102,14 @@ function PublicLink({
       />
       {hasNativeShare ? <NativeShareButton listTitle={list.title} url={link.url} /> : null}
       <div className="flex flex-wrap gap-2">
-        <Button variant="ghost" size="sm" onClick={onOpenQrCode}>
+        <Button variant="ghost" size="sm" className="px-3" onClick={onOpenQrCode}>
           <QrCodeIcon />
           {t('share.qr.open')}
         </Button>
-        <Button asChild variant="ghost" size="sm">
+        <Button asChild variant="ghost" size="sm" className="px-3">
           <a href={buildGuestPreviewPath(list.slug)} target={NEW_TAB_TARGET} rel="noreferrer">
             <EyeIcon />
             {t('share.guest_view')}
-            <ExternalIcon />
             <span className="sr-only">{t('share.guest_view_new_tab')}</span>
           </a>
         </Button>
