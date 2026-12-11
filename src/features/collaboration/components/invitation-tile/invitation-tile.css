@@ -12,5 +12,9 @@
 }
 
 .quiet-hatch {
-  background-image: repeating-linear-gradient(-45deg, var(--rule) 0 1px, transparent 1px 10px);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent 0 14px,
+    color-mix(in srgb, var(--rule) 25%, transparent) 14px 16px
+  );
 }

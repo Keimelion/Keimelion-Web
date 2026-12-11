@@ -1,6 +1,9 @@
 import Link from 'next/link'
 import { ChevronRightIcon } from '@/components/icons'
-import { InspirationSection } from '@/features/home/components/inspiration-section'
+import {
+  InspirationLayouts,
+  InspirationSection,
+} from '@/features/home/components/inspiration-section'
 import { loadHomeInspiration } from '@/features/home/load-home-inspiration'
 import { ListsOverviewHeader } from '@/features/lists/components/lists-overview-header'
 import { ReservationsSection } from '@/features/lists/components/lists-overview-sections'
@@ -15,14 +18,15 @@ interface ListsOverviewProps {
 export async function ListsOverview({ dialog }: ListsOverviewProps): Promise<React.JSX.Element> {
   const [t, inspiration] = await Promise.all([getServerTranslate(), loadHomeInspiration()])
   return (
-    <section className="flex flex-col gap-5 py-6 lg:gap-6 lg:py-10">
+    <section className="flex flex-col gap-5 py-6 lg:gap-10 lg:px-12 lg:pt-8">
       <ListsOverviewHeader />
-      <div className="flex min-w-0 flex-col gap-10 lg:gap-12">
+      <div className="flex min-w-0 flex-col gap-10">
         <MyLists />
         <ReservationsSection />
         <InspirationSection
           inspiration={inspiration}
           isSignedIn
+          layout={InspirationLayouts.GRID}
           title={t('home.inspiration.title')}
           kicker={t('home.inspiration.kicker')}
           action={

@@ -20,7 +20,7 @@ export function ListsSkeleton({ loadingLabel }: ListsSkeletonProps): React.JSX.E
 
 function ListCardSkeleton(): React.JSX.Element {
   return (
-    <div className="overflow-hidden rounded-card bg-raised shadow-card">
+    <div className="overflow-hidden rounded-[24px] bg-raised shadow-card">
       <div className="flex flex-col gap-1.5 bg-rule px-5 pt-[18px] pb-[30px]">
         <div className="flex h-7 items-center justify-between gap-2">
           <Skeleton className="h-3 w-28" />

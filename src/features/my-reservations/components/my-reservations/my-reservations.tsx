@@ -69,7 +69,9 @@ export function MyReservations({ layout }: MyReservationsProps): React.JSX.Eleme
     }
     return <MyReservationsSkeleton layout={layout} loadingLabel={t('my_reservations.loading')} />
   }
-  if (reservations.length === 0 && !reservationsQuery.hasNextPage) return <ReservationsEmpty />
+  if (reservations.length === 0 && !reservationsQuery.hasNextPage) {
+    return <ReservationsEmpty layout={layout} />
+  }
   if (isWaitingForMore) {
     return <MyReservationsSkeleton layout={layout} loadingLabel={t('my_reservations.loading')} />
   }
@@ -78,10 +80,13 @@ export function MyReservations({ layout }: MyReservationsProps): React.JSX.Eleme
     <div className="flex flex-col gap-4">
       <AnimatedList
         label={t('profile.sections.reservations')}
-        className={cn('gap-4', isSection && 'grid items-start gap-[18px] lg:grid-cols-2')}
+        className={cn('gap-4', isSection && 'grid items-start gap-5 lg:grid-cols-2')}
       >
         {groupReservationsByList(reservations).map((group) => (
-          <AnimatedListItem key={group.list.id}>
+          <AnimatedListItem
+            key={group.list.id}
+            className={isSection ? '-mx-4 -mb-8 px-4 pb-8' : undefined}
+          >
             <ReservedListGroup group={group} now={now} layout={layout} onCancel={cancel} />
           </AnimatedListItem>
         ))}

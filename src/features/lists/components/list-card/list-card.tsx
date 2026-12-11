@@ -8,6 +8,7 @@ import { AvatarStack, AvatarStackSizes } from '@/components/shared/avatar-stack'
 import { OccasionIcon } from '@/components/shared/occasion-icon'
 import { ThumbSizes } from '@/components/shared/thumb'
 import { PaperEdge, PaperEdgeVariants } from '@/components/shared/paper-edge'
+import { useSignedInUserId } from '@/features/auth/hooks/use-signed-in-user-id'
 import { ListCountdown } from '@/features/lists/components/list-countdown'
 import { ListKicker } from '@/features/lists/components/list-kicker'
 import type { EditorItem } from '@/features/list-editor/list-editor'
@@ -22,6 +23,7 @@ import { unfold, useShouldReduceMotion } from '@/lib/motion'
 import {
   getOccasionPaper,
   OCCASION_PAPER_CLASS_NAMES,
+  OccasionPapers,
   OccasionSlugs,
 } from '@/lib/occasions/occasion-paper'
 import type { OccasionPaper } from '@/lib/occasions/occasion-paper'
@@ -31,6 +33,7 @@ import { edgeRun, shapePop, titleFadeIn, whenUnfolding } from '@/features/lists/
 
 const MAX_VISIBLE_PEOPLE = 4
 const MAX_VISIBLE_GIFTS = 3
+const CURRENT_USER_PAPER = OccasionPapers.ROSE
 
 interface ListCardProps {
   list: MyList
@@ -52,7 +55,7 @@ export function ListCard({
   return (
     <motion.li
       {...whenUnfolding(isUnfolding, unfold)}
-      className="relative isolate flex min-w-0 flex-col overflow-hidden rounded-card bg-raised text-ink shadow-card"
+      className="relative isolate flex min-w-0 flex-col overflow-hidden rounded-[24px] bg-raised text-ink shadow-card"
     >
       <ListCardHeader
         list={list}
@@ -106,8 +109,11 @@ function ListCardKicker({ list, occasion, isUnfolding }: ListCardKickerProps): R
   const shape = OCCASION_SHAPE_BY_PAPER[getOccasionPaper(occasion?.slug ?? null)]
   return (
     <div className="flex min-w-0 items-center gap-2">
-      <motion.span className="inline-flex shrink-0" {...whenUnfolding(isUnfolding, shapePop)}>
-        <OccasionIcon shape={shape} className="size-[18px]" />
+      <motion.span
+        className="flex size-[18px] shrink-0 items-center justify-center"
+        {...whenUnfolding(isUnfolding, shapePop)}
+      >
+        <OccasionIcon shape={shape} className="size-3.5" />
       </motion.span>
       <p className="min-w-0 flex-1 truncate font-mono text-label uppercase">
         <ListKicker occasion={occasion} eventDay={readEventDay(list.eventDate)} trailing={null} />
@@ -130,7 +136,7 @@ function ListCardTitle({ list, isUnfolding }: ListCardTitleProps): React.JSX.Ele
     >
       <Link
         href={buildListPath(list.id)}
-        className="outline-none after:absolute after:inset-0 after:z-10 after:rounded-card focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-focus"
+        className="outline-none after:absolute after:inset-0 after:z-10 after:rounded-[24px] focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-focus"
       >
         {list.title}
       </Link>
@@ -169,7 +175,7 @@ function ListCardCountdown({ eventDay, isDueDate }: ListCardCountdownProps): Rea
   const t = useTranslate()
   if (eventDay === null) {
     return (
-      <p className="flex items-center gap-[5px] text-[13px] leading-6 font-bold">
+      <p className="flex items-center gap-[5px] text-[13px] leading-6 font-bold text-ink/80 dark:text-ink">
         <CalendarIcon className="size-3.5" />
         {t('lists.card.add_date')}
       </p>
@@ -188,13 +194,16 @@ interface ListCardBodyProps {
 
 function ListCardBody({ list, occasion, gifts }: ListCardBodyProps): React.JSX.Element {
   const t = useTranslate()
-  const paper = getOccasionPaper(occasion?.slug ?? null)
+  const currentUserId = useSignedInUserId()
+  const people = getListPeople(list, getOccasionPaper(occasion?.slug ?? null)).map((person) =>
+    person.id === currentUserId ? { ...person, paper: CURRENT_USER_PAPER } : person,
+  )
   return (
     <div className="flex min-h-16 items-center gap-3 px-5 pt-3.5 pb-4">
       {gifts === null ? null : <ListCardGifts gifts={gifts} />}
       <div className="ml-auto">
         <AvatarStack
-          people={getListPeople(list, paper)}
+          people={people}
           maxVisible={MAX_VISIBLE_PEOPLE}
           label={t('lists.card.people')}
           size={AvatarStackSizes.SM}

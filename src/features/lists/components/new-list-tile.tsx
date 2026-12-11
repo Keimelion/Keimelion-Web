@@ -14,7 +14,7 @@ export function NewListTile({ label, hint, className }: NewListTileProps): React
     <li className={cn('flex', className)}>
       <Link
         href={AppPaths.NEW_LIST}
-        className="flex w-full flex-col items-center justify-center gap-2 rounded-card border-2 border-dashed border-rule-strong p-6 text-center font-bold text-brand transition-press hover:bg-raised focus-ring"
+        className="flex w-full flex-col items-center justify-center gap-2 rounded-[24px] border-2 border-rule p-6 text-center font-bold text-brand transition-press hover:bg-raised focus-ring"
       >
         <PlusIcon className="size-[26px]" />
         <span>{label}</span>{' '}
