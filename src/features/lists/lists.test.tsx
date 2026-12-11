@@ -16,7 +16,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { OccasionPapers } from '@/lib/occasions/occasion-paper'
 import { reducedMotionPreference } from '@/test/reduced-motion-mock'
 import { renderWithQueryClient } from '@/test/test-utils'
-import { ReservationsSection } from './components/lists-overview-sections'
+import { FriendsListsSection, ReservationsSection } from './components/lists-overview-sections'
 import { ListsGreeting } from './components/lists-greeting'
 import { saveSession } from '@/data-access/_shared/auth-storage'
 import { buildEditorItems, buildListItem } from '@/test/list-fixtures'
@@ -488,6 +488,13 @@ describe('My lists sections', () => {
 
   beforeEach(() => {
     usersApi.fetchMyReservations.mockResolvedValue(NO_RESERVATIONS)
+  })
+
+  it("shows the placeholder of My friends' lists", () => {
+    renderWithQueryClient(<FriendsListsSection />)
+
+    const section = screen.getByRole('region', { name: "My friends' lists" })
+    expect(within(section).getByRole('heading', { name: "No friend's list yet" })).toBeVisible()
   })
 
   it('shows My reservations with its empty state', async () => {

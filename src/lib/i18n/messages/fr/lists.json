@@ -158,5 +158,9 @@
   "lists.editor.column_gift": "Cadeau",
   "lists.editor.column_price": "Prix",
   "lists.editor.column_quantity": "Qté",
-  "lists.editor.column_added_by": "Par"
+  "lists.editor.column_added_by": "Par",
+  "lists.overview.friends": "Les listes de mes proches",
+  "lists.overview.friends_kicker": "celles que j'ai ouvertes",
+  "lists.overview.friends_quiet_title": "Aucune liste de proche pour l'instant",
+  "lists.overview.friends_quiet_body": "Les listes que vos proches vous envoient se rangeront ici dès que vous les ouvrez, même sans rien réserver, pour y revenir en un clic."
 }
