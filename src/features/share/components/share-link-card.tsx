@@ -2,7 +2,7 @@
 
 import { ListVisibilities } from '@keimelion/sdk/enums'
 import { useId, useMemo, useState } from 'react'
-import { LockIcon, QrCodeIcon, ShareIcon } from '@/components/icons'
+import { ExternalIcon, EyeIcon, LockIcon, QrCodeIcon, ShareIcon } from '@/components/icons'
 import { ConfirmDialog, ConfirmTones } from '@/components/shared/confirm-dialog'
 import { CopyField } from '@/components/shared/copy-field'
 import { Button } from '@/components/ui/button'
@@ -13,15 +13,19 @@ import type { EditorList, EditorRole } from '@/features/list-editor/list-editor'
 import { VisibilityTag } from '@/features/share/components/visibility-tag'
 import { useSetListVisibility } from '@/features/share/hooks/use-set-list-visibility'
 import { buildShareLink, copyShareLink, isListPublic, shareNatively } from '@/features/share/share'
+import { buildGuestPreviewPath } from '@/lib/app-paths'
 import { FeedbackMoments } from '@/lib/feedback'
 import { translate } from '@/lib/i18n/translate'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { notifySuccess } from '@/lib/notify'
+import { NEW_TAB_TARGET } from '@/lib/shop-link'
+import { cn } from '@/lib/utils'
 
 interface ShareLinkCardProps {
   list: EditorList
   role: EditorRole
   hasNativeShare: boolean
+  isInPanel: boolean
   onOpenQrCode: () => void
 }
 
@@ -29,21 +33,29 @@ export function ShareLinkCard({
   list,
   role,
   hasNativeShare,
+  isInPanel,
   onOpenQrCode,
 }: ShareLinkCardProps): React.JSX.Element {
   const titleId = useId()
   const isOwner = role === EditorRoles.OWNER
+  const isPublic = isListPublic(list.visibility)
   return (
     <section
       aria-labelledby={titleId}
-      className="flex flex-col gap-2.5 rounded-field bg-sunken p-3.5 text-ink"
+      className={cn(
+        'flex flex-col gap-2.5 text-ink',
+        !isInPanel && 'rounded-field bg-sunken p-3.5',
+        isInPanel && !isPublic && 'rounded-[18px] bg-surface p-4',
+        isInPanel && isPublic && 'gap-3',
+      )}
     >
-      {isListPublic(list.visibility) ? (
+      {isPublic ? (
         <PublicLink
           list={list}
           isOwner={isOwner}
           titleId={titleId}
           hasNativeShare={hasNativeShare}
+          isInPanel={isInPanel}
           onOpenQrCode={onOpenQrCode}
         />
       ) : (
@@ -58,6 +70,7 @@ interface PublicLinkProps {
   isOwner: boolean
   titleId: string
   hasNativeShare: boolean
+  isInPanel: boolean
   onOpenQrCode: () => void
 }
 
@@ -66,17 +79,18 @@ function PublicLink({
   isOwner,
   titleId,
   hasNativeShare,
+  isInPanel,
   onOpenQrCode,
 }: PublicLinkProps): React.JSX.Element {
   const t = useTranslate()
   const link = useMemo(() => buildShareLink(list.slug), [list.slug])
   return (
     <>
-      <div className="flex items-center justify-between gap-2">
+      <div className={cn('flex items-center justify-between gap-2', isInPanel && 'sr-only')}>
         <h3 id={titleId} className="font-sans text-sm font-bold tracking-normal">
           {t('share.link.title')}
         </h3>
-        <VisibilityTag visibility={list.visibility} />
+        {isInPanel ? null : <VisibilityTag visibility={list.visibility} />}
       </div>
       <CopyField
         value={link.url}
@@ -87,10 +101,20 @@ function PublicLink({
         }}
       />
       {hasNativeShare ? <NativeShareButton listTitle={list.title} url={link.url} /> : null}
-      <Button variant="light" size="sm" className="w-fit" onClick={onOpenQrCode}>
-        <QrCodeIcon />
-        {t('share.qr.open')}
-      </Button>
+      <div className="flex flex-wrap gap-2">
+        <Button variant="ghost" size="sm" onClick={onOpenQrCode}>
+          <QrCodeIcon />
+          {t('share.qr.open')}
+        </Button>
+        <Button asChild variant="ghost" size="sm">
+          <a href={buildGuestPreviewPath(list.slug)} target={NEW_TAB_TARGET} rel="noreferrer">
+            <EyeIcon />
+            {t('share.guest_view')}
+            <ExternalIcon />
+            <span className="sr-only">{t('share.guest_view_new_tab')}</span>
+          </a>
+        </Button>
+      </div>
       {isOwner ? <MakePrivateLine listId={list.id} /> : null}
     </>
   )
@@ -110,12 +134,12 @@ function PrivateNotice({ list, isOwner, titleId }: PrivateNoticeProps): React.JS
       <>
         <h3
           id={titleId}
-          className="flex items-center gap-1.5 font-sans text-sm font-bold tracking-normal"
+          className="flex items-center gap-2 font-sans text-base font-bold tracking-normal"
         >
-          <LockIcon aria-hidden="true" className="size-4" />
+          <LockIcon aria-hidden="true" className="size-[18px]" />
           {t('share.private.title')}
         </h3>
-        <p className="text-[13px] leading-[18px]">{t('share.private.empty_body')}</p>
+        <p className="text-sm leading-5 text-muted-foreground">{t('share.private.empty_body')}</p>
       </>
     )
   }
@@ -123,12 +147,12 @@ function PrivateNotice({ list, isOwner, titleId }: PrivateNoticeProps): React.JS
     <>
       <h3
         id={titleId}
-        className="flex items-center gap-1.5 font-sans text-sm font-bold tracking-normal"
+        className="flex items-center gap-2 font-sans text-base font-bold tracking-normal"
       >
-        <LockIcon aria-hidden="true" className="size-4" />
+        <LockIcon aria-hidden="true" className="size-[18px]" />
         {t('share.private.title')}
       </h3>
-      <p className="text-[13px] leading-[18px]">
+      <p className="text-sm leading-5 text-muted-foreground">
         {t(isOwner ? 'share.private.owner_body' : 'share.private.editor_body')}
       </p>
       {isOwner ? <MakePublicAndCopyButton list={list} /> : null}

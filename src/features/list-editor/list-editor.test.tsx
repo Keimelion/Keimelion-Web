@@ -650,7 +650,11 @@ describe('ListEditor', () => {
 
     await screen.findByRole('button', { name: 'Monstera deliciosa' })
     expect(screen.getByText('the red one!')).toBeInTheDocument()
-    expect(screen.getAllByText('+ a word for your guests')).toHaveLength(2)
+    expect(
+      within(screen.getByRole('list', { name: 'Gifts on this list' })).getAllByText(
+        '+ a word for your guests',
+      ),
+    ).toHaveLength(2)
   })
 
   it('removes a gift from its … menu', async () => {

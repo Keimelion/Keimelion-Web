@@ -54,9 +54,7 @@ export function InlineEdit({
           className,
         )}
       >
-        <span className={cn('min-w-0 flex-1 wrap-anywhere', value === '' && 'italic')}>
-          {value === '' ? placeholder : value}
-        </span>
+        <span className="min-w-0 flex-1 wrap-anywhere">{value === '' ? placeholder : value}</span>
         <span id={hintId} hidden>
           {label}
         </span>

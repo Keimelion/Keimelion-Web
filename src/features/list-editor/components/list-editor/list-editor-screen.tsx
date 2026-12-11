@@ -52,14 +52,14 @@ export function ListEditorScreen({
     },
   )
   return (
-    <div className="flex min-w-0 flex-col gap-2 pt-2 lg:gap-4 lg:pt-7">
+    <div className="flex min-w-0 flex-col gap-2 pt-2 lg:gap-[18px] lg:pt-8 xl:px-12">
       <EditorToolbar
         listTitle={list.title}
         onShare={() => {
           setShareDialog(ShareDialogs.LINK)
         }}
       />
-      <div className="grid min-w-0 gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
+      <div className="grid min-w-0 gap-7 lg:grid-cols-[minmax(0,1fr)_300px] xl:grid-cols-[minmax(0,1fr)_360px]">
         <div className="min-w-0">
           <EditView
             list={list}

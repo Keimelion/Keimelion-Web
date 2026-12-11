@@ -1,5 +1,5 @@
 {
-  "collaboration.invite.label": "Invite someone to edit",
+  "collaboration.invite.label": "Invite an editor",
   "collaboration.invite.placeholder": "Email address",
   "collaboration.invite.submit": "Invite",
   "collaboration.invite.email_invalid": "Enter a valid email address, like name@example.com.",
@@ -89,5 +89,6 @@
   "collaboration.invitation_tile.from": "<b>{name}</b> would like to prepare it with you",
   "collaboration.invitation_tile.later": "Later",
   "collaboration.invitation_tile.later_label": "More choices for the invitation to {list}",
-  "collaboration.invitation_tile.rsvp_by": "RSVP by {date, date, ::MMMd}"
+  "collaboration.invitation_tile.rsvp_by": "RSVP by {date, date, ::MMMd}",
+  "collaboration.invite.help": "They can add and change gifts."
 }

@@ -3,7 +3,7 @@
   "share.sheet.title": "Partager votre liste",
   "share.link.title": "Lien public pour vos invités",
   "share.link.label": "Lien public de votre liste",
-  "share.private.title": "Votre liste est privée",
+  "share.private.title": "Liste privée",
   "share.private.owner_body": "Seuls vous et vos co-auteurs la voient. Pour envoyer le lien à vos invités, rendez-la publique.",
   "share.private.editor_body": "Seules les personnes qui la préparent la voient. Pour l'envoyer aux invités, la personne qui l'a créée doit la rendre publique.",
   "share.private.make_public_and_copy": "Rendre publique et copier le lien",
@@ -42,5 +42,7 @@
   "share.print.loading": "Préparation de vos cartes",
   "share.print.private_title": "Votre liste est encore privée",
   "share.print.private_body": "Les personnes qui scanneront ces cartes ne la verront qu'une fois partagée depuis la liste.",
-  "share.private.empty_body": "Ajoutez quelques cadeaux d'abord : vous pourrez la rendre publique et envoyer le lien ensuite."
+  "share.private.empty_body": "Ajoutez quelques cadeaux d'abord : vous pourrez la rendre publique et envoyer le lien ensuite.",
+  "share.guest_view": "Voir comme un invité",
+  "share.guest_view_new_tab": "(nouvel onglet)"
 }

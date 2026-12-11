@@ -83,6 +83,7 @@ function ShareSheet({
         list={list}
         role={role}
         hasNativeShare={canShareNatively()}
+        isInPanel={false}
         onOpenQrCode={onOpenQrCode}
       />
       <div className="mt-[18px]">{collaboration}</div>

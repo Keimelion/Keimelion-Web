@@ -199,9 +199,6 @@ for (const colorScheme of COLOR_SCHEMES) {
         await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toBeVisible({
           visible: isDesktop,
         })
-        await expect(page.getByText('or paste a product link anywhere on the page')).toBeVisible({
-          visible: isDesktop,
-        })
         await expect(page.getByRole('heading', { name: 'Share' })).toBeVisible({
           visible: isDesktop,
         })

@@ -42,7 +42,11 @@ export function DescriptionEdit({ list }: ListInlineEditProps): React.JSX.Elemen
       onSave={(description) => {
         editList.mutate({ description: description === '' ? null : description })
       }}
-      className="text-[15px] leading-[22px]"
+      className={
+        list.description === null
+          ? 'font-hand text-[22px] leading-6 font-semibold text-hand-on-paper'
+          : 'text-[15px] leading-[22px]'
+      }
     />
   )
 }

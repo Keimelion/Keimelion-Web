@@ -32,12 +32,11 @@ export function VisibilityTag({
     <Tag
       tone={TagTones.NEUTRAL}
       className={cn(
-        'inline-flex shrink-0 items-center gap-1 bg-inverse font-sans font-bold text-on-inverse',
-        isOnCard && 'h-7 gap-1.5 px-[11px]',
+        'inline-flex h-7 shrink-0 items-center gap-1.5 bg-inverse px-[11px] font-sans font-bold text-on-inverse',
         isOnCard && !isPublic && 'bg-raised text-ink',
       )}
     >
-      <Icon className={isOnCard ? 'size-[13px]' : 'size-3.5'} />
+      <Icon className="size-[13px]" />
       {t(isPublic ? 'share.visibility.public' : 'share.visibility.private')}
     </Tag>
   )

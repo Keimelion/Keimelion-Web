@@ -68,6 +68,7 @@ export function EditView({
       <EditItems
         list={list}
         paper={getOccasionPaper(occasion?.slug ?? null)}
+        occasionSlug={occasion?.slug ?? null}
         items={items}
         itemsQuery={itemsQuery}
         currentUserId={currentUserId}
@@ -86,6 +87,7 @@ interface EditItemsProps extends FirstGiftContext {
 }
 
 interface FirstGiftContext {
+  occasionSlug: string | null
   currentUserId: string
 }
 
@@ -95,6 +97,7 @@ function EditItems({
   items,
   itemsQuery,
   currentUserId,
+  occasionSlug,
   onAddGift,
 }: EditItemsProps): React.JSX.Element {
   if (items !== undefined) {
@@ -104,6 +107,7 @@ function EditItems({
         paper={paper}
         items={items}
         currentUserId={currentUserId}
+        occasionSlug={occasionSlug}
         onAddGift={onAddGift}
       />
     )
@@ -132,6 +136,7 @@ function LoadedItems({
   paper,
   items,
   currentUserId,
+  occasionSlug,
   onAddGift,
 }: LoadedItemsProps): React.JSX.Element {
   const isDesktop = useIsDesktopViewport()
@@ -144,7 +149,12 @@ function LoadedItems({
   return (
     <>
       {items.length === 0 ? (
-        <EditorEmptyState list={list} currentUserId={currentUserId} onAddGift={onAddGift} />
+        <EditorEmptyState
+          list={list}
+          occasionSlug={occasionSlug}
+          currentUserId={currentUserId}
+          onAddGift={onAddGift}
+        />
       ) : (
         <>
           <ItemsToolbar
@@ -236,7 +246,7 @@ function ItemsToolbar({
 }: ItemsToolbarProps): React.JSX.Element {
   const t = useTranslate()
   return (
-    <div className="flex min-w-0 flex-col gap-3 lg:flex-row lg:items-center">
+    <div className="flex min-w-0 flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
       <Button
         className="hidden lg:inline-flex"
         onClick={() => {
@@ -246,9 +256,6 @@ function ItemsToolbar({
         <PlusIcon />
         {t('lists.editor.add_gift')}
       </Button>
-      <p className="hidden flex-1 text-sm text-muted-foreground lg:block">
-        {t('lists.editor.paste_hint')}
-      </p>
       <ShowGivenToggle isGivenShown={isGivenShown} onGivenShownChange={onGivenShownChange} />
     </div>
   )

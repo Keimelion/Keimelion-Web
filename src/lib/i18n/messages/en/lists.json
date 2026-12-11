@@ -37,7 +37,6 @@
   "lists.editor.show_given": "Show what's been given",
   "lists.editor.show_given_note": "never who, promise",
   "lists.editor.add_gift": "Add a gift",
-  "lists.editor.paste_hint": "or paste a product link anywhere on the page",
   "lists.editor.items_label": "Gifts on this list",
   "lists.editor.item_shops": "{count, plural, one {# shop} other {# shops}}",
   "lists.editor.given": "given",
@@ -59,7 +58,7 @@
   "lists.editor.back_to_lists": "Back to my lists",
   "lists.editor.empty_kicker": "your list is ready!",
   "lists.editor.empty_title": "Add your first gift",
-  "lists.editor.empty_description": "Pick from our ideas: the + adds it straight away.",
+  "lists.editor.empty_description": "{occasion, select, wedding {Pick from our ideas for a wedding} birth {Pick from our ideas for a birth} birthday {Pick from our ideas for a birthday} first_apartment {Pick from our ideas for a first home} other {Pick from our ideas}}: the + adds it straight away.",
   "lists.editor.empty_ideas": "See every idea in Browse",
   "lists.editor.tip_title": "Next time, add it in one click from the shop.",
   "lists.editor.tip_body": "Our browser extension does the copy-paste for you.",
@@ -123,7 +122,7 @@
   "lists.editor.remove_confirm.description": "It leaves the list for you and your guests.",
   "lists.editor.inline.edit_title": "Edit the name of the list",
   "lists.editor.inline.edit_description": "Edit the description",
-  "lists.editor.inline.description_placeholder": "Add a word for your guests",
+  "lists.editor.inline.description_placeholder": "+ a word for your guests",
   "lists.editor.inline.add_date": "Add a date",
   "lists.editor.inline.save_failed": "Your change wasn't saved",
   "lists.editor.edit_details": "Edit the list details",
@@ -154,5 +153,10 @@
   "lists.editor.empty_ideas_label": "Gift ideas",
   "lists.editor.empty_ideas_error": "The ideas didn't load.",
   "lists.editor.empty_ideas_retry": "Try again",
-  "lists.editor.empty_add_failed": "{name} wasn't added. Try again in a moment."
+  "lists.editor.empty_add_failed": "{name} wasn't added. Try again in a moment.",
+  "lists.editor.summary_empty": "0 items",
+  "lists.editor.column_gift": "Gift",
+  "lists.editor.column_price": "Price",
+  "lists.editor.column_quantity": "Qty",
+  "lists.editor.column_added_by": "By"
 }

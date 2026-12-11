@@ -4,14 +4,14 @@ import { useSortable } from '@dnd-kit/sortable'
 import { useState } from 'react'
 import { CSS } from '@dnd-kit/utilities'
 import { motion } from 'motion/react'
-import { ExternalLink } from 'lucide-react'
-import { DragHandleIcon, EditIcon, TrashIcon } from '@/components/icons'
-import { AvatarStack } from '@/components/shared/avatar-stack'
+import { DragHandleIcon, EditIcon, ExternalIcon, MoreIcon, TrashIcon } from '@/components/icons'
+import { AvatarStack, AvatarStackSizes } from '@/components/shared/avatar-stack'
 import { MoreMenu, MoreMenuTones } from '@/components/shared/more-menu'
 import { ThumbSizes } from '@/components/shared/thumb'
 import { WrappedGift, WrappedGiftModes } from '@/components/shared/wrapped-gift'
 import { Button } from '@/components/ui/button'
 import { findShopUrl } from '@/features/item-sheet/item-sheet'
+import { ITEM_GRID_CLASS_NAME } from '@/features/list-editor/components/item-grid'
 import { getGivenProgress, isFullyGiven } from '@/features/list-editor/given-progress'
 import type { GivenProgress } from '@/features/list-editor/given-progress'
 import { ItemThumb } from '@/features/public-list/components/item-thumb'
@@ -35,7 +35,7 @@ interface ItemRowProps {
   onRemove: () => void
 }
 
-const LUCIDE_BRAND_STROKE_WIDTH = 1.75
+const ROW_ACTION_CLASS_NAME = 'rounded-[10px] bg-surface shadow-none hover:bg-sunken lg:size-[34px]'
 const SHOP_WINDOW_FEATURES = 'noopener,noreferrer'
 
 export function ItemRow({
@@ -75,7 +75,7 @@ export function ItemRow({
           {...sortable.attributes}
           {...sortable.listeners}
           aria-label={t('lists.editor.reorder_handle', { name: listItem.name })}
-          className="touch-target relative z-10 inline-flex size-7 shrink-0 cursor-grab touch-none items-center justify-center self-center rounded-lg text-muted-foreground outline-none hover:bg-sunken focus-ring active:cursor-grabbing lg:order-1"
+          className="touch-target relative z-10 inline-flex size-7 shrink-0 cursor-grab touch-none items-center justify-center self-center rounded-lg text-muted-foreground outline-none hover:bg-sunken focus-ring active:cursor-grabbing lg:order-1 lg:w-5"
         >
           <DragHandleIcon className="size-5" />
         </button>
@@ -97,7 +97,7 @@ function ItemRowThumb({ listItem, paper, isWrapped }: ItemRowThumbProps): React.
     setWasWrapped(isWrapped)
     setIsUnwrapping(!isWrapped)
   }
-  const thumb = <ItemThumb listItem={listItem} size={ThumbSizes.MD} />
+  const thumb = <ItemThumb listItem={listItem} size={ThumbSizes.GIFT_ROW} />
   if (!isWrapped && !isUnwrapping) return <span className="shrink-0 lg:order-2">{thumb}</span>
   return (
     <WrappedGift
@@ -107,7 +107,7 @@ function ItemRowThumb({ listItem, paper, isWrapped }: ItemRowThumbProps): React.
       onDone={() => {
         setIsUnwrapping(false)
       }}
-      className="size-16 shrink-0 rounded-[14px] lg:order-2"
+      className="size-16 shrink-0 rounded-[14px] lg:order-2 lg:size-14"
     >
       {thumb}
     </WrappedGift>
@@ -131,8 +131,9 @@ function ArrivingCard({
     <motion.div
       {...(isLanding ? land : {})}
       className={cn(
-        'group relative flex min-w-0 items-center gap-3 rounded-[20px] bg-raised py-2.5 pr-2.5 pl-3 transition-[box-shadow,rotate] duration-200 ease-standard lg:grid lg:grid-cols-[28px_64px_minmax(0,1fr)_110px_52px_32px_auto] lg:gap-4 lg:rounded-[18px] lg:px-4',
-        isDragging && 'rotate-1 shadow-float',
+        'group relative flex min-w-0 items-center gap-3 rounded-[20px] bg-raised py-2.5 pr-2.5 pl-3 transition-[box-shadow,rotate] duration-200 ease-standard lg:grid lg:rounded-[18px] lg:px-4 lg:py-3 lg:hover:shadow-[0_0_0_2px_var(--ink)] lg:has-focus-visible:shadow-[0_0_0_2px_var(--ink)]',
+        ITEM_GRID_CLASS_NAME,
+        isDragging && 'rotate-1 shadow-float lg:hover:shadow-float',
       )}
     >
       {isLanding ? (
@@ -175,7 +176,7 @@ function ItemDetails({
           {listItem.name}
         </button>
         {isGiven ? (
-          <span className="shrink-0 rounded-pill bg-sunken px-1.5 py-0.5 font-mono text-[10px] leading-none font-medium tracking-wide text-ink uppercase">
+          <span className="shrink-0 font-mono text-[11px] leading-none font-medium text-muted-foreground uppercase">
             {t('lists.editor.given')}
           </span>
         ) : null}
@@ -184,7 +185,7 @@ function ItemDetails({
       {listItem.creatorNote === null ? (
         <p className="text-[13px] text-muted-foreground">{t('lists.editor.note_prompt')}</p>
       ) : (
-        <p className="font-hand text-[19px] leading-[18px] font-semibold text-hand wrap-anywhere lg:text-xl lg:leading-5">
+        <p className="font-hand text-[19px] leading-[18px] font-semibold text-hand wrap-anywhere lg:leading-5">
           {listItem.creatorNote}
         </p>
       )}
@@ -228,15 +229,20 @@ function ItemColumns({ listItem, paper }: ItemColumnsProps): React.JSX.Element {
   const shopCount = countShops(listItem)
   return (
     <>
-      <p className="hidden text-right font-mono text-sm lg:order-4 lg:block">
+      <p
+        className={cn(
+          'hidden text-right font-mono text-sm font-medium lg:order-4 lg:block',
+          price === null && 'text-muted-foreground',
+        )}
+      >
         {price === null ? t('lists.editor.no_price') : formatPrice(price.amount, price.currency)}
-        <span className="block text-xs text-muted-foreground">
+        <span className="block text-[11px] font-normal text-muted-foreground">
           {shopCount === 0
             ? t('lists.editor.no_shop')
             : t('lists.editor.item_shops', { count: shopCount })}
         </span>
       </p>
-      <p className="hidden text-right font-mono text-sm lg:order-5 lg:block">
+      <p className="hidden text-center font-mono text-sm lg:order-5 lg:block">
         <span aria-hidden="true">
           {t('public_list.item.quantity', { count: listItem.quantityDesired })}
         </span>
@@ -244,7 +250,7 @@ function ItemColumns({ listItem, paper }: ItemColumnsProps): React.JSX.Element {
           {t('public_list.item.quantity_label', { count: listItem.quantityDesired })}
         </span>
       </p>
-      <span className="hidden lg:order-6 lg:block">
+      <span className="hidden justify-center lg:order-6 lg:flex">
         {listItem.addedBy === null ? null : (
           <AvatarStack
             people={[
@@ -256,6 +262,7 @@ function ItemColumns({ listItem, paper }: ItemColumnsProps): React.JSX.Element {
             ]}
             maxVisible={1}
             label={t('lists.editor.added_by')}
+            size={AvatarStackSizes.SM}
           />
         )}
       </span>
@@ -286,7 +293,7 @@ function ItemActions({ listItem, onEdit, onRemove }: ItemActionsProps): React.JS
           {
             id: 'shop',
             label: t('lists.editor.menu_open_shop'),
-            icon: null,
+            icon: ExternalIcon,
             tone: MoreMenuTones.DEFAULT,
             onSelect: () => {
               window.open(shopUrl, NEW_TAB_TARGET, SHOP_WINDOW_FEATURES)
@@ -302,16 +309,16 @@ function ItemActions({ listItem, onEdit, onRemove }: ItemActionsProps): React.JS
     },
   ]
   return (
-    <span className="relative z-10 flex shrink-0 items-center gap-1 lg:order-7">
-      <span className="hidden items-center gap-1 transition-opacity lg:flex lg:opacity-0 lg:group-focus-within:opacity-100 lg:group-hover:opacity-100">
-        <Button variant="ghost" size="icon-sm" className="shadow-none" onClick={onEdit}>
+    <span className="relative z-10 flex shrink-0 items-center justify-end lg:order-7">
+      <span className="hidden items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100 group-has-focus-visible:opacity-100 lg:[@media(hover:hover)]:flex">
+        <Button variant="ghost" size="icon-sm" className={ROW_ACTION_CLASS_NAME} onClick={onEdit}>
           <EditIcon />
           <span className="sr-only">{t('lists.editor.item_edit', { name: listItem.name })}</span>
         </Button>
         {shopUrl === null ? null : (
-          <Button asChild variant="ghost" size="icon-sm" className="shadow-none">
+          <Button asChild variant="ghost" size="icon-sm" className={ROW_ACTION_CLASS_NAME}>
             <a href={shopUrl} target={NEW_TAB_TARGET} rel={SHOP_LINK_REL}>
-              <ExternalLink aria-hidden="true" strokeWidth={LUCIDE_BRAND_STROKE_WIDTH} />
+              <ExternalIcon />
               <span className="sr-only">
                 {t('lists.editor.item_open_shop', { name: listItem.name })}
               </span>
@@ -321,19 +328,25 @@ function ItemActions({ listItem, onEdit, onRemove }: ItemActionsProps): React.JS
         <Button
           variant="ghost"
           size="icon-sm"
-          className="shadow-none hover:bg-danger-soft hover:text-danger"
+          className={cn(ROW_ACTION_CLASS_NAME, 'hover:bg-danger-soft hover:text-danger')}
           onClick={onRemove}
         >
           <TrashIcon />
           <span className="sr-only">{t('lists.editor.item_remove', { name: listItem.name })}</span>
         </Button>
       </span>
-      <MoreMenu
-        label={t('lists.editor.item_options', { name: listItem.name })}
-        trigger={null}
-        items={menuItems}
-        footerItem={null}
+      <MoreIcon
+        aria-hidden="true"
+        className="pointer-events-none absolute right-2 hidden size-[18px] text-muted-foreground group-hover:opacity-0 group-has-focus-visible:opacity-0 lg:[@media(hover:hover)]:block"
       />
+      <span className="lg:[@media(hover:hover)]:hidden">
+        <MoreMenu
+          label={t('lists.editor.item_options', { name: listItem.name })}
+          trigger={null}
+          items={menuItems}
+          footerItem={null}
+        />
+      </span>
     </span>
   )
 }

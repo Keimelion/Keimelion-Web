@@ -16,11 +16,13 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable'
 import { useId } from 'react'
+import { ITEM_GRID_CLASS_NAME } from '@/features/list-editor/components/item-grid'
 import { ItemRow } from '@/features/list-editor/components/item-row'
 import type { EditorItem } from '@/features/list-editor/list-editor'
 import type { TranslateFn } from '@/lib/i18n/use-translate'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import type { OccasionPaper } from '@/lib/occasions/occasion-paper'
+import { cn } from '@/lib/utils'
 
 const POINTER_ACTIVATION_DISTANCE_PX = 4
 
@@ -73,7 +75,11 @@ export function ItemsList({
       }}
     >
       <SortableContext items={itemIds} strategy={verticalListSortingStrategy}>
-        <ul aria-label={t('lists.editor.items_label')} className="flex min-w-0 flex-col gap-2">
+        <ItemColumnTitles />
+        <ul
+          aria-label={t('lists.editor.items_label')}
+          className="flex min-w-0 flex-col gap-2 lg:gap-4"
+        >
           {items.map((listItem) => (
             <ItemRow
               key={listItem.id}
@@ -92,6 +98,24 @@ export function ItemsList({
         </ul>
       </SortableContext>
     </DndContext>
+  )
+}
+
+function ItemColumnTitles(): React.JSX.Element {
+  const t = useTranslate()
+  return (
+    <div
+      aria-hidden="true"
+      className={cn(
+        'hidden px-4 font-mono text-label text-muted-foreground uppercase lg:grid',
+        ITEM_GRID_CLASS_NAME,
+      )}
+    >
+      <span className="col-start-3">{t('lists.editor.column_gift')}</span>
+      <span className="text-right">{t('lists.editor.column_price')}</span>
+      <span className="text-center">{t('lists.editor.column_quantity')}</span>
+      <span className="text-center">{t('lists.editor.column_added_by')}</span>
+    </div>
   )
 }
 

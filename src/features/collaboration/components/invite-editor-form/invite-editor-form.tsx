@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button'
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -33,9 +34,10 @@ export function InviteEditorForm({ listId }: InviteEditorFormProps): React.JSX.E
           name="email"
           render={({ field }) => (
             <FormItem>
-              <FormLabel className="text-[15px] font-bold text-ink lg:text-sm">
+              <FormLabel className="text-[15px] font-bold text-ink">
                 {t('collaboration.invite.label')}
               </FormLabel>
+              <FormDescription>{t('collaboration.invite.help')}</FormDescription>
               <div className="relative">
                 <FormControl>
                   <Input

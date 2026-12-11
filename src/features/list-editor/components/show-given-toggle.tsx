@@ -21,7 +21,7 @@ export function ShowGivenToggle({
   return (
     <div
       className={cn(
-        'flex min-w-0 items-center justify-between gap-3 rounded-field bg-raised py-2.5 pr-3.5 pl-3.5 lg:h-[52px] lg:py-0 lg:pr-1.5',
+        'flex min-w-0 items-center justify-between gap-3 rounded-field bg-raised py-2.5 pr-3.5 pl-3.5 lg:bg-transparent lg:p-0',
         className,
       )}
     >

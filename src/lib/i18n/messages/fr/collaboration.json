@@ -1,5 +1,5 @@
 {
-  "collaboration.invite.label": "Inviter quelqu'un à modifier la liste",
+  "collaboration.invite.label": "Inviter un co-auteur",
   "collaboration.invite.placeholder": "Adresse e-mail",
   "collaboration.invite.submit": "Inviter",
   "collaboration.invite.email_invalid": "Saisissez une adresse e-mail valide, comme nom@exemple.fr.",
@@ -89,5 +89,6 @@
   "collaboration.invitation_tile.from": "<b>{name}</b> aimerait la préparer avec vous",
   "collaboration.invitation_tile.later": "Plus tard",
   "collaboration.invitation_tile.later_label": "Autres choix pour l'invitation à {list}",
-  "collaboration.invitation_tile.rsvp_by": "RSVP avant le {date, date, ::MMMd}"
+  "collaboration.invitation_tile.rsvp_by": "RSVP avant le {date, date, ::MMMd}",
+  "collaboration.invite.help": "Cette personne pourra ajouter et modifier des cadeaux."
 }

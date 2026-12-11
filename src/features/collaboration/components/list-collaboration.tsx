@@ -39,7 +39,7 @@ function InviteSection({ list }: InviteSectionProps): React.JSX.Element {
   if (hasFreeEditorSeat(list)) return <InviteEditorForm listId={list.id} />
   return (
     <div className="flex flex-col gap-1">
-      <p className="text-[15px] font-bold lg:text-sm">{t('collaboration.invite.label')}</p>
+      <p className="text-[15px] font-bold">{t('collaboration.invite.label')}</p>
       <p className="text-[13px] leading-[18px] text-muted-foreground">
         {t('collaboration.invite.seat_taken')}
       </p>

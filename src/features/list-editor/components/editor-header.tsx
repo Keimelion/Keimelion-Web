@@ -3,10 +3,10 @@
 import type { OccasionTypeSummaryParsed } from '@keimelion/sdk/schemas'
 import { motion } from 'motion/react'
 import { EditIcon } from '@/components/icons'
-import { AvatarStack } from '@/components/shared/avatar-stack'
+import { AvatarStack, AvatarStackSizes } from '@/components/shared/avatar-stack'
 import { getCountdownLabel, useClientToday } from '@/components/shared/countdown'
 import { OccasionIcon } from '@/components/shared/occasion-icon'
-import { PaperEdge } from '@/components/shared/paper-edge'
+import { PaperEdge, PaperEdgeVariants } from '@/components/shared/paper-edge'
 import { Tag, TagTones } from '@/components/shared/tag'
 import { Button } from '@/components/ui/button'
 import { EditorRoles } from '@/features/list-editor/list-editor'
@@ -61,7 +61,7 @@ export function EditorHeader({
     <motion.header
       {...whenUnfolding(isPlaying, unfold)}
       className={cn(
-        'relative flex min-w-0 flex-col gap-1.5 overflow-hidden rounded-[24px] px-[18px] pt-4 pb-8 text-ink lg:rounded-[26px] lg:px-[26px] lg:pt-[22px] lg:pb-[38px]',
+        'relative flex min-w-0 flex-col gap-1.5 overflow-hidden lg:gap-2 rounded-[24px] px-[18px] pt-4 pb-8 text-ink lg:rounded-[26px] lg:px-[26px] lg:pt-[22px] lg:pb-10',
         OCCASION_PAPER_CLASS_NAMES[paper].paper,
       )}
     >
@@ -83,7 +83,7 @@ export function EditorHeader({
         </div>
         <div className="flex shrink-0 items-center gap-2">
           <RoleTag role={role} className="hidden lg:inline-flex" />
-          <Button variant="light" size="icon-sm" className="touch-target" onClick={onEdit}>
+          <Button variant="light" size="icon-sm" className="lg:size-[34px]" onClick={onEdit}>
             <EditIcon />
             <span className="sr-only">{t('lists.editor.edit_details')}</span>
           </Button>
@@ -91,7 +91,7 @@ export function EditorHeader({
       </div>
       <motion.h1
         {...whenUnfolding(isPlaying, titleFadeIn)}
-        className="text-[30px] leading-8 wrap-anywhere lg:text-[42px] lg:leading-[44px]"
+        className="text-[30px] leading-8 wrap-anywhere lg:text-[44px] lg:leading-[48px]"
       >
         <TitleEdit list={list} />
       </motion.h1>
@@ -100,9 +100,9 @@ export function EditorHeader({
       <EditorPeople list={list} paper={paper} itemCount={itemCount} />
       <motion.span
         {...whenUnfolding(isPlaying, edgeRun)}
-        className="absolute inset-x-0 bottom-0 h-[18px]"
+        className="absolute inset-x-0 bottom-0 h-3.5"
       >
-        <PaperEdge occasionSlug={occasionSlug} />
+        <PaperEdge occasionSlug={occasionSlug} variant={PaperEdgeVariants.BITES} />
       </motion.span>
     </motion.header>
   )
@@ -116,7 +116,10 @@ interface RoleTagProps {
 function RoleTag({ role, className }: RoleTagProps): React.JSX.Element {
   const t = useTranslate()
   return (
-    <Tag tone={TagTones.NEUTRAL} className={cn('bg-raised text-ink normal-case', className)}>
+    <Tag
+      tone={TagTones.NEUTRAL}
+      className={cn('h-7 bg-raised px-[11px] text-xs leading-7 text-ink normal-case', className)}
+    >
       {t(role === EditorRoles.OWNER ? 'lists.editor.role_owner' : 'lists.editor.role_editor')}
     </Tag>
   )
@@ -196,10 +199,13 @@ function EditorPeople({ list, paper, itemCount }: EditorPeopleProps): React.JSX.
           people={people}
           maxVisible={MAX_VISIBLE_PEOPLE}
           label={t('lists.editor.people')}
+          size={AvatarStackSizes.SM}
         />
         {itemCount === null ? null : (
-          <p className="min-w-0 text-[13px] font-semibold">
-            {t('lists.editor.summary', { editors: countEditors(list), items: itemCount })}
+          <p className="min-w-0 text-sm">
+            {itemCount === 0
+              ? t('lists.editor.summary_empty')
+              : t('lists.editor.summary', { editors: countEditors(list), items: itemCount })}
           </p>
         )}
       </div>
