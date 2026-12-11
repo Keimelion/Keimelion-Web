@@ -6,11 +6,13 @@ import { getServerTranslate } from '@/lib/i18n/server-translate'
 import { getOccasionPaper, OCCASION_PAPER_CLASS_NAMES } from '@/lib/occasions/occasion-paper'
 import { OCCASION_SHAPE_BY_PAPER } from '@/lib/occasions/occasion-shape'
 import { cn } from '@/lib/utils'
+import { StarterLists } from '@/features/home/components/starter-lists'
 import { HomeSectionHeader } from './home-section-header'
 
 export const InspirationLayouts = {
   ROW: 'row',
   GRID: 'grid',
+  STARTERS: 'starters',
 } as const
 
 export type InspirationLayout = (typeof InspirationLayouts)[keyof typeof InspirationLayouts]
@@ -33,6 +35,11 @@ export async function InspirationSection({
   layout = InspirationLayouts.ROW,
 }: InspirationSectionProps): Promise<React.JSX.Element | null> {
   const t = await getServerTranslate()
+  if (layout === InspirationLayouts.STARTERS) {
+    return (
+      <StarterLists cards={buildInspirationCards({ inspiration, isSignedIn, t })} title={title} />
+    )
+  }
   const isGrid = layout === InspirationLayouts.GRID
   const cards = buildInspirationCards({ inspiration, isSignedIn, t })
   if (cards.length === 0) return null

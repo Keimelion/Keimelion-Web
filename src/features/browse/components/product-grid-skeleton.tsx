@@ -16,10 +16,13 @@ export function ProductGridSkeleton({
     <div role="status" className={PRODUCT_GRID_CLASS_NAME}>
       <span className="sr-only">{loadingLabel}</span>
       {SKELETON_CARD_KEYS.slice(0, cardCount).map((cardKey) => (
-        <div key={cardKey} className="flex flex-col gap-2 rounded-card bg-raised p-2">
-          <Skeleton className="h-[130px] w-full rounded-thumb" />
+        <div
+          key={cardKey}
+          className="flex flex-col gap-2 rounded-[18px] bg-raised p-1.5 pb-2.5 lg:gap-3 lg:rounded-card lg:p-2 lg:pb-3.5"
+        >
+          <Skeleton className="h-[104px] w-full rounded-xl lg:h-[170px] lg:rounded-thumb" />
           <Skeleton className="mx-1.5 h-3 w-4/5" />
-          <Skeleton className="mx-1.5 mb-1.5 h-2.5 w-1/2" />
+          <Skeleton className="mx-1.5 h-2.5 w-1/2" />
         </div>
       ))}
     </div>

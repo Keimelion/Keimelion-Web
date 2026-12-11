@@ -67,11 +67,20 @@
   "browse.picker.add_more_to": "En ajouter {count, plural, one {un de plus} other {# de plus}} à {title}",
   "browse.search.label": "Rechercher un cadeau",
   "browse.search.placeholder": "Une idée, une marque, un lien…",
-  "browse.search.submit": "Rechercher",
-  "browse.filters.title_active": "Filtres · {count}",
   "browse.catalog.kicker": "des idées pour toutes les occasions",
   "browse.catalog.popular_title": "Cadeaux populaires",
   "browse.catalog.popular_kicker": "les plus ajoutés",
   "browse.catalog.results_title": "Cadeaux",
-  "browse.examples.title": "Listes pour bien démarrer"
+  "browse.examples.title": "Listes pour bien démarrer",
+  "browse.filters.active_count": "{count, plural, one {# actif} other {# actifs}}",
+  "browse.filters.clear_all": "Tout effacer",
+  "browse.filters.remove": "Retirer le filtre",
+  "browse.filters.show": "Voir les cadeaux",
+  "browse.filters.show_count": "{count, plural, =0 {Aucun cadeau} one {Voir # cadeau} other {Voir # cadeaux}}",
+  "browse.sort.title": "Trier par",
+  "browse.sort.popular": "Populaires",
+  "browse.sort.newest": "Nouveautés",
+  "browse.sort.hint": "Le choix s'applique tout de suite.",
+  "browse.catalog.count": "{count, plural, one {# cadeau} other {# cadeaux}}",
+  "browse.catalog.back_to_top": "Revenir en haut"
 }

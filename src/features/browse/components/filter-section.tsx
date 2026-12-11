@@ -1,6 +1,6 @@
 'use client'
 
-import { ChipGroup, ChipGroupLayouts } from '@/components/shared/chip-group'
+import { ChipGroup } from '@/components/shared/chip-group'
 import type { ChipOption } from '@/components/shared/chip-group'
 import { Skeleton } from '@/components/ui/skeleton'
 import type { FilterChoice } from '@/features/browse/browse'
@@ -28,15 +28,12 @@ export function FilterSection({
 }: FilterSectionProps): React.JSX.Element {
   return (
     <div className="flex flex-col gap-2">
-      <h3 className="hidden font-mono text-label tracking-normal text-muted-foreground uppercase lg:block">
-        {title}
-      </h3>
+      <h3 className="font-sans text-sm font-bold tracking-normal">{title}</h3>
       {choices === null ? (
         <FilterSkeleton loadingLabel={loadingLabel} />
       ) : (
         <ChipGroup
           selectionMode="single"
-          layout={ChipGroupLayouts.SCROLL_BELOW_DESKTOP}
           label={title}
           options={[{ slug: ALL_VALUE, name: allLabel }, ...choices].map(toChipOption)}
           value={selectedSlug ?? ALL_VALUE}

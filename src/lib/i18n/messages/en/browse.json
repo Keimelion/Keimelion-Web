@@ -67,11 +67,20 @@
   "browse.picker.add_more_to": "Add {count, plural, one {one more} other {# more}} to {title}",
   "browse.search.label": "Search gifts",
   "browse.search.placeholder": "An idea, a brand, a link…",
-  "browse.search.submit": "Search",
-  "browse.filters.title_active": "Filters · {count}",
   "browse.catalog.kicker": "ideas for every occasion",
   "browse.catalog.popular_title": "Popular gifts",
   "browse.catalog.popular_kicker": "the most added",
   "browse.catalog.results_title": "Gifts",
-  "browse.examples.title": "Lists to get started"
+  "browse.examples.title": "Lists to get started",
+  "browse.filters.active_count": "{count} active",
+  "browse.filters.clear_all": "Clear all",
+  "browse.filters.remove": "Remove filter",
+  "browse.filters.show": "See the gifts",
+  "browse.filters.show_count": "{count, plural, =0 {No gift} one {See # gift} other {See # gifts}}",
+  "browse.sort.title": "Sort by",
+  "browse.sort.popular": "Popular",
+  "browse.sort.newest": "Newest",
+  "browse.sort.hint": "Your choice applies right away.",
+  "browse.catalog.count": "{count, plural, one {# gift} other {# gifts}}",
+  "browse.catalog.back_to_top": "Back to top"
 }

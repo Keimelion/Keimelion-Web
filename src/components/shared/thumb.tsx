@@ -16,6 +16,7 @@ export const ThumbSizes = {
   PREVIEW: 'preview',
   PRODUCT: 'product',
   IDEA: 'idea',
+  CATALOG: 'catalog',
   PRODUCT_DETAIL: 'product-detail',
 } as const
 
@@ -69,6 +70,11 @@ const THUMB_SIZE_STYLES: Readonly<Record<ThumbSize, ThumbSizeStyle>> = {
     box: 'h-[130px] w-full rounded-thumb lg:h-[170px]',
     icon: 'size-16 lg:size-20',
     sizes: '(min-width: 1024px) 220px, 50vw',
+  },
+  [ThumbSizes.CATALOG]: {
+    box: 'h-[104px] w-full rounded-xl lg:h-[170px] lg:rounded-thumb',
+    icon: 'size-14 lg:size-20',
+    sizes: '(min-width: 1024px) 320px, 50vw',
   },
   [ThumbSizes.PRODUCT_DETAIL]: {
     box: 'h-[170px] w-full rounded-[20px] lg:h-[300px] lg:w-[300px] lg:rounded-card',

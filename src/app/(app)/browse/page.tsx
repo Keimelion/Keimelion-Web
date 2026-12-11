@@ -1,7 +1,10 @@
 import type { Metadata } from 'next'
 import { hasServerSession } from '@/data-access/_shared/auth-storage/server-session'
 import { BrowseCatalog } from '@/features/browse/components/browse-catalog'
-import { InspirationSection } from '@/features/home/components/inspiration-section'
+import {
+  InspirationLayouts,
+  InspirationSection,
+} from '@/features/home/components/inspiration-section'
 import { loadHomeInspiration } from '@/features/home/load-home-inspiration'
 import { getServerTranslate } from '@/lib/i18n/server-translate'
 
@@ -14,14 +17,14 @@ export default async function BrowsePage(): Promise<React.JSX.Element> {
   const t = await getServerTranslate()
   const [inspiration, isSignedIn] = await Promise.all([loadHomeInspiration(), hasServerSession()])
   return (
-    <div className="pt-1.5 pb-8 lg:pt-7">
+    <div className="pt-1.5 pb-8 lg:pt-8 xl:px-12">
       <BrowseCatalog
         heading={
-          <hgroup className="flex flex-col gap-0.5">
-            <p className="font-hand text-xl leading-6 font-semibold text-hand">
+          <hgroup className="flex flex-col">
+            <p className="font-hand text-[22px] leading-[22px] font-semibold text-hand lg:text-[26px] lg:leading-[26px]">
               {t('browse.catalog.kicker')}
             </p>
-            <h1 className="text-[30px] leading-9 lg:text-4xl lg:leading-10">
+            <h1 className="text-[32px] leading-9 lg:text-[44px] lg:leading-[48px]">
               {t('common.nav.browse')}
             </h1>
           </hgroup>
@@ -30,6 +33,7 @@ export default async function BrowsePage(): Promise<React.JSX.Element> {
           <InspirationSection
             inspiration={inspiration}
             isSignedIn={isSignedIn}
+            layout={InspirationLayouts.STARTERS}
             title={t('browse.examples.title')}
             kicker={null}
             action={null}
