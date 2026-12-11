@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   bob,
   envelopeCard,
-  envelopeFlap,
+  envelopeStrip,
   flip,
   land,
   landGlow,
@@ -28,8 +28,8 @@ describe('motion presets', () => {
     expect(seq(0)).toEqual(expect.objectContaining({ initial: { scale: 0 } }))
   })
 
-  it('ends the envelope with its flap closed and the card in place', () => {
-    expect(envelopeFlap.animate).toEqual({ rotateX: [0, 0, 180, 180, 0] })
+  it('ends the envelope with its strip torn off and the card in place', () => {
+    expect(envelopeStrip.animate).toEqual(expect.objectContaining({ opacity: [1, 1, 1, 0, 0] }))
     const { y, rotate, scale } = envelopeCard.animate as Record<string, unknown[]>
     expect([y?.at(-1), rotate?.at(-1), scale?.at(-1)]).toEqual(['0%', 0, 1])
   })

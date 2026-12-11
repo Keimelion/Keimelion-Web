@@ -2,7 +2,7 @@
 
 import { motion } from 'motion/react'
 import type { MotionProps } from 'motion/react'
-import { envelopeBody, envelopeFlap, envelopeFlapLayer, useShouldReduceMotion } from '@/lib/motion'
+import { envelopeBody, envelopeStrip, useShouldReduceMotion } from '@/lib/motion'
 import { OCCASION_PAPER_CLASS_NAMES } from '@/lib/occasions/occasion-paper'
 import type { OccasionPaper } from '@/lib/occasions/occasion-paper'
 import { cn } from '@/lib/utils'
@@ -42,25 +42,17 @@ export function InvitationEnvelope({ paper }: InvitationEnvelopeProps): React.JS
           )}
         />
       </motion.span>
-      <motion.span
-        aria-hidden="true"
-        {...envelopeFlapLayer}
-        {...stillness}
-        className={LAYER_CLASS_NAME}
-      >
-        <motion.span
-          {...envelopeFlap}
-          {...stillness}
-          className="block h-[58%] w-full drop-shadow-sm"
-        >
+      <span aria-hidden="true" className={cn(LAYER_CLASS_NAME, 'z-4')}>
+        <motion.span {...envelopeStrip} {...stillness} className="block size-full drop-shadow-xs">
           <span
             className={cn(
-              'invitation-envelope-flap block size-full rounded-t-[14px] brightness-95 lg:rounded-t-[18px]',
+              'invitation-envelope-strip block size-full',
+              CORNERS_CLASS_NAME,
               paperClassName,
             )}
           />
         </motion.span>
-      </motion.span>
+      </span>
     </>
   )
 }
