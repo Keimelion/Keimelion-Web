@@ -10,7 +10,12 @@ import { resolveRequestErrorId } from '@/features/auth/auth-form-errors'
 import { getEditorRole } from '@/features/list-editor/list-editor'
 import type { MyList } from '@/features/lists/my-lists'
 import { hasErrorCode, isConnectionError } from '@/lib/api-errors'
-import { BROWSE_CATEGORY_PARAM, BROWSE_QUERY_PARAM, BROWSE_TAG_PARAM } from '@/lib/app-paths'
+import {
+  BROWSE_CATEGORY_PARAM,
+  BROWSE_QUERY_PARAM,
+  BROWSE_SORT_PARAM,
+  BROWSE_TAG_PARAM,
+} from '@/lib/app-paths'
 import type { MessageId } from '@/lib/i18n/messages'
 import { getCheapestSourcePrice } from '@/lib/item-price'
 import type { ItemPrice } from '@/lib/item-price'
@@ -30,13 +35,35 @@ export interface ShopOffer {
   url: string | null
 }
 
+export const BrowseSorts = {
+  POPULAR: 'popular',
+  NEWEST: 'newest',
+} as const
+
+export type BrowseSort = (typeof BrowseSorts)[keyof typeof BrowseSorts]
+
+export const BROWSE_SORT_CHOICES: readonly BrowseSort[] = Object.values(BrowseSorts)
+
+const SORT_LABEL_IDS: Readonly<Record<BrowseSort, MessageId>> = {
+  [BrowseSorts.POPULAR]: 'browse.sort.popular',
+  [BrowseSorts.NEWEST]: 'browse.sort.newest',
+}
+
+const TRENDING_SORT = 'trending:desc'
+
 export interface BrowseFilters {
   query: string
   categorySlug: string | null
   tagSlug: string | null
+  sort: BrowseSort
 }
 
-export const NO_BROWSE_FILTERS: BrowseFilters = { query: '', categorySlug: null, tagSlug: null }
+export const NO_BROWSE_FILTERS: BrowseFilters = {
+  query: '',
+  categorySlug: null,
+  tagSlug: null,
+  sort: BrowseSorts.POPULAR,
+}
 
 export interface FilterChoice {
   slug: string
@@ -118,6 +145,7 @@ export function buildCatalogListQuery(
     ...(filters.query === '' ? {} : { query: filters.query }),
     ...(filters.categorySlug === null ? {} : { category: filters.categorySlug }),
     ...(filters.tagSlug === null ? {} : { tag: filters.tagSlug }),
+    ...(filters.sort === BrowseSorts.POPULAR ? { sort: TRENDING_SORT } : {}),
   }
 }
 
@@ -125,11 +153,24 @@ export function hasActiveFilters(filters: BrowseFilters): boolean {
   return filters.query !== '' || filters.categorySlug !== null || filters.tagSlug !== null
 }
 
+export function countActiveFilters(filters: BrowseFilters): number {
+  return [filters.categorySlug, filters.tagSlug].filter((slug) => slug !== null).length
+}
+
+export function resolveSortLabelId(sort: BrowseSort): MessageId {
+  return SORT_LABEL_IDS[sort]
+}
+
 export function buildBrowseSearch(current: URLSearchParams, filters: BrowseFilters): string {
   const next = new URLSearchParams(current)
   setOrDeleteParam(next, BROWSE_QUERY_PARAM, filters.query === '' ? null : filters.query)
   setOrDeleteParam(next, BROWSE_CATEGORY_PARAM, filters.categorySlug)
   setOrDeleteParam(next, BROWSE_TAG_PARAM, filters.tagSlug)
+  setOrDeleteParam(
+    next,
+    BROWSE_SORT_PARAM,
+    filters.sort === NO_BROWSE_FILTERS.sort ? null : filters.sort,
+  )
   return next.toString()
 }
 

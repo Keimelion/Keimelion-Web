@@ -54,6 +54,8 @@ export const BROWSE_CATEGORY_PARAM = 'category'
 
 export const BROWSE_TAG_PARAM = 'tag'
 
+export const BROWSE_SORT_PARAM = 'sort'
+
 export function buildListPath(listId: string): string {
   return `${AppPaths.LISTS}/${encodeURIComponent(listId)}`
 }

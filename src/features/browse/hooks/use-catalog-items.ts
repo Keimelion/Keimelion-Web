@@ -24,6 +24,7 @@ export function useCatalogItems(
       filters.query,
       filters.categorySlug,
       filters.tagSlug,
+      filters.sort,
     ],
     queryFn: ({ pageParam }) =>
       fetchCatalogItems(buildCatalogListQuery(filters, pageParam, CATALOG_PAGE_SIZE)),

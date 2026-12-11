@@ -339,7 +339,7 @@ describe('BrowseCatalog', () => {
     expect(screen.getByText('Loading gifts…')).toBeInTheDocument()
     const grid = await screen.findByRole('list', { name: 'Gifts' })
     expect(within(grid).getByRole('button', { name: HEADPHONES_NAME })).toBeInTheDocument()
-    expect(within(grid).getByText('from €149 · 2 shops')).toBeInTheDocument()
+    expect(grid).toHaveTextContent('from €149 · 2 shops')
   })
 
   it('shows the error state with a retry when the catalog fails to load', async () => {
@@ -379,7 +379,11 @@ describe('BrowseCatalog', () => {
     reachEnd()
 
     expect(await screen.findByRole('button', { name: CANDLES.name })).toBeInTheDocument()
-    expect(itemsApi.fetchCatalogItems).toHaveBeenLastCalledWith({ page: 2, limit: 12 })
+    expect(itemsApi.fetchCatalogItems).toHaveBeenLastCalledWith({
+      page: 2,
+      limit: 12,
+      sort: 'trending:desc',
+    })
   })
 
   it('offers a retry when the next page fails, and stops watching the end of the grid', async () => {
@@ -434,14 +438,54 @@ describe('Browse filters', () => {
     const user = userEvent.setup()
     renderBrowse()
     const search = screen.getByRole('searchbox', { name: 'Search gifts' })
-    const filters = screen.getByRole('region', { name: 'Filters' })
-    const category = await within(filters).findByRole('radiogroup', { name: 'Category' })
+    const category = await screen.findByRole('radiogroup', { name: 'Category' })
     expect(search.compareDocumentPosition(category)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
-    expect(within(filters).queryByRole('radiogroup', { name: 'Tags' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('radiogroup', { name: 'Tags' })).not.toBeInTheDocument()
 
-    await user.click(within(filters).getByRole('button', { name: 'Filters' }))
+    await user.click(screen.getByRole('button', { name: 'Filters' }))
 
-    expect(await within(filters).findByRole('radiogroup', { name: 'Tags' })).toBeInTheDocument()
+    const dialog = await screen.findByRole('dialog', { name: 'Filters' })
+    expect(await within(dialog).findByRole('radiogroup', { name: 'Tags' })).toBeInTheDocument()
+  })
+
+  it('sorts by popularity, then by newest when the visitor asks for it', async () => {
+    const user = userEvent.setup()
+    renderBrowse()
+    await user.click(screen.getByRole('button', { name: /Popular/ }))
+    const sheet = await screen.findByRole('dialog', { name: 'Sort by' })
+    await user.click(within(sheet).getByRole('radio', { name: /Newest/ }))
+
+    expect(router.replace).toHaveBeenCalledWith('/browse?sort=newest', { scroll: false })
+  })
+
+  it('asks for the newest gifts first when the URL says so', async () => {
+    navigation.search = 'sort=newest'
+    renderBrowse()
+    await screen.findByRole('list', { name: 'Gifts' })
+
+    expect(itemsApi.fetchCatalogItems).toHaveBeenCalledWith({ page: 1, limit: 12 })
+  })
+
+  it('shows how many gifts match and removes one applied filter at a time', async () => {
+    const user = userEvent.setup()
+    navigation.search = 'category=kitchen&tag=cosy'
+    renderBrowse()
+    expect(await screen.findByText('2 gifts')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Filters 2 active' })).toBeInTheDocument()
+
+    await user.click(await screen.findByRole('button', { name: 'Remove filter Kitchen' }))
+
+    expect(router.replace).toHaveBeenCalledWith('/browse?tag=cosy', { scroll: false })
+  })
+
+  it('changes nothing when the filters are closed without applying them', async () => {
+    const user = userEvent.setup()
+    renderBrowse()
+    await user.click(screen.getByRole('button', { name: 'Filters' }))
+    await user.click(await screen.findByRole('radio', { name: 'cosy' }))
+    await user.keyboard('{Escape}')
+
+    expect(router.replace).not.toHaveBeenCalled()
   })
 
   it('opens the add form of the last used list when a product link is searched', async () => {
@@ -474,21 +518,50 @@ describe('Browse filters', () => {
   })
 
   it('searches the typed words and writes them to the URL', async () => {
+    const replaceState = vi.spyOn(window.history, 'replaceState')
     const user = userEvent.setup()
     renderBrowse()
 
     await user.type(screen.getByRole('searchbox', { name: 'Search gifts' }), ' lamp {Enter}')
 
-    expect(router.replace).toHaveBeenCalledWith('/browse?q=lamp', { scroll: false })
+    expect(replaceState).toHaveBeenLastCalledWith(null, '', '/browse?q=lamp')
+  })
+
+  it('searches while the visitor types, without Enter', async () => {
+    const replaceState = vi.spyOn(window.history, 'replaceState')
+    const user = userEvent.setup()
+    renderBrowse()
+
+    const search = screen.getByRole('searchbox', { name: 'Search gifts' })
+    await user.type(search, 'lamp')
+
+    await waitFor(() => {
+      expect(replaceState).toHaveBeenLastCalledWith(null, '', '/browse?q=lamp')
+    })
+    expect(search).toHaveFocus()
+  })
+
+  it('does not search for a pasted product link', async () => {
+    const replaceState = vi.spyOn(window.history, 'replaceState')
+    replaceState.mockClear()
+    const user = userEvent.setup()
+    renderBrowse()
+
+    await user.click(screen.getByRole('searchbox', { name: 'Search gifts' }))
+    await user.paste('https://shop.example/lamp')
+    await new Promise((resolve) => setTimeout(resolve, 400))
+
+    expect(replaceState).not.toHaveBeenCalled()
   })
 
   it('shows the catalog tags as chips and writes the chosen one to the URL', async () => {
     navigation.search = 'category=kitchen'
     renderBrowse()
-    await userEvent.click(screen.getByRole('button', { name: 'Filters' }))
+    await userEvent.click(screen.getByRole('button', { name: /^Filters/ }))
     const chips = await screen.findByRole('radiogroup', { name: 'Tags' })
     expect(within(chips).getByRole('radio', { name: 'Any' })).toBeChecked()
     await userEvent.click(within(chips).getByRole('radio', { name: 'cosy' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'See 2 gifts' }))
     expect(router.replace).toHaveBeenCalledWith('/browse?category=kitchen&tag=cosy', {
       scroll: false,
     })
@@ -497,6 +570,7 @@ describe('Browse filters', () => {
   it('searches the catalog with the tag from the URL, combined with the category', async () => {
     navigation.search = 'category=kitchen&tag=Cosy'
     renderBrowse()
+    await userEvent.click(screen.getByRole('button', { name: /^Filters/ }))
     const chips = await screen.findByRole('radiogroup', { name: 'Tags' })
     expect(within(chips).getByRole('radio', { name: 'cosy' })).toBeChecked()
     expect(itemsApi.fetchCatalogItems).toHaveBeenCalledWith({
@@ -504,12 +578,14 @@ describe('Browse filters', () => {
       limit: 12,
       category: 'kitchen',
       tag: 'cosy',
+      sort: 'trending:desc',
     })
   })
 
   it('leaves the tag section out when the catalog has no tag or the tags fail to load', async () => {
     itemsApi.fetchCatalogTags.mockResolvedValue([])
     renderBrowse()
+    await userEvent.click(screen.getByRole('button', { name: 'Filters' }))
     await screen.findByRole('radiogroup', { name: 'Category' })
     expect(screen.queryByRole('radiogroup', { name: 'Tags' })).not.toBeInTheDocument()
   })
@@ -532,6 +608,7 @@ describe('Browse filters', () => {
       limit: 12,
       query: 'headphones',
       category: 'kitchen',
+      sort: 'trending:desc',
     })
   })
 
@@ -847,9 +924,8 @@ describe('browse helpers', () => {
 
   it('keeps unrelated params when it writes the filters to the URL', () => {
     const current = new URLSearchParams('add=x&q=old&category=kitchen')
-    expect(buildBrowseSearch(current, { query: 'new', categorySlug: null, tagSlug: 'eco' })).toBe(
-      'add=x&q=new&tag=eco',
-    )
+    const filters = { query: 'new', categorySlug: null, tagSlug: 'eco', sort: 'popular' } as const
+    expect(buildBrowseSearch(current, filters)).toBe('add=x&q=new&tag=eco')
   })
 
   it('accepts only a uuid as the item to add', () => {

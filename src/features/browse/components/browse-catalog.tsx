@@ -1,9 +1,10 @@
 'use client'
 
+import { useState } from 'react'
 import { EmptyState } from '@/components/shared/empty-state'
 import { ErrorState } from '@/components/shared/error-state'
 import { Button } from '@/components/ui/button'
-import { hasActiveFilters } from '@/features/browse/browse'
+import { BrowseSorts, countActiveFilters, hasActiveFilters } from '@/features/browse/browse'
 import type { BrowseFilters } from '@/features/browse/browse'
 import { useBrowseFilters } from '@/features/browse/hooks/use-browse-filters'
 import { useCatalogItems } from '@/features/browse/hooks/use-catalog-items'
@@ -12,21 +13,34 @@ import type { ProductSheetState } from '@/features/browse/hooks/use-product-shee
 import { useResumeAdd } from '@/features/browse/hooks/use-resume-add'
 import { useMyListsLibrary } from '@/features/lists/hooks/use-my-lists-library'
 import { isConnectionError } from '@/lib/api-errors'
+import { useIsScrolledPast } from '@/lib/use-is-scrolled-past'
 import { useReachTrigger } from '@/lib/use-reach-trigger'
+import type { MessageId } from '@/lib/i18n/messages'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { OccasionPapers } from '@/lib/occasions/occasion-paper'
-import { BrowseFiltersPanel } from './browse-filters-panel'
+import { AppliedFilters } from './applied-filters'
 import { CatalogNoResults } from './catalog-no-results'
 import { CategoryFilter } from './category-filter'
+import { CompactBrowseBar } from './compact-browse-bar'
+import { FiltersButton } from './filters-button'
+import { FiltersDialog } from './filters-dialog'
 import { ProductCard } from './product-card'
 import { ProductGrid } from './product-grid'
 import { ProductGridSkeleton } from './product-grid-skeleton'
 import { ProductSheet } from './product-sheet'
 import { SearchBar } from './search-bar'
-import { TagFilter } from './tag-filter'
+import { SortControl } from './sort-control'
+import { SortSheet } from './sort-sheet'
 
 const SKELETON_CARD_COUNT = 6
 const NEXT_PAGE_SKELETON_COUNT = 3
+
+const BrowseDialogs = {
+  FILTERS: 'filters',
+  SORT: 'sort',
+} as const
+
+type BrowseDialog = (typeof BrowseDialogs)[keyof typeof BrowseDialogs]
 
 type CatalogQuery = ReturnType<typeof useCatalogItems>
 
@@ -38,31 +52,84 @@ interface BrowseCatalogProps {
 export function BrowseCatalog({ heading, examples }: BrowseCatalogProps): React.JSX.Element {
   const t = useTranslate()
   const sheet = useProductSheet()
-  const { filters, setQuery, setCategorySlug, setTagSlug, clearQuery, clearFilters } =
-    useBrowseFilters()
+  const [openDialog, setOpenDialog] = useState<BrowseDialog | null>(null)
+  const toolbar = useIsScrolledPast<HTMLDivElement>()
+  const {
+    filters,
+    setQuery,
+    setCategorySlug,
+    setTagSlug,
+    setSort,
+    setFilters,
+    clearQuery,
+    clearFilters,
+  } = useBrowseFilters()
   useResumeAdd(sheet)
   const isFiltering = hasActiveFilters(filters)
+  const activeCount = countActiveFilters(filters)
+  const closeDialog = (): void => {
+    setOpenDialog(null)
+  }
+  const renderControls = (isCompact: boolean): React.JSX.Element => (
+    <>
+      <FiltersButton
+        activeCount={activeCount}
+        isCompact={isCompact}
+        onOpen={() => {
+          setOpenDialog(BrowseDialogs.FILTERS)
+        }}
+      />
+      <SortControl
+        sort={filters.sort}
+        onSortChange={setSort}
+        onOpenSheet={() => {
+          setOpenDialog(BrowseDialogs.SORT)
+        }}
+      />
+    </>
+  )
   return (
-    <div className="flex min-w-0 flex-col gap-5 lg:gap-6">
+    <div className="flex min-w-0 flex-col gap-3 lg:gap-7">
       {heading}
-      <SearchBar key={filters.query} query={filters.query} onQueryChange={setQuery} />
-      <BrowseFiltersPanel
-        activeCount={filters.tagSlug === null ? 0 : 1}
-        categories={
+      <div
+        ref={toolbar.ref}
+        className="flex min-w-0 flex-col gap-3 lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-y-7"
+      >
+        <SearchBar query={filters.query} onQueryChange={setQuery} />
+        <div className="min-w-0 lg:col-span-2">
           <CategoryFilter
             categorySlug={filters.categorySlug}
             onCategorySlugChange={setCategorySlug}
           />
-        }
-      >
-        <TagFilter tagSlug={filters.tagSlug} onTagSlugChange={setTagSlug} />
-      </BrowseFiltersPanel>
-      {isFiltering ? null : examples}
-      <section aria-labelledby="browse-popular" className="flex min-w-0 flex-col gap-3">
-        <h2 id="browse-popular" className="flex flex-wrap items-baseline gap-x-2.5 text-title">
-          {isFiltering ? t('browse.catalog.results_title') : t('browse.catalog.popular_title')}
-          {isFiltering ? null : (
-            <span className="font-hand text-xl font-semibold text-hand">
+        </div>
+        {activeCount === 0 ? null : (
+          <div className="min-w-0 lg:col-span-2 lg:-mt-3">
+            <AppliedFilters
+              filters={filters}
+              onRemoveCategory={() => {
+                setCategorySlug(null)
+              }}
+              onRemoveTag={() => {
+                setTagSlug(null)
+              }}
+              onClearAll={clearFilters}
+            />
+          </div>
+        )}
+        <div className="flex min-w-0 items-center gap-2 lg:col-start-2 lg:row-start-1 lg:gap-3">
+          <ResultCount filters={filters} />
+          {renderControls(false)}
+        </div>
+      </div>
+      {isFiltering ? null : <div className="hidden lg:block">{examples}</div>}
+      <section aria-labelledby="browse-popular" className="flex min-w-0 flex-col gap-3.5">
+        <h2
+          id="browse-popular"
+          className="flex flex-wrap items-baseline gap-x-2.5 max-lg:sr-only lg:text-[26px] lg:leading-8"
+        >
+          {t(resolveResultsTitleId(filters))}
+          {isFiltering || filters.sort !== BrowseSorts.POPULAR ? null : (
+            <span className="font-hand text-2xl leading-none font-semibold text-hand">
               {t('browse.catalog.popular_kicker')}
             </span>
           )}
@@ -73,8 +140,40 @@ export function BrowseCatalog({ heading, examples }: BrowseCatalogProps): React.
           onClearFilters={filters.query === '' ? clearFilters : clearQuery}
         />
       </section>
+      {toolbar.isScrolledPast ? (
+        <CompactBrowseBar categorySlug={filters.categorySlug} controls={renderControls(true)} />
+      ) : null}
+      {openDialog === BrowseDialogs.FILTERS ? (
+        <FiltersDialog filters={filters} onApply={setFilters} onClose={closeDialog} />
+      ) : null}
+      <SortSheet
+        isOpen={openDialog === BrowseDialogs.SORT}
+        sort={filters.sort}
+        onSortChange={setSort}
+        onClose={closeDialog}
+      />
       <ProductSheet sheet={sheet} />
     </div>
+  )
+}
+
+function resolveResultsTitleId(filters: BrowseFilters): MessageId {
+  if (hasActiveFilters(filters)) return 'browse.catalog.results_title'
+  if (filters.sort === BrowseSorts.NEWEST) return 'browse.sort.newest'
+  return 'browse.catalog.popular_title'
+}
+
+interface ResultCountProps {
+  filters: BrowseFilters
+}
+
+function ResultCount({ filters }: ResultCountProps): React.JSX.Element {
+  const t = useTranslate()
+  const total = useCatalogItems(filters).data?.pages[0]?.pagination.total
+  return (
+    <p role="status" className="min-w-0 flex-1 font-mono text-xs text-muted-foreground lg:sr-only">
+      {total === undefined ? null : t('browse.catalog.count', { count: total })}
+    </p>
   )
 }
 

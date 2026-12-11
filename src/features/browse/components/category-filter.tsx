@@ -34,30 +34,32 @@ export function CategoryFilter({
   }
   const categories = listTopLevelCategories(categoriesQuery.data)
   return (
-    <ChipGroup
-      selectionMode="single"
-      layout={ChipGroupLayouts.SCROLL_BELOW_DESKTOP}
-      label={t('browse.filters.category')}
-      options={[
-        {
-          value: ALL_VALUE,
-          label: t('browse.filters.all_categories'),
-          count: null,
-          icon: null,
-          swatchClassName: null,
-        },
-        ...categories.map(({ slug, name }) => ({
-          value: slug,
-          label: name,
-          count: null,
-          icon: getGiftThumbStyle([slug]).icon,
-          swatchClassName: null,
-        })),
-      ]}
-      value={categorySlug ?? ALL_VALUE}
-      onValueChange={(value) => {
-        onCategorySlugChange(value === ALL_VALUE ? null : value)
-      }}
-    />
+    <div className="-mr-3 min-w-0 max-lg:mask-r-from-[calc(100%-48px)] lg:mr-0 [&>div]:max-lg:pr-12">
+      <ChipGroup
+        selectionMode="single"
+        layout={ChipGroupLayouts.SCROLL_BELOW_DESKTOP}
+        label={t('browse.filters.category')}
+        options={[
+          {
+            value: ALL_VALUE,
+            label: t('browse.filters.all_categories'),
+            count: null,
+            icon: null,
+            swatchClassName: null,
+          },
+          ...categories.map(({ slug, name }) => ({
+            value: slug,
+            label: name,
+            count: null,
+            icon: getGiftThumbStyle([slug]).icon,
+            swatchClassName: null,
+          })),
+        ]}
+        value={categorySlug ?? ALL_VALUE}
+        onValueChange={(value) => {
+          onCategorySlugChange(value === ALL_VALUE ? null : value)
+        }}
+      />
+    </div>
   )
 }

@@ -274,7 +274,7 @@ function Idea({ item, isInMyLists, isAddDisabled, onAdd }: IdeaProps): React.JSX
       <div className="flex min-w-0 flex-1 items-center gap-2 px-1.5">
         <div className="flex min-w-0 flex-1 flex-col gap-0.5 self-start">
           <p className="line-clamp-2 text-sm leading-[18px] wrap-anywhere font-bold">{item.name}</p>
-          <CatalogItemMeta item={item} />
+          <CatalogItemMeta item={item} isPriceOnlyOnMobile />
         </div>
         <button
           type="button"

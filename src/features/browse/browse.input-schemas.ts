@@ -1,5 +1,7 @@
 import { MAX_ITEM_SEARCH_QUERY_LENGTH } from '@keimelion/sdk/schemas'
 import { z } from 'zod'
+import { BrowseSorts } from '@/features/browse/browse'
+import type { BrowseSort } from '@/features/browse/browse'
 
 const FILTER_SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
@@ -18,6 +20,8 @@ const filterSlugParamSchema = z
   .nullable()
   .catch(null)
 
+const sortParamSchema = z.enum(BrowseSorts).catch(BrowseSorts.POPULAR)
+
 export function parseAddItemIdParam(value: string | null): string | null {
   const parsed = addItemIdParamSchema.safeParse(value)
   return parsed.success ? parsed.data : null
@@ -33,4 +37,8 @@ export function parseCategoryParam(value: string | null): string | null {
 
 export function parseTagParam(value: string | null): string | null {
   return filterSlugParamSchema.parse(value)
+}
+
+export function parseSortParam(value: string | null): BrowseSort {
+  return sortParamSchema.parse(value)
 }

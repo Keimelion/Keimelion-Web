@@ -1,12 +1,15 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { SearchIcon } from '@/components/icons'
 import { IconInput } from '@/components/shared/icon-input'
-import { Button } from '@/components/ui/button'
 import { parseProductUrl } from '@/features/add-gift/add-gift.input-schemas'
 import { useOpenAddLink } from '@/features/browse/hooks/use-open-add-link'
 import { useTranslate } from '@/lib/i18n/use-translate'
+
+export const BROWSE_SEARCH_INPUT_ID = 'browse-search'
+
+const SEARCH_DELAY_MS = 300
 
 interface SearchBarProps {
   query: string
@@ -16,7 +19,27 @@ interface SearchBarProps {
 export function SearchBar({ query, onQueryChange }: SearchBarProps): React.JSX.Element {
   const t = useTranslate()
   const [value, setValue] = useState(query)
+  const [shownQuery, setShownQuery] = useState(query)
+  const [searchedQuery, setSearchedQuery] = useState(query)
   const openAddLink = useOpenAddLink()
+  const typedQuery = value.trim()
+  if (query !== shownQuery) {
+    setShownQuery(query)
+    if (query !== searchedQuery) {
+      setSearchedQuery(query)
+      setValue(query)
+    }
+  }
+  useEffect(() => {
+    if (typedQuery === searchedQuery || parseProductUrl(typedQuery) !== null) return
+    const timer = setTimeout(() => {
+      setSearchedQuery(typedQuery)
+      onQueryChange(typedQuery)
+    }, SEARCH_DELAY_MS)
+    return () => {
+      clearTimeout(timer)
+    }
+  }, [typedQuery, searchedQuery, onQueryChange])
   return (
     <form
       role="search"
@@ -25,13 +48,15 @@ export function SearchBar({ query, onQueryChange }: SearchBarProps): React.JSX.E
         event.preventDefault()
         const sourceUrl = parseProductUrl(value)
         if (sourceUrl === null) {
-          onQueryChange(value)
+          setSearchedQuery(typedQuery)
+          onQueryChange(typedQuery)
           return
         }
         openAddLink(sourceUrl)
       }}
     >
       <IconInput
+        id={BROWSE_SEARCH_INPUT_ID}
         icon={SearchIcon}
         type="search"
         enterKeyHint="search"
@@ -42,11 +67,8 @@ export function SearchBar({ query, onQueryChange }: SearchBarProps): React.JSX.E
         onChange={(event) => {
           setValue(event.target.value)
         }}
-        className="h-13 rounded-pill pr-32"
+        className="h-[46px] rounded-pill lg:h-[58px] lg:text-[17px]"
       />
-      <Button type="submit" size="sm" className="absolute top-1/2 right-1.5 h-10 -translate-y-1/2">
-        {t('browse.search.submit')}
-      </Button>
     </form>
   )
 }

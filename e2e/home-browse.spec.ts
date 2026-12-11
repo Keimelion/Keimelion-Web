@@ -171,7 +171,7 @@ for (const colorScheme of COLOR_SCHEMES) {
 
         await expect(page.getByRole('button', { name: CANDLES_NAME, exact: true })).toBeVisible()
         await expect(page.getByRole('searchbox', { name: 'Search gifts' })).toBeVisible()
-        await expect(page.getByRole('heading', { name: /Popular gifts/ })).toBeVisible()
+        await expect(page.getByRole('heading', { name: /Popular gifts/ })).toBeAttached()
         await page.getByRole('radio', { name: 'Tech' }).click()
         await expect(page).toHaveURL('/browse?category=tech')
         await expect(page.getByRole('button', { name: HEADPHONES_NAME, exact: true })).toBeVisible()
@@ -187,6 +187,8 @@ for (const colorScheme of COLOR_SCHEMES) {
         const tags = page.getByRole('radiogroup', { name: 'Tags' })
         await expect(tags.getByRole('radio', { name: 'Any' })).toBeChecked()
         await tags.getByRole('radio', { name: MUSIC_TAG.name }).click()
+        await expectNoAccessibilityViolations(page)
+        await page.getByRole('button', { name: /^See \d+ gift/ }).click()
         await expect(page).toHaveURL(`/browse?category=tech&tag=${MUSIC_TAG.slug}`)
         await expect(page.getByRole('button', { name: HEADPHONES_NAME, exact: true })).toBeVisible()
         await expect(page.getByRole('button', { name: CANDLES_NAME, exact: true })).toBeHidden()
