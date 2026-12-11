@@ -80,8 +80,6 @@ export function buildNewListPath(occasionTypeId: string): string {
   return `${AppPaths.NEW_LIST}?${query.toString()}`
 }
 
-export const GUEST_PREVIEW_PARAM = 'preview'
-
 export function buildBrowseAddItemPath(itemId: string): string {
   const query = new URLSearchParams({ [ADD_ITEM_PARAM]: itemId })
   return `${AppPaths.BROWSE}?${query.toString()}`
@@ -89,10 +87,6 @@ export function buildBrowseAddItemPath(itemId: string): string {
 
 export function buildPublicListPath(slug: string): string {
   return `${AppPaths.PUBLIC_LIST}/${encodeURIComponent(slug)}`
-}
-
-export function buildGuestPreviewPath(slug: string): string {
-  return `${buildPublicListPath(slug)}?${GUEST_PREVIEW_PARAM}=1`
 }
 
 export function buildExamplePath(slug: string): string {

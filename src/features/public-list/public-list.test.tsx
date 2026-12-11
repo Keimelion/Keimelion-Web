@@ -29,7 +29,6 @@ import {
   getShopUrl,
   isAddedByHand,
   translateListKicker,
-  hideReservations,
 } from './public-list'
 import type { PublicListItem } from './public-list'
 import { countCategories, filterGifts, getBudget, GiftFilters } from './public-list-filters'
@@ -382,16 +381,6 @@ describe('cancelling from the list', () => {
     expect(within(card).queryByText("You're giving this")).not.toBeInTheDocument()
     expect(within(card).getByRole('button', { name: /^Reserve/ })).toBeInTheDocument()
     expect(card.querySelector('[data-mode="unwrap"]')).toBeInTheDocument()
-  })
-})
-
-describe('hideReservations', () => {
-  it('shows every gift as free, so the owner keeps the surprise', () => {
-    const { items } = hideReservations(buildPublicList([LAMP]))
-
-    expect(
-      items.map(({ itemStatus, quantityReservedTotal }) => [itemStatus, quantityReservedTotal]),
-    ).toEqual([['available', 0]])
   })
 })
 

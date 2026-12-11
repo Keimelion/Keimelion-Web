@@ -13,7 +13,7 @@ import type { EditorList, EditorRole } from '@/features/list-editor/list-editor'
 import { VisibilityTag } from '@/features/share/components/visibility-tag'
 import { useSetListVisibility } from '@/features/share/hooks/use-set-list-visibility'
 import { buildShareLink, copyShareLink, isListPublic, shareNatively } from '@/features/share/share'
-import { buildGuestPreviewPath } from '@/lib/app-paths'
+import { buildPublicListPath } from '@/lib/app-paths'
 import { FeedbackMoments } from '@/lib/feedback'
 import { translate } from '@/lib/i18n/translate'
 import { useTranslate } from '@/lib/i18n/use-translate'
@@ -107,7 +107,7 @@ function PublicLink({
           {t('share.qr.open')}
         </Button>
         <Button asChild variant="ghost" size="sm" className="px-3">
-          <a href={buildGuestPreviewPath(list.slug)} target={NEW_TAB_TARGET} rel="noreferrer">
+          <a href={buildPublicListPath(list.slug)} target={NEW_TAB_TARGET} rel="noreferrer">
             <EyeIcon />
             {t('share.guest_view')}
             <span className="sr-only">{t('share.guest_view_new_tab')}</span>
