@@ -9,10 +9,12 @@ import type {
   OccasionTypesListResponseInput,
   UsersGetProfileResponseInput,
   UsersListReservationsResponseInput,
+  UsersListViewedListsResponseInput,
 } from '@keimelion/sdk/schemas'
 
 export const CURRENT_USER_ROUTE = 'GET /v1/users/me'
 export const MY_RESERVATIONS_ROUTE = 'GET /v1/users/me/reservations'
+export const VIEWED_LISTS_ROUTE = 'GET /v1/users/me/viewed-lists'
 export const LISTS_ROUTE = 'GET /v1/lists'
 const OCCASION_TYPES_ROUTE = 'GET /v1/occasion-types'
 export const CATALOG_ROUTE = 'GET /v1/items'
@@ -79,9 +81,14 @@ const NO_LISTS_RESPONSE: ListsListResponseInput = {
   pagination: { page: 1, limit: 20, total: 0, totalPages: 0 },
 }
 
+const RECORD_VIEWED_LIST_ROUTE_PATTERN = /^PUT \/v1\/users\/me\/viewed-lists\/[^/]+$/
 const LIST_ITEMS_ROUTE_PATTERN = /^GET \/v1\/lists\/[^/]+\/items$/
 
 const NO_LIST_ITEMS_RESPONSE: ListsGetItemsResponseInput = { items: [] }
+
+export function hasNoContentResponse(routeKey: string): boolean {
+  return RECORD_VIEWED_LIST_ROUTE_PATTERN.test(routeKey)
+}
 
 export function findDefaultApiResponse(routeKey: string, url: URL): unknown {
   if (LIST_ITEMS_ROUTE_PATTERN.test(routeKey)) return NO_LIST_ITEMS_RESPONSE
@@ -91,6 +98,11 @@ export function findDefaultApiResponse(routeKey: string, url: URL): unknown {
 const NO_RESERVATIONS_RESPONSE: UsersListReservationsResponseInput = {
   items: [],
   pagination: { page: 1, limit: 1, total: 0, totalPages: 0 },
+}
+
+const NO_VIEWED_LISTS_RESPONSE: UsersListViewedListsResponseInput = {
+  items: [],
+  pagination: { page: 1, limit: 12, total: 0, totalPages: 0 },
 }
 
 type CatalogItemFixture = ItemsListResponseInput['items'][number]
@@ -239,6 +251,7 @@ const SENT_FEEDBACK_RESPONSE: FeedbackCreateResponseInput = {
 const DEFAULT_API_RESPONSES: ReadonlyMap<string, unknown> = new Map<string, unknown>([
   [CURRENT_USER_ROUTE, CURRENT_USER_RESPONSE],
   [MY_RESERVATIONS_ROUTE, NO_RESERVATIONS_RESPONSE],
+  [VIEWED_LISTS_ROUTE, NO_VIEWED_LISTS_RESPONSE],
   [LISTS_ROUTE, NO_LISTS_RESPONSE],
   [OCCASION_TYPES_ROUTE, OCCASION_TYPES_RESPONSE],
   [CATEGORIES_ROUTE, CATEGORIES_RESPONSE],

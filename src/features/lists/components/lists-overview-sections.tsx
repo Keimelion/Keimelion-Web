@@ -1,15 +1,10 @@
 'use client'
 
 import { useId } from 'react'
-import { HeartIcon } from '@/components/icons'
-import {
-  QUIET_ICON_CLASS_NAME,
-  QuietPlaceholder,
-} from '@/features/lists/components/quiet-placeholder'
+import { FriendsLists } from '@/features/lists/components/friends-lists'
 import { MyReservations } from '@/features/my-reservations/components/my-reservations'
 import { MyReservationsLayouts } from '@/features/my-reservations/my-reservations'
 import { useTranslate } from '@/lib/i18n/use-translate'
-import { OccasionPapers } from '@/lib/occasions/occasion-paper'
 
 export function ReservationsSection(): React.JSX.Element {
   const t = useTranslate()
@@ -30,12 +25,7 @@ export function FriendsListsSection(): React.JSX.Element {
       title={t('lists.overview.friends')}
       kicker={t('lists.overview.friends_kicker')}
     >
-      <QuietPlaceholder
-        paper={OccasionPapers.SKY}
-        icon={<HeartIcon className={QUIET_ICON_CLASS_NAME} />}
-        title={t('lists.overview.friends_quiet_title')}
-        body={t('lists.overview.friends_quiet_body')}
-      />
+      <FriendsLists />
     </OverviewSection>
   )
 }

@@ -1,5 +1,5 @@
 import type { Page, Route } from '@playwright/test'
-import { findDefaultApiResponse } from './api-fixtures'
+import { findDefaultApiResponse, hasNoContentResponse } from './api-fixtures'
 
 const API_VERSION_PREFIX = '/v1/'
 const HEALTH_PATH = '/health'
@@ -51,6 +51,12 @@ export async function mockApi(page: Page): Promise<MockApi> {
         headers: CORS_HEADERS,
         json: testResponse.body,
       })
+      return
+    }
+
+    if (hasNoContentResponse(routeKey)) {
+      handledRequests.push(routeKey)
+      await route.fulfill({ status: HTTP_NO_CONTENT, headers: CORS_HEADERS })
       return
     }
 
