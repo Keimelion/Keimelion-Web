@@ -27,6 +27,7 @@ interface OccasionPaperClassNames {
   giftFill: string
   giftStroke: string
   rule: string
+  tint: string
 }
 
 export const OCCASION_PAPER_CLASS_NAMES: Readonly<Record<OccasionPaper, OccasionPaperClassNames>> =
@@ -38,6 +39,7 @@ export const OCCASION_PAPER_CLASS_NAMES: Readonly<Record<OccasionPaper, Occasion
       giftFill: 'fill-gift-lilac',
       giftStroke: 'stroke-gift-lilac',
       rule: 'border-gift-lilac dark:border-paper-lilac',
+      tint: 'text-tint-lilac',
     },
     [OccasionPapers.ROSE]: {
       paper: 'bg-paper-rose',
@@ -46,6 +48,7 @@ export const OCCASION_PAPER_CLASS_NAMES: Readonly<Record<OccasionPaper, Occasion
       giftFill: 'fill-gift-rose',
       giftStroke: 'stroke-gift-rose',
       rule: 'border-gift-rose dark:border-paper-rose',
+      tint: 'text-tint-rose',
     },
     [OccasionPapers.SKY]: {
       paper: 'bg-paper-sky',
@@ -54,6 +57,7 @@ export const OCCASION_PAPER_CLASS_NAMES: Readonly<Record<OccasionPaper, Occasion
       giftFill: 'fill-gift-sky',
       giftStroke: 'stroke-gift-sky',
       rule: 'border-gift-sky dark:border-paper-sky',
+      tint: 'text-tint-sky',
     },
     [OccasionPapers.MUSTARD]: {
       paper: 'bg-paper-mustard',
@@ -62,6 +66,7 @@ export const OCCASION_PAPER_CLASS_NAMES: Readonly<Record<OccasionPaper, Occasion
       giftFill: 'fill-gift-mustard',
       giftStroke: 'stroke-gift-mustard',
       rule: 'border-gift-mustard dark:border-paper-mustard',
+      tint: 'text-tint-mustard',
     },
     [OccasionPapers.MINT]: {
       paper: 'bg-paper-mint',
@@ -70,6 +75,7 @@ export const OCCASION_PAPER_CLASS_NAMES: Readonly<Record<OccasionPaper, Occasion
       giftFill: 'fill-gift-mint',
       giftStroke: 'stroke-gift-mint',
       rule: 'border-gift-mint dark:border-paper-mint',
+      tint: 'text-tint-mint',
     },
   }
 

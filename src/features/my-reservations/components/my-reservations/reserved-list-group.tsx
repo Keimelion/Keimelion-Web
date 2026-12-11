@@ -4,6 +4,7 @@ import { useId } from 'react'
 import { AnimatedList, AnimatedListItem } from '@/components/shared/animated-list'
 import { OccasionIcon } from '@/components/shared/occasion-icon'
 import { PaperEdge, PaperEdgeVariants } from '@/components/shared/paper-edge'
+import { PersonAvatar } from '@/components/shared/person-avatar'
 import { ListCountdown } from '@/features/lists/components/list-countdown'
 import { useOccasionTypes } from '@/features/lists/hooks/use-occasion-types'
 import { MyReservationsLayouts } from '@/features/my-reservations/my-reservations'
@@ -59,7 +60,7 @@ export function ReservedListGroup({
         )}
       >
         <div className="flex min-w-0 items-center gap-2.5">
-          <OccasionIcon shape={OCCASION_SHAPE_BY_PAPER[paper]} className="size-5 shrink-0" />
+          <OccasionIcon shape={OCCASION_SHAPE_BY_PAPER[paper]} className="size-[26px] shrink-0" />
           <div className="flex min-w-0 flex-col gap-0.5">
             <Heading
               id={titleId}
@@ -73,8 +74,16 @@ export function ReservedListGroup({
               <span className="truncate">{group.list.title}</span>
             </Heading>
             {group.list.ownerDisplayName === null ? null : (
-              <p className="text-[13px] font-semibold">
-                {t('my_reservations.group.for_owner', { name: group.list.ownerDisplayName })}
+              <p className="flex min-w-0 items-center gap-1.5 text-[13px] font-semibold">
+                <PersonAvatar
+                  name={group.list.ownerDisplayName}
+                  seed={group.list.ownerDisplayName}
+                  backgroundPaper={paper}
+                  className="size-5"
+                />
+                <span className="truncate">
+                  {t('my_reservations.group.for_owner', { name: group.list.ownerDisplayName })}
+                </span>
               </p>
             )}
           </div>
@@ -83,6 +92,7 @@ export function ReservedListGroup({
           <ListCountdown
             eventDay={readEventDay(group.list.eventDate)}
             isDueDate={occasion?.slug === OccasionSlugs.BIRTH}
+            className="text-[21px]"
           />
         </div>
         <span className="absolute inset-x-0 bottom-0 h-3">

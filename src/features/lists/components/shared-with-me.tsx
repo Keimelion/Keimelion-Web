@@ -1,5 +1,7 @@
 'use client'
 
+import { SharedQuietPlaceholder } from '@/features/lists/components/shared-quiet-placeholder'
+import { useOccasionTypes } from '@/features/lists/hooks/use-occasion-types'
 import { InvitationTile } from '@/features/collaboration/components/invitation-tile'
 import { collectUniqueInvites } from '@/features/collaboration/collaboration'
 import { useAcceptInviteById } from '@/features/collaboration/hooks/use-accept-invite-by-id'
@@ -22,6 +24,7 @@ export function SharedWithMe({
 }: SharedWithMeProps): React.JSX.Element {
   const t = useTranslate()
   const invitesQuery = useMyInvites(isEmailVerified)
+  const occasionTypes = useOccasionTypes().data ?? []
   const accept = useAcceptInviteById()
   const decline = useDeclineInviteById()
   const pages = invitesQuery.data?.pages
@@ -36,6 +39,9 @@ export function SharedWithMe({
         <li key={invite.id} className="min-w-0">
           <InvitationTile
             invite={invite}
+            occasionSlug={
+              occasionTypes.find(({ id }) => id === invite.list.occasionTypeId)?.slug ?? null
+            }
             isAccepting={acceptingId === invite.id}
             isAnswerLocked={acceptingId !== null}
             onAccept={accept.mutate}
@@ -60,25 +66,5 @@ export function SharedWithMe({
       ) : null}
       {isQuiet ? <SharedQuietPlaceholder /> : null}
     </ListsSection>
-  )
-}
-
-function SharedQuietPlaceholder(): React.JSX.Element {
-  const t = useTranslate()
-  return (
-    <li className="quiet-hatch flex flex-col items-center gap-4 rounded-[24px] border-2 border-rule p-5 sm:flex-row lg:col-span-3 lg:gap-6 lg:px-[26px] lg:py-[18px]">
-      <span
-        aria-hidden="true"
-        className="invitation-tile-paper h-[92px] w-[150px] shrink-0 bg-raised p-1.5"
-      >
-        <span className="block size-full rounded-[8px] border-2 border-dashed border-rule-strong" />
-      </span>
-      <div className="flex flex-col gap-1 text-center sm:text-left">
-        <p className="font-display text-xl font-extrabold tracking-[-0.035em]">
-          {t('lists.overview.shared_quiet_title')}
-        </p>
-        <p className="text-small text-muted-foreground">{t('lists.overview.shared_quiet_body')}</p>
-      </div>
-    </li>
   )
 }

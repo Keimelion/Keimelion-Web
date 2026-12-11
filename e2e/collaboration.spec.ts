@@ -381,7 +381,7 @@ for (const colorScheme of COLOR_SCHEMES) {
         .filter({ hasText: TITLE })
       await expect(card).toContainText("you're invited!")
       await expect(card).toContainText('Axel would like to prepare it with you')
-      await expect(card).toContainText(/RSVP by/)
+      await expect(card.getByText(/RSVP by/)).toBeHidden()
       await expectNoAccessibilityViolations(page)
 
       api.respond(ACCEPT_BY_ID_ROUTE, {

@@ -3,7 +3,7 @@
 import { useIsPresent } from 'motion/react'
 import Link from 'next/link'
 import { useCallback, useRef, useState } from 'react'
-import { MoreMenu, MoreMenuTones } from '@/components/shared/more-menu'
+import { ExternalIcon } from '@/components/icons'
 import { Thumb, ThumbSizes } from '@/components/shared/thumb'
 import { WrappedGift, WrappedGiftModes } from '@/components/shared/wrapped-gift'
 import { Button } from '@/components/ui/button'
@@ -60,8 +60,10 @@ export function ReservationRow({
   return (
     <div
       className={cn(
-        'flex items-center gap-3 py-2.5',
-        isSection ? 'border-b border-rule px-1 lg:gap-3.5' : 'rounded-[18px] bg-raised pr-3 pl-2.5',
+        'flex flex-wrap items-center gap-x-3 gap-y-2 py-2.5 lg:flex-nowrap',
+        isSection
+          ? 'border-b border-rule/60 px-1 lg:gap-x-3.5'
+          : 'rounded-[18px] bg-raised pr-3 pl-2.5',
       )}
     >
       <WrappedGift
@@ -69,7 +71,7 @@ export function ReservationRow({
         pattern={getGiftPattern(myReservation.listItem.id)}
         mode={isUnwrapping ? WrappedGiftModes.UNWRAP : WrappedGiftModes.STATIC}
         onDone={requestCancel}
-        className="size-16 shrink-0 rounded-[14px]"
+        className="size-[52px] shrink-0 rounded-[12px]"
       >
         <ReservedThumb myReservation={myReservation} />
       </WrappedGift>
@@ -82,33 +84,20 @@ export function ReservationRow({
         </Link>
         <ReservationMeta myReservation={myReservation} now={now} />
       </div>
-      <div
-        className={cn(
-          'flex shrink-0 items-center',
-          isSection
-            ? 'flex-col items-end gap-1.5 lg:flex-row lg:items-center lg:gap-1'
-            : 'flex-col items-end gap-1.5',
-        )}
-      >
-        <ShopLink myReservation={myReservation} isSection={isSection} />
-        <MoreMenu
-          label={t('my_reservations.row.options', { gift: giftName })}
-          trigger={null}
-          items={[
-            {
-              id: 'cancel',
-              label: t('my_reservations.row.cancel'),
-              icon: null,
-              tone: MoreMenuTones.DANGER,
-              onSelect: () => {
-                if (isUnwrapping) return
-                hasRequestedCancelRef.current = false
-                setIsUnwrapping(true)
-              },
-            },
-          ]}
-          footerItem={null}
-        />
+      <div className="flex w-full items-center justify-end gap-2 lg:w-auto lg:shrink-0">
+        <ShopLink myReservation={myReservation} />
+        <Button
+          variant="light"
+          size="sm"
+          className="bg-danger-soft text-danger shadow-none hover:bg-danger-soft hover:brightness-95 dark:hover:brightness-110"
+          onClick={() => {
+            if (isUnwrapping) return
+            hasRequestedCancelRef.current = false
+            setIsUnwrapping(true)
+          }}
+        >
+          {t('my_reservations.row.cancel')} <span className="sr-only">{giftName}</span>
+        </Button>
       </div>
     </div>
   )
@@ -122,9 +111,9 @@ function ReservedThumb({ myReservation }: ReservedThumbProps): React.JSX.Element
   const { image, categories } = myReservation.listItem
   if (image === null) {
     const categorySlugs = categories.map(({ slug }) => slug)
-    return <Thumb kind="drawing" size={ThumbSizes.MD} {...getGiftThumbStyle(categorySlugs)} />
+    return <Thumb kind="drawing" size={ThumbSizes.ROW} {...getGiftThumbStyle(categorySlugs)} />
   }
-  return <Thumb kind="photo" size={ThumbSizes.MD} src={image.urls.sm} alt={DECORATIVE_ALT} />
+  return <Thumb kind="photo" size={ThumbSizes.ROW} src={image.urls.sm} alt={DECORATIVE_ALT} />
 }
 
 interface ReservationMetaProps {
@@ -156,18 +145,17 @@ function ReservationMeta({ myReservation, now }: ReservationMetaProps): React.JS
 
 interface ShopLinkProps {
   myReservation: MyReservation
-  isSection: boolean
 }
 
-function ShopLink({ myReservation, isSection }: ShopLinkProps): React.JSX.Element | null {
+function ShopLink({ myReservation }: ShopLinkProps): React.JSX.Element | null {
   const t = useTranslate()
   const shopUrl = getSourcesShopUrl(myReservation.listItem.sources)
   if (shopUrl === null) return null
   const giftName = myReservation.listItem.name
   return (
-    <Button variant="light" size="sm" className={isSection ? 'bg-surface' : undefined} asChild>
+    <Button variant="ghost" size="sm" asChild>
       <a href={shopUrl} target={NEW_TAB_TARGET} rel={SHOP_LINK_REL}>
-        {t('public_list.item.shop')}{' '}
+        {t('public_list.item.shop')} <ExternalIcon />
         <span className="sr-only">{t('my_reservations.row.shop_details', { gift: giftName })}</span>
       </a>
     </Button>

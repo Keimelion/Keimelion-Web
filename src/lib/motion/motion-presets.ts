@@ -23,6 +23,14 @@ const SHAKE_PX = 6
 const SHAKE_SETTLE_PX = 3
 const BOB_PX = -6
 const BOB_PERIOD_S = 3
+const ENVELOPE_DURATION_S = 1.3
+const ENVELOPE_CARD_SCALE = 0.82
+const ENVELOPE_CARD_DEGREES = 3.2
+const ENVELOPE_TEAR_ORIGIN_Y = 0.16
+const ENVELOPE_LAYERS = { CARD_INSIDE: 2, CARD_OUTSIDE: 5 } as const
+const ENVELOPE_TIMES = { TEARING: 0.12, TORN: 0.36, STRIP_GONE: 0.5, CARD_OUT: 0.66 } as const
+const ENVELOPE_SLIDE_TIMES = [0, ENVELOPE_TIMES.TORN, ENVELOPE_TIMES.CARD_OUT, 1]
+
 const ROW_EXIT_DURATION_S = 0.25
 const STAMP_START_SCALE = 1.8
 const STAMP_DELAY_S = 0.5
@@ -128,6 +136,57 @@ export const stamp: MotionPreset = {
   initial: { opacity: 0, scale: STAMP_START_SCALE },
   animate: { opacity: 1, scale: 1 },
   transition: { duration: MotionDurations.M, ease: MotionEasings.POP, delay: STAMP_DELAY_S },
+}
+
+export const envelopeBody: MotionPreset = {
+  initial: { y: '0%' },
+  animate: { y: ['0%', '0%', '20%', '0%'] },
+  transition: { duration: ENVELOPE_DURATION_S, times: ENVELOPE_SLIDE_TIMES, ease: 'easeInOut' },
+}
+
+export const envelopeStrip: MotionPreset = {
+  style: { originX: 1, originY: ENVELOPE_TEAR_ORIGIN_Y },
+  initial: { rotate: 0, y: '0%', opacity: 1 },
+  animate: {
+    rotate: [0, 0, 12, 20, 20],
+    y: ['0%', '0%', '-4%', '-35%', '-35%'],
+    opacity: [1, 1, 1, 0, 0],
+  },
+  transition: {
+    duration: ENVELOPE_DURATION_S,
+    times: [0, ENVELOPE_TIMES.TEARING, ENVELOPE_TIMES.TORN, ENVELOPE_TIMES.STRIP_GONE, 1],
+    ease: 'easeOut',
+  },
+}
+
+export const envelopeCard: MotionPreset = {
+  style: { zIndex: 'var(--envelope-layer)' },
+  initial: {
+    y: '0%',
+    scale: ENVELOPE_CARD_SCALE,
+    rotate: ENVELOPE_CARD_DEGREES,
+    '--envelope-layer': ENVELOPE_LAYERS.CARD_INSIDE,
+  },
+  animate: {
+    y: ['0%', '0%', '-75%', '0%'],
+    scale: [ENVELOPE_CARD_SCALE, ENVELOPE_CARD_SCALE, ENVELOPE_CARD_SCALE, 1],
+    rotate: [ENVELOPE_CARD_DEGREES, ENVELOPE_CARD_DEGREES, ENVELOPE_CARD_DEGREES, 0],
+    '--envelope-layer': [
+      ENVELOPE_LAYERS.CARD_INSIDE,
+      ENVELOPE_LAYERS.CARD_INSIDE,
+      ENVELOPE_LAYERS.CARD_OUTSIDE,
+      ENVELOPE_LAYERS.CARD_OUTSIDE,
+    ],
+  },
+  transition: {
+    duration: ENVELOPE_DURATION_S,
+    times: ENVELOPE_SLIDE_TIMES,
+    ease: 'easeInOut',
+    '--envelope-layer': {
+      duration: ENVELOPE_DURATION_S,
+      times: [0, ENVELOPE_TIMES.CARD_OUT, ENVELOPE_TIMES.CARD_OUT, 1],
+    },
+  },
 }
 
 export const pageIn: MotionPreset = {

@@ -76,6 +76,11 @@
   --color-gift-mustard: var(--gift-mustard);
   --color-gift-mint: var(--gift-mint);
   --color-gift-ribbon: var(--gift-ribbon);
+  --color-tint-lilac: var(--tint-lilac);
+  --color-tint-rose: var(--tint-rose);
+  --color-tint-sky: var(--tint-sky);
+  --color-tint-mustard: var(--tint-mustard);
+  --color-tint-mint: var(--tint-mint);
 
   --color-background: var(--surface);
   --color-foreground: var(--ink);

@@ -165,8 +165,7 @@ function lastUndoToast(): UndoToast {
 
 async function cancelGift(giftName: string): Promise<void> {
   const user = userEvent.setup()
-  await user.click(await screen.findByRole('button', { name: `More for ${giftName}` }))
-  await user.click(await screen.findByRole('menuitem', { name: 'Cancel' }))
+  await user.click(await screen.findByRole('button', { name: `Cancel ${giftName}` }))
 }
 
 async function cancelTeaSet(): Promise<void> {
@@ -266,7 +265,7 @@ describe('MyReservations', () => {
     expect(shopLink.getAttribute('href')).toMatch(/\/v1\/public\/item-sources\/.+\/click$/)
     expect(shopLink).toHaveAttribute('target', '_blank')
     expect(screen.getAllByText('reserved 2 days ago')).toHaveLength(2)
-    expect(screen.getByRole('button', { name: 'More for Brass bedside lamp' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Cancel Brass bedside lamp' })).toBeInTheDocument()
   })
 
   it('removes a cancelled gift at once and deletes it only once the undo toast expires', async () => {
@@ -352,7 +351,7 @@ describe('MyReservations', () => {
     expect(
       await screen.findByRole('link', { name: 'Stoneware tea set for six' }),
     ).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'More for Stoneware tea set for six' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Cancel Stoneware tea set for six' })).toBeEnabled()
     expect(reservationsApi.cancelReservation).not.toHaveBeenCalled()
     expect(notifications.notifyError).not.toHaveBeenCalled()
   })
@@ -365,10 +364,9 @@ describe('MyReservations', () => {
     )
 
     const user = userEvent.setup()
-    await user.click(
-      await screen.findByRole('button', { name: 'More for Stoneware tea set for six' }),
+    await user.dblClick(
+      await screen.findByRole('button', { name: 'Cancel Stoneware tea set for six' }),
     )
-    await user.dblClick(await screen.findByRole('menuitem', { name: 'Cancel' }))
     await waitFor(() => {
       expect(undoToasts.notifyWithUndo).toHaveBeenCalledTimes(1)
     })

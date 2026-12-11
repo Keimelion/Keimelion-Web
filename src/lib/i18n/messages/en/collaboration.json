@@ -86,7 +86,7 @@
   "collaboration.errors.connection": "Check your connection, then try again.",
   "collaboration.errors.unexpected": "Something went wrong on our side. Try again in a moment.",
   "collaboration.invitation_tile.kicker": "you're invited!",
-  "collaboration.invitation_tile.from": "{name} would like to prepare it with you",
+  "collaboration.invitation_tile.from": "<b>{name}</b> would like to prepare it with you",
   "collaboration.invitation_tile.later": "Later",
   "collaboration.invitation_tile.later_label": "More choices for the invitation to {list}",
   "collaboration.invitation_tile.rsvp_by": "RSVP by {date, date, ::MMMd}"
