@@ -7,10 +7,10 @@ interface ListEditorSkeletonProps {
 
 export function ListEditorSkeleton({ loadingLabel }: ListEditorSkeletonProps): React.JSX.Element {
   return (
-    <div role="status" className="flex flex-col gap-3 pt-3 lg:gap-4 lg:pt-7">
+    <div role="status" className="flex flex-col gap-3 pt-3 lg:gap-[18px] lg:pt-8 xl:px-12">
       <span className="sr-only">{loadingLabel}</span>
-      <Skeleton className="h-10 w-48 self-center rounded-pill lg:self-start" />
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
+      <Skeleton className="h-9 w-48 rounded-pill" />
+      <div className="grid gap-7 lg:grid-cols-[minmax(0,1fr)_300px] xl:grid-cols-[minmax(0,1fr)_360px]">
         <div className="flex flex-col gap-3 lg:gap-4">
           <Skeleton className="h-[140px] w-full rounded-[24px] lg:h-[170px]" />
           <Skeleton className="h-12 w-full rounded-field lg:h-[52px]" />

@@ -40,7 +40,7 @@ const PUBLIC_LIST = buildEditorList({ visibility: ListVisibilities.PUBLIC, slug:
 const PRIVATE_LIST = buildEditorList({ visibility: ListVisibilities.PRIVATE, slug: SHARE_CODE })
 const SHARE_URL = new URL(`/l/${SHARE_CODE}`, window.location.origin).href
 const SHORT_LINK = SHARE_URL.replace(/^https?:\/\//, '')
-const CARD_TITLE_PATTERN = /Public link for guests|Your list is private/
+const CARD_TITLE_PATTERN = /Public link for guests|Private list/
 
 function wrapperFor(queryClient: QueryClient): React.ComponentType<{ children: React.ReactNode }> {
   return function Wrapper({ children }: { children: React.ReactNode }): React.JSX.Element {
@@ -66,6 +66,7 @@ function CardHarness({ role, hasNativeShare, onOpenQrCode }: CardHarnessProps): 
       list={listQuery.data}
       role={role}
       hasNativeShare={hasNativeShare}
+      isInPanel={false}
       onOpenQrCode={onOpenQrCode}
     />
   )
@@ -183,6 +184,14 @@ describe('useSetListVisibility', () => {
 })
 
 describe('ShareLinkCard', () => {
+  it('opens the guest page without spoiling what was reserved', async () => {
+    await renderCard(PUBLIC_LIST)
+
+    const link = screen.getByRole('link', { name: /View as a guest/ })
+    expect(link).toHaveAttribute('href', `/l/${SHARE_CODE}?preview=1`)
+    expect(link).toHaveAttribute('target', '_blank')
+  })
+
   it('shows the short link and copies the full link at once on a public list, Copied for 2 s', async () => {
     await renderCard(PUBLIC_LIST)
     vi.useFakeTimers({ shouldAdvanceTime: true })
@@ -208,7 +217,7 @@ describe('ShareLinkCard', () => {
     await renderCard(PRIVATE_LIST)
     const user = userEvent.setup()
 
-    expect(linkCard()).toHaveAccessibleName('Your list is private')
+    expect(linkCard()).toHaveAccessibleName('Private list')
     expect(within(linkCard()).queryByRole('textbox')).not.toBeInTheDocument()
     expect(within(linkCard()).queryByRole('button', { name: 'Copy' })).not.toBeInTheDocument()
     expect(within(linkCard()).queryByRole('button', { name: 'QR code' })).not.toBeInTheDocument()
@@ -254,7 +263,7 @@ describe('ShareLinkCard', () => {
     })
     await expect(navigator.clipboard.readText()).resolves.toBe('')
     expect(notifications.notifySuccess).not.toHaveBeenCalled()
-    expect(linkCard()).toHaveAccessibleName('Your list is private')
+    expect(linkCard()).toHaveAccessibleName('Private list')
   })
 
   it('opens the QR code from a public list', async () => {
@@ -278,7 +287,7 @@ describe('ShareLinkCard', () => {
       listId: WEDDING_LIST_ID,
       visibility: ListVisibilities.PRIVATE,
     })
-    expect(await within(linkCard()).findByText('Your list is private')).toBeInTheDocument()
+    expect(await within(linkCard()).findByText('Private list')).toBeInTheDocument()
     expect(notifications.notifySuccess).toHaveBeenCalledWith({
       title: 'Your list is private again',
     })

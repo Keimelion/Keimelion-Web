@@ -22,6 +22,17 @@ export function isItemReserved(listItem: PublicListItem): boolean {
   return listItem.itemStatus === ItemStatuses.RESERVED
 }
 
+export function hideReservations(list: PublicList): PublicList {
+  return {
+    ...list,
+    items: list.items.map((listItem) => ({
+      ...listItem,
+      itemStatus: ItemStatuses.AVAILABLE,
+      quantityReservedTotal: 0,
+    })),
+  }
+}
+
 export function getRemainingQuantity(listItem: PublicListItem): number {
   if (isItemReserved(listItem)) return 0
   return Math.max(0, listItem.quantityDesired - listItem.quantityReservedTotal)

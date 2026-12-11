@@ -5,9 +5,9 @@ import { AffiliateNote } from '@/features/public-list/components/affiliate-note'
 import { PublicListView } from '@/features/public-list/components/public-list-view'
 import { loadPublicListPage } from '@/features/public-list/load-public-list-page'
 import type { LoadedPublicList } from '@/features/public-list/load-public-list-page'
-import { hasShopLinks } from '@/features/public-list/public-list'
+import { hasShopLinks, hideReservations } from '@/features/public-list/public-list'
 import { appendSearch } from '@/lib/append-search'
-import { buildExamplePath, buildPublicListPath } from '@/lib/app-paths'
+import { buildExamplePath, buildPublicListPath, GUEST_PREVIEW_PARAM } from '@/lib/app-paths'
 import { getServerTranslate } from '@/lib/i18n/server-translate'
 
 const NOINDEX: Metadata['robots'] = { index: false, follow: false }
@@ -42,14 +42,19 @@ export default async function PublicListPage({
   searchParams,
 }: PublicListPageProps): Promise<React.JSX.Element> {
   const { slug } = await params
-  const [page, isSignedIn] = await Promise.all([loadPublicListPage(slug), hasServerSession()])
+  const [page, isSignedIn, search] = await Promise.all([
+    loadPublicListPage(slug),
+    hasServerSession(),
+    searchParams,
+  ])
   if (page === null) notFound()
   if (page.list.isInspiration) {
-    redirect(appendSearch(buildExamplePath(slug), toSearch(await searchParams)))
+    redirect(appendSearch(buildExamplePath(slug), toSearch(search)))
   }
+  const list = search[GUEST_PREVIEW_PARAM] === undefined ? page.list : hideReservations(page.list)
   return (
     <>
-      <PublicListView list={page.list} occasion={page.occasion} isSignedIn={isSignedIn} />
+      <PublicListView list={list} occasion={page.occasion} isSignedIn={isSignedIn} />
       {hasShopLinks(page.list.items) ? <AffiliateNote /> : null}
     </>
   )

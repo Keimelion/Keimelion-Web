@@ -137,7 +137,7 @@ const DateTrigger = React.forwardRef<HTMLButtonElement, DateTriggerProps>(
         }}
         className={cn(
           isInline
-            ? 'touch-target inline-flex min-h-7 cursor-pointer items-center gap-1.5 rounded-lg px-1 text-left underline decoration-dotted underline-offset-4 outline-none hover:bg-ink/5 focus-ring'
+            ? 'touch-target inline-flex min-h-7 cursor-pointer items-center gap-1.5 rounded-lg px-1 text-left outline-none hover:bg-ink/5 focus-ring'
             : cn(
                 FIELD_CONTROL_CLASS_NAME,
                 'flex h-13 cursor-pointer items-center gap-2.5 pr-12 text-left',
@@ -147,8 +147,11 @@ const DateTrigger = React.forwardRef<HTMLButtonElement, DateTriggerProps>(
         )}
         {...props}
       >
-        <CalendarIcon className={cn('size-[18px]', !isInline && 'text-rule-strong')} />
-        <span id={valueId} className="min-w-0 truncate">
+        <CalendarIcon className={cn(isInline ? 'size-[13px]' : 'size-[18px] text-rule-strong')} />
+        <span
+          id={valueId}
+          className={cn('min-w-0 truncate', isInline && 'leading-5 underline underline-offset-3')}
+        >
           {value === null
             ? placeholder
             : t(isInline ? 'common.date_picker.inline_value' : 'common.date_picker.value', {

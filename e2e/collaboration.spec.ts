@@ -208,7 +208,7 @@ for (const colorScheme of COLOR_SCHEMES) {
         status: HTTP_OK,
         body: { invite: PENDING_COLLABORATOR } satisfies CollaboratorsCreateInviteResponseInput,
       })
-      await panel.getByRole('textbox', { name: 'Invite someone to edit' }).fill(CAMILLE_EMAIL)
+      await panel.getByRole('textbox', { name: 'Invite an editor' }).fill(CAMILLE_EMAIL)
       await panel.getByRole('button', { name: 'Invite', exact: true }).click()
 
       await expect(page.getByText(`Invitation sent to ${CAMILLE_EMAIL}`)).toBeVisible()
@@ -298,7 +298,7 @@ for (const colorScheme of COLOR_SCHEMES) {
         const invite = panel.getByRole('list', { name: 'Members' }).getByRole('listitem').nth(1)
         await expect(invite).toContainText('invited · the link has expired')
         await expect(invite).toContainText('expired')
-        await expect(panel.getByRole('textbox', { name: 'Invite someone to edit' })).toBeVisible()
+        await expect(panel.getByRole('textbox', { name: 'Invite an editor' })).toBeVisible()
         await expectNoAccessibilityViolations(page)
 
         api.respond(RESEND_INVITE_ROUTE, {
@@ -495,7 +495,7 @@ test('withdrawing a pending invitation frees the editor seat', async ({
   await page.getByRole('alertdialog').getByRole('button', { name: 'Withdraw' }).click()
 
   await expect(page.getByText('Invitation withdrawn')).toBeVisible()
-  await expect(panel.getByRole('textbox', { name: 'Invite someone to edit' })).toBeVisible()
+  await expect(panel.getByRole('textbox', { name: 'Invite an editor' })).toBeVisible()
 })
 
 test.describe('in French', () => {

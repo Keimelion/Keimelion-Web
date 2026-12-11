@@ -10,10 +10,12 @@ export const ThumbSizes = {
   SM: 'sm',
   ROW: 'row',
   MD: 'md',
+  GIFT_ROW: 'gift-row',
   LG: 'lg',
   CARD: 'card',
   PREVIEW: 'preview',
   PRODUCT: 'product',
+  IDEA: 'idea',
   PRODUCT_DETAIL: 'product-detail',
 } as const
 
@@ -42,6 +44,11 @@ const THUMB_SIZE_STYLES: Readonly<Record<ThumbSize, ThumbSizeStyle>> = {
   [ThumbSizes.SM]: { box: 'size-10 rounded-[10px]', icon: 'size-6', sizes: '40px' },
   [ThumbSizes.ROW]: { box: 'size-[52px] rounded-[12px]', icon: 'size-8', sizes: '52px' },
   [ThumbSizes.MD]: { box: 'size-16 rounded-[14px]', icon: 'size-[39px]', sizes: '64px' },
+  [ThumbSizes.GIFT_ROW]: {
+    box: 'size-16 rounded-[14px] lg:size-14',
+    icon: 'size-[39px] lg:size-[34px]',
+    sizes: '64px',
+  },
   [ThumbSizes.LG]: { box: 'size-[90px] rounded-thumb', icon: 'size-[55px]', sizes: '90px' },
   [ThumbSizes.CARD]: {
     box: THUMB_CARD_BOX_CLASS_NAME,
@@ -57,6 +64,11 @@ const THUMB_SIZE_STYLES: Readonly<Record<ThumbSize, ThumbSizeStyle>> = {
     box: 'h-[130px] w-full rounded-thumb',
     icon: 'size-16',
     sizes: '(min-width: 1024px) 320px, 50vw',
+  },
+  [ThumbSizes.IDEA]: {
+    box: 'h-[130px] w-full rounded-thumb lg:h-[170px]',
+    icon: 'size-16 lg:size-20',
+    sizes: '(min-width: 1024px) 220px, 50vw',
   },
   [ThumbSizes.PRODUCT_DETAIL]: {
     box: 'h-[170px] w-full rounded-[20px] lg:h-[300px] lg:w-[300px] lg:rounded-card',

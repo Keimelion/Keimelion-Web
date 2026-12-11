@@ -114,7 +114,7 @@ for (const colorScheme of COLOR_SCHEMES) {
 
       await page.getByRole('button', { name: 'Share', exact: true }).click()
       const sheet = page.getByRole('dialog', { name: 'Share your list' })
-      await expect(sheet.getByRole('heading', { name: 'Your list is private' })).toBeVisible()
+      await expect(sheet.getByRole('heading', { name: 'Private list' })).toBeVisible()
       await expect(sheet.getByRole('textbox', { name: 'Public link of your list' })).toHaveCount(0)
       await expect(sheet.getByRole('button', { name: 'QR code' })).toHaveCount(0)
       await expectNoAccessibilityViolations(page)

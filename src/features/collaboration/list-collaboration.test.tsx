@@ -158,7 +158,7 @@ describe('ListCollaboration', () => {
 
     const members = within(screen.getByRole('list', { name: 'Members' })).getAllByRole('listitem')
     expect(members[1]).toHaveTextContent(`${CAMILLE_EMAIL}invited · the link has expiredexpired`)
-    expect(screen.getByRole('textbox', { name: 'Invite someone to edit' })).toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: 'Invite an editor' })).toBeInTheDocument()
     expect(screen.queryByText(/A list has one editor at a time/)).toBeNull()
   })
 
@@ -166,7 +166,7 @@ describe('ListCollaboration', () => {
     const user = userEvent.setup()
     renderCollaboration(OWNER_ONLY_LIST, 'owner')
 
-    const field = screen.getByRole('textbox', { name: 'Invite someone to edit' })
+    const field = screen.getByRole('textbox', { name: 'Invite an editor' })
     await user.type(field, '  Camille@Example.com ')
     await user.click(screen.getByRole('button', { name: 'Invite' }))
 
@@ -189,7 +189,7 @@ describe('ListCollaboration', () => {
     const user = userEvent.setup()
     renderCollaboration(OWNER_ONLY_LIST, 'owner')
 
-    await user.type(screen.getByRole('textbox', { name: 'Invite someone to edit' }), 'camille')
+    await user.type(screen.getByRole('textbox', { name: 'Invite an editor' }), 'camille')
     await user.click(screen.getByRole('button', { name: 'Invite' }))
 
     expect(await screen.findByText(/Enter a valid email address/)).toBeInTheDocument()
@@ -204,14 +204,11 @@ describe('ListCollaboration', () => {
     const user = userEvent.setup()
     renderCollaboration(OWNER_ONLY_LIST, 'owner')
 
-    await user.type(
-      screen.getByRole('textbox', { name: 'Invite someone to edit' }),
-      'lea@example.com',
-    )
+    await user.type(screen.getByRole('textbox', { name: 'Invite an editor' }), 'lea@example.com')
     await user.click(screen.getByRole('button', { name: 'Invite' }))
 
     expect(await screen.findByText(message)).toBeInTheDocument()
-    expect(screen.getByRole('textbox', { name: 'Invite someone to edit' })).toHaveAttribute(
+    expect(screen.getByRole('textbox', { name: 'Invite an editor' })).toHaveAttribute(
       'aria-invalid',
       'true',
     )
@@ -220,7 +217,7 @@ describe('ListCollaboration', () => {
   it('replaces the form with a note while the editor seat is taken', () => {
     renderCollaboration(PENDING_LIST, 'owner')
 
-    expect(screen.queryByRole('textbox', { name: 'Invite someone to edit' })).toBeNull()
+    expect(screen.queryByRole('textbox', { name: 'Invite an editor' })).toBeNull()
     expect(screen.getByText(/A list has one editor at a time/)).toBeInTheDocument()
   })
 
