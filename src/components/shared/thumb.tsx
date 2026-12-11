@@ -23,7 +23,7 @@ export const ThumbSizes = {
 export type ThumbSize = (typeof ThumbSizes)[keyof typeof ThumbSizes]
 
 export const THUMB_CARD_BOX_CLASS_NAME =
-  'size-[72px] rounded-[14px] lg:aspect-[10/7] lg:h-auto lg:w-full lg:rounded-[18px]'
+  'size-[72px] rounded-[14px] lg:h-[170px] lg:w-full lg:rounded-thumb'
 
 export const THUMB_PREVIEW_BOX_CLASS_NAME =
   'size-24 rounded-[14px] lg:h-[200px] lg:w-[220px] lg:rounded-[18px]'
@@ -53,7 +53,7 @@ const THUMB_SIZE_STYLES: Readonly<Record<ThumbSize, ThumbSizeStyle>> = {
   [ThumbSizes.LG]: { box: 'size-[90px] rounded-thumb', icon: 'size-[55px]', sizes: '90px' },
   [ThumbSizes.CARD]: {
     box: THUMB_CARD_BOX_CLASS_NAME,
-    icon: 'size-11 lg:size-24',
+    icon: 'size-11 lg:size-20',
     sizes: '(min-width: 1024px) 420px, 72px',
   },
   [ThumbSizes.PREVIEW]: {

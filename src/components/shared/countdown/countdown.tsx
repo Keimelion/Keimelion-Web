@@ -67,7 +67,7 @@ interface CountdownFrameProps {
 function CountdownFrame({ kicker, children }: CountdownFrameProps): React.JSX.Element {
   return (
     <div className="relative flex min-w-0 flex-col gap-2">
-      <p className="font-hand text-[22px] leading-none font-semibold text-hand-on-paper">
+      <p className="font-hand text-[22px] leading-none font-semibold text-hand-on-paper lg:text-[26px]">
         {kicker}
       </p>
       {children}
@@ -175,7 +175,7 @@ function DaysLeft({ daysLeft, isNear, flipKey, claimFlip }: DaysLeftProps): Reac
         aria-hidden="true"
         className={cn(
           'font-hand leading-none font-semibold text-hand-on-paper',
-          isNear ? 'text-[21px]' : 'text-[17px]',
+          isNear ? 'text-[21px]' : 'text-[17px] lg:text-[22px]',
         )}
       >
         {t('common.countdown.days_to_go', { count: daysLeft })}
@@ -188,7 +188,9 @@ function DaysLeft({ daysLeft, isNear, flipKey, claimFlip }: DaysLeftProps): Reac
 function tileClassName(isNear: boolean): string {
   return cn(
     'inline-flex items-center justify-center bg-raised font-display leading-none font-extrabold text-ink shadow-[inset_0_-2px_0_color-mix(in_srgb,var(--ink)_12%,transparent)]',
-    isNear ? 'h-[42px] w-[27px] rounded-lg text-[34px]' : 'h-9 w-[22px] rounded-md text-[28px]',
+    isNear
+      ? 'h-[42px] w-[27px] rounded-lg text-[34px]'
+      : 'h-9 w-[22px] rounded-[7px] text-[28px] lg:h-[38px] lg:w-6 lg:text-[30px]',
   )
 }
 

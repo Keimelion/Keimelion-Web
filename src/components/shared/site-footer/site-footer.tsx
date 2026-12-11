@@ -6,6 +6,7 @@ import { DEFAULT_FEEDBACK_REQUEST } from '@/lib/feedback'
 import type { MessageId } from '@/lib/i18n/messages'
 import { getServerTranslate } from '@/lib/i18n/server-translate'
 import { cn } from '@/lib/utils'
+import { AffiliateNote } from './affiliate-note'
 
 interface FooterLink {
   href: string
@@ -20,9 +21,13 @@ const FOOTER_LINK_CLASS_NAME = 'touch-target underline-offset-4 hover:underline'
 
 interface SiteFooterProps {
   className?: string | undefined
+  hasAffiliateNote?: boolean
 }
 
-export async function SiteFooter({ className }: SiteFooterProps): Promise<React.JSX.Element> {
+export async function SiteFooter({
+  className,
+  hasAffiliateNote = false,
+}: SiteFooterProps): Promise<React.JSX.Element> {
   const t = await getServerTranslate()
   return (
     <footer className={cn('bg-footer text-on-footer', className)}>
@@ -31,7 +36,12 @@ export async function SiteFooter({ className }: SiteFooterProps): Promise<React.
           <BowLogo tone={BowLogoTones.ON_FOOTER} hasWordmark />
           <span className="sr-only">{t('common.nav.home_link')}</span>
         </Link>
-        <nav aria-label={t('common.footer.legal_label')}>
+        {hasAffiliateNote ? (
+          <p className="hidden min-w-0 text-[13px] leading-5 lg:block">
+            <AffiliateNote />
+          </p>
+        ) : null}
+        <nav className="shrink-0" aria-label={t('common.footer.legal_label')}>
           <ul className="flex flex-wrap gap-x-1.5 gap-y-2 text-small lg:gap-x-[22px] lg:text-sm">
             {FOOTER_LINKS.map((link) => (
               <li key={link.href} className="flex gap-x-1.5">
@@ -50,7 +60,12 @@ export async function SiteFooter({ className }: SiteFooterProps): Promise<React.
             </li>
           </ul>
         </nav>
-        <p className="font-mono text-[11px] text-on-footer-muted lg:text-xs">
+        <p
+          className={cn(
+            'font-mono text-[11px] text-on-footer-muted lg:text-xs',
+            hasAffiliateNote && 'lg:hidden',
+          )}
+        >
           {t('common.footer.copyright', {
             year: String(new Date().getFullYear()),
             version: process.env.NEXT_PUBLIC_APP_VERSION ?? '',

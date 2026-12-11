@@ -12,6 +12,8 @@ import type { PublicListItem } from '@/features/public-list/public-list'
 import { useFormatPrice } from '@/lib/i18n/use-format-price'
 import { useTranslate } from '@/lib/i18n/use-translate'
 
+const COUNTED_FILTERS: ReadonlySet<string> = new Set(Object.values(GiftFilters))
+
 interface GiftFilterChipsProps {
   items: readonly PublicListItem[]
   hasAvailableFilter: boolean
@@ -58,7 +60,7 @@ function useGiftFilterOptions(items: readonly PublicListItem[], budget: Budget):
     ...countCategories(items).map(({ filter, name }) => ({ value: filter, label: name })),
   ].map((option) => ({
     ...option,
-    count: countMatches(option.value),
+    count: COUNTED_FILTERS.has(option.value) ? countMatches(option.value) : null,
     icon: null,
     swatchClassName: null,
   }))

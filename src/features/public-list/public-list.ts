@@ -12,6 +12,11 @@ export type PublicList = PublicListDetailParsed
 
 export type PublicListItem = PublicList['items'][number]
 
+export interface GiftReservation {
+  reservationId: string
+  token: string | null
+}
+
 type ItemSource = PublicListItem['item']['sources'][number]
 
 export function getCheapestPrice(listItem: PublicListItem): ItemPrice | null {

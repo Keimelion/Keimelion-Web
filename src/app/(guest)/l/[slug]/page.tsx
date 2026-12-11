@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound, redirect } from 'next/navigation'
 import { hasServerSession } from '@/data-access/_shared/auth-storage/server-session'
-import { AffiliateNote } from '@/features/public-list/components/affiliate-note'
+import { MobileAffiliateNote } from '@/features/public-list/components/mobile-affiliate-note'
 import { RecordListVisit } from '@/features/public-list/components/record-list-visit'
 import { PublicListView } from '@/features/public-list/components/public-list-view'
 import { loadPublicListPage } from '@/features/public-list/load-public-list-page'
@@ -57,7 +57,7 @@ export default async function PublicListPage({
     <>
       <PublicListView list={list} occasion={page.occasion} isSignedIn={isSignedIn} />
       {isSignedIn ? <RecordListVisit slug={slug} /> : null}
-      {hasShopLinks(page.list.items) ? <AffiliateNote /> : null}
+      {hasShopLinks(page.list.items) ? <MobileAffiliateNote /> : null}
     </>
   )
 }

@@ -10,6 +10,7 @@ interface GiftCardLiveMode {
   reservedByMeIds: ReadonlySet<string>
   justReservedIds: ReadonlySet<string>
   onReserve: (listItem: PublicListItem) => void
+  onCancel: (listItem: PublicListItem) => void
 }
 
 export interface GiftSelectionMode {

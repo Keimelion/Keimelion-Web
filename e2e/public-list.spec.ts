@@ -50,7 +50,7 @@ for (const colorScheme of COLOR_SCHEMES) {
         await expect(page.getByText(/days to go/).first()).toBeVisible()
         await expect(page.getByRole('progressbar', { name: 'Gifts reserved' })).toHaveAttribute(
           'aria-valuetext',
-          '1 of 4 reserved',
+          '1 of 4 gifts reserved',
         )
         await expect(gifts(page).getByRole('listitem')).toHaveCount(4)
         await expect(page.getByRole('button', { name: /^Reserve/ })).toHaveCount(3)
@@ -74,7 +74,7 @@ for (const colorScheme of COLOR_SCHEMES) {
         await expect(gifts(page).getByRole('listitem')).toHaveCount(1)
         await expect(gifts(page).locator('p', { hasText: 'Monstera deliciosa' })).toBeVisible()
 
-        await visibleFilters(page).getByRole('radio', { name: 'Kitchen 2' }).click()
+        await visibleFilters(page).getByRole('radio', { name: 'Kitchen' }).click()
         await expect(gifts(page).getByRole('listitem')).toHaveCount(2)
         await expectNoAccessibilityViolations(page)
       })
@@ -155,17 +155,16 @@ test('shop links go through the click route and the affiliate note links to the 
 }) => {
   await page.goto(WEDDING_PATH)
 
-  const shopLink = page.getByRole('link', { name: /^Shop/ })
+  const shopLink = page.getByRole('link', { name: /^\d+ shops? / })
   await expect(shopLink).toHaveAttribute(
     'href',
     `${API_URL}/v1/public/item-sources/${TEA_SET_SHOP_SOURCE_ID}/click`,
   )
   await expect(shopLink).toHaveAttribute('rel', 'sponsored noopener noreferrer')
   await expect(page.locator(`a[href="${TEA_SET_RAW_SHOP_URL}"]`)).toHaveCount(0)
-  await expect(page.getByRole('link', { name: 'About affiliate links' })).toHaveAttribute(
-    'href',
-    '/legal/affiliate-links',
-  )
+  await expect(
+    page.getByRole('link', { name: 'About affiliate links' }).locator('visible=true'),
+  ).toHaveAttribute('href', '/legal/affiliate-links')
 })
 
 test('a failing API shows the error state with a retry', async ({ page, consoleErrors }) => {

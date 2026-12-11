@@ -15,7 +15,7 @@ import { MY_RESERVATIONS_LIST_QUERY_KEY } from '@/features/my-reservations/hooks
 import { ReservationCancelUndoneError } from '@/features/my-reservations/my-reservations'
 import type { MyReservation } from '@/features/my-reservations/my-reservations'
 import { buildPublicListQueryKey } from '@/features/public-list/hooks/use-public-list'
-import { MY_RESERVATIONS_QUERY_KEY } from '@/features/reserve/hooks/use-my-reserved-item-ids'
+import { MY_RESERVATIONS_QUERY_KEY } from '@/features/reserve/hooks/use-my-reserved-items'
 import { forgetDeviceReservation } from '@/lib/device-reservations'
 import { translate } from '@/lib/i18n/translate'
 import { notifyError } from '@/lib/notify'

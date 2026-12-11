@@ -1,7 +1,7 @@
 'use client'
 
 import { motion } from 'motion/react'
-import { BowIcon, CheckIcon, PlusIcon } from '@/components/icons'
+import { BowIcon, CheckIcon, ExternalIcon, PlusIcon } from '@/components/icons'
 import { WrappedGiftModes } from '@/components/shared/wrapped-gift'
 import type { WrappedGiftMode } from '@/components/shared/wrapped-gift'
 import { Button } from '@/components/ui/button'
@@ -22,6 +22,7 @@ import { useTranslate } from '@/lib/i18n/use-translate'
 import type { OccasionPaper } from '@/lib/occasions/occasion-paper'
 import { MotionDurations, MotionEasings, useShouldReduceMotion } from '@/lib/motion'
 import type { MotionPreset } from '@/lib/motion'
+import { NEW_TAB_TARGET, SHOP_LINK_REL } from '@/lib/shop-link'
 import { useLongPress } from '@/lib/use-long-press'
 import { cn } from '@/lib/utils'
 
@@ -48,6 +49,7 @@ export function GiftCard({ listItem, paper, mode }: GiftCardProps): React.JSX.El
   const view = resolveGiftView(listItem, mode)
   const selection = mode.kind === 'example' ? mode.selection : null
   const isInMyLists = mode.kind === 'example' && mode.isInMyLists(listItem)
+  const isYours = view.status === GiftStatuses.YOURS
   const longPress = useLongPress(
     mode.kind === 'example' && selection === null
       ? () => {
@@ -59,8 +61,7 @@ export function GiftCard({ listItem, paper, mode }: GiftCardProps): React.JSX.El
     <li
       {...longPress}
       className={cn(
-        'relative flex min-w-0 items-center gap-3 rounded-[20px] bg-raised py-2.5 pr-3 pl-2.5 lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:content-start lg:gap-x-3 lg:gap-y-1 lg:rounded-card lg:p-2.5 lg:shadow-card',
-        view.status === GiftStatuses.RESERVED && 'opacity-(--reserved-opacity)',
+        'relative flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 rounded-[20px] bg-raised py-2.5 pr-3 pl-2.5 lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:content-start lg:gap-x-2 lg:gap-y-[3px] lg:rounded-card lg:p-2 lg:pb-3.5 lg:shadow-card',
         selection?.selectedIds.has(listItem.id) === true && 'outline-2 outline-ink',
       )}
     >
@@ -68,15 +69,23 @@ export function GiftCard({ listItem, paper, mode }: GiftCardProps): React.JSX.El
         listItem={listItem}
         paper={paper}
         wrapMode={resolveWrapMode(view)}
-        className="lg:col-span-2 lg:mb-1.5"
+        className={cn(
+          'lg:col-span-2 lg:mb-[7px]',
+          view.status === GiftStatuses.RESERVED && 'opacity-75',
+        )}
       />
       <div className="flex min-w-0 flex-1 flex-col gap-0.5 lg:contents">
         {isInMyLists ? (
-          <InMyListTag className="mb-0.5 w-fit lg:absolute lg:top-4 lg:left-4 lg:mb-0" />
+          <InMyListTag className="mb-0.5 w-fit lg:absolute lg:top-[18px] lg:left-[18px] lg:mb-0" />
         ) : null}
         <GiftDetails listItem={listItem} view={view} />
       </div>
-      <div className="flex shrink-0 justify-end lg:order-5 lg:pr-1.5 lg:pb-1.5">
+      <div
+        className={cn(
+          'flex shrink-0 justify-end lg:order-5 lg:mt-1.5 lg:self-center lg:pr-1.5',
+          isYours && 'w-full gap-2 lg:col-span-2 lg:justify-between lg:px-1.5',
+        )}
+      >
         <GiftAction listItem={listItem} view={view} mode={mode} />
       </div>
     </li>
@@ -99,35 +108,56 @@ interface GiftDetailsProps {
 }
 
 function GiftDetails({ listItem, view }: GiftDetailsProps): React.JSX.Element {
-  const t = useTranslate()
+  const isYours = view.status === GiftStatuses.YOURS
   return (
     <>
-      <p className="text-[15px] leading-[19px] font-bold wrap-anywhere lg:order-1 lg:col-span-2 lg:px-1.5 lg:text-base">
+      <p
+        className={cn(
+          'text-[15px] leading-[19px] font-bold wrap-anywhere lg:order-1 lg:col-span-2 lg:px-1.5 lg:text-base lg:leading-6',
+          view.status === GiftStatuses.RESERVED && 'text-muted-foreground',
+        )}
+      >
         {listItem.name}
       </p>
-      <GiftMeta
-        listItem={listItem}
-        shopUrl={view.shopUrl}
-        className={cn(
-          'lg:order-4 lg:self-center lg:px-1.5 lg:pb-1.5 lg:text-sm lg:text-ink',
-          view.status === GiftStatuses.RESERVED && 'text-ink',
-        )}
-      />
-      {listItem.creatorNote === null ? (
-        <span aria-hidden="true" className="hidden lg:order-2 lg:col-span-2 lg:block lg:h-5" />
-      ) : (
-        <p className="font-hand text-[19px] leading-[18px] font-semibold text-hand wrap-anywhere lg:order-2 lg:col-span-2 lg:px-1.5 lg:text-xl lg:leading-5">
-          {t('public_list.item.note', { note: listItem.creatorNote })}
+      {listItem.creatorNote === null ? null : (
+        <p className="font-hand text-[19px] leading-[18px] font-semibold text-hand wrap-anywhere lg:order-2 lg:col-span-2 lg:px-1.5 lg:leading-5">
+          {listItem.creatorNote}
         </p>
       )}
+      {isYours ? <YoursLine isJustReserved={view.isJustReserved} /> : null}
       {listItem.quantityDesired > 1 && view.status !== GiftStatuses.EXAMPLE ? (
         <QuantityBars
           wanted={listItem.quantityDesired}
           remaining={view.remaining}
-          className="mt-1 lg:order-3 lg:col-span-2 lg:px-1.5"
+          className="mt-1 lg:order-3 lg:col-span-2 lg:mt-0 lg:px-1.5"
         />
       ) : null}
+      <GiftMeta
+        listItem={listItem}
+        view={view}
+        className={cn(
+          'lg:order-4 lg:px-1.5',
+          isYours ? 'lg:col-span-2' : 'lg:mt-1.5 lg:self-center',
+        )}
+      />
     </>
+  )
+}
+
+interface YoursLineProps {
+  isJustReserved: boolean
+}
+
+function YoursLine({ isJustReserved }: YoursLineProps): React.JSX.Element {
+  const t = useTranslate()
+  const shouldReduceMotion = useShouldReduceMotion()
+  return (
+    <motion.p
+      className="font-hand text-[19px] leading-5 font-semibold text-success lg:order-2 lg:col-span-2 lg:px-1.5"
+      {...(isJustReserved && !shouldReduceMotion ? JUST_RESERVED_ARRIVAL : {})}
+    >
+      {t('public_list.item.you_reserved')}
+    </motion.p>
   )
 }
 
@@ -139,21 +169,15 @@ interface GiftActionProps {
 
 function GiftAction({ listItem, view, mode }: GiftActionProps): React.JSX.Element {
   const t = useTranslate()
-  const shouldReduceMotion = useShouldReduceMotion()
   switch (view.status) {
     case GiftStatuses.RESERVED:
       return (
-        <p className="text-[13px] font-bold lg:text-sm">{t('public_list.item.already_reserved')}</p>
+        <p className="text-[13px] font-bold text-muted-foreground">
+          {t('public_list.item.already_reserved')}
+        </p>
       )
     case GiftStatuses.YOURS:
-      return (
-        <motion.p
-          className="font-hand text-xl leading-5 font-semibold text-hand"
-          {...(view.isJustReserved && !shouldReduceMotion ? JUST_RESERVED_ARRIVAL : {})}
-        >
-          {t('public_list.item.you_reserved')}
-        </motion.p>
-      )
+      return <YoursActions listItem={listItem} view={view} mode={mode} />
     case GiftStatuses.EXAMPLE:
       if (mode.kind === 'example' && mode.selection !== null) {
         return <GiftSelectBox listItem={listItem} selection={mode.selection} />
@@ -198,6 +222,40 @@ function GiftAction({ listItem, view, mode }: GiftActionProps): React.JSX.Elemen
     default:
       return view.status satisfies never
   }
+}
+
+function YoursActions({ listItem, view, mode }: GiftActionProps): React.JSX.Element {
+  const t = useTranslate()
+  return (
+    <>
+      {view.shopUrl === null ? null : (
+        <Button variant="ghost" size="sm" asChild>
+          <a href={view.shopUrl} target={NEW_TAB_TARGET} rel={SHOP_LINK_REL}>
+            {t('public_list.item.shop')}
+            <span className="sr-only">
+              {' '}
+              {listItem.name} {t('public_list.item.opens_in_new_tab')}
+            </span>
+            <ExternalIcon />
+          </a>
+        </Button>
+      )}
+      <Button
+        variant="ghost"
+        size="sm"
+        className="ml-auto text-danger shadow-[inset_0_0_0_1.5px_var(--rule)]"
+        onClick={
+          mode.kind === 'live'
+            ? () => {
+                mode.onCancel(listItem)
+              }
+            : undefined
+        }
+      >
+        {t('my_reservations.row.cancel')} <span className="sr-only">{listItem.name}</span>
+      </Button>
+    </>
+  )
 }
 
 interface GiftSelectBoxProps {
