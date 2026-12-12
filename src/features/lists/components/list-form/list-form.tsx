@@ -40,7 +40,7 @@ export function ListForm({ mode, onClose }: ListFormProps): React.JSX.Element {
       action={
         <SubmitButton
           {...submitState}
-          label={isEdit ? t('lists.form.save') : t('lists.form.create')}
+          label={isEdit ? t('lists.form.save') : t('lists.form.create_submit')}
         />
       }
       aside={<LivePreview control={form.control} isPrivate={!isEdit} />}

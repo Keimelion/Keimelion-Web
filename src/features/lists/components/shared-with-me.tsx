@@ -8,7 +8,7 @@ import { useAcceptInviteById } from '@/features/collaboration/hooks/use-accept-i
 import { useDeclineInviteById } from '@/features/collaboration/hooks/use-decline-invite-by-id'
 import { useMyInvites } from '@/features/collaboration/hooks/use-my-invites'
 import { Button } from '@/components/ui/button'
-import { ListsSection } from '@/features/lists/components/lists-section'
+import { FULL_ROW_ITEM_PROPS, ListsSection } from '@/features/lists/components/lists-section'
 import { useTranslate } from '@/lib/i18n/use-translate'
 
 interface SharedWithMeProps {
@@ -50,7 +50,10 @@ export function SharedWithMe({
         </li>
       ))}
       {invitesQuery.isError && pages === undefined ? (
-        <li className="flex flex-wrap items-center gap-3 lg:col-span-3">
+        <li
+          {...FULL_ROW_ITEM_PROPS}
+          className="flex w-full flex-wrap items-center gap-3 lg:col-span-3"
+        >
           <p role="alert" className="text-small text-danger">
             {t('lists.overview.invitations_error')}
           </p>

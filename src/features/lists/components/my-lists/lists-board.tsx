@@ -32,7 +32,10 @@ export function ListsBoard({
   const { mine, shared } = splitListsByOwnership(lists, currentUserId)
   return (
     <div className="flex flex-col gap-8 lg:gap-10">
-      <section aria-label={t('lists.overview.title')}>
+      <section aria-label={t('lists.overview.title')} className="flex flex-col gap-3">
+        {mine.length === 0 ? (
+          <p className="text-muted-foreground lg:hidden">{t('lists.overview.mine_empty')}</p>
+        ) : null}
         <ul className={LISTS_GRID_CLASS_NAME}>
           <ListCards
             lists={mine}
@@ -41,9 +44,6 @@ export function ListsBoard({
             isShared={false}
             itemsByListId={itemsByListId}
           />
-          {mine.length === 0 ? (
-            <li className="text-muted-foreground lg:hidden">{t('lists.overview.mine_empty')}</li>
-          ) : null}
           <NewListTile
             label={t('common.nav.new_list')}
             hint={t('lists.overview.new_list_hint')}
