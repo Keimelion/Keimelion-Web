@@ -12,7 +12,7 @@ import {
   shake,
   sheetUp,
   stamp,
-  toastIn,
+  notificationIn,
   unfold,
   wiggle,
 } from './motion-presets'
@@ -20,7 +20,18 @@ import { MotionDurations, MotionEasings } from './motion-tokens'
 
 describe('motion presets', () => {
   it('exposes the motion vocabulary of the boards', () => {
-    const presets = { land, landGlow, toastIn, sheetUp, scrim, press, flip, unfold, wiggle, bob }
+    const presets = {
+      land,
+      landGlow,
+      notificationIn,
+      sheetUp,
+      scrim,
+      press,
+      flip,
+      unfold,
+      wiggle,
+      bob,
+    }
 
     Object.values(presets).forEach((preset) => {
       expect(preset).toEqual(expect.any(Object))
@@ -36,7 +47,9 @@ describe('motion presets', () => {
 
   it('uses the springy curve for arrivals', () => {
     expect(land.transition).toEqual(expect.objectContaining({ ease: MotionEasings.SPRING }))
-    expect(toastIn.transition).toEqual(expect.objectContaining({ ease: MotionEasings.SPRING }))
+    expect(notificationIn.transition).toEqual(
+      expect.objectContaining({ ease: MotionEasings.SPRING }),
+    )
   })
 
   it('thumps the stamp down once, after the page has landed', () => {

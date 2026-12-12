@@ -52,7 +52,6 @@ const usersApi = vi.hoisted(() => ({
 const notifications = vi.hoisted(() => ({
   notifyError: vi.fn(),
   notifySuccess: vi.fn(),
-  notifyHighlight: vi.fn(),
 }))
 
 vi.mock('@/data-access/items/items.api', () => itemsApi)
@@ -354,7 +353,7 @@ describe('AddGiftDialog', () => {
         creatorNote: 'the black one!',
       },
     })
-    expect(notifications.notifyHighlight).toHaveBeenCalledWith({
+    expect(notifications.notifySuccess).toHaveBeenCalledWith({
       title: 'Black headphones added',
       description: `Now on ${LIST_TITLE}`,
     })

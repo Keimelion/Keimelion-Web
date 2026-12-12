@@ -11,6 +11,7 @@ export const MotionEasings = {
 } as const satisfies Record<string, CubicBezier>
 
 export const MotionDurations = {
+  FLAP: 0.08,
   XS: 0.12,
   S: 0.2,
   M: 0.32,

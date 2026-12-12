@@ -8,7 +8,6 @@
   "my_reservations.row.cancel": "Cancel",
   "my_reservations.privacy_note": "The people on these lists never see your name. Cancel if plans change: the gift goes back to <b>available</b>.",
   "my_reservations.cancel.done": "Reservation cancelled: {gift}",
-  "my_reservations.cancel.undo": "Undo",
   "my_reservations.cancel.failed": "We couldn't cancel {gift}",
   "my_reservations.empty.title": "No gift reserved yet",
   "my_reservations.empty.description": "When someone sends you their list, the gifts you give them get wrapped here, with the shop link.",

@@ -218,7 +218,7 @@ for (const colorScheme of COLOR_SCHEMES) {
   })
 }
 
-test('a list whose gifts cannot load keeps its card, without a count or a toast', async ({
+test('a list whose gifts cannot load keeps its card, without a count or a notification', async ({
   page,
   api,
   consoleErrors,

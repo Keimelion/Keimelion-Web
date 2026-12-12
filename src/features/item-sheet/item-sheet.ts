@@ -11,13 +11,6 @@ export type ListItemChanges = Pick<
   'customName' | 'quantityDesired' | 'creatorNote' | 'customUrl'
 >
 
-export class ItemRemovalUndoneError extends Error {
-  constructor() {
-    super('The removal was undone')
-    this.name = 'ItemRemovalUndoneError'
-  }
-}
-
 export function listWhereToBuy(listItem: PublicListItem): ShopOffer[] {
   return listShopOffers(listItem.item.sources).sort(
     (first, second) => readOfferAmount(first) - readOfferAmount(second),

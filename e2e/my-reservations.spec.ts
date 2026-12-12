@@ -24,7 +24,6 @@ const HTTP_OK = 200
 const HTTP_NO_CONTENT = 204
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3000'
 const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1000
-const UNDO_WINDOW_WITH_MARGIN_MS = 8000
 const TEA_SET_RESERVATION_ID = '60000000-0000-4000-8000-000000000011'
 const LAMP_RESERVATION_ID = '60000000-0000-4000-8000-000000000012'
 const FLAT_RESERVATION_ID = '60000000-0000-4000-8000-000000000013'
@@ -115,7 +114,7 @@ for (const colorScheme of COLOR_SCHEMES) {
   test.describe(`my reservations in the ${colorScheme} theme`, () => {
     test.use({ colorScheme })
 
-    test('My lists on mobile groups the gifts by list and cancels with an undo', async ({
+    test('My lists on mobile groups the gifts by list and cancels after a confirmation', async ({
       page,
       api,
     }) => {
@@ -147,6 +146,9 @@ for (const colorScheme of COLOR_SCHEMES) {
       const cancelTeaSet = {
         click: async (): Promise<void> => {
           await page.getByRole('button', { name: `Cancel ${TEA_SET_NAME}` }).click()
+          await expect(
+            page.getByRole('alertdialog', { name: 'Cancel this reservation?' }),
+          ).toBeVisible()
         },
       }
       const cancelRequests: Request[] = []
@@ -154,17 +156,15 @@ for (const colorScheme of COLOR_SCHEMES) {
         if (isTeaSetCancel(request)) cancelRequests.push(request)
       })
       await cancelTeaSet.click()
-      await expect(page.getByRole('link', { name: TEA_SET_NAME, exact: true })).toHaveCount(0)
-      await page.getByRole('button', { name: 'Undo' }).click()
+      await expectNoAccessibilityViolations(page)
+      await page.getByRole('button', { name: 'Keep my reservation' }).click()
       await expect(page.getByRole('link', { name: TEA_SET_NAME, exact: true })).toBeVisible()
 
       api.respond(CANCEL_TEA_SET_ROUTE, { status: HTTP_NO_CONTENT, body: undefined })
       api.respond(MY_RESERVATIONS_ROUTE, { status: HTTP_OK, body: TWO_RESERVATIONS_LEFT })
       await cancelTeaSet.click()
+      await page.getByRole('button', { name: 'Yes, cancel it' }).click()
       await expect(page.getByText(`Reservation cancelled: ${TEA_SET_NAME}`).last()).toBeVisible()
-      await expect
-        .poll(() => cancelRequests.length, { timeout: UNDO_WINDOW_WITH_MARGIN_MS })
-        .toBe(1)
       await expect(page.getByRole('link', { name: TEA_SET_NAME, exact: true })).toHaveCount(0)
       await expect(page.getByRole('link', { name: 'Brass bedside lamp' })).toBeVisible()
       expect(cancelRequests).toHaveLength(1)

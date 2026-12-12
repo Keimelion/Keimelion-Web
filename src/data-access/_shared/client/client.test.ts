@@ -124,7 +124,7 @@ describe('apiClient request headers', () => {
     expect(mock.history.get[0]?.headers['accept-language']).toBe('en')
     expect(mock.history.get[1]?.headers['accept-language']).toBe('fr')
   })
-  it('keeps a DELETE alive past the page unload, so an undo window ending on close still commits', async () => {
+  it('keeps a DELETE alive past the page unload, so a removal made on close still commits', async () => {
     mock.onDelete('/reservations/reservation-1').reply(204)
 
     await apiClient.reservations.delete('reservation-1', {})

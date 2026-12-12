@@ -10,7 +10,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { FeedbackMoods } from '@/lib/feedback'
 import type { FeedbackMood } from '@/lib/feedback'
 import { useTranslate } from '@/lib/i18n/use-translate'
-import { notifyHighlight } from '@/lib/notify'
+import { notifySuccess } from '@/lib/notify'
 import { OccasionPapers } from '@/lib/occasions/occasion-paper'
 import { KitSection } from './kit-section'
 import { KitSpecimen } from './kit-specimen'
@@ -66,19 +66,19 @@ export function FeedbackSection(): React.JSX.Element {
         </KitSpecimen>
         <MoodFacesSpecimens />
         <KitSpecimen
-          label={t('dev.kit.feedback.highlight_toast')}
+          label={t('dev.kit.feedback.detailed_toast')}
           className="rounded-card bg-raised p-4"
         >
           <Button
             size="sm"
             onClick={() => {
-              notifyHighlight({
-                title: t('dev.kit.feedback.highlight_toast_title'),
-                description: t('dev.kit.feedback.highlight_toast_description'),
+              notifySuccess({
+                title: t('dev.kit.feedback.detailed_toast_title'),
+                description: t('dev.kit.feedback.detailed_toast_description'),
               })
             }}
           >
-            {t('dev.kit.feedback.highlight_toast_show')}
+            {t('dev.kit.feedback.detailed_toast_show')}
           </Button>
         </KitSpecimen>
         <KitSpecimen label={t('dev.kit.feedback.confetti')} className="flex-col items-stretch">

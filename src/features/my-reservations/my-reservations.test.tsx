@@ -1,4 +1,4 @@
-import { act, screen, waitFor, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { ApiError, ClientErrorCode } from '@keimelion/sdk/client'
 import { ErrorCode, HttpStatus } from '@keimelion/sdk/enums'
@@ -56,18 +56,8 @@ const sessionClient = vi.hoisted(() => ({
 }))
 vi.mock('@/data-access/_shared/client', () => sessionClient)
 
-const notifications = vi.hoisted(() => ({ notifyError: vi.fn() }))
+const notifications = vi.hoisted(() => ({ notifyError: vi.fn(), notifySuccess: vi.fn() }))
 vi.mock('@/lib/notify', () => notifications)
-
-interface UndoToast {
-  message: string
-  undoLabel?: string
-  onCommit: () => void
-  onUndo: () => void
-}
-
-const undoToasts = vi.hoisted(() => ({ notifyWithUndo: vi.fn<(toast: UndoToast) => void>() }))
-vi.mock('@/lib/notify-with-undo', () => undoToasts)
 
 const UNWRAP_TIMEOUT_MS = 3000
 const MILLISECONDS_PER_MINUTE = 60 * 1000
@@ -155,12 +145,6 @@ function reservationsPage(items: MyReservation[]): UsersListReservationsResponse
 
 function renderMyReservations(): void {
   renderWithQueryClient(<MyReservations layout={MyReservationsLayouts.SCREEN} />)
-}
-
-function lastUndoToast(): UndoToast {
-  const toast = undoToasts.notifyWithUndo.mock.lastCall?.[0]
-  if (toast === undefined) throw new Error('No undo toast shown')
-  return toast
 }
 
 async function cancelGift(giftName: string): Promise<void> {
@@ -269,41 +253,45 @@ describe('MyReservations', () => {
     expect(screen.getByRole('button', { name: 'Cancel Brass bedside lamp' })).toBeInTheDocument()
   })
 
-  it('removes a cancelled gift at once and deletes it only once the undo toast expires', async () => {
+  it('asks first, and keeps the gift when the answer is no', async () => {
     renderMyReservations()
+    const user = userEvent.setup()
+
+    await user.click(
+      await screen.findByRole('button', { name: 'Cancel Stoneware tea set for six' }),
+    )
+    await user.click(await screen.findByRole('button', { name: 'Keep my reservation' }))
+
+    expect(screen.getByRole('link', { name: 'Stoneware tea set for six' })).toBeInTheDocument()
+    expect(reservationsApi.cancelReservation).not.toHaveBeenCalled()
+  })
+
+  it('removes a cancelled gift and says so', async () => {
+    renderMyReservations()
+    await screen.findByRole('link', { name: 'Stoneware tea set for six' })
+    usersApi.fetchMyReservations.mockResolvedValue(
+      reservationsPage([BOOKS_RESERVATION, LAMP_RESERVATION]),
+    )
 
     await cancelTeaSet()
 
     await waitFor(() => {
+      expect(notifications.notifySuccess).toHaveBeenCalledWith({
+        title: 'Reservation cancelled: Stoneware tea set for six',
+      })
+    })
+    await waitFor(() => {
       expect(screen.queryByRole('link', { name: 'Stoneware tea set for six' })).toBeNull()
     })
-    expect(lastUndoToast().message).toBe('Reservation cancelled: Stoneware tea set for six')
-    expect(reservationsApi.cancelReservation).not.toHaveBeenCalled()
-
-    usersApi.fetchMyReservations.mockResolvedValue(
-      reservationsPage([BOOKS_RESERVATION, LAMP_RESERVATION]),
+    expect(reservationsApi.cancelReservation).toHaveBeenCalledExactlyOnceWith(
+      TEA_SET_RESERVATION_ID,
+      null,
     )
-    act(() => {
-      lastUndoToast().onCommit()
-    })
-
-    await waitFor(() => {
-      expect(reservationsApi.cancelReservation).toHaveBeenCalledWith(TEA_SET_RESERVATION_ID, null)
-    })
-    await waitFor(() => {
-      expect(usersApi.fetchMyReservations).toHaveBeenCalledTimes(2)
-    })
-    expect(screen.queryByRole('link', { name: 'Stoneware tea set for six' })).toBeNull()
-    expect(reservationsApi.cancelReservation).toHaveBeenCalledTimes(1)
   })
 
   it('keeps a cancelled gift gone when the reload after the delete fails', async () => {
     renderMyReservations()
-    await cancelTeaSet()
-    await waitFor(() => {
-      expect(screen.queryByRole('link', { name: 'Stoneware tea set for six' })).toBeNull()
-    })
-
+    await screen.findByRole('link', { name: 'Stoneware tea set for six' })
     usersApi.fetchMyReservations.mockRejectedValue(
       new ApiError({
         status: 0,
@@ -312,14 +300,14 @@ describe('MyReservations', () => {
         metadata: {},
       }),
     )
-    act(() => {
-      lastUndoToast().onCommit()
-    })
+    await cancelTeaSet()
 
     await waitFor(() => {
       expect(usersApi.fetchMyReservations).toHaveBeenCalledTimes(2)
     })
-    expect(screen.queryByRole('link', { name: 'Stoneware tea set for six' })).toBeNull()
+    await waitFor(() => {
+      expect(screen.queryByRole('link', { name: 'Stoneware tea set for six' })).toBeNull()
+    })
     expect(screen.getByRole('link', { name: 'Brass bedside lamp' })).toBeInTheDocument()
   })
 
@@ -329,52 +317,13 @@ describe('MyReservations', () => {
 
     await cancelTeaSet()
 
-    expect(undoToasts.notifyWithUndo).not.toHaveBeenCalled()
+    expect(reservationsApi.cancelReservation).not.toHaveBeenCalled()
     await waitFor(
       () => {
-        expect(undoToasts.notifyWithUndo).toHaveBeenCalledTimes(1)
+        expect(reservationsApi.cancelReservation).toHaveBeenCalledTimes(1)
       },
       { timeout: UNWRAP_TIMEOUT_MS },
     )
-  })
-
-  it('asks for confirmation and keeps the gift when the reservation is kept', async () => {
-    renderMyReservations()
-    const user = userEvent.setup()
-
-    await user.click(
-      await screen.findByRole('button', { name: 'Cancel Stoneware tea set for six' }),
-    )
-    expect(
-      screen.getByRole('alertdialog', { name: 'Cancel this reservation?' }),
-    ).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Keep my reservation' }))
-
-    await waitFor(() => {
-      expect(screen.queryByRole('alertdialog')).toBeNull()
-    })
-    expect(screen.getByRole('link', { name: 'Stoneware tea set for six' })).toBeInTheDocument()
-    expect(undoToasts.notifyWithUndo).not.toHaveBeenCalled()
-    expect(reservationsApi.cancelReservation).not.toHaveBeenCalled()
-  })
-
-  it('puts the gift back without any delete when Undo is pressed', async () => {
-    renderMyReservations()
-
-    await cancelTeaSet()
-    await waitFor(() => {
-      expect(screen.queryByRole('link', { name: 'Stoneware tea set for six' })).toBeNull()
-    })
-    act(() => {
-      lastUndoToast().onUndo()
-    })
-
-    expect(
-      await screen.findByRole('link', { name: 'Stoneware tea set for six' }),
-    ).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Cancel Stoneware tea set for six' })).toBeEnabled()
-    expect(reservationsApi.cancelReservation).not.toHaveBeenCalled()
-    expect(notifications.notifyError).not.toHaveBeenCalled()
   })
 
   it('deletes once under StrictMode, even on a double tap', async () => {
@@ -389,27 +338,25 @@ describe('MyReservations', () => {
       await screen.findByRole('button', { name: 'Cancel Stoneware tea set for six' }),
     )
     await user.dblClick(await screen.findByRole('button', { name: 'Yes, cancel it' }))
-    await waitFor(() => {
-      expect(undoToasts.notifyWithUndo).toHaveBeenCalledTimes(1)
-    })
-    act(() => {
-      lastUndoToast().onCommit()
-    })
 
     await waitFor(() => {
       expect(reservationsApi.cancelReservation).toHaveBeenCalledTimes(1)
     })
-    expect(undoToasts.notifyWithUndo).toHaveBeenCalledTimes(1)
+    expect(notifications.notifySuccess).toHaveBeenCalledTimes(1)
   })
 
-  it('cancels several gifts in a row, each with its own toast', async () => {
+  it('cancels several gifts in a row, each with its own notification', async () => {
     renderMyReservations()
-
+    await screen.findByRole('link', { name: 'Stoneware tea set for six' })
+    usersApi.fetchMyReservations.mockResolvedValue(
+      reservationsPage([BOOKS_RESERVATION, LAMP_RESERVATION]),
+    )
     await cancelTeaSet()
+    usersApi.fetchMyReservations.mockResolvedValue(reservationsPage([BOOKS_RESERVATION]))
     await cancelGift('Brass bedside lamp')
 
     await waitFor(() => {
-      expect(undoToasts.notifyWithUndo).toHaveBeenCalledTimes(2)
+      expect(notifications.notifySuccess).toHaveBeenCalledTimes(2)
     })
     await waitFor(() => {
       expect(screen.queryByRole('region', { name: WEDDING_TITLE })).toBeNull()
@@ -429,12 +376,6 @@ describe('MyReservations', () => {
     renderMyReservations()
 
     await cancelTeaSet()
-    await waitFor(() => {
-      expect(screen.queryByRole('link', { name: 'Stoneware tea set for six' })).toBeNull()
-    })
-    act(() => {
-      lastUndoToast().onCommit()
-    })
 
     await waitFor(() => {
       expect(notifications.notifyError).toHaveBeenCalledWith({
@@ -458,21 +399,18 @@ describe('MyReservations', () => {
     )
     renderMyReservations()
 
-    await cancelTeaSet()
-    await waitFor(() => {
-      expect(undoToasts.notifyWithUndo).toHaveBeenCalledTimes(1)
-    })
+    await screen.findByRole('link', { name: 'Stoneware tea set for six' })
     usersApi.fetchMyReservations.mockResolvedValue(
       reservationsPage([BOOKS_RESERVATION, LAMP_RESERVATION]),
     )
-    act(() => {
-      lastUndoToast().onCommit()
-    })
+    await cancelTeaSet()
 
     await waitFor(() => {
       expect(usersApi.fetchMyReservations).toHaveBeenCalledTimes(2)
     })
-    expect(screen.queryByRole('link', { name: 'Stoneware tea set for six' })).toBeNull()
+    await waitFor(() => {
+      expect(screen.queryByRole('link', { name: 'Stoneware tea set for six' })).toBeNull()
+    })
     expect(notifications.notifyError).not.toHaveBeenCalled()
   })
 
@@ -481,7 +419,10 @@ describe('MyReservations', () => {
       Promise.resolve(
         page === 1
           ? {
-              items: [TEA_SET_RESERVATION],
+              items:
+                reservationsApi.cancelReservation.mock.calls.length === 0
+                  ? [TEA_SET_RESERVATION]
+                  : [],
               pagination: { page: 1, limit: 1, total: 2, totalPages: 2 },
             }
           : {

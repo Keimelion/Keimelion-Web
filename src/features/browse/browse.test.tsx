@@ -696,15 +696,13 @@ describe('List picker', () => {
     expect(readLastUsedListId(LEA_ID)).toBe(WEDDING_LIST_ID)
   })
 
-  it('offers a link to the list in the success toast', async () => {
+  it('says which list the gift was added to', async () => {
     const dialog = await openPicker()
     await userEvent.click(await within(dialog).findByRole('button', { name: /^Add to / }))
     await waitFor(() => {
       expect(notify.notifySuccess).toHaveBeenCalled()
     })
-    const [toast] = notify.notifySuccess.mock.calls[0] ?? []
-    toast?.action?.onClick()
-    expect(router.push).toHaveBeenCalledWith(`/lists/${WEDDING_LIST_ID}`)
+    expect(notify.notifySuccess).toHaveBeenCalledWith({ title: `Added to ${WEDDING_LIST.title}` })
   })
 
   it('marks the lists that already hold the gift and preselects another one', async () => {

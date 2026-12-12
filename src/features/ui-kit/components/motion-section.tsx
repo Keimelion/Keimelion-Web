@@ -18,7 +18,7 @@ import {
   seq,
   shake,
   sheetUp,
-  toastIn,
+  notificationIn,
   unfold,
   wiggle,
 } from '@/lib/motion'
@@ -51,12 +51,12 @@ export function MotionSection(): React.JSX.Element {
             />
           </motion.span>
         </MotionCard>
-        <MotionCard name="toast-in" descriptionId="dev.kit.motion.toast_in">
+        <MotionCard name="notification-in" descriptionId="dev.kit.motion.notification_in">
           <motion.span
-            className="inline-flex min-h-12 items-center gap-2.5 rounded-pill bg-inverse pr-[18px] pl-3 text-sm font-semibold text-on-inverse"
-            {...toastIn}
+            className="inline-flex min-h-14 items-center gap-3 overflow-hidden rounded-field border border-b-4 border-rule border-b-success bg-raised pr-5 pl-4 text-[15px] font-semibold text-ink shadow-float"
+            {...notificationIn}
           >
-            <motion.span className="inline-flex text-paper-rose" {...wiggle}>
+            <motion.span className="inline-flex text-brand" {...wiggle}>
               <BowIcon className="size-5" />
             </motion.span>
             {t('dev.kit.motion.saved')}

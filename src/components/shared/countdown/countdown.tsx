@@ -6,12 +6,13 @@ import { BowIcon } from '@/components/icons'
 import { Confetti } from '@/components/shared/confetti'
 import type { MessageId } from '@/lib/i18n/messages'
 import { useTranslate } from '@/lib/i18n/use-translate'
-import { flip, wiggle } from '@/lib/motion'
+import { wiggle } from '@/lib/motion'
 import { fromCalendarDate } from '@/lib/calendar-date'
 import { cn } from '@/lib/utils'
 import { claimDailyFlip, claimVisitCelebration } from './countdown-memory'
 import { CountdownPhases, getCountdownState, toCalendarDayKey } from './countdown-state'
 import type { CountdownPhase, CountdownState } from './countdown-state'
+import { SplitFlapDigit } from './split-flap-digit'
 import { useClaimAfterMount } from './use-claim-after-mount'
 import { useClientToday } from './use-client-today'
 
@@ -151,25 +152,18 @@ function DaysLeft({ daysLeft, isNear, flipKey, claimFlip }: DaysLeftProps): Reac
   const t = useTranslate()
   const isFlipping = useClaimAfterMount(claimFlip, flipKey)
   const digits = Array.from(String(daysLeft))
-  const lastPosition = digits.length - 1
   return (
     <p className="flex items-center gap-2">
       <span aria-hidden="true" className="inline-flex gap-[3px]">
-        {digits.map((digit, position) =>
-          position === lastPosition && isFlipping ? (
-            <motion.span
-              key={`flip-${String(position)}`}
-              className={tileClassName(isNear)}
-              {...flip}
-            >
-              {digit}
-            </motion.span>
-          ) : (
-            <span key={String(position)} className={tileClassName(isNear)}>
-              {digit}
-            </span>
-          ),
-        )}
+        {digits.map((digit, column) => (
+          <SplitFlapDigit
+            key={`${String(digits.length)}-${String(column)}`}
+            digit={Number(digit)}
+            column={column}
+            isRolling={isFlipping}
+            isLarge={isNear}
+          />
+        ))}
       </span>
       <span
         aria-hidden="true"
@@ -182,15 +176,6 @@ function DaysLeft({ daysLeft, isNear, flipKey, claimFlip }: DaysLeftProps): Reac
       </span>
       <span className="sr-only">{t('common.countdown.days_to_go_label', { count: daysLeft })}</span>
     </p>
-  )
-}
-
-function tileClassName(isNear: boolean): string {
-  return cn(
-    'inline-flex items-center justify-center bg-raised font-display leading-none font-extrabold text-ink shadow-[inset_0_-2px_0_color-mix(in_srgb,var(--ink)_12%,transparent)]',
-    isNear
-      ? 'h-[42px] w-[27px] rounded-lg text-[34px]'
-      : 'h-9 w-[22px] rounded-[7px] text-[28px] lg:h-[38px] lg:w-6 lg:text-[30px]',
   )
 }
 

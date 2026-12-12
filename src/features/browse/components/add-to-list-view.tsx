@@ -1,12 +1,10 @@
 'use client'
 
-import { useRouter } from 'next/navigation'
 import { useCurrentUser } from '@/features/auth/hooks/use-current-user'
 import { AddAccesses } from '@/features/browse/hooks/use-add-access'
 import type { AddAccess } from '@/features/browse/hooks/use-add-access'
 import type { AddToListTarget, ItemToAdd } from '@/features/browse/hooks/use-add-to-list'
 import type { GiftProduct } from '@/features/lists/list-items-cache'
-import { buildListPath } from '@/lib/app-paths'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { translate } from '@/lib/i18n/translate'
 import { notifySuccess } from '@/lib/notify'
@@ -44,7 +42,6 @@ interface SignedInPickerProps {
 
 function SignedInPicker({ item, product, onAdded }: SignedInPickerProps): React.JSX.Element {
   const t = useTranslate()
-  const router = useRouter()
   const userQuery = useCurrentUser()
   if (userQuery.data === undefined) {
     return userQuery.isError ? (
@@ -57,12 +54,6 @@ function SignedInPicker({ item, product, onAdded }: SignedInPickerProps): React.
     onAdded()
     notifySuccess({
       title: translate('browse.added.title', { title: list.title }),
-      action: {
-        label: translate('browse.added.see_list'),
-        onClick: () => {
-          router.push(buildListPath(list.id))
-        },
-      },
     })
   }
   return (

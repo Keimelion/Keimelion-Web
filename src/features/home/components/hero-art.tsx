@@ -6,7 +6,7 @@ import type { LineIconProps } from '@/components/icons'
 import { WrappedGift, WrappedGiftModes } from '@/components/shared/wrapped-gift'
 import { useFormatPrice } from '@/lib/i18n/use-format-price'
 import { useTranslate } from '@/lib/i18n/use-translate'
-import { toastIn } from '@/lib/motion'
+import { notificationIn } from '@/lib/motion'
 import { GiftPatterns } from '@/lib/occasions/gift-pattern'
 import type { GiftPattern } from '@/lib/occasions/gift-pattern'
 import { OCCASION_PAPER_CLASS_NAMES, OccasionPapers } from '@/lib/occasions/occasion-paper'
@@ -24,8 +24,8 @@ export function HeroArt(): React.JSX.Element {
         <div className="absolute top-2 left-[42px] h-[436px] w-[352px] rounded-[176px_176px_25px_25px] bg-paper-lilac" />
         <SunShape className="absolute top-[47px] left-[3px] size-[90px] text-paper-mustard" />
         <motion.p
-          {...toastIn}
-          className="absolute top-[23px] right-0 z-10 flex rotate-3 items-center gap-1.5 rounded-[13px] bg-inverse px-3 py-1.5 text-[13px] font-semibold text-on-inverse"
+          {...notificationIn}
+          className="absolute top-[23px] right-0 z-10 flex rotate-3 items-center gap-1.5 rounded-[13px] border border-b-[3px] border-rule border-b-success bg-raised px-3 py-1.5 text-[13px] font-semibold text-ink shadow-card"
         >
           {t('home.hero_art.reserved_toast')}
         </motion.p>

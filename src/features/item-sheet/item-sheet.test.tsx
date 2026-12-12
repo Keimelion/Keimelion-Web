@@ -21,7 +21,6 @@ import type { EditorItems } from '@/features/list-editor/list-editor'
 import { ListEditor } from '@/features/list-editor/components/list-editor'
 import type { PublicListItem } from '@/features/public-list/public-list'
 import { enMessages } from '@/lib/i18n/messages/en'
-import type * as NotifyWithUndoModule from '@/lib/notify-with-undo'
 import {
   buildCategory,
   buildEditorList,
@@ -73,14 +72,6 @@ const occasionTypesApi = vi.hoisted(() => ({
 }))
 const notifications = vi.hoisted(() => ({ notifyError: vi.fn(), notifySuccess: vi.fn() }))
 
-interface UndoToast {
-  message: string
-  onCommit: () => void
-  onUndo: () => void
-}
-
-const undoToasts = vi.hoisted(() => ({ notifyWithUndo: vi.fn<(toast: UndoToast) => void>() }))
-
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }),
   usePathname: () => `/lists/${WEDDING_LIST_ID}`,
@@ -91,10 +82,6 @@ vi.mock('@/data-access/list-items/list-items.api', () => listItemsApi)
 vi.mock('@/data-access/users/users.api', () => usersApi)
 vi.mock('@/data-access/occasion-types/occasion-types.api', () => occasionTypesApi)
 vi.mock('@/lib/notify', () => notifications)
-vi.mock('@/lib/notify-with-undo', async (importOriginal) => ({
-  ...(await importOriginal<typeof NotifyWithUndoModule>()),
-  ...undoToasts,
-}))
 
 const CASSEROLE_ID = '10000000-0000-4000-8000-000000000001'
 const PLATES_ID = '10000000-0000-4000-8000-000000000002'
@@ -246,19 +233,6 @@ function renderEditor(): QueryClient {
 
 function itemsList(): HTMLElement {
   return screen.getByRole('list', { name: 'Gifts on this list' })
-}
-
-async function waitForUndoToast(): Promise<UndoToast> {
-  await waitFor(() => {
-    expect(undoToasts.notifyWithUndo).toHaveBeenCalled()
-  })
-  return lastUndoToast()
-}
-
-function lastUndoToast(): UndoToast {
-  const toast = undoToasts.notifyWithUndo.mock.lastCall?.[0]
-  if (toast === undefined) throw new Error('No undo toast shown')
-  return toast
 }
 
 async function openEditDialog(name: string): Promise<HTMLElement> {
@@ -464,8 +438,10 @@ describe('useRemoveListItem', () => {
     return result
   }
 
-  it('hides the gift at once and deletes it only once the undo window is over', async () => {
+  it('hides the gift at once, deletes it, then says so', async () => {
     const queryClient = seededQueryClient([CASSEROLE, PLATES])
+    const deletion = Promise.withResolvers<undefined>()
+    listItemsApi.deleteListItem.mockReturnValue(deletion.promise)
     listsApi.fetchListItems.mockResolvedValue(buildEditorItems([PLATES]))
     const result = renderRemoval(queryClient)
 
@@ -476,42 +452,19 @@ describe('useRemoveListItem', () => {
     await waitFor(() => {
       expect(result.current.visibleItems?.map(({ id }) => id)).toEqual([PLATES_ID])
     })
-    const toast = await waitForUndoToast()
-    expect(toast.message).toBe('Cast-iron casserole, 24 cm removed from the list')
-    expect(listItemsApi.deleteListItem).not.toHaveBeenCalled()
+    expect(listItemsApi.deleteListItem).toHaveBeenCalledWith(CASSEROLE_ID)
+    expect(notifications.notifySuccess).not.toHaveBeenCalled()
 
     act(() => {
-      toast.onCommit()
+      deletion.resolve(undefined)
     })
 
-    await waitFor(() => {
-      expect(listItemsApi.deleteListItem).toHaveBeenCalledWith(CASSEROLE_ID)
-    })
     await waitFor(() => {
       expect(cachedItems(queryClient)?.map(({ id }) => id)).toEqual([PLATES_ID])
     })
-  })
-
-  it('brings the gift back without calling the API on Undo', async () => {
-    const queryClient = seededQueryClient([CASSEROLE, PLATES])
-    const result = renderRemoval(queryClient)
-
-    act(() => {
-      result.current.remove(CASSEROLE)
+    expect(notifications.notifySuccess).toHaveBeenCalledWith({
+      title: 'Cast-iron casserole, 24 cm removed from the list',
     })
-    await waitFor(() => {
-      expect(result.current.visibleItems).toHaveLength(1)
-    })
-    const toast = await waitForUndoToast()
-    act(() => {
-      toast.onUndo()
-    })
-
-    await waitFor(() => {
-      expect(result.current.visibleItems).toHaveLength(2)
-    })
-    expect(listItemsApi.deleteListItem).not.toHaveBeenCalled()
-    expect(notifications.notifyError).not.toHaveBeenCalled()
   })
 
   it('brings the gift back with a targeted message when the delete fails', async () => {
@@ -521,10 +474,6 @@ describe('useRemoveListItem', () => {
 
     act(() => {
       result.current.remove(CASSEROLE)
-    })
-    const toast = await waitForUndoToast()
-    act(() => {
-      toast.onCommit()
     })
 
     await waitFor(() => {
@@ -545,10 +494,6 @@ describe('useRemoveListItem', () => {
     act(() => {
       result.current.remove(CASSEROLE)
     })
-    const toast = await waitForUndoToast()
-    act(() => {
-      toast.onCommit()
-    })
 
     await waitFor(() => {
       expect(cachedItems(queryClient)?.map(({ id }) => id)).toEqual([PLATES_ID])
@@ -556,14 +501,17 @@ describe('useRemoveListItem', () => {
     expect(notifications.notifyError).not.toHaveBeenCalled()
   })
 
-  it('ignores a second removal of the same gift during the undo window', async () => {
+  it('ignores a second removal of the same gift while the first one is running', async () => {
     const queryClient = seededQueryClient([CASSEROLE, PLATES])
     const result = renderRemoval(queryClient)
+    listItemsApi.deleteListItem.mockReturnValue(Promise.withResolvers<undefined>().promise)
 
     act(() => {
       result.current.remove(CASSEROLE)
     })
-    await waitForUndoToast()
+    await waitFor(() => {
+      expect(listItemsApi.deleteListItem).toHaveBeenCalled()
+    })
     act(() => {
       result.current.remove(CASSEROLE)
     })
@@ -571,7 +519,7 @@ describe('useRemoveListItem', () => {
     await waitFor(() => {
       expect(result.current.visibleItems).toHaveLength(1)
     })
-    expect(undoToasts.notifyWithUndo).toHaveBeenCalledTimes(1)
+    expect(listItemsApi.deleteListItem).toHaveBeenCalledTimes(1)
   })
 })
 
@@ -689,10 +637,11 @@ describe('Editing a gift from the editor', () => {
     expect(listItemsApi.updateListItem).not.toHaveBeenCalled()
   })
 
-  it('asks before removing the gift from the dialog, then removes it with an Undo toast', async () => {
+  it('asks before removing the gift from the dialog, then removes it', async () => {
     const user = userEvent.setup()
     renderEditor()
     const dialog = await openEditDialog('Stoneware dinner plates')
+    listItemsApi.deleteListItem.mockReturnValue(Promise.withResolvers<undefined>().promise)
 
     await user.click(within(dialog).getByRole('button', { name: 'Remove from the list' }))
     const confirm = await screen.findByRole('alertdialog', {
@@ -707,7 +656,6 @@ describe('Editing a gift from the editor', () => {
     })
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(screen.getByText('2 editors · 2 items')).toBeInTheDocument()
-    expect((await waitForUndoToast()).message).toBe('Stoneware dinner plates removed from the list')
-    expect(listItemsApi.deleteListItem).not.toHaveBeenCalled()
+    expect(listItemsApi.deleteListItem).toHaveBeenCalledWith(PLATES_ID)
   })
 })

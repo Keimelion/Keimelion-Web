@@ -8,7 +8,6 @@
   "my_reservations.row.cancel": "Annuler",
   "my_reservations.privacy_note": "Les propriétaires de ces listes ne voient jamais votre nom. Vos plans changent ? Annulez : le cadeau redevient <b>disponible</b>.",
   "my_reservations.cancel.done": "Réservation annulée : {gift}",
-  "my_reservations.cancel.undo": "Rétablir",
   "my_reservations.cancel.failed": "Impossible d'annuler la réservation de « {gift} »",
   "my_reservations.empty.title": "Aucun cadeau réservé pour l'instant",
   "my_reservations.empty.description": "Quand un proche vous enverra sa liste, les cadeaux que vous lui offrez s'emballeront ici, avec le lien de la boutique.",

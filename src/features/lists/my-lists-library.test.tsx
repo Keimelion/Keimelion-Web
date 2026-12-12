@@ -58,9 +58,6 @@ const collaboratorsApi = vi.hoisted(() => ({
   acceptListInvite: vi.fn<(token: string) => Promise<CollaboratorsAcceptInviteResponseParsed>>(),
 }))
 const navigation = vi.hoisted(() => ({ reloadPage: vi.fn() }))
-const undo = vi.hoisted(() => ({
-  notifyWithUndo: vi.fn<(input: { onCommit: () => void; onUndo: () => void }) => void>(),
-}))
 
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }),
@@ -69,7 +66,6 @@ vi.mock('@/data-access/lists/lists.api', () => listsApi)
 vi.mock('@/data-access/list-items/list-items.api', () => listItemsApi)
 vi.mock('@/data-access/collaborators/collaborators.api', () => collaboratorsApi)
 vi.mock('@/lib/full-page-navigation', () => navigation)
-vi.mock('@/lib/notify-with-undo', () => undo)
 vi.mock('@/lib/notify', () => ({ notifySuccess: vi.fn(), notifyError: vi.fn() }))
 
 const SAM_ID = '0d9e8f7a-6b5c-4d3e-8f2a-1b0c9d8e7f6a'
@@ -292,7 +288,9 @@ describe('keeping the library up to date', () => {
     expect(listsApi.fetchListItems.mock.calls).toEqual([[MINE_ID]])
   })
 
-  it('unmarks a removed gift during the undo window, and marks it again on undo', async () => {
+  it('unmarks a removed gift at once, and marks it again when the delete fails', async () => {
+    const deletion = Promise.withResolvers<undefined>()
+    listItemsApi.deleteListItem.mockReturnValue(deletion.promise)
     const { result } = renderLibrary(() => useRemoveListItem(MINE_ID))
     await expectTeapotIn(result, [MINE_ID, EDITED_ID])
 
@@ -302,7 +300,7 @@ describe('keeping the library up to date', () => {
     await expectTeapotIn(result, [EDITED_ID])
 
     act(() => {
-      undo.notifyWithUndo.mock.calls[0]?.[0].onUndo()
+      deletion.reject(new Error('offline'))
     })
     await expectTeapotIn(result, [MINE_ID, EDITED_ID])
     expectListsLoadedOnce()

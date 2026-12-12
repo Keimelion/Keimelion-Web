@@ -56,7 +56,7 @@ export const landGlow: MotionPreset = {
   transition: { duration: GLOW_DURATION_S, times: [0, 0.25, 0.4, 1], ease: 'easeInOut' },
 }
 
-export const toastIn: MotionPreset = {
+export const notificationIn: MotionPreset = {
   initial: { opacity: 0, y: TOAST_RISE_PX, scale: 0.9 },
   animate: { opacity: 1, y: 0, scale: 1 },
   exit: { opacity: 0, y: TOAST_LEAVE_PX, transition: { duration: MotionDurations.S } },
@@ -85,6 +85,21 @@ export const flip: MotionPreset = {
   initial: { rotateX: -90, transformPerspective: FLIP_PERSPECTIVE_PX },
   animate: { rotateX: 0, transformPerspective: FLIP_PERSPECTIVE_PX },
   transition: { duration: MotionDurations.L, ease: MotionEasings.FLIP },
+}
+
+const FLAP_TURN = {
+  initial: { rotateX: 0, transformPerspective: FLIP_PERSPECTIVE_PX },
+  animate: { rotateX: -180, transformPerspective: FLIP_PERSPECTIVE_PX },
+} as const satisfies MotionPreset
+
+export const flapFall: MotionPreset = {
+  ...FLAP_TURN,
+  transition: { duration: MotionDurations.FLAP, ease: 'linear' },
+}
+
+export const flapLand: MotionPreset = {
+  ...FLAP_TURN,
+  transition: { duration: MotionDurations.S, ease: MotionEasings.STANDARD },
 }
 
 export const unfold: MotionPreset = {
