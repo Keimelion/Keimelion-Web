@@ -40,7 +40,12 @@ export function SiteShell({
         className="lg:hidden"
       />
       <TopNav isSignedIn={isSignedIn} accountLink={accountLink} />
-      <main className="mx-auto flex w-full flex-1 flex-col px-4 pb-22 md:max-w-tablet lg:max-w-desktop lg:px-12 lg:pb-12">
+      <main
+        className={cn(
+          'mx-auto flex w-full flex-1 flex-col px-4 md:max-w-tablet lg:max-w-desktop lg:px-12 lg:pb-12',
+          isSignedIn ? 'pb-8 max-lg:has-[.fab-slot]:pb-22' : 'pb-22',
+        )}
+      >
         {children}
       </main>
       <SiteFooter

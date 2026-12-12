@@ -196,12 +196,15 @@ describe('ListForm in create mode', () => {
     expect(await screen.findByRole('radio', { name: 'Wedding' })).toBeInTheDocument()
   })
 
-  it('puts Create in the top bar on mobile', async () => {
+  it('puts Close at the top and Create the list at the bottom on mobile', async () => {
     mockDesktopViewport(false)
     const user = userEvent.setup()
     const { onClose } = renderCreateForm()
 
-    expect(screen.getByRole('button', { name: 'Create' })).toHaveAttribute('type', 'submit')
+    const buttons = within(screen.getByRole('dialog')).getAllByRole('button')
+    expect(buttons[0]).toHaveAccessibleName('Close')
+    expect(buttons.at(-1)).toHaveAccessibleName('Create the list')
+    expect(buttons.at(-1)).toHaveAttribute('type', 'submit')
     await user.click(screen.getByRole('button', { name: 'Close' }))
 
     expect(onClose).toHaveBeenCalled()

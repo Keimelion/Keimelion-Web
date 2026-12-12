@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { RowContent } from './row-content'
+import { RowContent, RowIndicators } from './row-content'
 import type { RowContentProps } from './row-content'
 import { RowItem } from './row-item'
 import { ROW_CLASS_NAME } from './row-styles'
@@ -12,7 +12,7 @@ export function LinkRow({ href, ...content }: LinkRowProps): React.JSX.Element {
   return (
     <RowItem>
       <Link href={href} className={ROW_CLASS_NAME}>
-        <RowContent {...content} />
+        <RowContent {...content} indicator={RowIndicators.GO_TO_PAGE} />
       </Link>
     </RowItem>
   )

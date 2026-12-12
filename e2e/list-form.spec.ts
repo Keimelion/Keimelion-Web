@@ -77,7 +77,6 @@ for (const colorScheme of COLOR_SCHEMES) {
 
     for (const viewport of [MOBILE_VIEWPORT, DESKTOP_VIEWPORT]) {
       const size = `${String(viewport.width)} px`
-      const submitName = viewport === DESKTOP_VIEWPORT ? 'Create the list' : 'Create'
 
       test(`a new list is created, then lands in the editor at ${size}`, async ({ page, api }) => {
         await page.setViewportSize(viewport)
@@ -98,7 +97,7 @@ for (const colorScheme of COLOR_SCHEMES) {
           body: { list: LIST } satisfies ListsCreateResponseInput,
         })
         respondWithEditor(api, LIST)
-        await form.getByRole('button', { name: submitName, exact: true }).click()
+        await form.getByRole('button', { name: 'Create the list', exact: true }).click()
 
         await expect(page.getByRole('heading', { level: 1, name: TITLE })).toBeVisible()
         await expect(page).toHaveURL(`/lists/${LIST_ID}`)

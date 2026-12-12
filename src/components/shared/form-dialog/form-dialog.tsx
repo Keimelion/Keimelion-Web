@@ -78,18 +78,20 @@ function FullScreenFormSheet({
                 className="fixed inset-0 z-50 mx-auto flex w-full flex-col overflow-y-auto bg-surface text-ink outline-none md:max-w-tablet"
                 {...sheetUp}
               >
-                <div className="sticky top-0 z-10 grid min-h-12 grid-cols-[1fr_auto_1fr] items-center gap-2 bg-surface px-4 py-1">
-                  <DialogPrimitive.Close asChild>
-                    <CloseButton label={null} className="justify-self-start" />
-                  </DialogPrimitive.Close>
-                  <DialogPrimitive.Title className="truncate font-sans text-base font-bold tracking-normal">
+                <div className="sticky top-0 z-10 flex min-h-12 items-center justify-between gap-2 bg-surface px-4 py-1">
+                  <DialogPrimitive.Title className="min-w-0 truncate font-sans text-base font-bold tracking-normal">
                     {title}
                   </DialogPrimitive.Title>
-                  <div className="justify-self-end">{action}</div>
+                  <DialogPrimitive.Close asChild>
+                    <CloseButton label={null} className="shrink-0" />
+                  </DialogPrimitive.Close>
                 </div>
-                <div className="flex flex-col gap-4 px-4 pt-2 pb-8">
+                <div className="flex grow flex-col gap-4 px-4 pt-2 pb-8">
                   {aside}
                   {children}
+                </div>
+                <div className="sticky bottom-0 z-10 flex justify-end border-t border-rule bg-surface px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+                  {action}
                 </div>
               </motion.div>
             </DialogPrimitive.Content>

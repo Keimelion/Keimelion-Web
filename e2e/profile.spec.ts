@@ -54,17 +54,33 @@ for (const colorScheme of COLOR_SCHEMES) {
   test.describe(`${colorScheme} theme`, () => {
     test.use({ colorScheme })
 
-    test('the mobile profile is one page with every section', async ({ page }) => {
+    test('the mobile profile groups its rows and opens each one in a sheet', async ({ page }) => {
       await page.setViewportSize(MOBILE_VIEWPORT)
       await page.goto('/profile')
 
-      await expect(page.getByRole('heading', { level: 1, name: 'Profile' })).toBeVisible()
-      await expect(page.getByRole('navigation', { name: 'Profile sections' })).toBeHidden()
-      await expect(page.getByLabel('Current password')).toBeVisible()
-      await expect(page.getByRole('switch', { name: 'News & ideas by email' })).toBeAttached()
-      await expect(page.getByRole('radio', { name: 'System' })).toBeChecked()
-      await expect(page.getByRole('button', { name: 'Delete my account…' })).toBeAttached()
+      await expect(page.getByRole('heading', { level: 1, name: 'Léa' })).toBeVisible()
+      await expect(page.getByRole('navigation', { name: 'Profile sections' })).toHaveCount(0)
+      const account = page.getByRole('region', { name: 'Account' })
+      await expect(account.getByRole('button', { name: /Appearance\s*System/ })).toBeVisible()
+      await expect(
+        page.getByRole('region', { name: 'Privacy' }).getByRole('button', {
+          name: 'Delete my account',
+        }),
+      ).toBeVisible()
       await expect(page.getByRole('button', { name: 'Log out' })).toHaveCount(1)
+      await expectNoAccessibilityViolations(page)
+
+      await account.getByRole('button', { name: /Password/ }).click()
+      const passwordSheet = page.getByRole('dialog', { name: 'Password' })
+      await expect(passwordSheet.getByLabel('Current password')).toBeVisible()
+      await expect(passwordSheet.getByRole('button', { name: 'Reset my password' })).toBeVisible()
+      await expectNoAccessibilityViolations(page)
+      await page.keyboard.press('Escape')
+      await expect(passwordSheet).toBeHidden()
+
+      await account.getByRole('button', { name: /Emails/ }).click()
+      const emailsSheet = page.getByRole('dialog', { name: 'Emails' })
+      await expect(emailsSheet.getByRole('switch', { name: 'News & ideas by email' })).toBeVisible()
       await expectNoAccessibilityViolations(page)
     })
 
@@ -107,8 +123,10 @@ for (const colorScheme of COLOR_SCHEMES) {
       page,
     }) => {
       await page.setViewportSize(MOBILE_VIEWPORT)
-      await page.goto('/profile#personal-info')
+      await page.goto('/profile')
+      await page.getByRole('button', { name: /Personal info/ }).click()
 
+      await expect(page.getByRole('button', { name: 'Save changes' })).toBeDisabled()
       await expect(page.getByRole('textbox', { name: 'Username' })).toHaveValue('Léa')
       await expect(page.getByRole('textbox', { name: 'Email' })).toHaveAttribute('readonly', '')
       await expect(page.getByRole('combobox', { name: 'Language' })).toHaveText('English')
@@ -189,6 +207,7 @@ test('saving another language stores it on the account and switches the app', as
   await page.setViewportSize(MOBILE_VIEWPORT)
   api.respond(UPDATE_PROFILE_ROUTE, { status: HTTP_OK, body: FRENCH_ACCOUNT_RESPONSE })
   await page.goto('/profile')
+  await page.getByRole('button', { name: /Personal info/ }).click()
 
   await page.getByRole('combobox', { name: 'Language' }).click()
   await page.getByRole('option', { name: 'Français' }).click()
@@ -214,6 +233,6 @@ test('a failed load shows the error state, then Try again loads the profile', as
 
   api.respond(CURRENT_USER_ROUTE, { status: HTTP_OK, body: CURRENT_USER_RESPONSE })
   await page.getByRole('button', { name: 'Try again' }).click()
-  await expect(page.getByRole('heading', { level: 1, name: 'Profile' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Léa' })).toBeVisible()
   expectOnlyFailedResourceErrors(consoleErrors)
 })

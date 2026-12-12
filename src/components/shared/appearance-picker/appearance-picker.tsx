@@ -40,13 +40,13 @@ export function AppearancePicker({ label }: AppearancePickerProps): React.JSX.El
       value={selectedSetting}
       onValueChange={selectTheme}
       aria-label={label}
-      className="flex justify-between gap-3 lg:justify-start lg:gap-7"
+      className="grid grid-cols-3 gap-3 lg:flex lg:justify-start lg:gap-7"
     >
       {THEME_SETTINGS.map((setting) => (
         <label
           key={setting}
           htmlFor={`${baseId}-${setting}`}
-          className="flex cursor-pointer flex-col items-center gap-2"
+          className="flex min-w-0 cursor-pointer flex-col items-center gap-2.5"
         >
           <ThemePreview setting={setting} isSelected={setting === selectedSetting} />
           <span className="flex items-center gap-2 text-sm font-bold">
@@ -70,7 +70,7 @@ function ThemePreview({ setting, isSelected }: ThemePreviewProps): React.JSX.Ele
       aria-hidden="true"
       data-theme-preview={setting}
       className={cn(
-        'relative block h-[120px] w-24 overflow-hidden rounded-thumb transition-press lg:h-[110px] lg:w-[150px]',
+        'relative block aspect-[3/4] w-full max-w-[150px] overflow-hidden rounded-thumb transition-press lg:aspect-auto lg:h-[110px] lg:w-[150px]',
         isSelected
           ? 'shadow-[0_0_0_3px_var(--raised),0_0_0_5px_var(--ink)]'
           : 'shadow-[0_0_0_1px_var(--rule)]',

@@ -5,7 +5,6 @@ import Link from 'next/link'
 import { ArrowUpRight } from 'lucide-react'
 import { EyeIcon, LockIcon, MailIcon, UserIcon } from '@/components/icons'
 import { AppearancePicker } from '@/components/shared/appearance-picker'
-import { FeedbackLink } from '@/components/shared/feedback-link'
 import { INLINE_LINK_CLASS_NAME } from '@/components/shared/inline-link-styles'
 import { ScrollSpyNav } from '@/components/shared/scroll-spy-nav'
 import type { ScrollSpySection } from '@/components/shared/scroll-spy-nav'
@@ -13,7 +12,6 @@ import { LogOutButton } from '@/features/account/components/log-out-button'
 import { EmailPreferences } from '@/features/profile/components/email-preferences'
 import { ProfileSectionIds } from '@/features/profile/profile-sections'
 import { AppPaths } from '@/lib/app-paths'
-import { DEFAULT_FEEDBACK_REQUEST } from '@/lib/feedback'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { cn } from '@/lib/utils'
 import { PersonalInfoCard } from './personal-info-card'
@@ -53,11 +51,9 @@ export function ProfileSections({ user }: ProfileSectionsProps): React.JSX.Eleme
     },
   ]
   return (
-    <div className="flex flex-col gap-4 py-4 lg:grid lg:grid-cols-[260px_minmax(0,1fr)] lg:items-start lg:gap-9 lg:py-8">
-      <div className="flex flex-col gap-3 lg:sticky lg:top-6">
-        <h1 className="text-[30px] leading-[34px] lg:text-[34px] lg:leading-[38px]">
-          {t('profile.title')}
-        </h1>
+    <div className="grid grid-cols-[260px_minmax(0,1fr)] items-start gap-9 py-8">
+      <div className="sticky top-6 flex flex-col gap-3">
+        <h1 className="text-[34px] leading-[38px]">{t('profile.title')}</h1>
         <ScrollSpyNav
           label={t('profile.nav_label')}
           sections={sections}
@@ -88,24 +84,7 @@ export function ProfileSections({ user }: ProfileSectionsProps): React.JSX.Eleme
           <p className="text-[13px] text-muted-foreground">{t('profile.appearance.system_note')}</p>
         </ProfileSectionCard>
         <PrivacyCard userId={user.id} />
-        <MobileAccountLinks />
       </div>
-    </div>
-  )
-}
-
-function MobileAccountLinks(): React.JSX.Element {
-  const t = useTranslate()
-  return (
-    <div className="flex flex-col items-center gap-1 pt-2 lg:hidden">
-      <FeedbackLink
-        request={DEFAULT_FEEDBACK_REQUEST}
-        className={cn(INLINE_LINK_CLASS_NAME, 'inline-flex min-h-11 items-center px-3.5')}
-      >
-        {t('common.account_menu.send_feedback')}
-      </FeedbackLink>
-      <LegalLink />
-      <LogOutButton className="mt-2" />
     </div>
   )
 }

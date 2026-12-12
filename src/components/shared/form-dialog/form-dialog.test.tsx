@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { renderWithIntl } from '@/test/test-utils'
@@ -26,14 +26,16 @@ function renderFormDialog(aside: React.ReactNode = <p>Preview</p>): ReturnType<t
 }
 
 describe('FormDialog', () => {
-  it('fills the screen below the desktop breakpoint, with close, title and action on top', async () => {
+  it('fills the screen below the desktop breakpoint, with the title and close on top and the action at the bottom', async () => {
     mockDesktopViewport(false)
     const user = userEvent.setup()
     const onOpenChange = renderFormDialog()
 
     const dialog = screen.getByRole('dialog', { name: 'New list' })
     expect(dialog).toHaveClass('inset-0')
-    expect(screen.getByRole('button', { name: 'Create' })).toBeInTheDocument()
+    const buttons = within(dialog).getAllByRole('button')
+    expect(buttons[0]).toHaveAccessibleName('Close')
+    expect(buttons.at(-1)).toHaveAccessibleName('Create')
     expect(screen.getByText('Preview')).toBeInTheDocument()
     expect(screen.getByText('Fields')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Close' }))
