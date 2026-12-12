@@ -6,15 +6,17 @@ import { useTranslate } from '@/lib/i18n/use-translate'
 import { cn } from '@/lib/utils'
 
 interface LogOutButtonProps {
+  size?: 'md' | 'sm' | undefined
   className?: string | undefined
 }
 
-export function LogOutButton({ className }: LogOutButtonProps): React.JSX.Element {
+export function LogOutButton({ size = 'md', className }: LogOutButtonProps): React.JSX.Element {
   const t = useTranslate()
   const logout = useLogout()
   return (
     <Button
       variant="danger"
+      size={size}
       isLoading={logout.isPending}
       onClick={() => {
         logout.mutate()

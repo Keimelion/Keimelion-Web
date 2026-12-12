@@ -52,10 +52,9 @@ export function ProfileMobile({ user }: ProfileMobileProps): React.JSX.Element {
   }
   return (
     <div className="flex flex-col gap-3.5 py-4">
-      <ProfileHeader user={user} />
+      <ProfileHeader user={user} action={<LogOutButton size="sm" />} />
       <AccountGroup user={user} onOpenSheet={setOpenSheet} />
       <PrivacyGroup onOpenSheet={setOpenSheet} onDelete={openDeleteDialog} />
-      <LogOutButton className="self-center" />
       <ProfileSheets
         user={user}
         openSheet={openSheet}
