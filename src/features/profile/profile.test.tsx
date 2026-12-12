@@ -271,7 +271,7 @@ describe('ProfileScreen on desktop', () => {
     mockDesktopViewport(true)
   })
 
-  it('shows every section as a card with the sticky menu, then Legal and Log out under it', async () => {
+  it('shows every section as a card with the sticky menu, Legal under it and Log out next to the name', async () => {
     renderWithQueryClient(<ProfileScreen />)
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Profile' })).toBeInTheDocument()
@@ -288,9 +288,9 @@ describe('ProfileScreen on desktop', () => {
     expect(document.getElementById('appearance')).toHaveAccessibleName('Appearance')
     expect(screen.queryByRole('region', { name: 'My reservations' })).not.toBeInTheDocument()
     expect(screen.queryByRole('region', { name: 'Invitations' })).not.toBeInTheDocument()
-    expect(within(menu).getByRole('button', { name: 'Log out' })).toBeInTheDocument()
+    expect(within(menu).queryByRole('button', { name: 'Log out' })).not.toBeInTheDocument()
     const personalInfo = screen.getByRole('region', { name: 'Personal info' })
-    expect(within(personalInfo).queryByRole('button', { name: 'Log out' })).not.toBeInTheDocument()
+    expect(within(personalInfo).getByRole('button', { name: 'Log out' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 3, name: 'Password' })).toBeInTheDocument()
     expect(screen.getByLabelText(/Current password/)).toBeInTheDocument()
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
