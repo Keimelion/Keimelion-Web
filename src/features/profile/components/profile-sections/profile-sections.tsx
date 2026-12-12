@@ -8,7 +8,6 @@ import { AppearancePicker } from '@/components/shared/appearance-picker'
 import { INLINE_LINK_CLASS_NAME } from '@/components/shared/inline-link-styles'
 import { ScrollSpyNav } from '@/components/shared/scroll-spy-nav'
 import type { ScrollSpySection } from '@/components/shared/scroll-spy-nav'
-import { LogOutButton } from '@/features/account/components/log-out-button'
 import { EmailPreferences } from '@/features/profile/components/email-preferences'
 import { ProfileSectionIds } from '@/features/profile/profile-sections'
 import { AppPaths } from '@/lib/app-paths'
@@ -61,7 +60,6 @@ export function ProfileSections({ user }: ProfileSectionsProps): React.JSX.Eleme
           trailing={
             <div className="mt-2 flex flex-col items-start gap-1 border-t border-rule pt-3">
               <LegalLink />
-              <LogOutButton className="mt-2" />
             </div>
           }
         />
