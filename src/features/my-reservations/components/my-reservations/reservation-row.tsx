@@ -7,6 +7,7 @@ import { ExternalIcon } from '@/components/icons'
 import { Thumb, ThumbSizes } from '@/components/shared/thumb'
 import { WrappedGift, WrappedGiftModes } from '@/components/shared/wrapped-gift'
 import { Button } from '@/components/ui/button'
+import { CancelSheet } from '@/features/manage-reservation/components/cancel-sheet'
 import { MyReservationsLayouts } from '@/features/my-reservations/my-reservations'
 import type {
   MyReservation,
@@ -44,6 +45,7 @@ export function ReservationRow({
   const t = useTranslate()
   const isPresent = useIsPresent()
   const [isUnwrapping, setIsUnwrapping] = useState(false)
+  const [isConfirmOpen, setIsConfirmOpen] = useState(false)
   const [wasPresent, setWasPresent] = useState(isPresent)
   const hasRequestedCancelRef = useRef(false)
   if (isPresent !== wasPresent) {
@@ -55,6 +57,12 @@ export function ReservationRow({
     hasRequestedCancelRef.current = true
     onCancel(myReservation)
   }, [onCancel, myReservation])
+  const confirmCancel = (): void => {
+    setIsConfirmOpen(false)
+    if (isUnwrapping) return
+    hasRequestedCancelRef.current = false
+    setIsUnwrapping(true)
+  }
   const giftName = myReservation.listItem.name
   const isSection = layout === MyReservationsLayouts.SECTION
   return (
@@ -92,12 +100,18 @@ export function ReservationRow({
           className="bg-danger-soft text-danger shadow-none hover:bg-danger-soft hover:brightness-95 dark:hover:brightness-110"
           onClick={() => {
             if (isUnwrapping) return
-            hasRequestedCancelRef.current = false
-            setIsUnwrapping(true)
+            setIsConfirmOpen(true)
           }}
         >
           {t('my_reservations.row.cancel')} <span className="sr-only">{giftName}</span>
         </Button>
+        <CancelSheet
+          giftName={giftName}
+          open={isConfirmOpen}
+          onOpenChange={setIsConfirmOpen}
+          isPending={false}
+          onConfirm={confirmCancel}
+        />
       </div>
     </div>
   )
