@@ -33,16 +33,6 @@ const Toaster = ({ ...props }: ToasterProps): React.JSX.Element => {
           <OctagonX aria-hidden="true" strokeWidth={LUCIDE_BRAND_STROKE_WIDTH} className="size-5" />
         ),
       }}
-      toastOptions={{
-        classNames: {
-          title: 'group-[.toast]:font-semibold group-[.toast]:text-[15px]',
-          description: 'group-[.toast]:text-small',
-          actionButton:
-            'group-[.toast]:rounded-pill group-[.toast]:bg-(--toast-fg) group-[.toast]:text-(--toast-bg)',
-          cancelButton:
-            'group-[.toast]:rounded-pill group-[.toast]:bg-transparent group-[.toast]:text-(--toast-fg)',
-        },
-      }}
       {...props}
     />
   )

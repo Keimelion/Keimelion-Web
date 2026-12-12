@@ -6,7 +6,7 @@ import { BowIcon } from '@/components/icons'
 import { Button } from '@/components/ui/button'
 import { AppPaths } from '@/lib/app-paths'
 import { useTranslate } from '@/lib/i18n/use-translate'
-import { bob, toastIn } from '@/lib/motion'
+import { bob, notificationIn } from '@/lib/motion'
 
 interface ExtensionTipProps {
   isOpen: boolean
@@ -19,7 +19,7 @@ export function ExtensionTip({ isOpen, onClose }: ExtensionTipProps): React.JSX.
     <AnimatePresence>
       {isOpen ? (
         <motion.aside
-          {...toastIn}
+          {...notificationIn}
           aria-label={t('lists.editor.tip_title')}
           className="fixed bottom-8 left-12 z-40 hidden w-[420px] items-center gap-3.5 rounded-[20px] bg-inverse px-4 py-3.5 text-on-inverse shadow-float lg:flex"
         >

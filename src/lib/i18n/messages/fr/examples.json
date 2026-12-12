@@ -12,7 +12,6 @@
   "examples.selection.add_to": "Ajouter à",
   "examples.selection.list_label": "Liste où les ajouter",
   "examples.selection.added": "{count, plural, =0 {Ils étaient déjà dans {title}} one {# cadeau ajouté à {title}} other {# cadeaux ajoutés à {title}}}",
-  "examples.selection.open_list": "Ouvrir",
   "examples.selection.gate_title": "Créez votre compte gratuit pour ajouter {count, plural, one {ce cadeau} other {ces cadeaux}}",
   "examples.selection.choose": "Choisir {name}",
   "examples.start.take_gifts": "Reprendre {count, plural, one {le cadeau} other {les # cadeaux}}",

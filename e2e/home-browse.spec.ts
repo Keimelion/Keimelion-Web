@@ -338,7 +338,7 @@ test('a visitor tapping Add meets the sign-up gate that returns to the add', asy
   )
 })
 
-test('after sign-up the picker reopens and the add ends with a toast linking to the list', async ({
+test('after sign-up the picker reopens and the add ends with a notification', async ({
   page,
   context,
   baseURL,
@@ -358,7 +358,6 @@ test('after sign-up the picker reopens and the add ends with a toast linking to 
   await expect(page).toHaveURL('/browse')
   await dialog.getByRole('button', { name: `Add to ${WEDDING_TITLE}` }).click()
   await expect(page.getByText(`Added to ${WEDDING_TITLE}`)).toBeVisible()
-  await expect(page.getByRole('button', { name: 'See the list' })).toBeVisible()
 })
 
 test('a user without a list creates one inline, then the gift is added', async ({

@@ -4,18 +4,13 @@ import { useMutation, useMutationState, useQueryClient } from '@tanstack/react-q
 import type { Mutation } from '@tanstack/react-query'
 import { useMemo } from 'react'
 import { deleteListItem } from '@/data-access/list-items/list-items.api'
-import {
-  isListItemGone,
-  ItemRemovalUndoneError,
-  resolveItemErrorId,
-} from '@/features/item-sheet/item-sheet'
+import { isListItemGone, resolveItemErrorId } from '@/features/item-sheet/item-sheet'
 import type { EditorItems } from '@/features/list-editor/list-editor'
 import { buildListItemsQueryKey } from '@/features/lists/lists-query-keys'
 import type { PublicListItem } from '@/features/public-list/public-list'
 import { isSessionEnded } from '@/lib/api-errors'
 import { translate } from '@/lib/i18n/translate'
-import { notifyError } from '@/lib/notify'
-import { notifyWithUndo } from '@/lib/notify-with-undo'
+import { notifyError, notifySuccess } from '@/lib/notify'
 
 const REMOVE_LIST_ITEM_MUTATION_KEY = 'remove-list-item'
 
@@ -33,19 +28,21 @@ export function useRemoveListItem(listId: string): (listItem: PublicListItem) =>
     await queryClient.invalidateQueries({ queryKey })
   }
 
+  const finishRemoval = async (listItem: PublicListItem): Promise<void> => {
+    notifySuccess({ title: translate('item_sheet.removed', { name: listItem.name }) })
+    await dropFromList(listItem.id)
+  }
+
   const mutation = useMutation({
     mutationKey,
     networkMode: 'always',
     meta: { silent: true },
-    mutationFn: async (listItem: PublicListItem) => {
-      await waitForUndoWindow(listItem)
-      await deleteListItem(listItem.id)
-    },
-    onSuccess: (_result, listItem) => dropFromList(listItem.id),
+    mutationFn: (listItem: PublicListItem) => deleteListItem(listItem.id),
+    onSuccess: (_result, listItem) => finishRemoval(listItem),
     onError: async (error, listItem) => {
-      if (error instanceof ItemRemovalUndoneError || isSessionEnded(error)) return
+      if (isSessionEnded(error)) return
       if (isListItemGone(error)) {
-        await dropFromList(listItem.id)
+        await finishRemoval(listItem)
         return
       }
       notifyError({
@@ -82,18 +79,6 @@ export function useRemovingListItemIds(): ReadonlySet<string> {
 
 function buildRemoveMutationKey(listId: string): readonly string[] {
   return [REMOVE_LIST_ITEM_MUTATION_KEY, listId]
-}
-
-function waitForUndoWindow(listItem: PublicListItem): Promise<void> {
-  return new Promise((resolve, reject) => {
-    notifyWithUndo({
-      message: translate('item_sheet.removed', { name: listItem.name }),
-      onCommit: resolve,
-      onUndo: () => {
-        reject(new ItemRemovalUndoneError())
-      },
-    })
-  })
 }
 
 function readListItemId(mutation: Mutation<unknown, unknown>): string {

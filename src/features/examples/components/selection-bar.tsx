@@ -1,7 +1,6 @@
 'use client'
 
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { ResponsiveDialog, ResponsiveDialogSizes } from '@/components/shared/responsive-dialog'
 import { Button } from '@/components/ui/button'
@@ -26,7 +25,7 @@ import { useLastUsedListId } from '@/features/lists/hooks/use-last-used-list-id'
 import { useMyLists } from '@/features/lists/hooks/use-my-lists'
 import { toItemCopy } from '@/features/public-list/public-list'
 import type { PublicListItem } from '@/features/public-list/public-list'
-import { AppPaths, buildExampleSelectionPath, buildListPath } from '@/lib/app-paths'
+import { AppPaths, buildExampleSelectionPath } from '@/lib/app-paths'
 import { translate } from '@/lib/i18n/translate'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { notifyError, notifySuccess } from '@/lib/notify'
@@ -120,7 +119,6 @@ interface SignedInAddProps {
 
 function SignedInAdd({ selectedItems, onAdded }: SignedInAddProps): React.JSX.Element | null {
   const t = useTranslate()
-  const router = useRouter()
   const userQuery = useCurrentUser()
   const userId = userQuery.data?.id ?? null
   const listsQuery = useMyLists()
@@ -151,12 +149,6 @@ function SignedInAdd({ selectedItems, onAdded }: SignedInAddProps): React.JSX.El
       })
       notifySuccess({
         title: translate('examples.selection.added', { count: addedCount, title: list.title }),
-        action: {
-          label: translate('examples.selection.open_list'),
-          onClick: () => {
-            router.push(buildListPath(list.id))
-          },
-        },
       })
       onAdded()
     } catch (error) {

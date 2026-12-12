@@ -7,8 +7,7 @@ import { Callout, CalloutTones } from '@/components/shared/callout'
 import { Button } from '@/components/ui/button'
 import type { MessageId } from '@/lib/i18n/messages'
 import { useTranslate } from '@/lib/i18n/use-translate'
-import { notifyInfo } from '@/lib/notify'
-import { notifyWithUndo } from '@/lib/notify-with-undo'
+import { notifySuccess } from '@/lib/notify'
 import { KitSection } from './kit-section'
 import { KitSpecimen } from './kit-specimen'
 
@@ -83,27 +82,18 @@ export function ListActivitySection(): React.JSX.Element {
           {t('dev.kit.activity.warning_body')}
         </Callout>
       </div>
-      <UndoableList />
+      <ActivityList />
     </KitSection>
   )
 }
 
-function UndoableList(): React.JSX.Element {
+function ActivityList(): React.JSX.Element {
   const t = useTranslate()
   const [gifts, setGifts] = useState(() => INITIAL_GIFT_IDS.map((giftId) => t(giftId)))
   const [addedCount, setAddedCount] = useState(0)
   const removeGift = (gift: string): void => {
-    const position = gifts.indexOf(gift)
     setGifts((current) => current.filter((candidate) => candidate !== gift))
-    notifyWithUndo({
-      message: t('dev.kit.activity.removed', { gift }),
-      onCommit: () => {
-        notifyInfo({ title: t('dev.kit.activity.committed', { gift }) })
-      },
-      onUndo: () => {
-        setGifts((current) => [...current.slice(0, position), gift, ...current.slice(position)])
-      },
-    })
+    notifySuccess({ title: t('dev.kit.activity.removed', { gift }) })
   }
   return (
     <KitSpecimen label={t('dev.kit.activity.list')} className="flex-col items-stretch">

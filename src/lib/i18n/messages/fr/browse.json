@@ -52,7 +52,6 @@
   "browse.picker.confirm_email_description": "Pour ajouter des cadeaux à une liste, votre adresse e-mail doit être confirmée. Ouvrez le lien que nous vous avons envoyé, puis ajoutez de nouveau ce cadeau.",
   "browse.picker.confirm_email_description_with_email": "Pour ajouter des cadeaux à une liste, votre adresse e-mail doit être confirmée. Ouvrez le lien envoyé à {email}, puis ajoutez de nouveau ce cadeau.",
   "browse.added.title": "Ajouté à {title}",
-  "browse.added.see_list": "Voir la liste",
   "browse.gate.kicker": "joli choix ! on vous le garde",
   "browse.gate.title": "Créez votre compte gratuit pour l'ajouter à une liste",
   "browse.gate.sign_up": "S'inscrire avec un e-mail",

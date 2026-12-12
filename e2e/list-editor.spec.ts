@@ -369,7 +369,7 @@ test('an edited gift is saved and shows its new note at once', async ({ page, ap
   await expect(itemsList(page).getByText('for the living room')).toBeVisible()
 })
 
-test('a removed gift comes back on Undo, and is deleted once the undo window is over', async ({
+test('a gift is removed only after a confirmation, and a notification says so', async ({
   page,
   api,
 }) => {
@@ -385,10 +385,7 @@ test('a removed gift comes back on Undo, and is deleted once the undo window is 
   await itemsList(page).getByRole('button', { name: 'Remove Monstera deliciosa' }).click()
   const confirm = page.getByRole('alertdialog', { name: 'Remove Monstera deliciosa?' })
   await expectNoAccessibilityViolations(page)
-  await confirm.getByRole('button', { name: 'Remove from the list' }).click()
-  await expect(monstera).toBeHidden()
-  await expect(page.getByText('Monstera deliciosa removed from the list')).toBeVisible()
-  await page.getByRole('button', { name: 'Undo' }).click()
+  await confirm.getByRole('button', { name: 'Cancel' }).click()
   await expect(monstera).toBeVisible()
   expect(api.handledRequests).not.toContain(`DELETE /v1/list-items/${MONSTERA_ID}`)
 
@@ -405,6 +402,7 @@ test('a removed gift comes back on Undo, and is deleted once the undo window is 
   await page.getByRole('alertdialog').getByRole('button', { name: 'Remove from the list' }).click()
   await expect(monstera).toBeHidden()
   await deleted
+  await expect(page.getByText('Monstera deliciosa removed from the list')).toBeVisible()
   await expect(page.getByText('2 editors · 2 items')).toBeVisible()
 })
 

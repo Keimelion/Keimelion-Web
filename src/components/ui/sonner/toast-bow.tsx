@@ -7,7 +7,7 @@ import { wiggle } from '@/lib/motion'
 
 export function ToastBow(): React.JSX.Element {
   return (
-    <motion.span className="inline-flex text-paper-rose" {...wiggle}>
+    <motion.span className="inline-flex text-brand" {...wiggle}>
       <BowIcon className="size-6" />
     </motion.span>
   )

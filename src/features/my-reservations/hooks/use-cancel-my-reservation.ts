@@ -12,14 +12,12 @@ import {
 } from '@/features/manage-reservation/manage-reservation-errors'
 import { runWithFreshSession } from '@/features/manage-reservation/manage-reservation-session'
 import { MY_RESERVATIONS_LIST_QUERY_KEY } from '@/features/my-reservations/hooks/use-my-reservations'
-import { ReservationCancelUndoneError } from '@/features/my-reservations/my-reservations'
 import type { MyReservation } from '@/features/my-reservations/my-reservations'
 import { buildPublicListQueryKey } from '@/features/public-list/hooks/use-public-list'
 import { MY_RESERVATIONS_QUERY_KEY } from '@/features/reserve/hooks/use-my-reserved-items'
 import { forgetDeviceReservation } from '@/lib/device-reservations'
 import { translate } from '@/lib/i18n/translate'
-import { notifyError } from '@/lib/notify'
-import { notifyWithUndo } from '@/lib/notify-with-undo'
+import { notifyError, notifySuccess } from '@/lib/notify'
 
 const CANCEL_MY_RESERVATION_MUTATION_KEY = [...MY_RESERVATIONS_QUERY_KEY, 'cancel'] as const
 const NO_RESERVATION_TOKEN = null
@@ -53,21 +51,25 @@ export function useCancelMyReservation(): CancelMyReservation {
     ])
   }
 
+  const finishCancel = async (myReservation: MyReservation): Promise<void> => {
+    notifySuccess({
+      title: translate('my_reservations.cancel.done', { gift: myReservation.listItem.name }),
+    })
+    await refreshReservations(myReservation)
+  }
+
   const mutation = useMutation({
     mutationKey: CANCEL_MY_RESERVATION_MUTATION_KEY,
     networkMode: 'always',
     meta: { silent: true },
-    mutationFn: async (myReservation: MyReservation) => {
-      await waitForUndoWindow(myReservation)
-      await runWithFreshSession(NO_RESERVATION_TOKEN, () =>
+    mutationFn: (myReservation: MyReservation) =>
+      runWithFreshSession(NO_RESERVATION_TOKEN, () =>
         cancelReservation(myReservation.reservation.id, NO_RESERVATION_TOKEN),
-      )
-    },
-    onSuccess: (_result, myReservation) => refreshReservations(myReservation),
+      ),
+    onSuccess: (_result, myReservation) => finishCancel(myReservation),
     onError: async (error, myReservation) => {
-      if (error instanceof ReservationCancelUndoneError) return
       if (isReservationGone(error)) {
-        await refreshReservations(myReservation)
+        await finishCancel(myReservation)
         return
       }
       notifyError({
@@ -89,19 +91,6 @@ export function useCancelMyReservation(): CancelMyReservation {
     },
     cancellingIds,
   }
-}
-
-function waitForUndoWindow(myReservation: MyReservation): Promise<void> {
-  return new Promise((resolve, reject) => {
-    notifyWithUndo({
-      message: translate('my_reservations.cancel.done', { gift: myReservation.listItem.name }),
-      undoLabel: translate('my_reservations.cancel.undo'),
-      onCommit: resolve,
-      onUndo: () => {
-        reject(new ReservationCancelUndoneError())
-      },
-    })
-  })
 }
 
 function removeReservation(

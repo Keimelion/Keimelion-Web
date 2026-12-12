@@ -1,29 +1,29 @@
 [data-sonner-toaster] [data-sonner-toast][data-styled='true'] {
-  --toast-bg: var(--inverse);
-  --toast-fg: var(--on-inverse);
+  --toast-bg: var(--raised);
+  --toast-fg: var(--ink);
+  --toast-accent: var(--brand);
+  --toast-edge: var(--rule);
   --normal-bg: var(--toast-bg);
   --normal-bg-hover: color-mix(in srgb, var(--toast-fg) 12%, var(--toast-bg));
-  --normal-border: transparent;
-  --normal-border-hover: transparent;
+  --normal-border: var(--toast-edge);
+  --normal-border-hover: var(--toast-edge);
   --normal-text: var(--toast-fg);
   --gray2: var(--normal-bg-hover);
   --gray5: transparent;
-  padding: 12px 44px 12px 12px;
-  min-height: 48px;
-  border-radius: 24px;
-  gap: 10px;
+  padding: 16px 48px 16px 16px;
+  min-height: 68px;
+  border-radius: var(--radius-field);
+  gap: 12px;
   align-items: center;
   background-color: var(--toast-bg);
-  background-image: linear-gradient(
-    color-mix(in srgb, currentColor 60%, transparent),
-    color-mix(in srgb, currentColor 60%, transparent)
-  );
+  background-image: linear-gradient(var(--toast-accent), var(--toast-accent));
   background-repeat: no-repeat;
   background-position: left bottom;
-  background-size: 100% 3px;
-  animation: keimelion-toast-shrink var(--toast-lifetime, 4000ms) linear forwards;
+  background-size: 100% 4px;
+  animation: keimelion-toast-shrink 4000ms linear forwards;
   color: var(--toast-fg);
-  border-color: var(--toast-bg);
+  border-color: var(--toast-edge);
+  font-family: var(--font-sans);
   box-shadow: var(--elevation-float);
   transition-timing-function: var(--motion-ease-spring);
 
@@ -34,23 +34,26 @@
     width: 24px;
     height: 24px;
     margin: 0;
-    color: currentColor;
+    color: var(--toast-accent);
+  }
 
-    svg {
-      color: currentColor;
-    }
+  [data-title] {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.35;
   }
 
   [data-description] {
     color: inherit;
+    font-size: 14px;
   }
 
-  [data-close-button] {
+  button[data-close-button] {
     position: absolute;
-    top: 8px;
-    right: 8px;
+    top: 50%;
+    right: 10px;
     left: auto;
-    transform: none;
+    transform: translateY(-50%);
     width: 28px;
     height: 28px;
     display: flex;
@@ -59,13 +62,11 @@
     border-radius: 9999px;
     background: transparent;
     border: 1px solid transparent;
-    color: currentColor;
-    opacity: 0.7;
-    transition: all 150ms ease-out;
+    color: var(--toast-accent);
+    transition: background-color 150ms ease-out;
 
     &:hover {
-      opacity: 1;
-      background: color-mix(in srgb, currentColor 12%, transparent);
+      background: color-mix(in srgb, var(--toast-accent) 12%, transparent);
     }
 
     svg {
@@ -91,25 +92,16 @@
     animation-play-state: paused;
   }
 
+  &[data-type='success'] {
+    --toast-accent: var(--success);
+  }
+
   &[data-type='error'] {
-    --toast-bg: var(--danger);
-    --toast-fg: var(--on-danger);
+    --toast-accent: var(--danger);
   }
 
   &[data-type='warning'] {
-    --toast-bg: var(--warning);
-    --toast-fg: var(--on-warning);
-  }
-
-  &.toast-highlight {
-    --toast-bg: var(--brand);
-    --toast-fg: var(--on-brand);
-    min-height: 60px;
-    padding-block: 14px;
-
-    [data-title] {
-      font-size: 16px;
-    }
+    --toast-accent: var(--warning);
   }
 
   &[data-expanded='false'][data-front='false'] {
@@ -119,9 +111,9 @@
 
 @keyframes keimelion-toast-shrink {
   from {
-    background-size: 100% 3px;
+    background-size: 100% 4px;
   }
   to {
-    background-size: 0% 3px;
+    background-size: 0% 4px;
   }
 }

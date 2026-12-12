@@ -22,7 +22,7 @@ import { useUpdateListItem } from '@/features/item-sheet/hooks/use-update-list-i
 import { hasListItemChanges } from '@/features/item-sheet/item-sheet'
 import { FeedbackMoments } from '@/lib/feedback'
 import { translate } from '@/lib/i18n/translate'
-import { notifyHighlight } from '@/lib/notify'
+import { notifySuccess } from '@/lib/notify'
 
 export interface GiftFormTarget {
   listId: string
@@ -70,7 +70,7 @@ function useCreateGift(form: GiftForm, target: GiftFormTarget): CreateGift {
   const mutate: CreateGift['mutate'] = (values, onAlreadyInList) => {
     addGift.mutate(toAddGiftRequest(values), {
       onSuccess: () => {
-        notifyHighlight({
+        notifySuccess({
           title: translate('add_gift.added', { name: values.name }),
           description: translate('add_gift.added_to', { title: target.listTitle }),
         })

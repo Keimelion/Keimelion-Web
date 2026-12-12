@@ -1,4 +1,4 @@
-import { act, screen } from '@testing-library/react'
+import { act, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { toCalendarDate } from '@/lib/calendar-date'
 import { reducedMotionPreference } from '@/test/reduced-motion-mock'
@@ -16,6 +16,7 @@ const EVENT_DAY = new Date(2027, 5, 14)
 const EVENT_DATE = toCalendarDate(EVENT_DAY)
 const KICKER = "we're getting married!"
 const TITLE = "Léa & Axel's wedding"
+const ROLL_TIMEOUT_MS = 4000
 const ASIDE = 'SAT JUNE 14'
 
 function daysBefore(days: number): Date {
@@ -46,7 +47,7 @@ describe('Countdown', () => {
 
     expect(screen.getByText(KICKER)).toBeInTheDocument()
     expect(screen.getByText('209 days to go')).toBeInTheDocument()
-    expect(screen.getByText('9')).toBeInTheDocument()
+    expect(screen.getAllByText('9')).not.toHaveLength(0)
     expect(screen.getByText(ASIDE)).toBeInTheDocument()
   })
 
@@ -104,14 +105,33 @@ describe('Countdown', () => {
     expect(screen.queryByText(/days to go/)).not.toBeInTheDocument()
   })
 
-  it('flips the last tile only once a day', () => {
-    const { container, unmount } = renderCountdown(EVENT_DATE, daysBefore(209))
-    expect(container.querySelector('[style*="rotateX"], [style*="perspective"]')).not.toBeNull()
+  it('rolls every digit like a flap board, only once a day', () => {
+    const { unmount } = renderCountdown(EVENT_DATE, daysBefore(209))
+    expect(screen.getAllByTestId('flap')).toHaveLength(3)
 
     unmount()
-    const second = renderCountdown(EVENT_DATE, daysBefore(209))
+    renderCountdown(EVENT_DATE, daysBefore(209))
 
-    expect(second.container.querySelector('[style*="rotateX"], [style*="perspective"]')).toBeNull()
+    expect(screen.queryByTestId('flap')).not.toBeInTheDocument()
+  })
+
+  it('stops rolling on the days left', async () => {
+    renderCountdown(EVENT_DATE, daysBefore(3))
+
+    await waitFor(
+      () => {
+        expect(screen.queryByTestId('flap')).not.toBeInTheDocument()
+      },
+      { timeout: ROLL_TIMEOUT_MS },
+    )
+    expect(screen.getAllByText('3')).toHaveLength(2)
+  })
+
+  it('shows the days left at once when motion is reduced', () => {
+    reducedMotionPreference.isReduced = true
+    renderCountdown(EVENT_DATE, daysBefore(209))
+
+    expect(screen.queryByTestId('flap')).not.toBeInTheDocument()
   })
 
   it('reads the visitor clock when no day is injected', () => {

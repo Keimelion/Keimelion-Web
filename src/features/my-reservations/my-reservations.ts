@@ -43,10 +43,3 @@ export function groupReservationsByList(
   }
   return [...groups.values()]
 }
-
-export class ReservationCancelUndoneError extends Error {
-  constructor() {
-    super('Reservation cancel undone')
-    this.name = 'ReservationCancelUndoneError'
-  }
-}

@@ -3,20 +3,28 @@ import { expect, expectNoAccessibilityViolations, test } from './support/test'
 
 const KIT_PATH = '/dev/kit'
 
-const COLOURED_TOASTS = [
-  { trigger: 'Error toast', message: 'This gift was just reserved by someone else' },
-  { trigger: 'Warning toast', message: 'The price went up since you added it' },
+const COLOURED_NOTIFICATIONS = [
+  {
+    trigger: 'Error notification',
+    message: 'This gift was just reserved by someone else',
+    token: '--danger',
+  },
+  {
+    trigger: 'Warning notification',
+    message: 'The price went up since you added it',
+    token: '--warning',
+  },
 ]
 
-async function inverseColour(page: Page): Promise<string> {
-  return page.evaluate(() => {
+async function tokenColour(page: Page, token: string): Promise<string> {
+  return page.evaluate((name) => {
     const probe = document.createElement('span')
-    probe.style.backgroundColor = 'var(--inverse)'
+    probe.style.backgroundColor = `var(${name})`
     document.body.append(probe)
     const colour = getComputedStyle(probe).backgroundColor
     probe.remove()
     return colour
-  })
+  }, token)
 }
 
 async function openKit(page: Page): Promise<void> {
@@ -86,17 +94,17 @@ for (const colorScheme of COLOR_SCHEMES) {
       await expect(trigger).toHaveText('No date, no countdown')
     })
 
-    for (const { trigger, message } of COLOURED_TOASTS) {
+    for (const { trigger, message, token } of COLOURED_NOTIFICATIONS) {
       test(`the ${trigger.toLowerCase()} stands out and passes axe`, async ({ page }) => {
         await openKit(page)
         await page.getByRole('button', { name: trigger, exact: true }).click()
 
         const toast = page.locator('[data-sonner-toast]', { hasText: message })
         await expect(toast).toHaveCSS('opacity', '1')
-        const toastColours = await toast.evaluate(
-          (element) => getComputedStyle(element).backgroundColor,
+        await expect(toast.locator('[data-icon]')).toHaveCSS(
+          'color',
+          await tokenColour(page, token),
         )
-        expect(toastColours).not.toBe(await inverseColour(page))
         await expectNoAccessibilityViolations(page)
       })
     }
@@ -130,17 +138,19 @@ for (const colorScheme of COLOR_SCHEMES) {
       await expect(menu).toBeHidden()
     })
 
-    test('removing a gift can be undone from the toast', async ({ page }) => {
+    test('removing a gift says so, without any button but Close', async ({ page }) => {
       await openKit(page)
       const gifts = page.getByRole('list', { name: 'Gifts' })
       await expect(gifts.getByRole('listitem')).toHaveCount(3)
 
       await page.getByRole('button', { name: 'Remove Cast-iron casserole' }).click()
       await expect(gifts.getByRole('listitem')).toHaveCount(2)
-      await page.getByRole('button', { name: 'Undo' }).click()
 
-      await expect(gifts.getByRole('listitem')).toHaveCount(3)
-      await expect(gifts.getByText('Cast-iron casserole', { exact: true })).toBeVisible()
+      const notification = page.locator('[data-sonner-toast]', {
+        hasText: 'Cast-iron casserole removed',
+      })
+      await expect(notification).toBeVisible()
+      await expect(notification.getByRole('button')).toHaveCount(1)
     })
 
     test('the copy field copies and says so', async ({ page, context }) => {
@@ -168,14 +178,14 @@ for (const colorScheme of COLOR_SCHEMES) {
       )
     })
 
-    test('the popover and the toast pass axe', async ({ page }) => {
+    test('the popover and the notification pass axe', async ({ page }) => {
       await openKit(page)
       await page.getByRole('button', { name: 'Popover' }).click()
       await expect(
         page.getByText('Only you and the list team can see who reserved what.'),
       ).toBeVisible()
       await page.keyboard.press('Escape')
-      await page.getByRole('button', { name: 'Toast', exact: true }).click()
+      await page.getByRole('button', { name: 'Notification', exact: true }).click()
 
       await expect(page.getByText('Item reserved')).toBeVisible()
       await expect(page.locator('[data-sonner-toast]')).toHaveCSS('opacity', '1')

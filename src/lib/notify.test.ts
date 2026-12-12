@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { toast } from 'sonner'
-import { notifyError, notifyHighlight, notifyInfo, notifySuccess, notifyWarning } from './notify'
+import { notifyError, notifyInfo, notifySuccess, notifyWarning } from './notify'
 
 vi.mock('sonner', () => ({
   toast: {
@@ -20,17 +20,12 @@ describe('notifySuccess', () => {
     notifySuccess({ title: 'User updated' })
     expect(toast.success).toHaveBeenCalledWith('User updated', {
       description: undefined,
-      action: undefined,
     })
   })
 
-  it('forwards description and action to toast.success', () => {
-    const action = { label: 'Undo', onClick: vi.fn() }
-    notifySuccess({ title: 'User updated', description: 'Changes saved.', action })
-    expect(toast.success).toHaveBeenCalledWith('User updated', {
-      description: 'Changes saved.',
-      action,
-    })
+  it('forwards the description to toast.success', () => {
+    notifySuccess({ title: 'User updated', description: 'Changes saved.' })
+    expect(toast.success).toHaveBeenCalledWith('User updated', { description: 'Changes saved.' })
   })
 })
 
@@ -39,7 +34,6 @@ describe('notifyError', () => {
     notifyError({ title: 'Login failed' })
     expect(toast.error).toHaveBeenCalledWith('Login failed', {
       description: undefined,
-      action: undefined,
     })
   })
 
@@ -47,7 +41,6 @@ describe('notifyError', () => {
     notifyError({ title: 'Login failed', description: 'Check your credentials.' })
     expect(toast.error).toHaveBeenCalledWith('Login failed', {
       description: 'Check your credentials.',
-      action: undefined,
     })
   })
 
@@ -57,15 +50,6 @@ describe('notifyError', () => {
       description: 'Network timeout',
     })
   })
-
-  it('forwards action to toast.error', () => {
-    const action = { label: 'Retry', onClick: vi.fn() }
-    notifyError({ title: 'Upload failed', description: 'The file could not be uploaded.', action })
-    expect(toast.error).toHaveBeenCalledWith('Upload failed', {
-      description: 'The file could not be uploaded.',
-      action,
-    })
-  })
 })
 
 describe('notifyWarning', () => {
@@ -73,7 +57,6 @@ describe('notifyWarning', () => {
     notifyWarning({ title: 'Session expiring', description: 'You will be signed out soon.' })
     expect(toast.warning).toHaveBeenCalledWith('Session expiring', {
       description: 'You will be signed out soon.',
-      action: undefined,
     })
   })
 })
@@ -83,19 +66,6 @@ describe('notifyInfo', () => {
     notifyInfo({ title: 'Update available', description: 'Refresh to get the latest version.' })
     expect(toast.info).toHaveBeenCalledWith('Update available', {
       description: 'Refresh to get the latest version.',
-      action: undefined,
-    })
-  })
-})
-
-describe('notifyHighlight', () => {
-  it('shows a larger brand toast for longer, without an action', () => {
-    notifyHighlight({ title: 'Teacup added', description: 'Now on Léa turns 30' })
-    expect(toast.success).toHaveBeenCalledWith('Teacup added', {
-      description: 'Now on Léa turns 30',
-      className: 'toast-highlight',
-      duration: 6000,
-      style: { '--toast-lifetime': '6000ms' },
     })
   })
 })

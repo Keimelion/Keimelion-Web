@@ -52,7 +52,6 @@
   "browse.picker.confirm_email_description": "To add gifts to a list, your email address must be confirmed. Open the link we sent you, then add this gift again.",
   "browse.picker.confirm_email_description_with_email": "To add gifts to a list, your email address must be confirmed. Open the link we sent to {email}, then add this gift again.",
   "browse.added.title": "Added to {title}",
-  "browse.added.see_list": "See the list",
   "browse.gate.kicker": "good pick! we'll keep it for you",
   "browse.gate.title": "Create your free account to save it to a list",
   "browse.gate.sign_up": "Sign up with email",
