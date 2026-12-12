@@ -97,15 +97,21 @@ for (const colorScheme of COLOR_SCHEMES) {
   test.describe(`${colorScheme} theme`, () => {
     test.use({ colorScheme, reducedMotion: 'reduce' })
 
-    test('the privacy section walks through both deletion steps on mobile', async ({ page }) => {
+    test('the privacy rows open the download sheet and walk through both deletion steps on mobile', async ({
+      page,
+    }) => {
       await page.setViewportSize(MOBILE_VIEWPORT)
-      await page.goto('/profile#privacy')
+      await page.goto('/profile')
 
-      await expect(page.getByRole('heading', { level: 2, name: 'Privacy' })).toBeVisible()
-      await expect(page.getByRole('button', { name: 'Get my data' })).toBeVisible()
+      const privacy = page.getByRole('region', { name: 'Privacy' })
+      await privacy.getByRole('button', { name: 'Download my data' }).click()
+      const downloadSheet = page.getByRole('dialog', { name: 'Download my data' })
+      await expect(downloadSheet.getByRole('button', { name: 'Get my data' })).toBeVisible()
       await expectNoAccessibilityViolations(page)
+      await page.keyboard.press('Escape')
+      await expect(downloadSheet).toBeHidden()
 
-      await page.getByRole('button', { name: 'Delete my account…' }).click()
+      await privacy.getByRole('button', { name: 'Delete my account' }).click()
       const stepOne = page.getByRole('dialog', { name: /Here's what will be deleted/ })
       await expect(stepOne.getByText('shared · 1 person')).toBeVisible()
       await expect(stepOne.getByRole('button', { name: 'Continue' })).toBeEnabled()

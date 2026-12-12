@@ -103,7 +103,7 @@ for (const colorScheme of COLOR_SCHEMES) {
       await expect(page.getByRole('dialog')).toHaveCount(0)
     })
 
-    test('the mobile profile feedback link opens the sheet, without any floating button at 390 px', async ({
+    test('the mobile profile feedback row opens the sheet, without any floating button at 390 px', async ({
       page,
       context,
       baseURL,
@@ -113,7 +113,7 @@ for (const colorScheme of COLOR_SCHEMES) {
       await page.goto('/profile')
 
       await expect(page.getByRole('button', { name: 'Feedback', exact: true })).toBeHidden()
-      await page.getByRole('link', { name: 'Send feedback' }).click()
+      await page.getByRole('button', { name: /Send feedback/ }).click()
       const sheet = page.getByRole('dialog', { name: /Tell us anything/ })
       await expect(sheet.getByRole('radio', { name: 'Idea' })).toBeChecked()
       await expectNoAccessibilityViolations(page)

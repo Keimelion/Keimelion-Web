@@ -32,6 +32,8 @@ const usersApi = vi.hoisted(() => ({
     vi.fn<
       (query: UsersListReservationsQueryInput) => Promise<UsersListReservationsResponseParsed>
     >(),
+  deleteMyAccount: vi.fn<() => Promise<void>>(),
+  exportMyDataArchive: vi.fn<() => Promise<Blob>>(),
 }))
 const authApi = vi.hoisted(() => ({
   login: vi.fn<(input: LoginRequestInput) => Promise<LoginResponseParsed>>(),
@@ -46,6 +48,9 @@ vi.mock('next-themes', () => ({
 vi.mock('@/lib/notify', () => notify)
 vi.mock('@/data-access/users/users.api', () => usersApi)
 vi.mock('@/data-access/auth/auth.api', () => authApi)
+vi.mock('@/data-access/lists/lists.api', () => ({
+  fetchLists: vi.fn(() => new Promise(() => undefined)),
+}))
 vi.mock('@/data-access/occasion-types/occasion-types.api', () => ({
   fetchOccasionTypes: vi.fn(() => new Promise(() => undefined)),
 }))
@@ -137,42 +142,105 @@ afterEach(() => {
 })
 
 describe('ProfileScreen on mobile', () => {
-  it('shows every section on one page, then Send feedback, Legal and Log out', async () => {
+  it('shows the header and the account and privacy groups, without reservations or invitations', async () => {
     renderWithQueryClient(<ProfileScreen />)
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Profile' })).toBeInTheDocument()
-    for (const section of ['Personal info', 'Emails', 'Appearance', 'Privacy']) {
-      expect(screen.getByRole('region', { name: section })).toBeInTheDocument()
-    }
-    expect(screen.getByLabelText(/Current password/)).toBeInTheDocument()
-    expect(screen.getByRole('switch', { name: 'News & ideas by email' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /Delete my account/ })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Léa' })).toBeInTheDocument()
+    expect(screen.getByText('lea@example.com')).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: /My reservations/ })).not.toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Send feedback' })).toBeInTheDocument()
-    expect(screen.getAllByRole('link', { name: /Legal/ })[0]).toHaveAttribute(
+    expect(screen.queryByLabelText(/Current password/)).not.toBeInTheDocument()
+    const account = screen.getByRole('region', { name: 'Account' })
+    expect(within(account).getByRole('button', { name: /Personal info/ })).toBeInTheDocument()
+    expect(within(account).getByRole('button', { name: /Password/ })).toBeInTheDocument()
+    expect(within(account).getByRole('button', { name: /Appearance\s*System/ })).toBeInTheDocument()
+    expect(
+      within(account).getByRole('button', { name: /Emails\s*News off · Gift reserved off/ }),
+    ).toBeInTheDocument()
+    const privacy = screen.getByRole('region', { name: 'Privacy' })
+    expect(within(privacy).getByRole('button', { name: 'Download my data' })).toBeInTheDocument()
+    expect(within(privacy).getByRole('link', { name: /Legal/ })).toHaveAttribute(
       'href',
       AppPaths.LEGAL,
     )
-    expect(screen.getAllByRole('button', { name: 'Log out' }).length).toBeGreaterThan(0)
+    expect(within(privacy).getByRole('button', { name: /Send feedback/ })).toBeInTheDocument()
+    expect(within(privacy).getByRole('button', { name: 'Delete my account' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Log out' })).toBeInTheDocument()
   })
 
-  it('hides the password form for an account without a password', async () => {
+  it('sums up both email preferences on the Emails row', async () => {
+    usersApi.fetchCurrentUser.mockResolvedValue(withEmailPreferences({ news: true }))
+    renderWithQueryClient(<ProfileScreen />)
+
+    expect(
+      await screen.findByRole('button', { name: /Emails\s*News on · Gift reserved off/ }),
+    ).toBeInTheDocument()
+  })
+
+  it('hides the password row for an account without a password', async () => {
     usersApi.fetchCurrentUser.mockResolvedValue({ ...LEA, authProvider: 'google' })
     renderWithQueryClient(<ProfileScreen />)
 
-    await screen.findByRole('heading', { level: 1, name: 'Profile' })
-    expect(screen.queryByLabelText(/Current password/)).not.toBeInTheDocument()
+    await screen.findByRole('heading', { level: 1, name: 'Léa' })
+    expect(screen.queryByRole('button', { name: /Password/ })).not.toBeInTheDocument()
   })
 
-  it('applies the theme chosen in the appearance section', async () => {
+  it('opens the personal info form in a sheet, with Save disabled until something changes', async () => {
     const user = userEvent.setup()
     renderWithQueryClient(<ProfileScreen />)
 
+    await user.click(await screen.findByRole('button', { name: /Personal info/ }))
+    const sheet = await screen.findByRole('dialog', { name: 'Personal info' })
+    expect(within(sheet).getByLabelText(/Username/)).toHaveValue('Léa')
+    expect(within(sheet).getByRole('button', { name: 'Save changes' })).toBeDisabled()
+  })
+
+  it('opens the password form in a sheet with Reset my password', async () => {
+    const user = userEvent.setup()
+    renderWithQueryClient(<ProfileScreen />)
+
+    await user.click(await screen.findByRole('button', { name: /Password/ }))
+    const sheet = await screen.findByRole('dialog', { name: 'Password' })
+    expect(within(sheet).getByLabelText(/Current password/)).toBeInTheDocument()
+    expect(within(sheet).getByRole('button', { name: 'Reset my password' })).toBeInTheDocument()
+  })
+
+  it('opens the email preferences in a sheet', async () => {
+    const user = userEvent.setup()
+    renderWithQueryClient(<ProfileScreen />)
+
+    await user.click(await screen.findByRole('button', { name: /Emails/ }))
+    const sheet = await screen.findByRole('dialog', { name: 'Emails' })
+    expect(within(sheet).getByRole('switch', { name: 'News & ideas by email' })).not.toBeChecked()
+  })
+
+  it('opens the appearance sheet and applies the chosen theme', async () => {
+    const user = userEvent.setup()
+    renderWithQueryClient(<ProfileScreen />)
+
+    await user.click(await screen.findByRole('button', { name: /Appearance/ }))
     const picker = await screen.findByRole('radiogroup', { name: 'Appearance' })
     expect(within(picker).getByRole('radio', { name: 'System' })).toBeChecked()
     await user.click(within(picker).getByRole('radio', { name: 'Dark' }))
 
     expect(themeState.setTheme).toHaveBeenCalledWith('dark')
+  })
+
+  it('opens the download sheet and the delete account dialog from the privacy rows', async () => {
+    const user = userEvent.setup()
+    renderWithQueryClient(<ProfileScreen />)
+
+    await user.click(await screen.findByRole('button', { name: 'Download my data' }))
+    const downloadSheet = await screen.findByRole('dialog', { name: 'Download my data' })
+    expect(within(downloadSheet).getByRole('button', { name: 'Get my data' })).toBeInTheDocument()
+    await user.keyboard('{Escape}')
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    })
+
+    await user.click(screen.getByRole('button', { name: 'Delete my account' }))
+    expect(
+      await screen.findByRole('dialog', { name: /Here's what will be deleted/ }),
+    ).toBeInTheDocument()
   })
 
   it('shows a skeleton while the profile loads', () => {
@@ -194,7 +262,7 @@ describe('ProfileScreen on mobile', () => {
     usersApi.fetchCurrentUser.mockResolvedValue(LEA)
     await user.click(screen.getByRole('button', { name: 'Try again' }))
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Profile' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Léa' })).toBeInTheDocument()
   })
 })
 

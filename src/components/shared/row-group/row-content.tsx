@@ -1,6 +1,14 @@
+import { ArrowUpRight } from 'lucide-react'
 import { ChevronRightIcon } from '@/components/icons'
 import type { LineIconProps } from '@/components/icons'
 import { cn } from '@/lib/utils'
+
+export const RowIndicators = {
+  OPEN_HERE: 'open-here',
+  GO_TO_PAGE: 'go-to-page',
+} as const
+
+type RowIndicator = (typeof RowIndicators)[keyof typeof RowIndicators]
 
 export interface RowContentProps {
   icon: React.ComponentType<LineIconProps>
@@ -10,13 +18,18 @@ export interface RowContentProps {
   isDanger: boolean
 }
 
+interface RowContentWithIndicatorProps extends RowContentProps {
+  indicator: RowIndicator
+}
+
 export function RowContent({
   icon: Icon,
   label,
   detail,
   trailing,
   isDanger,
-}: RowContentProps): React.JSX.Element {
+  indicator,
+}: RowContentWithIndicatorProps): React.JSX.Element {
   return (
     <>
       <span
@@ -36,7 +49,11 @@ export function RowContent({
         )}
       </span>
       {trailing === null ? null : <span className="text-sm text-muted-foreground">{trailing}</span>}
-      <ChevronRightIcon className="size-4 shrink-0 text-rule-strong" />
+      {indicator === RowIndicators.GO_TO_PAGE ? (
+        <ArrowUpRight aria-hidden="true" className="size-4 shrink-0 text-rule-strong" />
+      ) : (
+        <ChevronRightIcon className="size-4 shrink-0 text-rule-strong" />
+      )}
     </>
   )
 }
