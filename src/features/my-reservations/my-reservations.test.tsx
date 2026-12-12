@@ -166,6 +166,7 @@ function lastUndoToast(): UndoToast {
 async function cancelGift(giftName: string): Promise<void> {
   const user = userEvent.setup()
   await user.click(await screen.findByRole('button', { name: `Cancel ${giftName}` }))
+  await user.click(await screen.findByRole('button', { name: 'Yes, cancel it' }))
 }
 
 async function cancelTeaSet(): Promise<void> {
@@ -337,6 +338,26 @@ describe('MyReservations', () => {
     )
   })
 
+  it('asks for confirmation and keeps the gift when the reservation is kept', async () => {
+    renderMyReservations()
+    const user = userEvent.setup()
+
+    await user.click(
+      await screen.findByRole('button', { name: 'Cancel Stoneware tea set for six' }),
+    )
+    expect(
+      screen.getByRole('alertdialog', { name: 'Cancel this reservation?' }),
+    ).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Keep my reservation' }))
+
+    await waitFor(() => {
+      expect(screen.queryByRole('alertdialog')).toBeNull()
+    })
+    expect(screen.getByRole('link', { name: 'Stoneware tea set for six' })).toBeInTheDocument()
+    expect(undoToasts.notifyWithUndo).not.toHaveBeenCalled()
+    expect(reservationsApi.cancelReservation).not.toHaveBeenCalled()
+  })
+
   it('puts the gift back without any delete when Undo is pressed', async () => {
     renderMyReservations()
 
@@ -364,9 +385,10 @@ describe('MyReservations', () => {
     )
 
     const user = userEvent.setup()
-    await user.dblClick(
+    await user.click(
       await screen.findByRole('button', { name: 'Cancel Stoneware tea set for six' }),
     )
+    await user.dblClick(await screen.findByRole('button', { name: 'Yes, cancel it' }))
     await waitFor(() => {
       expect(undoToasts.notifyWithUndo).toHaveBeenCalledTimes(1)
     })
