@@ -1,6 +1,7 @@
 'use client'
 
 import { HeartIcon } from '@/components/icons'
+import { ErrorState } from '@/components/shared/error-state'
 import { Button } from '@/components/ui/button'
 import { LISTS_GRID_CLASS_NAME } from '@/features/lists/components/lists-section'
 import { ListsSkeleton } from '@/features/lists/components/lists-skeleton'
@@ -12,6 +13,7 @@ import { useOccasionTypes } from '@/features/lists/hooks/use-occasion-types'
 import { useRemoveViewedList } from '@/features/lists/hooks/use-remove-viewed-list'
 import { useViewedLists } from '@/features/lists/hooks/use-viewed-lists'
 import { collectUniqueViewedLists } from '@/features/lists/viewed-lists'
+import { isConnectionError } from '@/lib/api-errors'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { OccasionPapers } from '@/lib/occasions/occasion-paper'
 import { FriendListCard } from './friend-list-card'
@@ -24,19 +26,17 @@ export function FriendsLists(): React.JSX.Element {
   const pages = viewedListsQuery.data?.pages
   if (pages === undefined && viewedListsQuery.isError) {
     return (
-      <div className="flex flex-wrap items-center gap-3">
-        <p role="alert" className="text-small text-danger">
-          {t('lists.friends.error')}
-        </p>
-        <Button
-          variant="ghost"
-          size="sm"
-          isLoading={viewedListsQuery.isFetching}
-          onClick={() => void viewedListsQuery.refetch()}
-        >
-          {t('common.error_state.try_again')}
-        </Button>
-      </div>
+      <ErrorState
+        title={t('lists.friends.error_title')}
+        description={
+          isConnectionError(viewedListsQuery.error)
+            ? t('lists.friends.error_connection')
+            : t('lists.friends.error_server')
+        }
+        error={viewedListsQuery.error}
+        isRetrying={viewedListsQuery.isFetching}
+        onRetry={() => void viewedListsQuery.refetch()}
+      />
     )
   }
   const lists = collectUniqueViewedLists(pages ?? []).filter(({ slug }) => !removingSlugs.has(slug))
@@ -78,7 +78,7 @@ export function FriendsLists(): React.JSX.Element {
           </Button>
           {viewedListsQuery.isFetchNextPageError && !viewedListsQuery.isFetchingNextPage ? (
             <p role="alert" className="text-small text-danger">
-              {t('lists.friends.error')}
+              {t('lists.friends.show_more_error')}
             </p>
           ) : null}
         </div>

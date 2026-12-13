@@ -606,9 +606,9 @@ describe('My lists sections', () => {
       const user = userEvent.setup()
       renderWithQueryClient(<FriendsListsSection />)
 
-      expect(await screen.findByRole('alert')).toHaveTextContent(
-        "We couldn't load your friends' lists.",
-      )
+      expect(
+        await screen.findByRole('heading', { name: "Your friends' lists are hiding" }),
+      ).toBeInTheDocument()
       await user.click(screen.getByRole('button', { name: 'Try again' }))
 
       expect(await screen.findByRole('link', { name: 'Baby Nour' })).toBeInTheDocument()
