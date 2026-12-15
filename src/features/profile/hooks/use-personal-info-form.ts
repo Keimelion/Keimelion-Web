@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import type { UseFormReturn } from 'react-hook-form'
+import { ErrorCode } from '@keimelion/sdk/enums'
 import type { UserDetailParsed, UsersUpdateProfileRequestInput } from '@keimelion/sdk/schemas'
 import {
   AUTH_FORM_ROOT_ERROR,
@@ -16,6 +17,7 @@ import { personalInfoInputSchema } from '@/features/profile/profile.input-schema
 import type { PersonalInfoInput } from '@/features/profile/profile.input-schemas'
 import { useUpdateCurrentUser } from '@/features/profile/hooks/use-update-current-user'
 import type { Locale } from '@/lib/i18n/locale'
+import { hasErrorCode } from '@/lib/api-errors'
 import { useLocaleStore } from '@/lib/i18n/locale-store'
 import { translate } from '@/lib/i18n/translate'
 import { useLocale } from '@/lib/i18n/use-locale'
@@ -97,6 +99,9 @@ function useLocaleSwitch(currentLocale: Locale): (nextLocale: Locale) => void {
 }
 
 function resolvePersonalInfoError(error: Error): AuthFormError<PersonalInfoField> {
+  if (hasErrorCode(error, ErrorCode.USERNAME_TAKEN)) {
+    return { field: 'username', message: translate('auth.fields.username_taken') }
+  }
   if (findRejectedField(error, PERSONAL_INFO_FIELDS) === 'username') {
     return { field: 'username', message: translate('auth.fields.username_invalid') }
   }

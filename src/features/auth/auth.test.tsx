@@ -896,6 +896,20 @@ describe('SignupScreen', () => {
     expect(screen.getByLabelText('Email')).toHaveAttribute('aria-invalid', 'true')
   })
 
+  it('shows a taken username under the username field', async () => {
+    authApi.register.mockRejectedValue(apiError(409, ErrorCode.USERNAME_TAKEN))
+    renderWithQueryClient(
+      <SignupScreen loginHref="/auth/login" returnPath={null} legalDocuments={LEGAL_DOCUMENTS} />,
+    )
+
+    await fillSignup('Léa', STORED_EMAIL, 'a long sentence works')
+
+    expect(
+      await screen.findByText('This username is already taken. Try another one.'),
+    ).toBeInTheDocument()
+    expect(screen.getByLabelText('Username')).toHaveAttribute('aria-invalid', 'true')
+  })
+
   it('opens the terms in a sheet without losing the form', async () => {
     const user = userEvent.setup()
     renderWithQueryClient(
