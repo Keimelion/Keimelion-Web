@@ -1,6 +1,7 @@
 import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { ApiError } from '@keimelion/sdk/client'
+import { ErrorCode } from '@keimelion/sdk/enums'
 import type {
   EmailPreferencesParsed,
   LoginRequestInput,
@@ -530,6 +531,22 @@ describe('PersonalInfoForm', () => {
     expect(usersApi.updateCurrentUser).toHaveBeenCalledWith({ username: 'Lea_M' })
     await user.type(firstName, 'x')
     expect(screen.getByRole('status')).toBeEmptyDOMElement()
+  })
+
+  it('shows a username taken by another account under the field', async () => {
+    usersApi.updateCurrentUser.mockRejectedValue(apiError(409, ErrorCode.USERNAME_TAKEN))
+    const user = userEvent.setup()
+    renderForm()
+
+    const username = screen.getByRole('textbox', { name: 'Username' })
+    await user.clear(username)
+    await user.type(username, 'Lea_M')
+    await user.click(screen.getByRole('button', { name: 'Save changes' }))
+
+    expect(
+      await screen.findByText('This username is already taken. Try another one.'),
+    ).toBeInTheDocument()
+    expect(username).toHaveAttribute('aria-invalid', 'true')
   })
 
   it('saves the language on the account and applies it on the device', async () => {

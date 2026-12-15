@@ -60,6 +60,9 @@ function resolveSignupError(error: Error): AuthFormError<SignupField> {
   if (hasErrorCode(error, ErrorCode.CONFLICT)) {
     return { field: 'email', message: translate('auth.signup.email_taken') }
   }
+  if (hasErrorCode(error, ErrorCode.USERNAME_TAKEN)) {
+    return { field: 'username', message: translate('auth.fields.username_taken') }
+  }
   switch (findRejectedField(error, SIGNUP_FIELDS)) {
     case 'username':
       return { field: 'username', message: translate('auth.fields.username_invalid') }
