@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { Bricolage_Grotesque, Caveat, DM_Mono, DM_Sans } from 'next/font/google'
 import { Providers } from '@/components/providers'
+import { ExtensionSessionOffer } from '@/features/extension-session/components/extension-session-offer'
 import { FeedbackHost } from '@/features/feedback/components/feedback-host'
 import { getRequestLocale, getServerTranslate } from '@/lib/i18n/server-translate'
 import './globals.css'
@@ -50,6 +51,7 @@ export default async function RootLayout({
         <Providers requestLocale={locale}>
           {children}
           <FeedbackHost />
+          <ExtensionSessionOffer />
         </Providers>
       </body>
     </html>

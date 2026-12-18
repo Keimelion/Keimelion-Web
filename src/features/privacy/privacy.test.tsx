@@ -72,6 +72,7 @@ function buildList(overrides: Partial<MyList>): MyList {
     tags: [],
     createdAt: CREATED_AT,
     updatedAt: CREATED_AT,
+    itemCount: 0,
     ...overrides,
   }
 }

@@ -7,7 +7,7 @@ import { frMessages } from '@/lib/i18n/messages/fr'
 import {
   buildCategory,
   buildEditorItems,
-  buildEditorList,
+  buildMyList,
   buildListItem,
   buildPerson,
   WEDDING_TYPE_ID,
@@ -32,7 +32,7 @@ function buildCard(overrides: Partial<ListCardProps>): React.JSX.Element {
   return (
     <ul>
       <ListCard
-        list={buildEditorList()}
+        list={buildMyList()}
         occasion={WEDDING}
         isJustCreated={false}
         isShared={false}
@@ -96,7 +96,7 @@ describe('ListCard', () => {
 
     expect(screen.getByRole('link', { name: "Léa & Axel's wedding" })).toHaveAttribute(
       'href',
-      `/lists/${buildEditorList().id}`,
+      `/lists/${buildMyList().id}`,
     )
   })
 
@@ -111,13 +111,13 @@ describe('ListCard', () => {
   })
 
   it('shows a cream pill on a private list', () => {
-    renderCard({ list: buildEditorList({ visibility: 'private' }) })
+    renderCard({ list: buildMyList({ visibility: 'private' }) })
 
     expect(screen.getByText('Private')).toHaveClass('bg-raised', 'text-ink')
   })
 
   it('shows an ink pill on a public list', () => {
-    renderCard({ list: buildEditorList({ visibility: 'public' }) })
+    renderCard({ list: buildMyList({ visibility: 'public' }) })
 
     expect(screen.getByText('Public')).toHaveClass('bg-inverse', 'text-on-inverse')
   })
@@ -131,7 +131,7 @@ describe('ListCard', () => {
   })
 
   it('invites to add a date, in plain text with a calendar, when there is none', () => {
-    renderCard({ list: buildEditorList({ eventDate: null }) })
+    renderCard({ list: buildMyList({ eventDate: null }) })
 
     const addDate = screen.getByText('Add a date')
     expect(addDate).not.toHaveClass('font-hand')
@@ -199,7 +199,7 @@ describe('ListCard', () => {
   })
 
   it('names the owner of a list shared with me', () => {
-    renderCard({ list: buildEditorList({ owner: buildPerson(SAM_ID, 'Sam') }), isShared: true })
+    renderCard({ list: buildMyList({ owner: buildPerson(SAM_ID, 'Sam') }), isShared: true })
 
     expect(screen.getByText('for Sam')).toBeInTheDocument()
     const owner = screen.getByRole('list', { name: 'List owner' })

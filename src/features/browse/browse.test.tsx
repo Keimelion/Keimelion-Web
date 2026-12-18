@@ -22,7 +22,7 @@ import type { MyList } from '@/features/lists/my-lists'
 import { readLastUsedListId, rememberLastUsedList } from '@/features/lists/last-used-list'
 import {
   buildEditorItems,
-  buildEditorList,
+  buildMyList,
   buildListItem,
   buildPerson,
   FIXTURE_DATE,
@@ -198,8 +198,8 @@ const LEA: UserDetailParsed = {
   updatedAt: FIXTURE_DATE,
 }
 
-const WEDDING_LIST: MyList = buildEditorList()
-const PARTY_LIST: MyList = buildEditorList({
+const WEDDING_LIST: MyList = buildMyList()
+const PARTY_LIST: MyList = buildMyList({
   id: PARTY_LIST_ID,
   title: 'Ben turns 6',
   slug: 'ben-turns-6',
@@ -215,14 +215,14 @@ function membership(role: 'editor' | 'viewer'): MyList['collaborators'][number] 
   }
 }
 
-const SHARED_LIST: MyList = buildEditorList({
+const SHARED_LIST: MyList = buildMyList({
   id: SHARED_LIST_ID,
   title: 'Baby Nour',
   slug: 'baby-nour',
   owner: buildPerson(SAM_ID, 'Sam'),
   collaborators: [membership('editor')],
 })
-const VIEWED_LIST: MyList = buildEditorList({
+const VIEWED_LIST: MyList = buildMyList({
   id: VIEWED_LIST_ID,
   title: "Sam's housewarming",
   slug: 'sams-housewarming',
@@ -813,7 +813,7 @@ describe('List picker', () => {
 
   it('goes back to the lists with the new one selected when adding to it fails', async () => {
     listsApi.createList.mockResolvedValue(
-      buildEditorList({
+      buildMyList({
         id: NEW_LIST_ID,
         title: 'My partyList wishes',
         slug: 'my-partyList-wishes',
@@ -848,7 +848,7 @@ describe('List picker', () => {
   it('asks to create a list first when the user has none, then creates it and adds the gift', async () => {
     listsApi.fetchLists.mockResolvedValue(listsPage([]))
     listsApi.createList.mockResolvedValue(
-      buildEditorList({
+      buildMyList({
         id: PARTY_LIST_ID,
         title: 'My partyList wishes',
         slug: 'my-partyList-wishes',

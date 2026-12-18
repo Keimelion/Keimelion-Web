@@ -9,6 +9,8 @@ import { startEmptyGiftCache } from '@/features/lists/list-items-cache'
 import { addListToCache } from '@/features/lists/lists-cache'
 import { buildListDetailQueryKey } from '@/features/lists/lists-query-keys'
 
+const NEW_LIST_ITEM_COUNT = 0
+
 export function useCreateList(): UseMutationResult<
   ListDetailParsed,
   Error,
@@ -22,7 +24,7 @@ export function useCreateList(): UseMutationResult<
       queryClient.setQueryData(buildListDetailQueryKey(list.id), list)
       startEmptyGiftCache(queryClient, list.id)
       void askIfFirstList()
-      await addListToCache(queryClient, list)
+      await addListToCache(queryClient, list, NEW_LIST_ITEM_COUNT)
     },
   })
 }

@@ -50,6 +50,7 @@ const WEDDING_LIST: ListFixture = {
   tags: [],
   createdAt: FIXTURE_TIMESTAMP,
   updatedAt: FIXTURE_TIMESTAMP,
+  itemCount: 0,
 }
 
 const ONE_OWNED_LIST_RESPONSE: ListsListResponseInput = {

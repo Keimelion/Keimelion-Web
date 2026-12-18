@@ -20,6 +20,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   buildEditorItems,
   buildEditorList,
+  buildMyList,
   buildListItem,
   buildPublicList,
   buildShopSource,
@@ -133,7 +134,7 @@ function signIn(): void {
   saveStoredUser(LEA)
   listsApi.fetchListItems.mockResolvedValue(buildEditorItems([]))
   listsApi.fetchLists.mockResolvedValue({
-    items: [buildEditorList()],
+    items: [buildMyList()],
     pagination: { page: 1, limit: 20, total: 1, totalPages: 1 },
   })
 }

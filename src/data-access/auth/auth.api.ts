@@ -1,4 +1,5 @@
 import type {
+  ExtensionCodeCreateResponseParsed,
   ForgotPasswordResponseParsed,
   LoginRequestInput,
   LoginResponseParsed,
@@ -13,6 +14,10 @@ import { apiClient } from '@/data-access/_shared/client'
 
 export async function login(input: LoginRequestInput): Promise<LoginResponseParsed> {
   return apiClient.auth.login(input)
+}
+
+export async function createExtensionCode(): Promise<ExtensionCodeCreateResponseParsed> {
+  return apiClient.auth.createExtensionCode()
 }
 
 export async function register(input: RegisterRequestInput): Promise<RegisterResponseParsed> {

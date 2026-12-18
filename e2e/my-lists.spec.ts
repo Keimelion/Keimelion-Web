@@ -64,6 +64,7 @@ const WEDDING_LIST: ListFixture = {
   tags: [],
   createdAt: FIXTURE_TIMESTAMP,
   updatedAt: FIXTURE_TIMESTAMP,
+  itemCount: 0,
 }
 
 const BIRTH_LIST: ListFixture = {

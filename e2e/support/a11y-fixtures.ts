@@ -37,7 +37,7 @@ export const OWNER_LIST: ListsGetResponseInput['list'] = {
 }
 
 export const OWNER_LISTS_RESPONSE: ListsListResponseInput = {
-  items: [OWNER_LIST],
+  items: [{ ...OWNER_LIST, itemCount: 0 }],
   pagination: { page: 1, limit: 20, total: 1, totalPages: 1 },
 }
 
