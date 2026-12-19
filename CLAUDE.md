@@ -224,4 +224,4 @@ npm run test:e2e   # Playwright smoke specs (e2e/) against the built app; run `n
 - `ENABLE_DEV_PAGES` — server-only, read at runtime. Dev builds always serve the developer pages under `/dev` (`/dev/tokens`); a production build returns 404 for them unless this is `true`. Only the Playwright smoke run sets it, never a deployed environment.
 - `API_INTERNAL_URL` — server-only, read at runtime. Base URL server components use to reach the API (e.g. `http://api:3000` in the compose network), falling back to `NEXT_PUBLIC_API_URL`. Server requests forward the visitor IP from the proxy's `X-Real-IP`, else the last `X-Forwarded-For` entry. The Playwright run points it at its node mock (`e2e/support/server-api-mock.ts`, port 3099).
 
-Node 24 (`.nvmrc`).
+Node 26 (`.nvmrc`).

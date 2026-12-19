@@ -15,7 +15,7 @@ It shares its setup and conventions with [Keimelion-Backoffice](https://github.c
 
 > Prerequisites:
 >
-> - **Node.js 24** (`nvm use` reads `.nvmrc`)
+> - **Node.js 26** (`nvm use` reads `.nvmrc`)
 > - A running Keimelion API, reachable at `NEXT_PUBLIC_API_URL` (see its README).
 
 ```bash
