@@ -135,6 +135,13 @@ describe('LegalDocument', () => {
     )
   })
 
+  it('tells what the browser extension reads and keeps', async () => {
+    renderWithIntl(await LegalDocument({ page: LegalPages.PRIVACY }))
+
+    expect(screen.getByRole('heading', { level: 3, name: 'Browser extension' })).toBeVisible()
+    expect(screen.getByText(/never sees your browsing history/)).toBeVisible()
+  })
+
   it('reads the Markdown of the request locale', async () => {
     requestLocale.current = 'fr'
 
