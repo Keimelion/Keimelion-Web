@@ -16,6 +16,10 @@ As long as your account exists. Guest details are deleted 6 months after the eve
 
 You and the people you invite. Our server is at home, in France, and our email provider processes your email address for us, in the EU. Nobody else.
 
+## Browser extension
+
+The Keimêlion extension for Chrome reads the page you are on only when you open it there: the product's name, price, currency, image, link and barcode (GTIN). Nothing is read in the background, and it never sees your browsing history. What it reads is sent to Keimêlion only when you add the gift, along with the photo you choose in manual entry, if any. It keeps your session, your last list, your language and your theme in the browser, until you log out or remove it. It talks to Keimêlion only: no analytics, no tracking, no third party.
+
 ## Your rights
 
 Access, correction, export, deletion, objection: most of it is one click in Profile. Otherwise, write to [privacy@keimelion.app](mailto:privacy@keimelion.app). You can also complain to the [CNIL](https://www.cnil.fr/en), the French data protection authority.

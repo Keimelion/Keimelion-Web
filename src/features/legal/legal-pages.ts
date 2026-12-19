@@ -16,8 +16,8 @@ export type LegalPage = (typeof LegalPages)[keyof typeof LegalPages]
 export const LEGAL_PAGES: readonly LegalPage[] = Object.values(LegalPages)
 
 export const LEGAL_CONTACT_EMAIL = 'hello@keimelion.app'
-export const LEGAL_VERSION = '1.0'
-export const LEGAL_LAST_UPDATED = '2026-12-06'
+export const LEGAL_VERSION = '1.1'
+export const LEGAL_LAST_UPDATED = '2026-12-19'
 
 interface LegalPageDetails {
   path: string
