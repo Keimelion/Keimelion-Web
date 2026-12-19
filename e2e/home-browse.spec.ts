@@ -18,7 +18,6 @@ import {
   OCCASION_TYPES_RESPONSE,
   OUTDOORS_CATEGORY,
 } from './support/api-fixtures'
-import { INSPIRATION_SLUG, INSPIRATION_TITLE } from './support/public-list-fixtures'
 import { expect, expectNoAccessibilityViolations, test } from './support/test'
 
 type ListFixture = ListsListResponseInput['items'][number]
@@ -135,21 +134,28 @@ for (const colorScheme of COLOR_SCHEMES) {
     for (const viewport of [MOBILE_VIEWPORT, DESKTOP_VIEWPORT]) {
       const size = `${String(viewport.width)} px`
 
-      test(`a visitor's home shows the hero, inspiration lists and popular gifts at ${size}`, async ({
+      test(`a visitor's home shows the landing sections and sends the call to action to sign up at ${size}`, async ({
         page,
       }) => {
         await page.setViewportSize(viewport)
         await page.goto('/')
 
         await expect(page.getByRole('heading', { level: 1, name: /you keep/ })).toBeVisible()
-        await expect(page.getByRole('link', { name: 'Create my list' }).first()).toBeVisible()
-        const inspiration = page.getByRole('region', { name: 'Need ideas?' })
-        await expect(inspiration.getByRole('link', { name: INSPIRATION_TITLE })).toHaveAttribute(
+        for (const sectionTitle of [
+          /Create the list for your event/,
+          /Invite your other half/,
+          /Add what you wish for/,
+          /Share the link with your guests/,
+          /Wrapped & sent/,
+        ]) {
+          await expect(page.getByRole('region', { name: sectionTitle })).toBeVisible()
+        }
+        await expect(page.getByRole('region', { name: /Free\./ })).toBeVisible()
+        await expect(page.getByText('Coming soon')).toHaveCount(0)
+        await expect(page.getByRole('link', { name: 'Create my list' }).first()).toHaveAttribute(
           'href',
-          `/examples/${INSPIRATION_SLUG}`,
+          `/auth/signup?next=${encodeURIComponent('/lists/new')}`,
         )
-        await expect(inspiration.getByText('2 gifts')).toBeVisible()
-        await expect(page.getByRole('button', { name: HEADPHONES_NAME, exact: true })).toBeVisible()
         await expectNoAccessibilityViolations(page)
       })
 
