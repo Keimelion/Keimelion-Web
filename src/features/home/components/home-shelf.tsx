@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion, useInView } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
+import { Confetti } from '@/components/shared/confetti'
 import { WrappedGift, WrappedGiftModes } from '@/components/shared/wrapped-gift'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { MotionDurations, MotionEasings, useShouldReduceMotion } from '@/lib/motion'
@@ -13,7 +14,7 @@ import { cn, doNothing } from '@/lib/utils'
 import { HomeArtSides, HomeFeatureSection } from './home-feature-section'
 
 const RESERVED_BEFORE = 4
-const GIFT_TOTAL = 12
+const GIFT_TOTAL = 7
 const FALL_FIRST_DELAY_S = 0.4
 const FALL_STEP_S = 1.2
 const FALL_DURATION_S = 2
@@ -22,7 +23,7 @@ const FALL_KEYFRAME_TIMES = [0, 0.68, 0.72, 0.84, 0.92, 1]
 const FALL_FADE_IN_S = 0.24
 const PLUS_ONE_S = 0.9
 const MS_PER_SECOND = 1000
-const SHELF_FULL_HOLD_MS = 2600
+const SHELF_FULL_HOLD_MS = 3400
 const SHELF_CLEAR_MS = 400
 const SHELF_CLEAR_S = SHELF_CLEAR_MS / MS_PER_SECOND
 
@@ -104,7 +105,7 @@ function ShelfCard(): React.JSX.Element {
     <div
       ref={cardRef}
       aria-hidden="true"
-      className="@container flex flex-col gap-6 rounded-[28px] bg-paper-lilac px-7 pt-8 pb-7 text-ink"
+      className="@container relative flex flex-col gap-6 overflow-hidden rounded-[28px] bg-paper-lilac px-7 pt-8 pb-7 text-ink"
     >
       <div className="flex flex-col">
         <span className="font-hand text-[length:clamp(26px,3.4vw,34px)] leading-none font-semibold text-hand-on-paper">
@@ -188,6 +189,7 @@ function ShelfCard(): React.JSX.Element {
           )}
         </span>
       </div>
+      {isShelfFull && !shouldReduceMotion ? <Confetti key={cycle} onDone={doNothing} /> : null}
     </div>
   )
 }

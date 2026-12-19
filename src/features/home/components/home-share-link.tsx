@@ -3,7 +3,7 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { FlowerShape, HeartIcon, HomeIcon, LinkIcon, MailIcon } from '@/components/icons'
 import type { LineIconProps } from '@/components/icons'
-import { PersonAvatar } from '@/components/shared/person-avatar'
+import { QrCode } from '@/features/share/components/qr-code'
 import { useLoopReplay } from '@/features/home/hooks/use-loop-replay'
 import { usePhaseSequence } from '@/features/home/hooks/use-phase-sequence'
 import type { MessageId } from '@/lib/i18n/messages'
@@ -12,13 +12,14 @@ import { land, MotionDurations, MotionEasings, useShouldReduceMotion } from '@/l
 import { OCCASION_PAPER_CLASS_NAMES, OccasionPapers } from '@/lib/occasions/occasion-paper'
 import type { OccasionPaper } from '@/lib/occasions/occasion-paper'
 import { cn } from '@/lib/utils'
+import { FamilyAvatar, FamilyMembers } from './family-avatar'
+import type { FamilyMember } from './family-avatar'
 import { HomeArtPanel } from './home-art-panel'
 import { HomeArtSides, HomeFeatureSection } from './home-feature-section'
 
-const SHARE_REPLAY_MS = 7500
+const SHARE_REPLAY_MS = 8000
 const TAP_SCALE = 0.86
-const FIRST_REPLY_SEED = 'grandma'
-const SECOND_REPLY_SEED = 'jules'
+const EXAMPLE_LIST_URL = 'https://keimelion.app/l/lea-axel'
 
 const SharePhases = {
   EMPTY: 0,
@@ -27,11 +28,12 @@ const SharePhases = {
   SENT: 3,
   FIRST_REPLY: 4,
   SECOND_REPLY: 5,
+  THIRD_REPLY: 6,
 } as const
 
 type SharePhase = (typeof SharePhases)[keyof typeof SharePhases]
 
-const PHASE_START_TIMES_MS: readonly number[] = [0, 400, 1500, 1900, 3100, 4300]
+const PHASE_START_TIMES_MS: readonly number[] = [0, 400, 1500, 1900, 3000, 4000, 5000]
 
 interface ShareTarget {
   labelId: MessageId
@@ -44,6 +46,41 @@ const SHARE_TARGETS: readonly ShareTarget[] = [
   { labelId: 'home.share.target_friends', icon: HeartIcon, paper: OccasionPapers.ROSE },
   { labelId: 'home.share.target_email', icon: MailIcon, paper: OccasionPapers.SKY },
   { labelId: 'home.share.target_copy', icon: LinkIcon, paper: OccasionPapers.MUSTARD },
+]
+
+interface FamilyReply {
+  member: FamilyMember
+  phase: SharePhase
+  nameId: MessageId
+  textId: MessageId
+}
+
+const FAMILY_REPLIES: readonly FamilyReply[] = [
+  {
+    member: FamilyMembers.GRANDMA,
+    phase: SharePhases.FIRST_REPLY,
+    nameId: 'home.share.grandma_name',
+    textId: 'home.share.grandma_reply',
+  },
+  {
+    member: FamilyMembers.COUSIN,
+    phase: SharePhases.SECOND_REPLY,
+    nameId: 'home.share.cousin_name',
+    textId: 'home.share.cousin_reply',
+  },
+  {
+    member: FamilyMembers.AUNT,
+    phase: SharePhases.THIRD_REPLY,
+    nameId: 'home.share.aunt_name',
+    textId: 'home.share.aunt_reply',
+  },
+]
+
+const HEADER_MEMBERS: readonly FamilyMember[] = [
+  FamilyMembers.GRANDMA,
+  FamilyMembers.GRANDPA,
+  FamilyMembers.AUNT,
+  FamilyMembers.COUSIN,
 ]
 
 export function HomeShareLink(): React.JSX.Element {
@@ -68,25 +105,16 @@ export function HomeShareLink(): React.JSX.Element {
 
 function PhoneScene(): React.JSX.Element {
   const t = useTranslate()
-  const phase = usePhaseSequence(PHASE_START_TIMES_MS, SharePhases.SECOND_REPLY) as SharePhase
+  const phase = usePhaseSequence(PHASE_START_TIMES_MS, SharePhases.THIRD_REPLY) as SharePhase
   const isSheetOpen = phase === SharePhases.SHEET || phase === SharePhases.TAPPED
   return (
-    <div className="h-[420px] w-[250px] rounded-[34px] bg-footer p-2 shadow-float">
+    <div className="h-[490px] w-[260px] shrink-0 rounded-[34px] bg-footer p-2 shadow-float">
       <div className="relative flex h-full flex-col overflow-hidden rounded-[27px] bg-surface text-ink">
         <div className="flex items-center gap-2 border-b border-rule bg-raised px-3 pt-5 pb-2.5">
-          <span className="flex -space-x-2">
-            <PersonAvatar
-              name={t('home.share.first_reply_name')}
-              seed={FIRST_REPLY_SEED}
-              backgroundPaper={OccasionPapers.MUSTARD}
-              className="size-7 rounded-full ring-2 ring-raised"
-            />
-            <PersonAvatar
-              name={t('home.share.second_reply_name')}
-              seed={SECOND_REPLY_SEED}
-              backgroundPaper={OccasionPapers.SKY}
-              className="size-7 rounded-full ring-2 ring-raised"
-            />
+          <span className="flex -space-x-2.5">
+            {HEADER_MEMBERS.map((member) => (
+              <FamilyAvatar key={member} member={member} className="size-7 ring-2 ring-raised" />
+            ))}
           </span>
           <span className="flex min-w-0 flex-col">
             <span className="text-sm leading-4 font-bold">{t('home.share.chat_title')}</span>
@@ -95,24 +123,18 @@ function PhoneScene(): React.JSX.Element {
             </span>
           </span>
         </div>
-        <div className="flex flex-1 flex-col justify-end gap-2 p-3">
+        <div className="flex min-h-0 flex-1 flex-col justify-end gap-2 overflow-hidden p-3">
           {phase >= SharePhases.SENT ? <SentLink /> : null}
-          {phase >= SharePhases.FIRST_REPLY ? (
-            <Reply
-              name={t('home.share.first_reply_name')}
-              seed={FIRST_REPLY_SEED}
-              paper={OccasionPapers.MUSTARD}
-              text={t('home.share.first_reply')}
-            />
-          ) : null}
-          {phase >= SharePhases.SECOND_REPLY ? (
-            <Reply
-              name={t('home.share.second_reply_name')}
-              seed={SECOND_REPLY_SEED}
-              paper={OccasionPapers.SKY}
-              text={t('home.share.second_reply')}
-            />
-          ) : null}
+          {FAMILY_REPLIES.map((reply) =>
+            phase >= reply.phase ? (
+              <Reply
+                key={reply.member}
+                member={reply.member}
+                name={t(reply.nameId)}
+                text={t(reply.textId)}
+              />
+            ) : null,
+          )}
         </div>
         <AnimatePresence>
           {isSheetOpen ? (
@@ -176,13 +198,28 @@ function SentLink(): React.JSX.Element {
   return (
     <motion.div
       {...(shouldReduceMotion ? {} : land)}
-      className="flex max-w-[88%] flex-col gap-1 self-end rounded-2xl rounded-br-md bg-brand p-1.5 text-on-brand"
+      className="flex max-w-[88%] shrink-0 flex-col gap-1 self-end rounded-2xl rounded-br-md bg-brand p-1.5 text-on-brand"
     >
       <span className="flex flex-col overflow-hidden rounded-xl bg-raised text-ink">
-        <span className="flex h-14 items-center justify-center gap-2 bg-paper-lilac">
-          <FlowerShape className="size-7 text-ink" />
-          <span className="font-display text-base leading-none font-extrabold tracking-[-0.035em]">
-            {t('home.hero_art.couple')}
+        <span className="flex items-center gap-2 bg-paper-lilac p-2">
+          <span className="shrink-0 rounded-lg bg-raised p-1">
+            <QrCode
+              value={EXAMPLE_LIST_URL}
+              label={t('home.share.qr_label')}
+              className="size-14"
+              ref={null}
+            />
+          </span>
+          <span className="flex min-w-0 flex-col gap-0.5">
+            <span className="flex items-center gap-1">
+              <FlowerShape className="size-3.5 shrink-0 text-ink" />
+              <span className="font-display text-sm leading-none font-extrabold tracking-[-0.035em]">
+                {t('home.hero_art.couple')}
+              </span>
+            </span>
+            <span className="font-hand text-[15px] leading-4 font-semibold text-hand-on-paper">
+              {t('home.share.qr_caption')}
+            </span>
           </span>
         </span>
         <span className="flex flex-col px-2 py-1.5">
@@ -198,13 +235,12 @@ function SentLink(): React.JSX.Element {
 }
 
 interface ReplyProps {
+  member: FamilyMember
   name: string
-  seed: string
-  paper: OccasionPaper
   text: string
 }
 
-function Reply({ name, seed, paper, text }: ReplyProps): React.JSX.Element {
+function Reply({ member, name, text }: ReplyProps): React.JSX.Element {
   const shouldReduceMotion = useShouldReduceMotion()
   return (
     <motion.div
@@ -212,14 +248,9 @@ function Reply({ name, seed, paper, text }: ReplyProps): React.JSX.Element {
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={{ duration: MotionDurations.M, ease: MotionEasings.SPRING }}
       style={{ originX: 0, originY: 1 }}
-      className="flex max-w-[88%] items-end gap-1.5 self-start"
+      className="flex max-w-[90%] shrink-0 items-end gap-1.5 self-start"
     >
-      <PersonAvatar
-        name={name}
-        seed={seed}
-        backgroundPaper={paper}
-        className="size-6 rounded-full"
-      />
+      <FamilyAvatar member={member} className="size-7" />
       <span className="flex flex-col rounded-2xl rounded-bl-md bg-raised px-2.5 py-1.5 shadow-card">
         <span className="text-[10px] leading-3 font-bold text-muted-foreground">{name}</span>
         <span className="text-xs leading-4">{text}</span>
