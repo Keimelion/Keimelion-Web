@@ -11,6 +11,7 @@ import type { GiftPattern } from '@/lib/occasions/gift-pattern'
 import { OccasionPapers } from '@/lib/occasions/occasion-paper'
 import type { OccasionPaper } from '@/lib/occasions/occasion-paper'
 import { cn, doNothing } from '@/lib/utils'
+import { pickRandomGiftWrap } from '@/features/home/random-gift-wrap'
 import { HomeArtSides, HomeFeatureSection } from './home-feature-section'
 
 const RESERVED_BEFORE = 4
@@ -60,6 +61,10 @@ const FALLING_GIFTS: readonly ShelfGift[] = [
   { paper: OccasionPapers.SKY, pattern: GiftPatterns.DOTS, className: 'h-11 w-15' },
 ]
 
+function wrapAtRandom(gifts: readonly ShelfGift[]): readonly ShelfGift[] {
+  return gifts.map((gift) => ({ ...gift, ...pickRandomGiftWrap(gift) }))
+}
+
 export function HomeShelf(): React.JSX.Element {
   const t = useTranslate()
   return (
@@ -83,6 +88,7 @@ function ShelfCard(): React.JSX.Element {
   const [landedCount, setLandedCount] = useState(0)
   const [cycle, setCycle] = useState(0)
   const [isClearing, setIsClearing] = useState(false)
+  const [fallingGifts, setFallingGifts] = useState<readonly ShelfGift[]>(FALLING_GIFTS)
   const isShelfFull = landedCount === FALLING_GIFTS.length
 
   useEffect(() => {
@@ -93,6 +99,7 @@ function ShelfCard(): React.JSX.Element {
     const restartTimer = window.setTimeout(() => {
       setIsClearing(false)
       setLandedCount(0)
+      setFallingGifts(wrapAtRandom(FALLING_GIFTS))
       setCycle((current) => current + 1)
     }, SHELF_FULL_HOLD_MS + SHELF_CLEAR_MS)
     return (): void => {
@@ -122,8 +129,8 @@ function ShelfCard(): React.JSX.Element {
           {SHELVED_GIFTS.map((gift) => (
             <ShelfParcel key={gift.paper} gift={gift} />
           ))}
-          {FALLING_GIFTS.map((gift, index) => (
-            <span key={gift.paper} className={cn('relative shrink-0', gift.className)}>
+          {fallingGifts.map((gift, index) => (
+            <span key={gift.className} className={cn('relative shrink-0', gift.className)}>
               <span className="absolute inset-0 rounded-lg border-2 border-dashed border-ink opacity-35" />
               {shouldReduceMotion ? (
                 <ShelfParcel gift={{ ...gift, className: 'absolute inset-0' }} />
@@ -163,32 +170,34 @@ function ShelfCard(): React.JSX.Element {
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <span className="flex items-center gap-2.5 text-[15px] font-semibold">
-          <span className="inline-grid h-8 min-w-8 place-items-center overflow-hidden rounded-pill bg-paper-mustard px-2 font-bold tabular-nums">
-            <AnimatePresence initial={false} mode="popLayout">
+          <span className="relative">
+            <span className="inline-grid h-8 min-w-8 place-items-center overflow-hidden rounded-pill bg-paper-mustard px-2 font-bold tabular-nums">
+              <AnimatePresence initial={false} mode="popLayout">
+                <motion.span
+                  key={reservedCount}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -10 }}
+                  transition={{ duration: MotionDurations.S, ease: MotionEasings.STANDARD }}
+                  className="[grid-area:1/1]"
+                >
+                  {reservedCount}
+                </motion.span>
+              </AnimatePresence>
+            </span>
+            {shownLandedCount === 0 || shouldReduceMotion ? null : (
               <motion.span
-                key={reservedCount}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
-                transition={{ duration: MotionDurations.S, ease: MotionEasings.STANDARD }}
-                className="[grid-area:1/1]"
+                key={shownLandedCount}
+                initial={{ opacity: 0, y: 4 }}
+                animate={{ opacity: [0, 1, 1, 0], y: [4, -6, -10, -14] }}
+                transition={{ duration: PLUS_ONE_S, times: [0, 0.2, 0.8, 1] }}
+                className="absolute -top-5 left-[calc(100%-6px)] font-hand text-2xl leading-none font-semibold whitespace-nowrap text-hand-on-paper"
               >
-                {reservedCount}
+                {t('home.shelf.plus_one')}
               </motion.span>
-            </AnimatePresence>
+            )}
           </span>
           {t('home.shelf.reserved_out_of', { total: GIFT_TOTAL })}
-          {shownLandedCount === 0 || shouldReduceMotion ? null : (
-            <motion.span
-              key={shownLandedCount}
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: [0, 1, 1, 0], y: [6, 0, 0, 0] }}
-              transition={{ duration: PLUS_ONE_S, times: [0, 0.2, 0.8, 1] }}
-              className="ml-1.5 font-hand text-2xl font-semibold text-hand-on-paper"
-            >
-              {t('home.shelf.plus_one')}
-            </motion.span>
-          )}
         </span>
       </div>
       {isShelfFull && !shouldReduceMotion ? (

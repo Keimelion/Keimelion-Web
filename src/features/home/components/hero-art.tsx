@@ -8,6 +8,8 @@ import { WrappedGift, WrappedGiftModes } from '@/components/shared/wrapped-gift'
 import type { WrappedGiftMode } from '@/components/shared/wrapped-gift'
 import { useFormatPrice } from '@/lib/i18n/use-format-price'
 import { useTranslate } from '@/lib/i18n/use-translate'
+import type { GiftWrap } from '@/features/home/random-gift-wrap'
+import { pickRandomGiftWrap } from '@/features/home/random-gift-wrap'
 import { MotionDurations, MotionEasings, useShouldReduceMotion } from '@/lib/motion'
 import type { MotionPreset } from '@/lib/motion'
 import { GiftPatterns } from '@/lib/occasions/gift-pattern'
@@ -104,17 +106,22 @@ function HeroListCard(): React.JSX.Element {
 
 interface ReservationLoop {
   phase: ReservationPhase
+  wrap: GiftWrap
   onAnimationDone: () => void
 }
+
+const FIRST_WRAP: GiftWrap = { paper: OccasionPapers.LILAC, pattern: GiftPatterns.DOTS }
 
 function useReservationLoop(): ReservationLoop {
   const shouldReduceMotion = useShouldReduceMotion()
   const [phase, setPhase] = useState<ReservationPhase>(ReservationPhases.IDLE)
+  const [wrap, setWrap] = useState<GiftWrap>(FIRST_WRAP)
 
   useEffect(() => {
     const step = TIMED_PHASE_STEPS[phase]
     if (shouldReduceMotion || step === undefined) return undefined
     const timer = window.setTimeout(() => {
+      if (step.next === ReservationPhases.WRAPPING) setWrap(pickRandomGiftWrap(FIRST_WRAP))
       setPhase(step.next)
     }, step.delayMs)
     return (): void => {
@@ -128,8 +135,9 @@ function useReservationLoop(): ReservationLoop {
     )
   }, [])
 
-  if (shouldReduceMotion) return { phase: ReservationPhases.GIVEN, onAnimationDone }
-  return { phase, onAnimationDone }
+  if (shouldReduceMotion)
+    return { phase: ReservationPhases.GIVEN, wrap: FIRST_WRAP, onAnimationDone }
+  return { phase, wrap, onAnimationDone }
 }
 
 const WRAPPED_GIFT_MODE_BY_PHASE: Readonly<Record<ReservationPhase, WrappedGiftMode>> = {
@@ -142,7 +150,7 @@ const WRAPPED_GIFT_MODE_BY_PHASE: Readonly<Record<ReservationPhase, WrappedGiftM
 function ReservedTile(): React.JSX.Element {
   const t = useTranslate()
   const formatPrice = useFormatPrice()
-  const { phase: reservationPhase, onAnimationDone } = useReservationLoop()
+  const { phase: reservationPhase, wrap, onAnimationDone } = useReservationLoop()
   const isGiven = reservationPhase === ReservationPhases.GIVEN
   const drawing = <TileDrawing paper={OccasionPapers.MUSTARD} icon={CasseroleIcon} />
   return (
@@ -152,8 +160,8 @@ function ReservedTile(): React.JSX.Element {
       ) : (
         <WrappedGift
           key={reservationPhase}
-          paper={OccasionPapers.LILAC}
-          pattern={GiftPatterns.DOTS}
+          paper={wrap.paper}
+          pattern={wrap.pattern}
           mode={WRAPPED_GIFT_MODE_BY_PHASE[reservationPhase]}
           pace={reservationPhase === ReservationPhases.WRAPPING ? LANDING_WRAP_PACE : 1}
           onDone={onAnimationDone}
