@@ -155,7 +155,7 @@ describe('LegalContact', () => {
   it('dates the legal pages from the code constant, with the version', async () => {
     renderWithIntl(await LegalContact({ className: null }))
 
-    expect(screen.getByText('Updated December 19, 2026 · v1.1')).toBeInTheDocument()
+    expect(screen.getByText('Updated December 6, 2026 · v1.0')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'hello@keimelion.app' })).toBeInTheDocument()
   })
 })
