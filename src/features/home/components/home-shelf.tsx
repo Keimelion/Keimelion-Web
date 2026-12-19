@@ -187,9 +187,6 @@ function ShelfCard(): React.JSX.Element {
             </motion.span>
           )}
         </span>
-        <span className="font-mono text-label tracking-[0.12em] uppercase">
-          {t('home.shelf.example')}
-        </span>
       </div>
     </div>
   )
