@@ -21,7 +21,7 @@ The single list of reusable building blocks. **Check it before building any UI**
 - **Dialogs** (`Dialog`, `AlertDialog`, `BottomSheet`, `FormDialog`) trap focus, close on Esc and give focus back to the control that opened them (`useReturnFocusToOpener`), even without a Radix `Trigger`.
 - **Touch targets** are ≥ 44 × 44 px below `lg`: add the `touch-target` class to anything visually smaller. Inline controls carry `w-fit` so a flex or grid parent never stretches them.
 - **Colours** come from tokens only (hex is a lint error). Selection is `brand`/`on-brand`; toasts are a `raised` card whose close button and time bar take the colour of their type (`success`, `danger`, `warning`, `brand` for info); the bow stays `brand`.
-- **Motion** plays once on its trigger, never loops (one deliberate exception: the 404 parcel floats with `bob` on repeat), and jumps to the end state under reduced motion.
+- **Motion** plays once on its trigger, never loops (deliberate exceptions: the 404 parcel floats with `bob` on repeat, and the signed-out home replays the landing's illustrations on a loop), and jumps to the end state under reduced motion.
 - **Copy**: components only carry generic labels (Cancel, Close, Show password…) from `common.*`; every other string is a prop.
 
 ## Primitives — `src/components/ui/`

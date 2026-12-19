@@ -1,43 +1,38 @@
 import Link from 'next/link'
-import { ExtensionIcon } from '@/components/icons'
 import { Button } from '@/components/ui/button'
-import { AppPaths } from '@/lib/app-paths'
+import { buildStartListPath } from '@/features/lists/start-list-path'
 import { getServerTranslate } from '@/lib/i18n/server-translate'
 import { HeroArt } from './hero-art'
 
 export async function HomeHero(): Promise<React.JSX.Element> {
   const t = await getServerTranslate()
   return (
-    <section className="grid items-center gap-1.5 pt-1 lg:grid-cols-[minmax(0,1fr)_520px] lg:gap-10 lg:pt-6">
-      <div className="flex flex-col gap-2.5 lg:gap-3.5">
-        <h1 className="flex flex-col gap-2.5 lg:gap-3.5">
-          <span className="origin-left -rotate-2 font-hand text-[26px] leading-[26px] font-semibold tracking-normal text-hand lg:text-[34px] lg:leading-[34px]">
+    <section className="flex flex-col gap-8 pt-6 pb-14 md:pt-10 lg:items-center lg:gap-14 lg:py-24 xl:flex-row xl:items-center xl:justify-between xl:gap-[clamp(48px,6vw,120px)]">
+      <div className="@container flex w-full min-w-0 flex-col gap-6.5 lg:items-center lg:text-center xl:flex-[1_1_500px] xl:items-start xl:text-left">
+        <h1 className="flex flex-col gap-1.5">
+          <span className="origin-left -rotate-2 font-hand text-[length:clamp(22px,3.2vw,42px)] leading-[1.05] font-semibold tracking-normal wrap-break-word text-hand lg:origin-center xl:origin-left">
             {t('home.hero.kicker')}
           </span>
-          <span className="text-[46px] leading-[44px] lg:text-[88px] lg:leading-[84px]">
-            {t('home.hero.title_line_one')}
-            <br />
-            {t('home.hero.title_line_two')}
+          <span className="max-w-[7em] text-[length:clamp(52px,14cqi,96px)] leading-[0.95] tracking-[-0.04em] text-balance wrap-break-word lg:mx-auto xl:mx-0">
+            {t('home.hero.title')}
           </span>
         </h1>
-        <p className="max-w-[520px] text-[15px] leading-[22px] text-muted-foreground lg:mt-1 lg:mb-2 lg:text-lg lg:leading-7">
+        <p className="max-w-[500px] text-base leading-[1.6] text-pretty text-muted-foreground lg:text-lg">
           {t('home.hero.lead')}
         </p>
-        <div className="flex gap-3">
-          <Button asChild>
-            <Link href={AppPaths.SIGNUP}>{t('common.nav.create_my_list')}</Link>
-          </Button>
-          <Button asChild variant="ghost" className="hidden lg:inline-flex">
-            <Link href={AppPaths.EXTENSION}>
-              <ExtensionIcon />
-              {t('home.hero.extension')}
-            </Link>
-          </Button>
-        </div>
+        <Button asChild className="w-fit">
+          <Link href={buildStartListPath({ occasionTypeId: null, isSignedIn: false })}>
+            {t('common.nav.create_my_list')}
+          </Link>
+        </Button>
+        <p className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1.5 text-sm text-muted-foreground lg:justify-center xl:justify-start">
+          <span className="font-display text-lg leading-none font-extrabold tracking-[-0.05em] text-ink">
+            {t('home.hero.name_mark')}
+          </span>
+          <span>{t('home.hero.name_note')}</span>
+        </p>
       </div>
-      <div className="flex justify-center pt-1.5 lg:pt-0">
-        <HeroArt />
-      </div>
+      <HeroArt />
     </section>
   )
 }
