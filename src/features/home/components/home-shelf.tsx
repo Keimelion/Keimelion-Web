@@ -17,9 +17,10 @@ const RESERVED_BEFORE = 4
 const GIFT_TOTAL = 12
 const FALL_FIRST_DELAY_S = 0.4
 const FALL_STEP_S = 1.2
-const FALL_DURATION_S = 0.9
+const FALL_DURATION_S = 2
 const FALL_FROM_PX = -280
-const FALL_KEYFRAME_TIMES = [0, 0.55, 0.62, 0.78, 0.88, 1]
+const FALL_KEYFRAME_TIMES = [0, 0.68, 0.72, 0.84, 0.92, 1]
+const FALL_FADE_IN_S = 0.24
 const PLUS_ONE_S = 0.9
 const MS_PER_SECOND = 1000
 const SHELF_FULL_HOLD_MS = 2600
@@ -147,8 +148,12 @@ function ShelfCard(): React.JSX.Element {
                     transition={{
                       duration: FALL_DURATION_S,
                       times: FALL_KEYFRAME_TIMES,
-                      ease: MotionEasings.STANDARD,
+                      ease: MotionEasings.SPRING,
                       delay: FALL_FIRST_DELAY_S + index * FALL_STEP_S,
+                      opacity: {
+                        duration: FALL_FADE_IN_S,
+                        delay: FALL_FIRST_DELAY_S + index * FALL_STEP_S,
+                      },
                     }}
                     onAnimationComplete={() => {
                       setLandedCount((count) => count + 1)

@@ -10,7 +10,7 @@ import type { GiftPattern } from '@/lib/occasions/gift-pattern'
 import type { OccasionPaper } from '@/lib/occasions/occasion-paper'
 import { cn } from '@/lib/utils'
 import { GiftPaperPattern } from './gift-paper-pattern'
-import { UNWRAP_TIMELINE, WRAP_TIMELINE } from './gift-timelines'
+import { paceTimeline, UNWRAP_TIMELINE, WRAP_TIMELINE } from './gift-timelines'
 import type { GiftTimeline } from './gift-timelines'
 
 export const WrappedGiftModes = {
@@ -35,6 +35,7 @@ interface WrappedGiftProps {
   mode: WrappedGiftMode
   onDone: () => void
   isWideOnDesktop?: boolean
+  pace?: number
   className?: string | undefined
   children?: React.ReactNode
 }
@@ -45,6 +46,7 @@ export function WrappedGift({
   mode,
   onDone,
   isWideOnDesktop = false,
+  pace = 1,
   className,
   children,
 }: WrappedGiftProps): React.JSX.Element {
@@ -68,7 +70,7 @@ export function WrappedGift({
             key={String(isAnimated)}
             paper={paper}
             pattern={pattern}
-            timeline={isAnimated ? resolveTimeline(mode) : NO_MOTION}
+            timeline={isAnimated ? paceTimeline(resolveTimeline(mode), pace) : NO_MOTION}
             onDone={isAnimated ? onDone : null}
             isWideOnDesktop={isWideOnDesktop}
             isBowLast={mode === WrappedGiftModes.WRAP}

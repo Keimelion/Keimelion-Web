@@ -101,3 +101,27 @@ export const UNWRAP_TIMELINE: GiftTimeline = {
     },
   },
 }
+
+function pacePreset(preset: MotionPreset, pace: number): MotionPreset {
+  const { transition } = preset
+  if (transition === undefined) return preset
+  return {
+    ...preset,
+    transition: {
+      ...transition,
+      ...(transition.duration === undefined ? {} : { duration: transition.duration * pace }),
+      ...(transition.delay === undefined ? {} : { delay: transition.delay * pace }),
+    },
+  }
+}
+
+export function paceTimeline(timeline: GiftTimeline, pace: number): GiftTimeline {
+  if (pace === 1) return timeline
+  return {
+    paper: pacePreset(timeline.paper, pace),
+    verticalRibbon: pacePreset(timeline.verticalRibbon, pace),
+    horizontalRibbon: pacePreset(timeline.horizontalRibbon, pace),
+    bow: pacePreset(timeline.bow, pace),
+    bowTieDelay: timeline.bowTieDelay === null ? null : timeline.bowTieDelay * pace,
+  }
+}

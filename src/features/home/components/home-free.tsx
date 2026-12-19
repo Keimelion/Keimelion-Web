@@ -20,7 +20,7 @@ export function HomeFree(): React.JSX.Element {
         aria-hidden="true"
         animate={{ rotate: FLOWER_TURN_DEGREES }}
         transition={{ duration: FLOWER_TURN_S, ease: 'linear', repeat: Infinity }}
-        className="absolute -top-[46px] -left-[62px] flex size-[130px] lg:-top-10 lg:-left-[88px] lg:size-[220px]"
+        className="absolute -top-[46px] left-[calc(50%-50vw-46px)] flex size-[130px] lg:-top-10 lg:left-[calc(50%-50vw-40px)] lg:size-[220px]"
       >
         <FlowerShape className="size-full text-paper-rose dark:text-brand-deep" />
       </motion.span>

@@ -143,6 +143,7 @@ for (const colorScheme of COLOR_SCHEMES) {
         await expect(page.getByRole('heading', { level: 1, name: /you keep/ })).toBeVisible()
         await expect(page.getByRole('region', { name: /Big moments/ })).toBeVisible()
         await expect(page.getByRole('region', { name: /Wrapped & sent/ })).toBeVisible()
+        await expect(page.getByRole('region', { name: /Create it together/ })).toBeVisible()
         await expect(page.getByRole('region', { name: /Free\./ })).toBeVisible()
         await expect(page.getByText('Coming soon')).toHaveCount(0)
         await expect(page.getByRole('link', { name: 'Create my list' }).first()).toHaveAttribute(
