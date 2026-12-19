@@ -1,0 +1,83 @@
+## [1.0.0](https://github.com/Keimelion/Keimelion-Web/compare/v0.0.0...v1.0.0) (2026-12-19)
+
+### ⚠ BREAKING CHANGES
+
+* first stable release. A breaking change now bumps the major version.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+* chore: Node 26 for CI, releases and builds (KEI-279)
+
+semantic-release 26 and its plugins require Node >=26.13: the release run fails on Node 24.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+* chore: pin @keimelion/sdk 1.0.0 (KEI-279)
+
+Same code as 0.2.0-dev.54: the first stable release of the SDK.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+### Features
+
+* _client keep the session on a 403 EMAIL_NOT_VERIFIED refresh (KEI-222) ([#7](https://github.com/Keimelion/Keimelion-Web/issues/7)) ([6cef8dd](https://github.com/Keimelion/Keimelion-Web/commit/6cef8ddce65487ac135e6af9c18084da10071066))
+* (app) email verification grace banner and invitation guard (KEI-225) ([#20](https://github.com/Keimelion/Keimelion-Web/issues/20)) ([03e4ad2](https://github.com/Keimelion/Keimelion-Web/commit/03e4ad2b3bb76ea9fe6a8f1e17259db04d47b9c0))
+* / rebuild the home as the landing page with a sign-up call to action ([#108](https://github.com/Keimelion/Keimelion-Web/issues/108)) ([c12a705](https://github.com/Keimelion/Keimelion-Web/commit/c12a705b008b23e37b973f4eec7bb90bfb5abb56))
+* /auth auth screens hi-fi with login, signup and journey (KEI-199) ([#19](https://github.com/Keimelion/Keimelion-Web/issues/19)) ([191fdf2](https://github.com/Keimelion/Keimelion-Web/commit/191fdf20b99aed6e3c64d6850c4c77dd9b8ef8b2))
+* /auth/verify-email email verification screens and resend button (KEI-194) ([#8](https://github.com/Keimelion/Keimelion-Web/issues/8)) ([dc8383d](https://github.com/Keimelion/Keimelion-Web/commit/dc8383dfc40ebfef4ae50ab3f41f82bd72398679))
+* /browse home and browse with add-to-list picker (KEI-214) ([#42](https://github.com/Keimelion/Keimelion-Web/issues/42)) ([c8c9010](https://github.com/Keimelion/Keimelion-Web/commit/c8c9010adfff77bd3534dad596ebf459b6b109ab))
+* /browse tag filter, gifts already in my lists, short share codes (KEI-242) ([#58](https://github.com/Keimelion/Keimelion-Web/issues/58)) ([09bf642](https://github.com/Keimelion/Keimelion-Web/commit/09bf642c787e295da1f7930f59b04d7487f3ef7e))
+* /l/[slug] inspiration lists, example variant and Home inspiration row (KEI-215) ([#55](https://github.com/Keimelion/Keimelion-Web/issues/55)) ([987cad5](https://github.com/Keimelion/Keimelion-Web/commit/987cad5d69b38f38b64b709f213426666d1b4434))
+* /l/[slug] public list page for guests (KEI-209) ([#26](https://github.com/Keimelion/Keimelion-Web/issues/26)) ([ae09c44](https://github.com/Keimelion/Keimelion-Web/commit/ae09c44fc1ced7419f3a02c064f6eb9d90d0c6dd))
+* /l/[slug] reserve a gift as a guest or logged in (KEI-210) ([#28](https://github.com/Keimelion/Keimelion-Web/issues/28)) ([87ae404](https://github.com/Keimelion/Keimelion-Web/commit/87ae404720b082fdd09e58206418278767d5d138))
+* /legal legal pages and footer links (KEI-218) ([#27](https://github.com/Keimelion/Keimelion-Web/issues/27)) ([245df2b](https://github.com/Keimelion/Keimelion-Web/commit/245df2bcafdb3758a9952b65baeea6996dfd9a7c))
+* /lists apply the v2 redesign, first pass (KEI-254) ([#67](https://github.com/Keimelion/Keimelion-Web/issues/67)) ([000d9e2](https://github.com/Keimelion/Keimelion-Web/commit/000d9e235d9810b3f5611383e0f3e90aad712659))
+* /lists countdown on reservation cards (KEI-258) ([#78](https://github.com/Keimelion/Keimelion-Web/issues/78)) ([b823da8](https://github.com/Keimelion/Keimelion-Web/commit/b823da87b73adde7ae58cad02a5de77895328c60))
+* /lists keep the lists I opened in My friends' lists (KEI-267) ([#86](https://github.com/Keimelion/Keimelion-Web/issues/86)) ([eb231f9](https://github.com/Keimelion/Keimelion-Web/commit/eb231f945b02c8eb69ad336240a07c415da90136))
+* /lists list editor and My space polish pass (KEI-251) ([#65](https://github.com/Keimelion/Keimelion-Web/issues/65)) ([91e6087](https://github.com/Keimelion/Keimelion-Web/commit/91e60871b04dd0d2f012a5437a5a3a8654858ca6))
+* /lists show my lists and lists shared with me (KEI-203) ([#21](https://github.com/Keimelion/Keimelion-Web/issues/21)) ([7ecb32b](https://github.com/Keimelion/Keimelion-Web/commit/7ecb32ba839527b2e83efbad0be5bd46c5da68e8))
+* /lists show the placeholder of my friends' lists and align the quiet states (KEI-267) ([#85](https://github.com/Keimelion/Keimelion-Web/issues/85)) ([920c7c4](https://github.com/Keimelion/Keimelion-Web/commit/920c7c4ec6964cedd3e92e1505a20f10601ea618))
+* /lists/[id] add a gift from a link or by hand (KEI-206) ([#40](https://github.com/Keimelion/Keimelion-Web/issues/40)) ([a37ade2](https://github.com/Keimelion/Keimelion-Web/commit/a37ade2539fce65a7346db98013ba29ec3602f4e))
+* /lists/[listId] collaboration invite editors, resend, remove, leave and accept (KEI-212) ([#51](https://github.com/Keimelion/Keimelion-Web/issues/51)) ([4a02def](https://github.com/Keimelion/Keimelion-Web/commit/4a02defe5fc03ae127f8bb6e3f6917e7408f9e78))
+* /lists/[listId] duplicate a list and start from an inspiration list (KEI-239) ([#56](https://github.com/Keimelion/Keimelion-Web/issues/56)) ([30142ff](https://github.com/Keimelion/Keimelion-Web/commit/30142ff8cd91ee79490751a050f0af27caec7648))
+* /lists/[listId] item sheet edit, delete, where to buy and items that change (KEI-207) ([#47](https://github.com/Keimelion/Keimelion-Web/issues/47)) ([6756aba](https://github.com/Keimelion/Keimelion-Web/commit/6756aba73d0f55c35da4e51f957844a76907b07f))
+* /lists/[listId] list editor with edit and guest view (KEI-205) ([#24](https://github.com/Keimelion/Keimelion-Web/issues/24)) ([0c921be](https://github.com/Keimelion/Keimelion-Web/commit/0c921be3c97595b0ae4be8762e5b9727e1c47102))
+* /lists/[listId] share a list with link, visibility and QR code (KEI-208) ([#48](https://github.com/Keimelion/Keimelion-Web/issues/48)) ([ae6c6c8](https://github.com/Keimelion/Keimelion-Web/commit/ae6c6c8b310086c342fcfe549d6946bcccd90f8c))
+* /lists/[listId] share panel shows invite expiry and resends expired invites (KEI-240) ([#59](https://github.com/Keimelion/Keimelion-Web/issues/59)) ([6c6676a](https://github.com/Keimelion/Keimelion-Web/commit/6c6676aefe9b50fdd2e56719bb46b4bd473ca328))
+* /profile account, appearance and email preferences (KEI-201) ([#22](https://github.com/Keimelion/Keimelion-Web/issues/22)) ([85ded75](https://github.com/Keimelion/Keimelion-Web/commit/85ded754f13c16731ffdd161f6c03b78b06f4419)), closes [profile#section](https://github.com/Keimelion/profile/issues/section)
+* /profile gift-reserved email toggle and account language (KEI-228) ([#44](https://github.com/Keimelion/Keimelion-Web/issues/44)) ([44fb80f](https://github.com/Keimelion/Keimelion-Web/commit/44fb80f4eedbaf38bcbd8046a73ada841754746a))
+* /profile/privacy download my data and delete my account (KEI-202) ([#43](https://github.com/Keimelion/Keimelion-Web/issues/43)) ([bb22c4f](https://github.com/Keimelion/Keimelion-Web/commit/bb22c4f927e213c61d90a877a4e6dee500796a2a))
+* /profile/reservations list and cancel my reservations (KEI-213) ([#46](https://github.com/Keimelion/Keimelion-Web/issues/46)) ([c9ca88e](https://github.com/Keimelion/Keimelion-Web/commit/c9ca88e7d0e11770fc402be21ce54721133ba166)), closes [Keimelion-SDK#48](https://github.com/Keimelion/Keimelion-SDK/issues/48) [Keimelion-SDK#48](https://github.com/Keimelion/Keimelion-SDK/issues/48)
+* /r/[id] manage a reservation, view and cancel (KEI-211) ([#45](https://github.com/Keimelion/Keimelion-Web/issues/45)) ([46126a8](https://github.com/Keimelion/Keimelion-Web/commit/46126a8a876b8ab4692d9a4701f3d2a6aa4d0162))
+* features/feedback tab, sheet and one-tap faces everywhere (KEI-216) ([#52](https://github.com/Keimelion/Keimelion-Web/issues/52)) ([39bd324](https://github.com/Keimelion/Keimelion-Web/commit/39bd3248087a0a7f54a3fc8fbd5f232d4f5bba3f))
+* hand the browser extension a session of its own (KEI-128) ([#105](https://github.com/Keimelion/Keimelion-Web/issues/105)) ([0413c40](https://github.com/Keimelion/Keimelion-Web/commit/0413c404e4097015da58189ed01d0049f12bf54e))
+* list-form create and edit a list (KEI-204) ([#25](https://github.com/Keimelion/Keimelion-Web/issues/25)) ([504ce62](https://github.com/Keimelion/Keimelion-Web/commit/504ce624196e827ababb4a33ee385181e0faf3bb))
+* my-lists-library load my lists and their gifts once in a shared cache (KEI-262) ([#79](https://github.com/Keimelion/Keimelion-Web/issues/79)) ([b5781a8](https://github.com/Keimelion/Keimelion-Web/commit/b5781a8d45dbab1f8a1b98e10b6f5001a6fdc036))
+* privacy policy covers the browser extension (KEI-277) ([#107](https://github.com/Keimelion/Keimelion-Web/issues/107)) ([baa191e](https://github.com/Keimelion/Keimelion-Web/commit/baa191ecc70c8851831015806878900d271f3203))
+* serve robots.txt and sitemap.xml ([#106](https://github.com/Keimelion/Keimelion-Web/issues/106)) ([f01e517](https://github.com/Keimelion/Keimelion-Web/commit/f01e517316642212948421ec3d21391d68e66e53))
+* site-shell navigation, 404 and shared loading and error states (KEI-198) ([#6](https://github.com/Keimelion/Keimelion-Web/issues/6)) ([2b1764a](https://github.com/Keimelion/Keimelion-Web/commit/2b1764a3ef054f1131685d35644ae9ec4313e683))
+* tokens design tokens and light / dark / system theme picker (KEI-196) ([#4](https://github.com/Keimelion/Keimelion-Web/issues/4)) ([53c6201](https://github.com/Keimelion/Keimelion-Web/commit/53c6201900ec3f20e212c1a28bdfcac1514c1817))
+* ui-kit one notification everywhere and a flap-board countdown ([#91](https://github.com/Keimelion/Keimelion-Web/issues/91)) ([08c37b9](https://github.com/Keimelion/Keimelion-Web/commit/08c37b9beed805e42b6a661ae2a1a0aaf2f0246f))
+* ui-kit shared components and motion library (KEI-197) ([#5](https://github.com/Keimelion/Keimelion-Web/issues/5)) ([a8a603f](https://github.com/Keimelion/Keimelion-Web/commit/a8a603fab9cf6316f3aefdbbd3c609ce97394bbc))
+
+### Bug Fixes
+
+* /browse match the v2 design on desktop and mobile (KEI-266) ([#84](https://github.com/Keimelion/Keimelion-Web/issues/84)) ([0f7c420](https://github.com/Keimelion/Keimelion-Web/commit/0f7c4208d4c8b51cc8654f279e7fe256ab9107af))
+* /l/[slug] match the v2 public page ([#87](https://github.com/Keimelion/Keimelion-Web/issues/87)) ([00c1149](https://github.com/Keimelion/Keimelion-Web/commit/00c114908fd3daf62c8f29dd0920af00b320b942))
+* /lists match the card, layout and spacing of the v2 board (KEI-263) ([#81](https://github.com/Keimelion/Keimelion-Web/issues/81)) ([c017cfb](https://github.com/Keimelion/Keimelion-Web/commit/c017cfb2cf1a9a1aa1c1a09146e17956997debd0))
+* /lists match the v2 invitation card and reservation rows (KEI-264) ([#82](https://github.com/Keimelion/Keimelion-Web/issues/82)) ([e921b13](https://github.com/Keimelion/Keimelion-Web/commit/e921b13bcea862df7d2ce5ce3bad0f143f93653a))
+* /lists rework My space layout and trim the profile (KEI-251) ([#66](https://github.com/Keimelion/Keimelion-Web/issues/66)) ([e707eb4](https://github.com/Keimelion/Keimelion-Web/commit/e707eb462bdc46e5a2768f40bd7c82ce50887e80))
+* /lists show the full error state when friends' lists fail to load ([#93](https://github.com/Keimelion/Keimelion-Web/issues/93)) ([9cb5276](https://github.com/Keimelion/Keimelion-Web/commit/9cb5276279582304b0b5d677c526dbf97ee92845))
+* /lists/[listId] match the v2 empty list and editor boards (KEI-265) ([#83](https://github.com/Keimelion/Keimelion-Web/issues/83)) ([a748c5f](https://github.com/Keimelion/Keimelion-Web/commit/a748c5ffa0643502adeadc4e88c168d6e6e78b0f))
+* /profile mobile rows with sheets, /lists sideways rows and form action at the bottom ([#89](https://github.com/Keimelion/Keimelion-Web/issues/89)) ([32e5ab0](https://github.com/Keimelion/Keimelion-Web/commit/32e5ab0f62286bfb13357854b5d45046a0bf80bd))
+* /profile put Log out next to the name on desktop ([#92](https://github.com/Keimelion/Keimelion-Web/issues/92)) ([58572b5](https://github.com/Keimelion/Keimelion-Web/commit/58572b5f63f8bb3f173206c2902617c7cc364478))
+* /profile, /auth and /legal single pages, account link and guest nav ([#88](https://github.com/Keimelion/Keimelion-Web/issues/88)) ([6fc4d58](https://github.com/Keimelion/Keimelion-Web/commit/6fc4d58e810c3739293445e8f1489d81c10fa9d7)), closes [#section](https://github.com/Keimelion/Keimelion-Web/issues/section)
+* /reservations ask for confirmation before cancelling a gift ([#90](https://github.com/Keimelion/Keimelion-Web/issues/90)) ([7b93a4d](https://github.com/Keimelion/Keimelion-Web/commit/7b93a4d1860a6b3072d34d8fbe9f6a97d7b952cf))
+* a username taken by another account shows under the username field (KEI-270) ([#94](https://github.com/Keimelion/Keimelion-Web/issues/94)) ([9ef1f91](https://github.com/Keimelion/Keimelion-Web/commit/9ef1f91b58bd25b56fd7e7dec1319b02737af0e0))
+* item sheet review follow-ups (KEI-207) ([#49](https://github.com/Keimelion/Keimelion-Web/issues/49)) ([7848ac7](https://github.com/Keimelion/Keimelion-Web/commit/7848ac7dc2911a4955ce358d01fd74bbab201bc8))
+* keep playwright.config.ts out of the Docker build context ([#41](https://github.com/Keimelion/Keimelion-Web/issues/41)) ([ed93c67](https://github.com/Keimelion/Keimelion-Web/commit/ed93c675667a3b3650a13410b0cbfee0f799068f))
+* list-card match the v2 design with a paper header and a raised body (KEI-263) ([#80](https://github.com/Keimelion/Keimelion-Web/issues/80)) ([af0592e](https://github.com/Keimelion/Keimelion-Web/commit/af0592e88b69c7f401301066b15dda01e977d5ac))
+
+### Miscellaneous Chores
+
+* release 1.0.0, breaking changes bump the major version (KEI-279) ([#109](https://github.com/Keimelion/Keimelion-Web/issues/109)) ([6af55bd](https://github.com/Keimelion/Keimelion-Web/commit/6af55bd2949d79201637f4ef199798512a83dfd2))
