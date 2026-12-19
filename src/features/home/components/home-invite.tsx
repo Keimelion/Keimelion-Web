@@ -1,81 +1,39 @@
 'use client'
 
 import { motion } from 'motion/react'
-import { useEffect, useState } from 'react'
-import { LinkIcon } from '@/components/icons'
 import { OccasionIcon } from '@/components/shared/occasion-icon'
 import { InvitationFrame } from '@/features/collaboration/components/invitation-tile'
 import { InvitationEnvelope } from '@/features/collaboration/components/invitation-tile/invitation-envelope'
+import { useLoopReplay } from '@/features/home/hooks/use-loop-replay'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { useTranslateRich } from '@/lib/i18n/use-translate-rich'
 import { envelopeCard, useShouldReduceMotion } from '@/lib/motion'
 import { OCCASION_PAPER_CLASS_NAMES, OccasionPapers } from '@/lib/occasions/occasion-paper'
 import { OCCASION_SHAPE_BY_PAPER } from '@/lib/occasions/occasion-shape'
 import { cn } from '@/lib/utils'
-import { HomeSectionTitle } from './home-section-title'
+import { HomeArtPanel } from './home-art-panel'
+import { HomeArtSides, HomeFeatureSection } from './home-feature-section'
 
-const TITLE_ID = 'home-share-title'
 const ENVELOPE_PAPER = OccasionPapers.LILAC
 const ENVELOPE_REPLAY_MS = 5200
 
-export function HomeShare(): React.JSX.Element {
+export function HomeInvite(): React.JSX.Element {
   const t = useTranslate()
+  const replay = useLoopReplay(ENVELOPE_REPLAY_MS)
   return (
-    <section
-      aria-labelledby={TITLE_ID}
-      className="flex flex-col gap-8 bg-raised py-14 shadow-[0_0_0_100vmax_var(--raised)] [clip-path:inset(0_-100vmax)] lg:flex-row-reverse lg:items-center lg:gap-14 lg:py-24"
-    >
-      <div className="min-w-0 lg:flex-[1_1_460px]">
-        <ShareArt />
-      </div>
-      <div className="flex min-w-0 flex-col gap-5 lg:flex-[1_1_420px]">
-        <HomeSectionTitle
-          id={TITLE_ID}
-          kicker={t('home.share.kicker')}
-          title={t('home.share.title')}
-        />
-        <p className="max-w-[460px] text-base leading-[1.6] text-pretty text-muted-foreground lg:text-lg">
-          {t('home.share.text')}
-        </p>
-      </div>
-    </section>
-  )
-}
-
-function useEnvelopeReplay(): number {
-  const shouldReduceMotion = useShouldReduceMotion()
-  const [replay, setReplay] = useState(0)
-
-  useEffect(() => {
-    if (shouldReduceMotion) return undefined
-    const timer = window.setInterval(() => {
-      setReplay((current) => current + 1)
-    }, ENVELOPE_REPLAY_MS)
-    return (): void => {
-      window.clearInterval(timer)
-    }
-  }, [shouldReduceMotion])
-
-  return replay
-}
-
-function ShareArt(): React.JSX.Element {
-  const t = useTranslate()
-  const replay = useEnvelopeReplay()
-  return (
-    <div
-      aria-hidden="true"
-      className="flex flex-col items-center gap-7 rounded-[28px] bg-paper-sky px-5 pt-10 pb-8 lg:px-10 lg:pt-14 lg:pb-10"
-    >
-      <InvitationArt key={replay} />
-      <span className="flex max-w-full items-center gap-2.5 rounded-pill bg-raised py-2 pr-2 pl-4 text-ink shadow-card">
-        <LinkIcon className="size-4 shrink-0" />
-        <span className="min-w-0 truncate font-mono text-sm">{t('home.share.link_example')}</span>
-        <span className="shrink-0 rounded-pill bg-brand px-3 py-1 text-xs font-semibold text-on-brand">
-          {t('home.share.copy')}
-        </span>
-      </span>
-    </div>
+    <HomeFeatureSection
+      titleId="home-invite-title"
+      kicker={t('home.invite.kicker')}
+      title={t('home.invite.title')}
+      text={t('home.invite.text')}
+      artSide={HomeArtSides.LEFT}
+      isRaised={false}
+      art={
+        <HomeArtPanel paper={OccasionPapers.SKY}>
+          <InvitationArt key={replay} />
+        </HomeArtPanel>
+      }
+    />
   )
 }
 
@@ -108,7 +66,7 @@ function InvitationArt(): React.JSX.Element {
             </p>
             <p className="text-[11px] text-muted-foreground lg:text-xs">
               {translateRich('collaboration.invitation_tile.from', {
-                name: t('home.share.inviter'),
+                name: t('home.invite.inviter'),
                 b: (chunks) => <b className="text-ink">{chunks}</b>,
               })}
             </p>

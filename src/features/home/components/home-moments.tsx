@@ -36,11 +36,16 @@ export function HomeMoments(): React.JSX.Element {
       aria-labelledby={TITLE_ID}
       className="flex flex-col gap-8 bg-raised py-14 shadow-[0_0_0_100vmax_var(--raised)] [clip-path:inset(0_-100vmax)] lg:py-24"
     >
-      <HomeSectionTitle
-        id={TITLE_ID}
-        kicker={t('home.moments.kicker')}
-        title={t('home.moments.title')}
-      />
+      <div className="flex flex-col gap-5">
+        <HomeSectionTitle
+          id={TITLE_ID}
+          kicker={t('home.moments.kicker')}
+          title={t('home.moments.title')}
+        />
+        <p className="max-w-[560px] text-base leading-[1.6] text-pretty text-muted-foreground lg:text-lg">
+          {t('home.moments.text')}
+        </p>
+      </div>
       <ul
         aria-labelledby={TITLE_ID}
         tabIndex={0}

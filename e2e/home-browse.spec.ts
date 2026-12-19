@@ -141,9 +141,15 @@ for (const colorScheme of COLOR_SCHEMES) {
         await page.goto('/')
 
         await expect(page.getByRole('heading', { level: 1, name: /you keep/ })).toBeVisible()
-        await expect(page.getByRole('region', { name: /Big moments/ })).toBeVisible()
-        await expect(page.getByRole('region', { name: /Wrapped & sent/ })).toBeVisible()
-        await expect(page.getByRole('region', { name: /Create it together/ })).toBeVisible()
+        for (const sectionTitle of [
+          /Create the list for your event/,
+          /Invite your other half/,
+          /Add what you wish for/,
+          /Share the link with your guests/,
+          /Wrapped & sent/,
+        ]) {
+          await expect(page.getByRole('region', { name: sectionTitle })).toBeVisible()
+        }
         await expect(page.getByRole('region', { name: /Free\./ })).toBeVisible()
         await expect(page.getByText('Coming soon')).toHaveCount(0)
         await expect(page.getByRole('link', { name: 'Create my list' }).first()).toHaveAttribute(

@@ -10,9 +10,8 @@ import type { GiftPattern } from '@/lib/occasions/gift-pattern'
 import { OccasionPapers } from '@/lib/occasions/occasion-paper'
 import type { OccasionPaper } from '@/lib/occasions/occasion-paper'
 import { cn, doNothing } from '@/lib/utils'
-import { HomeSectionTitle } from './home-section-title'
+import { HomeArtSides, HomeFeatureSection } from './home-feature-section'
 
-const TITLE_ID = 'home-shelf-title'
 const RESERVED_BEFORE = 4
 const GIFT_TOTAL = 12
 const FALL_FIRST_DELAY_S = 0.4
@@ -61,24 +60,15 @@ const FALLING_GIFTS: readonly ShelfGift[] = [
 export function HomeShelf(): React.JSX.Element {
   const t = useTranslate()
   return (
-    <section
-      aria-labelledby={TITLE_ID}
-      className="flex flex-col gap-8 py-14 lg:flex-row lg:items-center lg:gap-14 lg:py-24"
-    >
-      <div className="min-w-0 lg:flex-[1_1_460px]">
-        <ShelfCard />
-      </div>
-      <div className="flex min-w-0 flex-col gap-5 lg:flex-[1_1_420px]">
-        <HomeSectionTitle
-          id={TITLE_ID}
-          kicker={t('home.shelf.kicker')}
-          title={t('home.shelf.title')}
-        />
-        <p className="max-w-[460px] text-base leading-[1.6] text-pretty text-muted-foreground lg:text-lg">
-          {t('home.shelf.text')}
-        </p>
-      </div>
-    </section>
+    <HomeFeatureSection
+      titleId="home-shelf-title"
+      kicker={t('home.shelf.kicker')}
+      title={t('home.shelf.title')}
+      text={t('home.shelf.text')}
+      artSide={HomeArtSides.RIGHT}
+      isRaised
+      art={<ShelfCard />}
+    />
   )
 }
 
