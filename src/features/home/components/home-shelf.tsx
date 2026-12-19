@@ -25,6 +25,8 @@ const PLUS_ONE_S = 0.9
 const MS_PER_SECOND = 1000
 const SHELF_FULL_HOLD_MS = 3400
 const SHELF_CLEAR_MS = 400
+const CONFETTI_PIECE_COUNT = 44
+const CONFETTI_FALL_PX = 440
 const SHELF_CLEAR_S = SHELF_CLEAR_MS / MS_PER_SECOND
 
 const FALLING_KEYFRAMES = {
@@ -189,7 +191,14 @@ function ShelfCard(): React.JSX.Element {
           )}
         </span>
       </div>
-      {isShelfFull && !shouldReduceMotion ? <Confetti key={cycle} onDone={doNothing} /> : null}
+      {isShelfFull && !shouldReduceMotion ? (
+        <Confetti
+          key={cycle}
+          pieceCount={CONFETTI_PIECE_COUNT}
+          fallDistancePx={CONFETTI_FALL_PX}
+          onDone={doNothing}
+        />
+      ) : null}
     </div>
   )
 }
