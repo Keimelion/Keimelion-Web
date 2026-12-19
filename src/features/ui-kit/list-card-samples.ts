@@ -70,6 +70,8 @@ export const LIST_CARD_SAMPLES: readonly ListCardSample[] = [
   },
 ]
 
+const NO_GIFT = 0
+
 export function buildSampleList(sample: ListCardSample, title: string): MyList {
   return {
     id: sample.occasionSlug,
@@ -84,6 +86,7 @@ export function buildSampleList(sample: ListCardSample, title: string): MyList {
     tags: [],
     createdAt: SAMPLE_DATE,
     updatedAt: SAMPLE_DATE,
+    itemCount: sample.giftCategorySlugs?.length ?? NO_GIFT,
   }
 }
 

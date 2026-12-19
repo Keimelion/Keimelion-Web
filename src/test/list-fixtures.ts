@@ -1,8 +1,11 @@
 import type {
   ListDetailParsed,
   ListsGetItemsResponseParsed,
+  ListsListResponseParsed,
   PublicListDetailParsed,
 } from '@keimelion/sdk/schemas'
+
+type ListsListEntryFixture = ListsListResponseParsed['items'][number]
 
 type PublicListItemFixture = PublicListDetailParsed['items'][number]
 
@@ -19,6 +22,10 @@ export const WEDDING_SLUG = 'lea-axel-wedding'
 
 export function buildPerson(id: string, username: string): NonNullable<ListDetailParsed['owner']> {
   return { id, email: `${username.toLowerCase()}@example.com`, username, avatar: null }
+}
+
+export function buildMyList(overrides: Partial<ListsListEntryFixture> = {}): ListsListEntryFixture {
+  return { ...buildEditorList(overrides), itemCount: overrides.itemCount ?? 0 }
 }
 
 export function buildEditorList(overrides: Partial<ListDetailParsed> = {}): ListDetailParsed {

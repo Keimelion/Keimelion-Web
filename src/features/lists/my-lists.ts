@@ -1,5 +1,5 @@
 import { InviteStatuses } from '@keimelion/sdk/enums'
-import type { ListsListResponseParsed } from '@keimelion/sdk/schemas'
+import type { ListDetailParsed, ListsListResponseParsed } from '@keimelion/sdk/schemas'
 import type { AvatarPerson } from '@/components/shared/avatar-stack'
 import type { EditorItem } from '@/features/list-editor/list-editor'
 import { getPersonPaper } from '@/lib/occasions/occasion-paper'
@@ -7,7 +7,7 @@ import type { OccasionPaper } from '@/lib/occasions/occasion-paper'
 
 export type MyList = ListsListResponseParsed['items'][number]
 
-type ListMember = NonNullable<MyList['owner']>
+type ListMember = NonNullable<ListDetailParsed['owner']>
 
 interface ListsByOwnership {
   mine: MyList[]
@@ -45,7 +45,7 @@ export function splitListsByOwnership(
   }
 }
 
-export function getListPeople(list: MyList, cardPaper: OccasionPaper): AvatarPerson[] {
+export function getListPeople(list: ListDetailParsed, cardPaper: OccasionPaper): AvatarPerson[] {
   const acceptedMembers = list.collaborators
     .filter((collaborator) => collaborator.status === InviteStatuses.ACCEPTED)
     .map((collaborator) => collaborator.user)

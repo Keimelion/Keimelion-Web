@@ -35,6 +35,7 @@ import type { MyList } from '@/features/lists/my-lists'
 import {
   buildEditorItems,
   buildEditorList,
+  buildMyList,
   buildListItem,
   buildPerson,
   FIXTURE_DATE,
@@ -102,7 +103,7 @@ const LEA: UserDetailParsed = {
 }
 
 function sharedList(id: string, role: 'editor' | 'viewer'): MyList {
-  return buildEditorList({
+  return buildMyList({
     id,
     owner: buildPerson(SAM_ID, 'Sam'),
     collaborators: [
@@ -118,7 +119,7 @@ function sharedList(id: string, role: 'editor' | 'viewer'): MyList {
   })
 }
 
-const MINE = buildEditorList({ id: MINE_ID })
+const MINE = buildMyList({ id: MINE_ID, itemCount: 1 })
 const EDITED = sharedList(EDITED_ID, 'editor')
 const VIEWED = sharedList(VIEWED_ID, 'viewer')
 const TEAPOT_IN_MINE = {
@@ -318,7 +319,10 @@ describe('keeping the library up to date', () => {
     await waitFor(() => {
       expect(result.current.library.itemsByListId.get(NEW_ID)).toEqual([])
     })
-    expect(queryClient.getQueryData<MyList[]>(MY_LISTS_QUERY_KEY)?.[0]).toEqual(created)
+    expect(queryClient.getQueryData<MyList[]>(MY_LISTS_QUERY_KEY)?.[0]).toEqual({
+      ...created,
+      itemCount: 0,
+    })
     expect(listsApi.fetchListItems).not.toHaveBeenCalledWith(NEW_ID)
   })
 
@@ -335,6 +339,8 @@ describe('keeping the library up to date', () => {
 
     await expectTeapotIn(result, [NEW_ID, MINE_ID, EDITED_ID])
     expect(listsApi.fetchListItems.mock.calls).toEqual([[NEW_ID]])
+    const lists = queryClient.getQueryData<MyList[]>(MY_LISTS_QUERY_KEY)
+    expect(lists?.find(({ id }) => id === NEW_ID)?.itemCount).toBe(MINE.itemCount)
   })
 
   it('forgets a deleted list', async () => {
