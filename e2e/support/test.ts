@@ -36,7 +36,32 @@ export const test = base.extend<SmokeFixtures>({
 
 export { expect }
 
-export async function expectNoAccessibilityViolations(page: Page): Promise<void> {
-  const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze()
+export function acknowledgeConsoleErrors(
+  consoleErrors: string[],
+  expectedErrors: readonly string[],
+): void {
+  expect(consoleErrors, 'Expected browser errors').toEqual(expectedErrors)
+  consoleErrors.splice(0)
+}
+
+export async function expectNoAccessibilityViolations(
+  page: Page,
+  includedSelector: string | null = null,
+): Promise<void> {
+  await waitForCssTransitionsToSettle(page)
+  const builder = new AxeBuilder({ page }).withTags(WCAG_TAGS)
+  const results = await (
+    includedSelector === null ? builder : builder.include(includedSelector)
+  ).analyze()
   expect(results.violations).toEqual([])
+}
+
+export async function waitForCssTransitionsToSettle(page: Page): Promise<void> {
+  await page.waitForFunction(() =>
+    document
+      .getAnimations()
+      .every(
+        (animation) => !(animation instanceof CSSTransition) || animation.playState !== 'running',
+      ),
+  )
 }

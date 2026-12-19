@@ -1,4 +1,6 @@
 import type { Page, Route } from '@playwright/test'
+import { findDefaultApiResponse, hasNoContentResponse } from './api-fixtures'
+
 const API_VERSION_PREFIX = '/v1/'
 const HEALTH_PATH = '/health'
 const HTTP_OK = 200
@@ -11,10 +13,15 @@ const CORS_HEADERS = {
   'access-control-allow-methods': 'GET, POST, PATCH, PUT, DELETE, OPTIONS',
 }
 
-const RESPONSES = new Map<string, unknown>()
+interface MockResponse {
+  status: number
+  body: unknown
+}
 
 export interface MockApi {
   unhandledRequests: string[]
+  handledRequests: string[]
+  respond: (routeKey: string, response: MockResponse) => void
 }
 
 function isApiUrl(url: URL): boolean {
@@ -23,6 +30,8 @@ function isApiUrl(url: URL): boolean {
 
 export async function mockApi(page: Page): Promise<MockApi> {
   const unhandledRequests: string[] = []
+  const handledRequests: string[] = []
+  const testResponses = new Map<string, MockResponse>()
 
   await page.route(isApiUrl, async (route: Route): Promise<void> => {
     const request = route.request()
@@ -32,8 +41,26 @@ export async function mockApi(page: Page): Promise<MockApi> {
       return
     }
 
-    const routeKey = `${method} ${new URL(request.url()).pathname}`
-    const body = RESPONSES.get(routeKey)
+    const url = new URL(request.url())
+    const routeKey = `${method} ${url.pathname}`
+    const testResponse = testResponses.get(routeKey)
+    if (testResponse !== undefined) {
+      handledRequests.push(routeKey)
+      await route.fulfill({
+        status: testResponse.status,
+        headers: CORS_HEADERS,
+        json: testResponse.body,
+      })
+      return
+    }
+
+    if (hasNoContentResponse(routeKey)) {
+      handledRequests.push(routeKey)
+      await route.fulfill({ status: HTTP_NO_CONTENT, headers: CORS_HEADERS })
+      return
+    }
+
+    const body = findDefaultApiResponse(routeKey, url)
     if (body === undefined) {
       unhandledRequests.push(routeKey)
       await route.fulfill({
@@ -44,8 +71,15 @@ export async function mockApi(page: Page): Promise<MockApi> {
       return
     }
 
+    handledRequests.push(routeKey)
     await route.fulfill({ status: HTTP_OK, headers: CORS_HEADERS, json: body })
   })
 
-  return { unhandledRequests }
+  return {
+    unhandledRequests,
+    handledRequests,
+    respond: (routeKey, response) => {
+      testResponses.set(routeKey, response)
+    },
+  }
 }

@@ -1,50 +1,50 @@
 'use client'
 
 import { useEffect } from 'react'
+import '@/app/globals.css'
+import '@/styles/tokens.css'
+import { I18nProvider } from '@/lib/i18n/i18n-provider'
+import { DEFAULT_LOCALE } from '@/lib/i18n/locale'
+import { useTranslate } from '@/lib/i18n/use-translate'
 
 interface GlobalErrorProps {
   error: Error & { digest?: string }
-  reset: () => void
+  retry: () => void
 }
 
-export default function GlobalError({ error, reset }: GlobalErrorProps): React.JSX.Element {
+export default function GlobalError({ error, retry }: GlobalErrorProps): React.JSX.Element {
   useEffect(() => {
     console.error('Root layout error:', error)
   }, [error])
 
   return (
-    <html lang="en">
-      <body
-        style={{
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'center',
-          minHeight: '100vh',
-          gap: '1rem',
-          padding: '2rem',
-          fontFamily: 'system-ui, sans-serif',
-          textAlign: 'center',
-        }}
-      >
-        <h1 style={{ fontSize: '1.5rem', fontWeight: 700 }}>Something went wrong</h1>
-        <p style={{ maxWidth: '32rem', color: '#666' }}>
-          A critical error prevented the application from loading. Please refresh the page.
-        </p>
-        <button
-          type="button"
-          onClick={reset}
-          style={{
-            padding: '0.5rem 1rem',
-            borderRadius: '0.5rem',
-            border: '1px solid #ccc',
-            background: '#fff',
-            cursor: 'pointer',
-          }}
-        >
-          Try again
-        </button>
+    <html lang={DEFAULT_LOCALE}>
+      <body className="flex min-h-screen flex-col items-center justify-center gap-4 bg-surface p-8 text-center font-sans text-ink">
+        <I18nProvider requestLocale={DEFAULT_LOCALE}>
+          <GlobalErrorContent onRetry={retry} />
+        </I18nProvider>
       </body>
     </html>
+  )
+}
+
+interface GlobalErrorContentProps {
+  onRetry: () => void
+}
+
+function GlobalErrorContent({ onRetry }: GlobalErrorContentProps): React.JSX.Element {
+  const t = useTranslate()
+  return (
+    <>
+      <h1 className="text-title">{t('error.title')}</h1>
+      <p className="max-w-lg text-body text-muted-foreground">{t('error.description')}</p>
+      <button
+        type="button"
+        onClick={onRetry}
+        className="cursor-pointer rounded-pill border border-rule-strong bg-raised px-4 py-2"
+      >
+        {t('common.error_state.try_again')}
+      </button>
+    </>
   )
 }

@@ -1,0 +1,77 @@
+'use client'
+
+import { useState } from 'react'
+import { Chip, ChipLink } from '@/components/shared/chip'
+import { OccasionIcon } from '@/components/shared/occasion-icon'
+import { Tag, TagTones } from '@/components/shared/tag'
+import { AppPaths } from '@/lib/app-paths'
+import type { MessageId } from '@/lib/i18n/messages'
+import { useTranslate } from '@/lib/i18n/use-translate'
+import { OccasionShapes } from '@/lib/occasions/occasion-shape'
+import { KitSection } from './kit-section'
+import { KitSpecimen } from './kit-specimen'
+
+const FILTER_IDS = ['all', 'available', 'under_50'] as const
+
+type FilterId = (typeof FILTER_IDS)[number]
+
+const FILTER_LABEL_IDS: Readonly<Record<FilterId, MessageId>> = {
+  all: 'dev.kit.chips.all',
+  available: 'dev.kit.chips.available',
+  under_50: 'dev.kit.chips.under_50',
+}
+
+export function ChipSection(): React.JSX.Element {
+  const t = useTranslate()
+  const [activeFilter, setActiveFilter] = useState<FilterId>('all')
+  const [isWeddingSelected, setIsWeddingSelected] = useState(false)
+  return (
+    <KitSection title={t('dev.kit.chips.title')} kicker={null}>
+      <KitSpecimen label={t('dev.kit.chips.filters')}>
+        {FILTER_IDS.map((filterId) => (
+          <Chip
+            key={filterId}
+            isSelected={activeFilter === filterId}
+            onClick={() => {
+              setActiveFilter(filterId)
+            }}
+          >
+            {t(FILTER_LABEL_IDS[filterId])}
+          </Chip>
+        ))}
+        <Chip
+          isSelected={isWeddingSelected}
+          onClick={() => {
+            setIsWeddingSelected((isSelected) => !isSelected)
+          }}
+        >
+          <OccasionIcon shape={OccasionShapes.FLOWER} />
+          {t('dev.kit.occasions.wedding')}
+        </Chip>
+        <Chip isSelected={false} disabled>
+          {t('dev.kit.chips.disabled')}
+        </Chip>
+      </KitSpecimen>
+      <KitSpecimen label={t('dev.kit.chips.page_links')}>
+        <ChipLink href={AppPaths.TERMS_OF_USE} isCurrent={false}>
+          {t('common.footer.terms_of_use')}
+        </ChipLink>
+        <ChipLink href={AppPaths.PRIVACY} isCurrent>
+          {t('common.footer.privacy')}
+        </ChipLink>
+      </KitSpecimen>
+      <KitSpecimen label={t('dev.kit.chips.tags')}>
+        <Tag tone={TagTones.BRAND}>{t('dev.kit.chips.kitchen')}</Tag>
+        <Tag tone={TagTones.BRAND}>{t('dev.kit.chips.under_50')}</Tag>
+        <Tag tone={TagTones.NEUTRAL} className="max-w-40">
+          {t('dev.kit.cards.long_name')}
+        </Tag>
+      </KitSpecimen>
+      <KitSpecimen label={t('dev.kit.chips.status_tags')}>
+        <Tag tone={TagTones.SUCCESS}>{t('dev.kit.chips.status_reserved')}</Tag>
+        <Tag tone={TagTones.WARNING}>{t('dev.kit.chips.status_expired')}</Tag>
+        <Tag tone={TagTones.DANGER}>{t('dev.kit.chips.status_unavailable')}</Tag>
+      </KitSpecimen>
+    </KitSection>
+  )
+}

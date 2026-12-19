@@ -1,0 +1,86 @@
+'use client'
+
+import { useMutation, useMutationState, useQueryClient } from '@tanstack/react-query'
+import type { Mutation } from '@tanstack/react-query'
+import { useMemo } from 'react'
+import { deleteListItem } from '@/data-access/list-items/list-items.api'
+import { isListItemGone, resolveItemErrorId } from '@/features/item-sheet/item-sheet'
+import type { EditorItems } from '@/features/list-editor/list-editor'
+import { buildListItemsQueryKey } from '@/features/lists/lists-query-keys'
+import type { PublicListItem } from '@/features/public-list/public-list'
+import { isSessionEnded } from '@/lib/api-errors'
+import { translate } from '@/lib/i18n/translate'
+import { notifyError, notifySuccess } from '@/lib/notify'
+
+const REMOVE_LIST_ITEM_MUTATION_KEY = 'remove-list-item'
+
+export function useRemoveListItem(listId: string): (listItem: PublicListItem) => void {
+  const queryClient = useQueryClient()
+  const queryKey = buildListItemsQueryKey(listId)
+  const mutationKey = buildRemoveMutationKey(listId)
+
+  const dropFromList = async (listItemId: string): Promise<void> => {
+    queryClient.setQueryData<EditorItems>(queryKey, (listItems) =>
+      listItems === undefined
+        ? listItems
+        : { ...listItems, items: listItems.items.filter(({ id }) => id !== listItemId) },
+    )
+    await queryClient.invalidateQueries({ queryKey })
+  }
+
+  const finishRemoval = async (listItem: PublicListItem): Promise<void> => {
+    notifySuccess({ title: translate('item_sheet.removed', { name: listItem.name }) })
+    await dropFromList(listItem.id)
+  }
+
+  const mutation = useMutation({
+    mutationKey,
+    networkMode: 'always',
+    meta: { silent: true },
+    mutationFn: (listItem: PublicListItem) => deleteListItem(listItem.id),
+    onSuccess: (_result, listItem) => finishRemoval(listItem),
+    onError: async (error, listItem) => {
+      if (isSessionEnded(error)) return
+      if (isListItemGone(error)) {
+        await finishRemoval(listItem)
+        return
+      }
+      notifyError({
+        title: translate('item_sheet.remove_failed', { name: listItem.name }),
+        description: translate(resolveItemErrorId(error)),
+      })
+    },
+  })
+
+  return (listItem) => {
+    const pendingRemovalCount = queryClient.isMutating({
+      mutationKey,
+      predicate: (pendingMutation) => readListItemId(pendingMutation) === listItem.id,
+    })
+    if (pendingRemovalCount > 0) return
+    mutation.mutate(listItem)
+  }
+}
+
+export function useVisibleListItems<ListItem extends PublicListItem>(
+  items: readonly ListItem[] | undefined,
+): readonly ListItem[] | undefined {
+  const removingIds = useRemovingListItemIds()
+  return useMemo(() => items?.filter(({ id }) => !removingIds.has(id)), [items, removingIds])
+}
+
+export function useRemovingListItemIds(): ReadonlySet<string> {
+  const removingIdList = useMutationState({
+    filters: { mutationKey: [REMOVE_LIST_ITEM_MUTATION_KEY], status: 'pending' },
+    select: readListItemId,
+  })
+  return useMemo(() => new Set(removingIdList), [removingIdList])
+}
+
+function buildRemoveMutationKey(listId: string): readonly string[] {
+  return [REMOVE_LIST_ITEM_MUTATION_KEY, listId]
+}
+
+function readListItemId(mutation: Mutation<unknown, unknown>): string {
+  return (mutation.state.variables as PublicListItem).id
+}

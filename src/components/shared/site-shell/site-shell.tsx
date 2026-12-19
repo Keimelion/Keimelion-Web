@@ -1,29 +1,59 @@
-import Link from 'next/link'
-import { LocalePicker } from '@/components/shared/locale-picker'
-import { ThemeToggle } from '@/components/shared/theme-toggle'
-import { AppPaths } from '@/lib/app-paths'
-import { getServerTranslate } from '@/lib/i18n/server-translate'
+import { BottomBar } from '@/components/shared/bottom-bar'
+import { GuestLoginLink } from '@/components/shared/guest-login-link'
+import { SiteFooter } from '@/components/shared/site-footer'
+import { TopNav } from '@/components/shared/top-nav'
+import { cn } from '@/lib/utils'
+import { BrandHeader } from './brand-header'
+
+export const FooterPlacements = {
+  EVERYWHERE: 'everywhere',
+  DESKTOP_ONLY: 'desktop-only',
+} as const
+
+export type FooterPlacement = (typeof FooterPlacements)[keyof typeof FooterPlacements]
+
+const FOOTER_CLASS_NAMES: Readonly<Record<FooterPlacement, string | undefined>> = {
+  [FooterPlacements.EVERYWHERE]: undefined,
+  [FooterPlacements.DESKTOP_ONLY]: 'hidden lg:block',
+}
 
 interface SiteShellProps {
+  isSignedIn: boolean
+  accountLink: React.ReactNode
+  footer: FooterPlacement
+  hasAffiliateNote?: boolean
   children: React.ReactNode
 }
 
-export async function SiteShell({ children }: SiteShellProps): Promise<React.JSX.Element> {
-  const t = await getServerTranslate()
+export function SiteShell({
+  isSignedIn,
+  accountLink,
+  footer,
+  hasAffiliateNote = false,
+  children,
+}: SiteShellProps): React.JSX.Element {
   return (
-    <div className="flex min-h-screen flex-col">
-      <header className="mx-auto flex w-full items-center justify-between gap-4 px-4 py-4 md:max-w-tablet lg:max-w-desktop lg:px-10">
-        <Link href={AppPaths.HOME} className="font-display text-2xl font-extrabold tracking-tight">
-          {t('common.app_name')}
-        </Link>
-        <div className="flex items-center gap-2">
-          <LocalePicker />
-          <ThemeToggle />
-        </div>
-      </header>
-      <main className="mx-auto flex w-full flex-1 flex-col px-4 pb-12 md:max-w-tablet lg:max-w-desktop lg:px-10">
+    <div className={cn('flex min-h-screen flex-col', isSignedIn && 'pb-bottom-bar lg:pb-0')}>
+      <BrandHeader
+        isLogoCentered={isSignedIn}
+        action={isSignedIn ? null : <GuestLoginLink />}
+        className="lg:hidden"
+      />
+      <TopNav isSignedIn={isSignedIn} accountLink={accountLink} />
+      <main
+        className={cn(
+          'mx-auto flex w-full flex-1 flex-col px-4 md:max-w-tablet lg:max-w-desktop lg:px-12 lg:pb-12',
+          isSignedIn ? 'pb-8 max-lg:has-[.fab-slot]:pb-22' : 'pb-22',
+        )}
+      >
         {children}
       </main>
+      <SiteFooter
+        className={FOOTER_CLASS_NAMES[footer]}
+        hasAffiliateNote={hasAffiliateNote}
+        hasFeedbackTab={isSignedIn}
+      />
+      {isSignedIn ? <BottomBar /> : null}
     </div>
   )
 }

@@ -1,26 +1,59 @@
 [data-sonner-toaster] [data-sonner-toast][data-styled='true'] {
-  position: relative;
-  overflow: hidden;
-  padding: 16px 44px 16px 16px;
+  --toast-bg: var(--raised);
+  --toast-fg: var(--ink);
+  --toast-accent: var(--brand);
+  --toast-edge: var(--rule);
+  --normal-bg: var(--toast-bg);
+  --normal-bg-hover: color-mix(in srgb, var(--toast-fg) 12%, var(--toast-bg));
+  --normal-border: var(--toast-edge);
+  --normal-border-hover: var(--toast-edge);
+  --normal-text: var(--toast-fg);
+  --gray2: var(--normal-bg-hover);
+  --gray5: transparent;
+  padding: 16px 48px 16px 16px;
   min-height: 68px;
-  border-radius: 12px;
+  border-radius: var(--radius-field);
   gap: 12px;
-  align-items: flex-start;
+  align-items: center;
+  background-color: var(--toast-bg);
+  background-image: linear-gradient(var(--toast-accent), var(--toast-accent));
+  background-repeat: no-repeat;
+  background-position: left bottom;
+  background-size: 100% 4px;
+  animation: keimelion-toast-shrink 4000ms linear forwards;
+  color: var(--toast-fg);
+  border-color: var(--toast-edge);
+  font-family: var(--font-sans);
+  box-shadow: var(--elevation-float);
+  transition-timing-function: var(--motion-ease-spring);
 
   [data-icon] {
     display: flex;
     align-items: center;
     justify-content: center;
-    height: 20px;
+    width: 24px;
+    height: 24px;
     margin: 0;
+    color: var(--toast-accent);
   }
 
-  [data-close-button] {
+  [data-title] {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  [data-description] {
+    color: inherit;
+    font-size: 14px;
+  }
+
+  button[data-close-button] {
     position: absolute;
-    top: 8px;
-    right: 8px;
+    top: 50%;
+    right: 10px;
     left: auto;
-    transform: none;
+    transform: translateY(-50%);
     width: 28px;
     height: 28px;
     display: flex;
@@ -29,76 +62,58 @@
     border-radius: 9999px;
     background: transparent;
     border: 1px solid transparent;
-    color: var(--muted-foreground);
-    opacity: 0.7;
-    transition: all 150ms ease-out;
+    color: var(--toast-accent);
+    transition: background-color 150ms ease-out;
 
     &:hover {
-      opacity: 1;
-      background: var(--muted);
+      background: color-mix(in srgb, var(--toast-accent) 12%, transparent);
     }
 
     svg {
       width: 16px;
       height: 16px;
     }
+
+    @media (width < 64rem) {
+      &::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 44px;
+        height: 44px;
+        transform: translate(-50%, -50%);
+      }
+    }
   }
 
-  &::after {
-    content: '';
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    height: 4px;
-    background: var(--muted-foreground);
-    opacity: 0.6;
-    transform-origin: left;
-    animation: keimelion-toast-shrink 5000ms linear forwards;
-  }
-
-  &:hover::after {
+  &[data-expanded='true'],
+  &:active {
     animation-play-state: paused;
   }
 
-  &[data-type='error'] {
-    --toast-variant: var(--variant-error);
+  &[data-type='success'] {
+    --toast-accent: var(--success);
   }
 
-  &[data-type='success'] {
-    --toast-variant: var(--variant-success);
+  &[data-type='error'] {
+    --toast-accent: var(--danger);
   }
 
   &[data-type='warning'] {
-    --toast-variant: var(--variant-warning);
+    --toast-accent: var(--warning);
   }
 
-  &[data-type='info'] {
-    --toast-variant: var(--variant-info);
-  }
-
-  &:is([data-type='error'], [data-type='success'], [data-type='warning'], [data-type='info']) {
-    [data-close-button] {
-      color: var(--toast-variant);
-      opacity: 1;
-
-      &:hover {
-        background: color-mix(in srgb, var(--toast-variant) 12%, transparent);
-      }
-    }
-
-    &::after {
-      background: var(--toast-variant);
-      opacity: 1;
-    }
+  &[data-expanded='false'][data-front='false'] {
+    background-image: none;
   }
 }
 
 @keyframes keimelion-toast-shrink {
   from {
-    transform: scaleX(1);
+    background-size: 100% 4px;
   }
   to {
-    transform: scaleX(0);
+    background-size: 0% 4px;
   }
 }

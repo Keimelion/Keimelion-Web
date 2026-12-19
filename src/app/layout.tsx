@@ -1,11 +1,15 @@
 import type { Metadata } from 'next'
 import { Bricolage_Grotesque, Caveat, DM_Mono, DM_Sans } from 'next/font/google'
 import { Providers } from '@/components/providers'
+import { ExtensionSessionOffer } from '@/features/extension-session/components/extension-session-offer'
+import { FeedbackHost } from '@/features/feedback/components/feedback-host'
 import { getRequestLocale, getServerTranslate } from '@/lib/i18n/server-translate'
 import './globals.css'
 import '@/styles/tokens.css'
 import '@/components/ui/sonner/sonner.css'
-import '@/components/shared/theme-toggle/theme-toggle.css'
+import '@/components/shared/theme-picker/theme-picker.css'
+import '@/features/share/components/qr-print-sheet/qr-print-sheet.css'
+import '@/features/collaboration/components/invitation-tile/invitation-tile.css'
 
 const displayFont = Bricolage_Grotesque({
   subsets: ['latin'],
@@ -44,7 +48,11 @@ export default async function RootLayout({
   return (
     <html lang={locale} suppressHydrationWarning>
       <body className={`${FONT_VARIABLES} font-sans antialiased`}>
-        <Providers requestLocale={locale}>{children}</Providers>
+        <Providers requestLocale={locale}>
+          {children}
+          <FeedbackHost />
+          <ExtensionSessionOffer />
+        </Providers>
       </body>
     </html>
   )

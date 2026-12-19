@@ -53,13 +53,24 @@ Design boards are exported as HTML and dropped in `temp/design/` (git-ignored, n
 - **Tablet**: 768–1023 px (`md`) uses the **mobile layout in a centered 720 px column** (`md:max-w-tablet`) unless a ticket says otherwise
 - **Desktop**: from 1024 px (`lg`), designs at 1440 px (`lg:max-w-desktop`)
 
-`SiteShell` (`src/components/shared/site-shell/`) already applies this column rule to the header and `<main>`.
+`SiteShell` (`src/components/shared/site-shell/`) already applies this column rule to the header and `<main>`. Its layout reads the session cookie on the server (`hasServerSession()` from `src/data-access/_shared/auth-storage/server-session.ts`) so the navigation renders signed in or out without a flash: signed in, a brand header and the bottom bar (My lists, Browse, Profile) below `lg` and the top nav from `lg`; signed out, only the logo and a brand Log in button, no bottom bar. The bottom bar is reserved under signed-in pages, and a mobile FAB goes in the `fab-slot` utility (right 16, bottom 100). A guest opening a signed-in page lands on `/auth/login?next=<page>`; read the return path with `resolveLoginReturnPath()` (`src/lib/login-return-path.ts`), never trust the raw parameter.
+
+### Design tokens
+
+Brand tokens live in `src/styles/tokens.css` (`:root, .light` by day, `.dark` at night) and are exposed through `@theme inline` in `globals.css`: `surface`, `raised`, `sunken`, `rule`, `rule-strong`, `ink`, `muted` (as `text-muted-foreground`), `brand`, `brand-deep`, `hand`, `hand-on-paper` (handwriting on an occasion paper, readable on every night paper), `danger`, `danger-deep` (button bottom edge), `warning`/`on-warning` (accent of warning toasts), `success`, `success-soft`/`warning-soft`/`danger-soft` (status tags), `focus`, `on-brand`, `on-danger`, `inverse`/`on-inverse` (dark blocks; toasts are `raised`), `brand-soft`/`on-brand-soft` (soft tags); selected chips, the tab knob, radio dots, checkboxes and the selected radio card use `brand`/`on-brand`, `paper-*` (occasion papers), `gift-*` + `gift-ribbon` (wrapped gifts), `shadow-card`/`shadow-float` (none at night), `shadow-popover` (floating panels such as the feedback popover; a hairline ring at night), `opacity-(--reserved-opacity)`, `brightness-(--photo-brightness)` and `bg-scrim` (overlay behind dialogs and sheets). Easings: `ease-spring` (arrivals), `ease-soft-out` (sheets, unfolding), `ease-standard` (exits, wrap); `animate-shimmer` for skeletons. Type scale: `text-display-xl`, `text-display-m`, `text-title`, `text-body`, `text-small`, `text-label`, `text-kicker`. Radii: `rounded-card` (22), `rounded-t-sheet` (28), `rounded-field` (16), `rounded-thumb` (16), `rounded-pill`. Widths: `max-w-tablet` (720), `max-w-desktop` (1440), `max-w-form` (440, the column of auth and single-form pages). Map an occasion slug to its paper with `getOccasionPaper()` (`src/lib/occasions/occasion-paper.ts`). Hex colours are forbidden outside `tokens.css` (ESLint `no-restricted-syntax` + `scripts/check-no-hex-colors.mjs`, both in `npm run lint`). Run `npm run dev` and open `/dev/tokens` to see every token in both themes.
+
+### UI kit and motion
+
+**Before building any UI, read `.claude/ui-kit.md`** — the catalog of every reusable component (where it lives, its API in one line, when to use it) and the contracts they all follow. See them live with `npm run dev` → `/dev/kit`. Extend an existing component (new prop or variant) rather than writing a look-alike in a feature, and add any new reusable component to `/dev/kit` and to the catalog in the same PR.
+
+In short: restyled primitives live in `src/components/ui`, composed components in `src/components/shared`, brand icons in `src/components/icons`, motion presets in `src/lib/motion`. Every form control drops into `FormControl`; every control keeps a 44 px touch target below `lg` (`touch-target`); selection is `brand`; animations play once and honour reduced motion through `useShouldReduceMotion()`. `src/components/` never imports from `src/features/` or `src/data-access/` (ESLint).
 
 ## Coding standards
 
 See `.claude/coding-standards.md` for the full standards. They are derived from the API's rules (universal TypeScript patterns) with a React/Next addendum at the end.
 
 Summary of rules that matter most in this codebase:
+
 - **Named exports only** — no default exports (except Next.js page/layout components, which require default exports)
 - **Explicit return types** on every function, including React components (`React.JSX.Element`)
 - **No `else`** — early return pattern everywhere
@@ -76,7 +87,7 @@ Summary of rules that matter most in this codebase:
 Every user-facing string is rendered through `react-intl`. There is no hardcoded UI copy — page titles, labels, buttons, headers, placeholders, toast bodies, empty states, error messages, `aria-label`, and metadata all go through catalog keys.
 
 - **Library**: `react-intl` (FormatJS, ICU). Client provider at `src/lib/i18n/i18n-provider/`, mounted inside `Providers` in `src/components/providers.tsx`.
-- **Catalogs**: split per-namespace under `src/lib/i18n/messages/{en,fr}/*.json` (`common.json`, `home.json`, `auth.json`, `lists.json`, `invites.json`, `error.json`, `query.json`). Each locale is re-exported as a single flat catalog via `messages/en.ts` and `messages/fr.ts`; `messages/index.ts` exposes `MESSAGES` (per locale) and the `MessageId` type. Add a new string in the file that matches its namespace prefix — in BOTH locales. A new feature namespace gets a new pair of files, wired into `en.ts` and `fr.ts`.
+- **Catalogs**: split per-namespace under `src/lib/i18n/messages/{en,fr}/*.json` (one file per namespace: `common.json`, `auth.json`, `lists.json`, `invites.json`, `collaboration.json`…). Each locale is re-exported as a single flat catalog via `messages/en.ts` and `messages/fr.ts`; `messages/index.ts` exposes `MESSAGES` (per locale) and the `MessageId` type. Add a new string in the file that matches its namespace prefix — in BOTH locales. A new feature namespace gets a new pair of files, wired into `en.ts` and `fr.ts`.
 - **Key convention**: `<feature>.<component>.<purpose>` — e.g. `lists.overview.title`, `common.locale_picker.select_language`, `auth.login.title`.
 - **Adding a new string**: add the key to BOTH `en` and `fr` in the same PR. A PR that ships a new English string without the French counterpart (or vice versa) is blocked (`fr.ts` enforces it at typecheck through `satisfies Record<MessageId, string>`).
 - **Interpolation**: use ICU syntax (`{name}`, `{count, plural, one {# gift} other {# gifts}}`), never string concatenation.
@@ -114,12 +125,14 @@ Rules distilled from past BackOffice code reviews — follow unless there's an e
 ```
 src/
   app/                  # Next.js App Router — pages and layouts only, no business logic
-    (public)/           # Guest-facing pages, no account needed: / (home), /invites/accept, shared lists…
-    (auth)/auth/        # Account pages: /auth/login, /auth/verify-email, /auth/reset-password…
+    (public)/           # Pages open to everyone with the full app chrome (SiteShell): / (home), browse, legal…
+    (guest)/            # Guest pages reached from a shared link (GuestShell for signed-out visitors: logo, Log in, footer, no bottom bar; SiteShell once signed in): shared lists (/l), guest reservations (/r)…
+    (auth)/             # AuthShell pages: /auth/login, /auth/verify-email, /auth/reset-password… and /invites/accept
     (app)/              # Signed-in pages (owners, editors): /lists… — gated by src/middlewares/require-session.ts
+    not-found.tsx       # 404 (the lost parcel) inside SiteShell; every route group has an error.tsx rendering RouteErrorState
   components/
-    ui/                 # shadcn/ui generated components — do not edit manually
-    shared/             # Reusable app-level components (site-shell, locale-picker, theme-toggle…)
+    ui/                 # Our restyled primitives (shadcn + Radix) — owned code, see .claude/ui-kit.md
+    shared/             # Reusable app-level components (site-shell, locale-picker, theme-picker…)
   data-access/          # All API calls — mirrors db/ in the API
     _shared/            # Shared infra used across resources (not itself a resource)
       client/           # apiClient: the single SDK client (locale, token, session refresh)
@@ -147,17 +160,19 @@ temp/                   # Git-ignored. temp/design/*.html = design exports (visu
 
 The API builds the account email links from `WebAppPaths` in `Keimelion-API/src/shared/mail/mail.links.ts`. These routes must keep existing here, with the token read from the URL **fragment** (`#token=…`, never sent to the server):
 
-| Path | Purpose |
-|---|---|
-| `/auth/verify-email` | Email verification link |
-| `/auth/reset-password` | Password reset link |
-| `/invites/accept` | List invitation link |
+| Path                   | Purpose                                                                                                 |
+| ---------------------- | ------------------------------------------------------------------------------------------------------- |
+| `/auth/verify-email`   | Email verification link                                                                                 |
+| `/auth/reset-password` | Password reset link                                                                                     |
+| `/invites/accept`      | List invitation link                                                                                    |
+| `/r/<reservationId>`   | Manage (view, cancel) a guest reservation: reservation emails and the confirmation of the reserve sheet |
 
 They are declared in `AppPaths` (`src/lib/app-paths.ts`). Renaming one is a cross-repo change: API first, then here.
 
 ### data-access/ layer
 
 `data-access/` is the direct equivalent of `db/entities/` in the API:
+
 - Each file exports plain async functions that call the API — no TanStack Query, no hooks
 - Functions return the parsed SDK response type
 - All API call logic lives here through `apiClient`; features never call `fetch` or the SDK directly
@@ -183,7 +198,7 @@ import type { UserDetailParsed } from '@keimelion/sdk/schemas'
 
 - **Contract changes go SDK first, then consumers**: publish the change in `@keimelion/sdk`, bump the pinned version here, then adapt the code. Never redeclare a response or request shape locally.
 - **Enums and types** come from `@keimelion/sdk/enums` and `@keimelion/sdk/schemas`. Parsed responses decode timestamps to `Date`.
-- **`src/data-access/_shared/client/`** creates the single `apiClient`: auth token, locale (`Accept-Language`) through the `fetch` option, and session refresh through `onUnauthorized` (refresh once, coalesced). It is a copy of the BackOffice client; the `EMAIL_NOT_VERIFIED` refresh case is handled by KEI-222.
+- **`src/data-access/_shared/client/`** creates the single `apiClient`: auth token, locale (`Accept-Language`) through the `fetch` option, and session refresh through `onUnauthorized` (refresh once, coalesced). It started as a copy of the BackOffice client and now diverges on refresh failures (KEI-222): a 403 `EMAIL_NOT_VERIFIED` keeps the refresh token and cookie and marks the session unverified (no new refresh for 5 minutes, unless `refreshAccessToken()` is called explicitly); a 403 `ACCOUNT_BANNED` clears the session and marks it banned (later 401s reject with `ACCOUNT_BANNED`, the query client drops its cache, no redirect); network errors, timeouts, 429 and 5xx keep the session; any other failure logs out and redirects. Read the state with `getSessionState()` (`active`, `email_not_verified`, `account_banned`, `none`).
 - **Errors** are SDK `ApiError` instances (`status`, `code`, `issues`, including client codes `NETWORK_ERROR`, `TIMEOUT`, `ABORTED`, `INVALID_RESPONSE`). Branch on `ErrorCode` values, never on message strings.
 - **Form and URL validation** that carries UI copy (messages, `catch` defaults) lives in `src/features/<feature>/<feature>.input-schemas.ts`, reusing SDK constants.
 
@@ -198,11 +213,15 @@ npm run format     # Prettier
 npm test           # Vitest single-pass
 npm run test:watch # Vitest watch mode
 npm run test:e2e   # Playwright smoke specs (e2e/) against the built app; run `npm run build` first. Locally reuses a server already on 3002
+                   # (start it with API_INTERNAL_URL=http://localhost:3099 so server-rendered guest pages hit the e2e API mock)
 ```
 
 ## Environment
 
 - `NEXT_PUBLIC_API_URL` — base URL of the Keimelion API (e.g. `http://localhost:3000`). Required, inlined at build time.
 - `NEXT_PUBLIC_WEB_APP_URL` — public origin of this app (e.g. `http://localhost:3002`), used as `metadataBase` and for absolute share links. Must match the API's `WEB_APP_URL`.
+- `NEXT_PUBLIC_EXTENSION_ID` — id of the Keimelion browser extension (Chrome), optional, inlined at build time. Once signed in, `ExtensionSessionOffer` (in the root layout) asks the extension through `chrome.runtime.sendMessage` whether it needs a session; only if it answers yes does the web app create a single-use code (`POST /v1/auth/extension-codes`) and send it, and the extension trades it for a session of its own. Never hand the extension the stored refresh token: the API rotates it on every use, so one of the two would be signed out. Empty: the extension is never asked. The extension lists this app's origin in its `externally_connectable`, which is what exposes `chrome.runtime` to the page.
+- `ENABLE_DEV_PAGES` — server-only, read at runtime. Dev builds always serve the developer pages under `/dev` (`/dev/tokens`); a production build returns 404 for them unless this is `true`. Only the Playwright smoke run sets it, never a deployed environment.
+- `API_INTERNAL_URL` — server-only, read at runtime. Base URL server components use to reach the API (e.g. `http://api:3000` in the compose network), falling back to `NEXT_PUBLIC_API_URL`. Server requests forward the visitor IP from the proxy's `X-Real-IP`, else the last `X-Forwarded-For` entry. The Playwright run points it at its node mock (`e2e/support/server-api-mock.ts`, port 3099).
 
-Node 24 (`.nvmrc`).
+Node 26 (`.nvmrc`).

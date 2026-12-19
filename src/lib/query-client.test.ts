@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Mock } from 'vitest'
 import type * as QueryClientModule from './query-client'
 import { ApiError } from '@keimelion/sdk/client'
+import { ErrorCode } from '@keimelion/sdk/enums'
 import type * as AuthStorageModule from '@/data-access/_shared/auth-storage'
 import type * as NotifyModule from '@/lib/notify'
 
@@ -39,7 +40,7 @@ beforeEach(() => {
   Object.defineProperty(window, 'location', {
     configurable: true,
     writable: true,
-    value: { assign: mockAssign },
+    value: { assign: mockAssign, pathname: '/lists/abc', search: '?tab=guests', hash: '' },
   })
 })
 
@@ -53,6 +54,8 @@ const TEST_USER = {
   id: 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',
   email: 'admin@keimelion.app',
   username: 'admin',
+  firstName: null,
+  lastName: null,
   authProvider: 'email' as const,
   role: 'admin' as const,
   avatarImageId: null,
@@ -61,7 +64,10 @@ const TEST_USER = {
   cgvAcceptedAt: null,
   isMarketingOptedIn: false,
   defaultCurrency: 'EUR' as const,
+  emailPreferences: { news: false, giftReserved: true },
+  locale: 'en' as const,
   emailVerifiedAt: null,
+  emailVerificationDeadlineAt: null,
   lastActiveAt: null,
   createdAt: new Date('2024-01-01T00:00:00.000Z'),
   updatedAt: new Date('2024-01-01T00:00:00.000Z'),
@@ -136,7 +142,7 @@ describe('QueryClient MutationCache onError', () => {
       .execute(undefined)
       .catch(() => undefined)
 
-    expect(mockAssign).toHaveBeenCalledWith('/auth/login')
+    expect(mockAssign).toHaveBeenCalledWith('/auth/login?next=%2Flists%2Fabc%3Ftab%3Dguests')
     expect(localStorage.getItem('keimelion_access_token')).toBeNull()
     expect(localStorage.getItem('keimelion_user')).toBeNull()
     expect(client.getQueryData(['some', 'cached', 'data'])).toBeUndefined()
@@ -195,5 +201,145 @@ describe('QueryClient MutationCache onError', () => {
         metadata: {},
       }),
     )
+  })
+})
+
+describe('QueryClient on 403 EMAIL_NOT_VERIFIED', () => {
+  function emailNotVerifiedError(): ApiError {
+    return new ApiError({
+      code: ErrorCode.EMAIL_NOT_VERIFIED,
+      message: 'Email address has not been verified',
+      status: 403,
+      metadata: {},
+    })
+  }
+
+  it('keeps the session and sends a failed mutation to the check-inbox screen', async () => {
+    const { createQueryClient, saveSession, notifyError } = await freshQueryClientModule()
+    const client = createQueryClient()
+    saveSession('access', 'refresh', TEST_USER)
+
+    await expect(
+      client
+        .getMutationCache()
+        .build(client, { mutationFn: () => Promise.reject(emailNotVerifiedError()) })
+        .execute(undefined),
+    ).rejects.toMatchObject({ code: ErrorCode.EMAIL_NOT_VERIFIED })
+
+    expect(mockAssign).toHaveBeenCalledWith('/auth/check-inbox')
+    expect(localStorage.getItem('keimelion_refresh_token')).toBe('refresh')
+    expect(notifyError).not.toHaveBeenCalled()
+  })
+
+  it('keeps the session and sends a failed query to the check-inbox screen', async () => {
+    const { createQueryClient, saveSession } = await freshQueryClientModule()
+    const client = createQueryClient()
+    saveSession('access', 'refresh', TEST_USER)
+
+    await expect(
+      client.query({
+        queryKey: ['profile'],
+        queryFn: () => Promise.reject(emailNotVerifiedError()),
+      }),
+    ).rejects.toMatchObject({ code: ErrorCode.EMAIL_NOT_VERIFIED })
+
+    expect(mockAssign).toHaveBeenCalledWith('/auth/check-inbox')
+    expect(localStorage.getItem('keimelion_refresh_token')).toBe('refresh')
+  })
+
+  it('lets a mutation handle the error itself when meta.skipEmailNotVerifiedRedirect is true', async () => {
+    const { createQueryClient, notifyError } = await freshQueryClientModule()
+    const client = createQueryClient()
+
+    await client
+      .getMutationCache()
+      .build(client, {
+        mutationFn: () => Promise.reject(emailNotVerifiedError()),
+        meta: { silent: true, skipEmailNotVerifiedRedirect: true },
+      })
+      .execute(undefined)
+      .catch(() => undefined)
+
+    expect(mockAssign).not.toHaveBeenCalled()
+    expect(notifyError).not.toHaveBeenCalled()
+  })
+
+  it('stays put when the user is already on an email verification screen', async () => {
+    const { createQueryClient } = await freshQueryClientModule()
+    const client = createQueryClient()
+    window.location.pathname = '/auth/check-inbox'
+
+    await client
+      .getMutationCache()
+      .build(client, { mutationFn: () => Promise.reject(emailNotVerifiedError()) })
+      .execute(undefined)
+      .catch(() => undefined)
+
+    expect(mockAssign).not.toHaveBeenCalled()
+  })
+})
+
+describe('QueryClient on 403 ACCOUNT_BANNED', () => {
+  function accountBannedError(): ApiError {
+    return new ApiError({
+      code: ErrorCode.ACCOUNT_BANNED,
+      message: 'This account has been suspended',
+      status: 403,
+      metadata: {},
+    })
+  }
+
+  it('drops the cached data of the banned user without redirecting', async () => {
+    const { createQueryClient } = await freshQueryClientModule()
+    const client = createQueryClient()
+    client.setQueryData(['lists', 'abc'], { title: 'Birthday' })
+
+    await expect(
+      client.query({
+        queryKey: ['profile'],
+        queryFn: () => Promise.reject(accountBannedError()),
+      }),
+    ).rejects.toMatchObject({ code: ErrorCode.ACCOUNT_BANNED })
+
+    expect(client.getQueryData(['lists', 'abc'])).toBeUndefined()
+    expect(mockAssign).not.toHaveBeenCalled()
+  })
+
+  it('drops the cached data and surfaces the error of a failed mutation', async () => {
+    const { createQueryClient, notifyError } = await freshQueryClientModule()
+    const client = createQueryClient()
+    client.setQueryData(['lists', 'abc'], { title: 'Birthday' })
+
+    await expect(
+      client
+        .getMutationCache()
+        .build(client, { mutationFn: () => Promise.reject(accountBannedError()) })
+        .execute(undefined),
+    ).rejects.toMatchObject({ code: ErrorCode.ACCOUNT_BANNED })
+
+    expect(client.getQueryData(['lists', 'abc'])).toBeUndefined()
+    expect(notifyError).toHaveBeenCalledWith(accountBannedError())
+    expect(mockAssign).not.toHaveBeenCalled()
+  })
+
+  it('drops the cached data again when another user is banned after a successful login', async () => {
+    const { createQueryClient } = await freshQueryClientModule()
+    const client = createQueryClient()
+    const failWithBan = (): Promise<never> => Promise.reject(accountBannedError())
+
+    await expect(
+      client.query({ queryKey: ['profile', 'first'], queryFn: failWithBan }),
+    ).rejects.toMatchObject({ code: ErrorCode.ACCOUNT_BANNED })
+    await client
+      .getMutationCache()
+      .build(client, { mutationFn: () => Promise.resolve('logged in') })
+      .execute(undefined)
+    client.setQueryData(['lists', 'abc'], { title: 'Birthday' })
+
+    await expect(
+      client.query({ queryKey: ['profile', 'second'], queryFn: failWithBan }),
+    ).rejects.toMatchObject({ code: ErrorCode.ACCOUNT_BANNED })
+
+    expect(client.getQueryData(['lists', 'abc'])).toBeUndefined()
   })
 })

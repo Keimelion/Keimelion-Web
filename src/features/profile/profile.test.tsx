@@ -1,0 +1,699 @@
+import { act, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { ApiError } from '@keimelion/sdk/client'
+import { ErrorCode } from '@keimelion/sdk/enums'
+import type {
+  EmailPreferencesParsed,
+  LoginRequestInput,
+  LoginResponseParsed,
+  UserDetailParsed,
+  UsersChangePasswordRequestInput,
+  UsersListReservationsQueryInput,
+  UsersListReservationsResponseParsed,
+  UsersUpdateProfileRequestInput,
+} from '@keimelion/sdk/schemas'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { AppPaths } from '@/lib/app-paths'
+import { I18nProvider } from '@/lib/i18n/i18n-provider'
+import { useLocaleStore } from '@/lib/i18n/locale-store'
+import { renderWithQueryClient } from '@/test/test-utils'
+import { mockDesktopViewport } from '@/test/viewport-mock'
+import { ChangePasswordForm } from './components/change-password-form'
+import { PersonalInfoForm } from './components/personal-info-form'
+import { ProfileScreen } from './components/profile-screen'
+
+const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }))
+const themeState = vi.hoisted(() => ({ theme: undefined as string | undefined, setTheme: vi.fn() }))
+const notify = vi.hoisted(() => ({ notifySuccess: vi.fn(), notifyError: vi.fn() }))
+const usersApi = vi.hoisted(() => ({
+  fetchCurrentUser: vi.fn<() => Promise<UserDetailParsed>>(),
+  updateCurrentUser: vi.fn<(input: UsersUpdateProfileRequestInput) => Promise<UserDetailParsed>>(),
+  changePassword: vi.fn<(input: UsersChangePasswordRequestInput) => Promise<void>>(),
+  fetchMyReservations:
+    vi.fn<
+      (query: UsersListReservationsQueryInput) => Promise<UsersListReservationsResponseParsed>
+    >(),
+  deleteMyAccount: vi.fn<() => Promise<void>>(),
+  exportMyDataArchive: vi.fn<() => Promise<Blob>>(),
+}))
+const authApi = vi.hoisted(() => ({
+  login: vi.fn<(input: LoginRequestInput) => Promise<LoginResponseParsed>>(),
+  logout: vi.fn<() => Promise<void>>(),
+  requestPasswordReset: vi.fn<(email: string) => Promise<{ message: string }>>(),
+}))
+
+vi.mock('next/navigation', () => ({ useRouter: () => router }))
+vi.mock('next-themes', () => ({
+  useTheme: () => ({ theme: themeState.theme, setTheme: themeState.setTheme }),
+}))
+vi.mock('@/lib/notify', () => notify)
+vi.mock('@/data-access/users/users.api', () => usersApi)
+vi.mock('@/data-access/auth/auth.api', () => authApi)
+vi.mock('@/data-access/lists/lists.api', () => ({
+  fetchLists: vi.fn(() => new Promise(() => undefined)),
+}))
+vi.mock('@/data-access/occasion-types/occasion-types.api', () => ({
+  fetchOccasionTypes: vi.fn(() => new Promise(() => undefined)),
+}))
+
+const CREATED_AT = new Date('2026-06-01T00:00:00.000Z')
+const NEW_PASSWORD = 'a-much-longer-password'
+const SETTLE_DELAY_MS = 20
+
+const LEA: UserDetailParsed = {
+  id: '6f1c2a4e-0b7d-4c35-9e21-3a8f5d6b7c90',
+  email: 'lea@example.com',
+  username: 'Léa',
+  firstName: null,
+  lastName: null,
+  authProvider: 'email',
+  role: 'user',
+  avatarImageId: null,
+  avatar: null,
+  isCgvAccepted: true,
+  cgvAcceptedAt: CREATED_AT,
+  isMarketingOptedIn: false,
+  defaultCurrency: 'EUR',
+  emailPreferences: { news: false, giftReserved: false },
+  locale: 'en' as const,
+  emailVerifiedAt: CREATED_AT,
+  emailVerificationDeadlineAt: null,
+  lastActiveAt: null,
+  createdAt: CREATED_AT,
+  updatedAt: CREATED_AT,
+}
+
+function withEmailPreferences(changes: Partial<EmailPreferencesParsed>): UserDetailParsed {
+  return { ...LEA, emailPreferences: { ...LEA.emailPreferences, ...changes } }
+}
+
+const RESERVATION: UsersListReservationsResponseParsed['items'][number] = {
+  reservation: {
+    id: '30000000-0000-4000-8000-000000000001',
+    quantityBooked: 1,
+    createdAt: CREATED_AT,
+  },
+  listItem: {
+    id: '10000000-0000-4000-8000-000000000001',
+    name: 'Brass bedside lamp',
+    quantityDesired: 1,
+    imageId: null,
+    image: null,
+    sources: [],
+    categories: [],
+  },
+  list: {
+    id: 'd4d4d4d4-d4d4-4d4d-8d4d-d4d4d4d4d4d4',
+    slug: 'baby-nour',
+    title: 'Baby Nour',
+    occasionTypeId: null,
+    eventDate: null,
+    ownerDisplayName: null,
+  },
+}
+
+function reservationsPage(total: number): UsersListReservationsResponseParsed {
+  const items = total === 0 ? [] : [RESERVATION]
+  return { items, pagination: { page: 1, limit: 1, total, totalPages: total } }
+}
+
+function apiError(status: number, code: string): ApiError {
+  return new ApiError({ status, code, message: code, metadata: {} })
+}
+
+beforeEach(() => {
+  mockDesktopViewport(false)
+  vi.stubGlobal(
+    'IntersectionObserver',
+    class {
+      observe = vi.fn()
+      disconnect = vi.fn()
+    },
+  )
+  usersApi.fetchCurrentUser.mockResolvedValue(LEA)
+  usersApi.fetchMyReservations.mockResolvedValue(reservationsPage(3))
+})
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+  vi.clearAllMocks()
+  themeState.theme = undefined
+  localStorage.clear()
+  useLocaleStore.setState({ locale: 'en' })
+})
+
+describe('ProfileScreen on mobile', () => {
+  it('shows the header and the account and privacy groups, without reservations or invitations', async () => {
+    renderWithQueryClient(<ProfileScreen />)
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Léa' })).toBeInTheDocument()
+    expect(screen.getByText('lea@example.com')).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /My reservations/ })).not.toBeInTheDocument()
+    expect(screen.queryByLabelText(/Current password/)).not.toBeInTheDocument()
+    const account = screen.getByRole('region', { name: 'Account' })
+    expect(within(account).getByRole('button', { name: /Personal info/ })).toBeInTheDocument()
+    expect(within(account).getByRole('button', { name: /Password/ })).toBeInTheDocument()
+    expect(within(account).getByRole('button', { name: /Appearance\s*System/ })).toBeInTheDocument()
+    expect(
+      within(account).getByRole('button', { name: /Emails\s*News off · Gift reserved off/ }),
+    ).toBeInTheDocument()
+    const privacy = screen.getByRole('region', { name: 'Privacy' })
+    expect(within(privacy).getByRole('button', { name: 'Download my data' })).toBeInTheDocument()
+    expect(within(privacy).getByRole('link', { name: /Legal/ })).toHaveAttribute(
+      'href',
+      AppPaths.LEGAL,
+    )
+    expect(within(privacy).getByRole('button', { name: /Send feedback/ })).toBeInTheDocument()
+    expect(within(privacy).getByRole('button', { name: 'Delete my account' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Log out' })).toBeInTheDocument()
+  })
+
+  it('sums up both email preferences on the Emails row', async () => {
+    usersApi.fetchCurrentUser.mockResolvedValue(withEmailPreferences({ news: true }))
+    renderWithQueryClient(<ProfileScreen />)
+
+    expect(
+      await screen.findByRole('button', { name: /Emails\s*News on · Gift reserved off/ }),
+    ).toBeInTheDocument()
+  })
+
+  it('hides the password row for an account without a password', async () => {
+    usersApi.fetchCurrentUser.mockResolvedValue({ ...LEA, authProvider: 'google' })
+    renderWithQueryClient(<ProfileScreen />)
+
+    await screen.findByRole('heading', { level: 1, name: 'Léa' })
+    expect(screen.queryByRole('button', { name: /Password/ })).not.toBeInTheDocument()
+  })
+
+  it('opens the personal info form in a sheet, with Save disabled until something changes', async () => {
+    const user = userEvent.setup()
+    renderWithQueryClient(<ProfileScreen />)
+
+    await user.click(await screen.findByRole('button', { name: /Personal info/ }))
+    const sheet = await screen.findByRole('dialog', { name: 'Personal info' })
+    expect(within(sheet).getByLabelText(/Username/)).toHaveValue('Léa')
+    expect(within(sheet).getByRole('button', { name: 'Save changes' })).toBeDisabled()
+  })
+
+  it('opens the password form in a sheet with Reset my password', async () => {
+    const user = userEvent.setup()
+    renderWithQueryClient(<ProfileScreen />)
+
+    await user.click(await screen.findByRole('button', { name: /Password/ }))
+    const sheet = await screen.findByRole('dialog', { name: 'Password' })
+    expect(within(sheet).getByLabelText(/Current password/)).toBeInTheDocument()
+    expect(within(sheet).getByRole('button', { name: 'Reset my password' })).toBeInTheDocument()
+  })
+
+  it('opens the email preferences in a sheet', async () => {
+    const user = userEvent.setup()
+    renderWithQueryClient(<ProfileScreen />)
+
+    await user.click(await screen.findByRole('button', { name: /Emails/ }))
+    const sheet = await screen.findByRole('dialog', { name: 'Emails' })
+    expect(within(sheet).getByRole('switch', { name: 'News & ideas by email' })).not.toBeChecked()
+  })
+
+  it('opens the appearance sheet and applies the chosen theme', async () => {
+    const user = userEvent.setup()
+    renderWithQueryClient(<ProfileScreen />)
+
+    await user.click(await screen.findByRole('button', { name: /Appearance/ }))
+    const picker = await screen.findByRole('radiogroup', { name: 'Appearance' })
+    expect(within(picker).getByRole('radio', { name: 'System' })).toBeChecked()
+    await user.click(within(picker).getByRole('radio', { name: 'Dark' }))
+
+    expect(themeState.setTheme).toHaveBeenCalledWith('dark')
+  })
+
+  it('opens the download sheet and the delete account dialog from the privacy rows', async () => {
+    const user = userEvent.setup()
+    renderWithQueryClient(<ProfileScreen />)
+
+    await user.click(await screen.findByRole('button', { name: 'Download my data' }))
+    const downloadSheet = await screen.findByRole('dialog', { name: 'Download my data' })
+    expect(within(downloadSheet).getByRole('button', { name: 'Get my data' })).toBeInTheDocument()
+    await user.keyboard('{Escape}')
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    })
+
+    await user.click(screen.getByRole('button', { name: 'Delete my account' }))
+    expect(
+      await screen.findByRole('dialog', { name: /Here's what will be deleted/ }),
+    ).toBeInTheDocument()
+  })
+
+  it('shows a skeleton while the profile loads', () => {
+    usersApi.fetchCurrentUser.mockReturnValue(new Promise(() => undefined))
+    renderWithQueryClient(<ProfileScreen />)
+
+    expect(screen.getByRole('status')).toHaveTextContent('Loading your profile')
+  })
+
+  it('shows the error state with Try again and Log out', async () => {
+    usersApi.fetchCurrentUser.mockRejectedValue(apiError(500, 'INTERNAL_ERROR'))
+    const user = userEvent.setup()
+    renderWithQueryClient(<ProfileScreen />)
+
+    expect(
+      await screen.findByRole('heading', { name: "We couldn't load your profile" }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Log out' })).toBeInTheDocument()
+    usersApi.fetchCurrentUser.mockResolvedValue(LEA)
+    await user.click(screen.getByRole('button', { name: 'Try again' }))
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Léa' })).toBeInTheDocument()
+  })
+})
+
+describe('ProfileScreen on desktop', () => {
+  beforeEach(() => {
+    mockDesktopViewport(true)
+  })
+
+  it('shows every section as a card with the sticky menu, Legal under it and Log out next to the name', async () => {
+    renderWithQueryClient(<ProfileScreen />)
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Profile' })).toBeInTheDocument()
+    const menu = screen.getByRole('navigation', { name: 'Profile sections' })
+    const menuLabels = within(menu)
+      .getAllByRole('link')
+      .map((link) => link.textContent)
+    expect(menuLabels).toEqual(['Personal info', 'Emails', 'Appearance', 'Privacy', 'Legal'])
+    expect(within(menu).getByRole('link', { name: 'Legal' })).toHaveAttribute('href', '/legal')
+    expect(within(menu).getByRole('link', { name: 'Appearance' })).toHaveAttribute(
+      'href',
+      '#appearance',
+    )
+    expect(document.getElementById('appearance')).toHaveAccessibleName('Appearance')
+    expect(screen.queryByRole('region', { name: 'My reservations' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Invitations' })).not.toBeInTheDocument()
+    expect(within(menu).queryByRole('button', { name: 'Log out' })).not.toBeInTheDocument()
+    const personalInfo = screen.getByRole('region', { name: 'Personal info' })
+    expect(within(personalInfo).getByRole('button', { name: 'Log out' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 3, name: 'Password' })).toBeInTheDocument()
+    expect(screen.getByLabelText(/Current password/)).toBeInTheDocument()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('keeps Save visible, enabled only while something differs from the saved profile', async () => {
+    const user = userEvent.setup()
+    renderWithQueryClient(<ProfileScreen />)
+
+    const personalInfo = await screen.findByRole('region', { name: 'Personal info' })
+    const save = within(personalInfo).getByRole('button', { name: 'Save changes' })
+    expect(save).toBeDisabled()
+    const username = within(personalInfo).getByLabelText(/Username/)
+    await user.type(username, 'x')
+    expect(save).toBeEnabled()
+    await user.type(username, '{Backspace}')
+    expect(save).toBeDisabled()
+  })
+
+  it('sends a reset link to the account email from Reset my password', async () => {
+    authApi.requestPasswordReset.mockResolvedValue({ message: 'sent' })
+    const user = userEvent.setup()
+    renderWithQueryClient(<ProfileScreen />)
+
+    await user.click(await screen.findByRole('button', { name: 'Reset my password' }))
+
+    await waitFor(() => {
+      expect(notify.notifySuccess).toHaveBeenCalledWith({
+        title: `We sent a link to ${LEA.email} to choose a new password.`,
+      })
+    })
+    expect(authApi.requestPasswordReset).toHaveBeenCalledWith(LEA.email)
+  })
+
+  it('says so when the reset link cannot be sent', async () => {
+    authApi.requestPasswordReset.mockRejectedValue(new Error('boom'))
+    const user = userEvent.setup()
+    renderWithQueryClient(<ProfileScreen />)
+
+    await user.click(await screen.findByRole('button', { name: 'Reset my password' }))
+
+    await waitFor(() => {
+      expect(notify.notifyError).toHaveBeenCalledWith({
+        title: "The link wasn't sent. Try again in a moment.",
+      })
+    })
+  })
+})
+
+describe('Email preferences', () => {
+  beforeEach(() => {
+    mockDesktopViewport(true)
+  })
+
+  it('rolls the switch back and warns when saving fails', async () => {
+    usersApi.updateCurrentUser.mockRejectedValue(apiError(500, 'INTERNAL_ERROR'))
+    const user = userEvent.setup()
+    renderWithQueryClient(<ProfileScreen />)
+
+    const toggle = await screen.findByRole('switch', { name: 'News & ideas by email' })
+    await user.click(toggle)
+
+    expect(usersApi.updateCurrentUser).toHaveBeenCalledWith({ emailPreferences: { news: true } })
+    await waitFor(() => {
+      expect(toggle).not.toBeChecked()
+    })
+    expect(notify.notifyError).toHaveBeenCalledWith({
+      title: "We couldn't save your email preference. Try again.",
+    })
+    expect(notify.notifySuccess).not.toHaveBeenCalled()
+  })
+
+  it('turns the switch on at once and keeps it on once the server confirms', async () => {
+    let confirmSave: (user: UserDetailParsed) => void = () => undefined
+    usersApi.updateCurrentUser.mockReturnValue(
+      new Promise((resolve) => {
+        confirmSave = resolve
+      }),
+    )
+    const user = userEvent.setup()
+    renderWithQueryClient(<ProfileScreen />)
+
+    const toggle = await screen.findByRole('switch', { name: 'News & ideas by email' })
+    await user.click(toggle)
+    expect(toggle).toBeChecked()
+    expect(notify.notifySuccess).not.toHaveBeenCalled()
+    confirmSave(withEmailPreferences({ news: true }))
+
+    await waitFor(() => {
+      expect(notify.notifySuccess).toHaveBeenCalledExactlyOnceWith({
+        title: 'Email preference saved',
+      })
+    })
+    expect(usersApi.updateCurrentUser).toHaveBeenCalledTimes(1)
+    expect(toggle).toBeChecked()
+  })
+
+  it('ignores a slower answer when the reader toggles again before it lands', async () => {
+    const pendingSaves: ((user: UserDetailParsed) => void)[] = []
+    usersApi.updateCurrentUser.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          pendingSaves.push(resolve)
+        }),
+    )
+    const user = userEvent.setup()
+    renderWithQueryClient(<ProfileScreen />)
+
+    const toggle = await screen.findByRole('switch', { name: 'News & ideas by email' })
+    await user.click(toggle)
+    await user.click(toggle)
+    await waitFor(() => {
+      expect(pendingSaves).toHaveLength(2)
+    })
+    const [confirmTurnOn, confirmTurnOff] = pendingSaves
+    await act(async () => {
+      confirmTurnOn?.(withEmailPreferences({ news: true }))
+      await new Promise((resolve) => {
+        setTimeout(resolve, SETTLE_DELAY_MS)
+      })
+    })
+
+    expect(toggle).not.toBeChecked()
+    expect(notify.notifySuccess).not.toHaveBeenCalled()
+    confirmTurnOff?.(withEmailPreferences({ news: false }))
+    await waitFor(() => {
+      expect(notify.notifySuccess).toHaveBeenCalledOnce()
+    })
+    expect(toggle).not.toBeChecked()
+  })
+})
+
+describe('Gift reserved email preference', () => {
+  beforeEach(() => {
+    mockDesktopViewport(true)
+  })
+
+  it('shows both preferences off by default next to the required account emails', async () => {
+    renderWithQueryClient(<ProfileScreen />)
+
+    expect(await screen.findByRole('switch', { name: 'News & ideas by email' })).not.toBeChecked()
+    expect(
+      screen.getByRole('switch', { name: 'A gift was reserved on my lists' }),
+    ).not.toBeChecked()
+    expect(screen.getByText('required')).toBeInTheDocument()
+  })
+
+  it('saves the gift reserved preference on its own', async () => {
+    usersApi.updateCurrentUser.mockResolvedValue(withEmailPreferences({ giftReserved: true }))
+    const user = userEvent.setup()
+    renderWithQueryClient(<ProfileScreen />)
+
+    const toggle = await screen.findByRole('switch', { name: 'A gift was reserved on my lists' })
+    await user.click(toggle)
+
+    expect(toggle).toBeChecked()
+    expect(usersApi.updateCurrentUser).toHaveBeenCalledWith({
+      emailPreferences: { giftReserved: true },
+    })
+    expect(screen.getByRole('switch', { name: 'News & ideas by email' })).not.toBeChecked()
+  })
+
+  it('rolls back only the failed preference while the other one is saving', async () => {
+    let confirmNews: (user: UserDetailParsed) => void = () => undefined
+    let failGiftReserved: (error: Error) => void = () => undefined
+    usersApi.updateCurrentUser.mockImplementation(
+      ({ emailPreferences }) =>
+        new Promise((resolve, reject) => {
+          if (emailPreferences?.news === undefined) {
+            failGiftReserved = reject
+            return
+          }
+          confirmNews = resolve
+        }),
+    )
+    const user = userEvent.setup()
+    renderWithQueryClient(<ProfileScreen />)
+
+    const news = await screen.findByRole('switch', { name: 'News & ideas by email' })
+    const giftReserved = screen.getByRole('switch', { name: 'A gift was reserved on my lists' })
+    await user.click(news)
+    await user.click(giftReserved)
+    await act(async () => {
+      failGiftReserved(apiError(500, 'INTERNAL_ERROR'))
+      await new Promise((resolve) => {
+        setTimeout(resolve, SETTLE_DELAY_MS)
+      })
+    })
+
+    expect(giftReserved).not.toBeChecked()
+    expect(news).toBeChecked()
+    confirmNews(withEmailPreferences({ news: true }))
+    await waitFor(() => {
+      expect(notify.notifySuccess).toHaveBeenCalledOnce()
+    })
+    expect(news).toBeChecked()
+    expect(notify.notifyError).toHaveBeenCalledOnce()
+  })
+})
+
+describe('PersonalInfoForm', () => {
+  function renderForm(): void {
+    renderWithQueryClient(<PersonalInfoForm user={LEA} />)
+  }
+
+  it('keeps the email read-only', () => {
+    renderForm()
+
+    expect(screen.getByRole('textbox', { name: 'Email' })).toHaveAttribute('readonly')
+  })
+
+  it('rejects a username with a space inline, without calling the API', async () => {
+    const user = userEvent.setup()
+    renderForm()
+
+    const firstName = screen.getByRole('textbox', { name: 'Username' })
+    await user.clear(firstName)
+    await user.type(firstName, 'Léa Martin')
+    await user.click(screen.getByRole('button', { name: 'Save changes' }))
+
+    expect(await screen.findByText('Letters, numbers, - and _ only, no spaces.')).toBeVisible()
+    expect(firstName).toHaveAttribute('aria-invalid', 'true')
+    expect(usersApi.updateCurrentUser).not.toHaveBeenCalled()
+  })
+
+  it('saves a new username and confirms inline', async () => {
+    usersApi.updateCurrentUser.mockResolvedValue({ ...LEA, username: 'Lea_M' })
+    const user = userEvent.setup()
+    renderForm()
+
+    const firstName = screen.getByRole('textbox', { name: 'Username' })
+    await user.clear(firstName)
+    await user.type(firstName, 'Lea_M')
+    await user.click(screen.getByRole('button', { name: 'Save changes' }))
+
+    expect(await screen.findByRole('status')).toHaveTextContent('Saved')
+    expect(usersApi.updateCurrentUser).toHaveBeenCalledWith({ username: 'Lea_M' })
+    await user.type(firstName, 'x')
+    expect(screen.getByRole('status')).toBeEmptyDOMElement()
+  })
+
+  it('shows a username taken by another account under the field', async () => {
+    usersApi.updateCurrentUser.mockRejectedValue(apiError(409, ErrorCode.USERNAME_TAKEN))
+    const user = userEvent.setup()
+    renderForm()
+
+    const username = screen.getByRole('textbox', { name: 'Username' })
+    await user.clear(username)
+    await user.type(username, 'Lea_M')
+    await user.click(screen.getByRole('button', { name: 'Save changes' }))
+
+    expect(
+      await screen.findByText('This username is already taken. Try another one.'),
+    ).toBeInTheDocument()
+    expect(username).toHaveAttribute('aria-invalid', 'true')
+  })
+
+  it('saves the language on the account and applies it on the device', async () => {
+    usersApi.updateCurrentUser.mockResolvedValue({ ...LEA, locale: 'fr' })
+    const user = userEvent.setup()
+    renderForm()
+
+    await user.click(screen.getByRole('combobox', { name: 'Language' }))
+    await user.click(await screen.findByRole('option', { name: 'Français' }))
+    await user.click(screen.getByRole('button', { name: 'Save changes' }))
+
+    expect(await screen.findByRole('status')).toHaveTextContent('Saved')
+    expect(usersApi.updateCurrentUser).toHaveBeenCalledWith({ locale: 'fr' })
+    expect(useLocaleStore.getState().locale).toBe('fr')
+    expect(router.refresh).toHaveBeenCalled()
+  })
+
+  it('keeps the device language when the account cannot save it', async () => {
+    usersApi.updateCurrentUser.mockRejectedValue(apiError(500, 'INTERNAL_ERROR'))
+    const user = userEvent.setup()
+    renderForm()
+
+    await user.click(screen.getByRole('combobox', { name: 'Language' }))
+    await user.click(await screen.findByRole('option', { name: 'Français' }))
+    await user.click(screen.getByRole('button', { name: 'Save changes' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Something went wrong on our side. Please try again.',
+    )
+    expect(useLocaleStore.getState().locale).toBe('en')
+    expect(router.refresh).not.toHaveBeenCalled()
+  })
+
+  it('follows a language switched elsewhere and stores it with the username', async () => {
+    usersApi.updateCurrentUser.mockResolvedValue({ ...LEA, username: 'Lea_M', locale: 'fr' })
+    const user = userEvent.setup()
+    renderWithQueryClient(
+      <I18nProvider requestLocale="en">
+        <PersonalInfoForm user={LEA} />
+      </I18nProvider>,
+    )
+
+    act(() => {
+      useLocaleStore.getState().setLocale('fr')
+    })
+    expect(await screen.findByRole('combobox', { name: 'Langue' })).toHaveTextContent('Français')
+    const firstName = screen.getByRole('textbox', { name: "Nom d'utilisateur" })
+    await user.clear(firstName)
+    await user.type(firstName, 'Lea_M')
+    await user.click(screen.getByRole('button', { name: 'Enregistrer' }))
+
+    expect(await screen.findByRole('status')).toHaveTextContent("C'est enregistré")
+    expect(usersApi.updateCurrentUser).toHaveBeenCalledWith({ username: 'Lea_M', locale: 'fr' })
+    expect(useLocaleStore.getState().locale).toBe('fr')
+  })
+
+  it('shows a server failure under the form', async () => {
+    usersApi.updateCurrentUser.mockRejectedValue(apiError(500, 'INTERNAL_ERROR'))
+    const user = userEvent.setup()
+    renderForm()
+
+    await user.type(screen.getByRole('textbox', { name: 'Username' }), '2')
+    await user.click(screen.getByRole('button', { name: 'Save changes' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Something went wrong on our side. Please try again.',
+    )
+  })
+})
+
+describe('ChangePasswordForm', () => {
+  const onChanged = vi.fn()
+
+  async function fillAndSubmit(currentPassword: string): Promise<void> {
+    const user = userEvent.setup()
+    renderWithQueryClient(<ChangePasswordForm email={LEA.email} onChanged={onChanged} />)
+    await user.type(screen.getByLabelText('Current password'), currentPassword)
+    await user.type(screen.getByLabelText('New password'), NEW_PASSWORD)
+    await user.type(screen.getByLabelText('Confirm the new password'), NEW_PASSWORD)
+    await user.click(screen.getByRole('button', { name: 'Change password' }))
+  }
+
+  it('flags a wrong current password on its field', async () => {
+    usersApi.changePassword.mockRejectedValue(apiError(400, 'INVALID_CREDENTIALS'))
+    await fillAndSubmit('not-my-password')
+
+    expect(await screen.findByText("That's not your current password.")).toBeVisible()
+    expect(screen.getByLabelText('Current password')).toHaveAttribute('aria-invalid', 'true')
+    expect(onChanged).not.toHaveBeenCalled()
+  })
+
+  it('leaves empty fields alone until the form is submitted', async () => {
+    const user = userEvent.setup()
+    renderWithQueryClient(<ChangePasswordForm email={LEA.email} onChanged={null} />)
+    const currentPassword = screen.getByLabelText('Current password')
+    await user.click(currentPassword)
+    await user.click(screen.getByLabelText('New password'))
+
+    expect(currentPassword).not.toHaveAttribute('aria-invalid', 'true')
+    await user.click(screen.getByRole('button', { name: 'Change password' }))
+    await waitFor(() => {
+      expect(currentPassword).toHaveAttribute('aria-invalid', 'true')
+    })
+  })
+
+  it('flags a confirmation that does not match before calling the API', async () => {
+    const user = userEvent.setup()
+    renderWithQueryClient(<ChangePasswordForm email={LEA.email} onChanged={onChanged} />)
+    await user.type(screen.getByLabelText('Current password'), 'my-password')
+    await user.type(screen.getByLabelText('New password'), NEW_PASSWORD)
+    await user.type(screen.getByLabelText('Confirm the new password'), 'something-else')
+    await user.click(screen.getByRole('button', { name: 'Change password' }))
+
+    expect(await screen.findByLabelText('Confirm the new password')).toHaveAttribute(
+      'aria-invalid',
+      'true',
+    )
+    expect(usersApi.changePassword).not.toHaveBeenCalled()
+  })
+
+  it('changes the password and opens a fresh session with it', async () => {
+    usersApi.changePassword.mockResolvedValue(undefined)
+    authApi.login.mockResolvedValue({ accessToken: 'access', refreshToken: 'refresh', user: LEA })
+    await fillAndSubmit('my-password')
+
+    await waitFor(() => {
+      expect(onChanged).toHaveBeenCalled()
+    })
+    expect(usersApi.changePassword).toHaveBeenCalledWith({
+      currentPassword: 'my-password',
+      newPassword: NEW_PASSWORD,
+    })
+    expect(authApi.login).toHaveBeenCalledWith({ email: LEA.email, password: NEW_PASSWORD })
+    expect(notify.notifySuccess).toHaveBeenCalledWith({ title: 'Password changed' })
+  })
+
+  it('sends to the login page when the fresh session cannot be opened', async () => {
+    usersApi.changePassword.mockResolvedValue(undefined)
+    authApi.login.mockRejectedValue(apiError(429, 'RATE_LIMIT_EXCEEDED'))
+    await fillAndSubmit('my-password')
+
+    await waitFor(() => {
+      expect(router.replace).toHaveBeenCalledWith(AppPaths.LOGIN)
+    })
+    expect(onChanged).not.toHaveBeenCalled()
+    expect(notify.notifySuccess).toHaveBeenCalledWith({
+      title: 'Password changed. Log in with your new password.',
+    })
+  })
+})

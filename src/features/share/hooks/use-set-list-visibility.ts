@@ -1,0 +1,58 @@
+'use client'
+
+import { ErrorCode } from '@keimelion/sdk/enums'
+import type { ListVisibility } from '@keimelion/sdk/enums'
+import type { ListDetailParsed } from '@keimelion/sdk/schemas'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import type { UseMutationResult } from '@tanstack/react-query'
+import { setListVisibility } from '@/data-access/lists/lists.api'
+import { replaceListInCache } from '@/features/lists/lists-cache'
+import { buildListDetailQueryKey } from '@/features/lists/lists-query-keys'
+import { hasErrorCode, isConnectionError, isSessionEnded } from '@/lib/api-errors'
+import type { MessageId } from '@/lib/i18n/messages'
+import { translate } from '@/lib/i18n/translate'
+import { notifyError } from '@/lib/notify'
+
+interface VisibilityContext {
+  previousList: ListDetailParsed | undefined
+}
+
+export function useSetListVisibility(
+  listId: string,
+): UseMutationResult<ListDetailParsed, Error, ListVisibility, VisibilityContext> {
+  const queryClient = useQueryClient()
+  const queryKey = buildListDetailQueryKey(listId)
+  return useMutation({
+    mutationFn: (visibility: ListVisibility) => setListVisibility({ listId, visibility }),
+    meta: { silent: true },
+    onMutate: async (visibility) => {
+      await queryClient.cancelQueries({ queryKey })
+      const previousList = queryClient.getQueryData<ListDetailParsed>(queryKey)
+      queryClient.setQueryData<ListDetailParsed>(queryKey, (list) =>
+        list === undefined ? list : { ...list, visibility },
+      )
+      return { previousList }
+    },
+    onSuccess: async (list) => {
+      queryClient.setQueryData(queryKey, list)
+      await replaceListInCache(queryClient, list)
+    },
+    onError: (error, _visibility, context) => {
+      if (context?.previousList !== undefined) {
+        queryClient.setQueryData(queryKey, context.previousList)
+      }
+      if (isSessionEnded(error)) return
+      notifyError({
+        title: translate('share.visibility.failed'),
+        description: translate(resolveVisibilityErrorId(error)),
+      })
+    },
+  })
+}
+
+function resolveVisibilityErrorId(error: Error): MessageId {
+  if (hasErrorCode(error, ErrorCode.FORBIDDEN)) return 'share.visibility.owner_only'
+  if (hasErrorCode(error, ErrorCode.NOT_FOUND)) return 'share.visibility.list_gone'
+  if (isConnectionError(error)) return 'share.visibility.connection'
+  return 'share.visibility.server'
+}

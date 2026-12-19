@@ -1,0 +1,115 @@
+import type {
+  ListDetailParsed,
+  ListsAddItemByIdRequestInput,
+  ListItemDetailParsed,
+  ListsAddItemResponseParsed,
+  ListsAddProductRequestInput,
+  ListsCreateRequestInput,
+  ListsListQueryInput,
+  ListsGetItemsResponseParsed,
+  ListsListResponseParsed,
+  ListsSetVisibilityRequestInput,
+  ListsUpdateRequestInput,
+} from '@keimelion/sdk/schemas'
+import { apiClient } from '@/data-access/_shared/client'
+
+export async function fetchLists(query: ListsListQueryInput): Promise<ListsListResponseParsed> {
+  return apiClient.lists.list(query)
+}
+
+export async function fetchList(listId: string): Promise<ListDetailParsed> {
+  const { list } = await apiClient.lists.get(listId)
+  return list
+}
+
+export async function fetchListItems(listId: string): Promise<ListsGetItemsResponseParsed> {
+  return apiClient.lists.getItems(listId)
+}
+
+export interface SetListVisibilityInput {
+  listId: string
+  visibility: ListsSetVisibilityRequestInput['visibility']
+}
+
+export async function setListVisibility({
+  listId,
+  visibility,
+}: SetListVisibilityInput): Promise<ListDetailParsed> {
+  const { list } = await apiClient.lists.setVisibility(listId, { visibility })
+  return list
+}
+
+export async function createList(input: ListsCreateRequestInput): Promise<ListDetailParsed> {
+  const { list } = await apiClient.lists.create(input)
+  return list
+}
+
+export interface UpdateListInput {
+  listId: string
+  changes: ListsUpdateRequestInput
+}
+
+export async function updateList({ listId, changes }: UpdateListInput): Promise<ListDetailParsed> {
+  const { list } = await apiClient.lists.update(listId, changes)
+  return list
+}
+
+export interface DuplicateListInput {
+  listId: string
+  title: string | null
+}
+
+export async function duplicateList({
+  listId,
+  title,
+}: DuplicateListInput): Promise<ListDetailParsed> {
+  const { list } = await apiClient.lists.duplicate(listId, title === null ? {} : { title })
+  return list
+}
+
+export async function deleteList(listId: string): Promise<void> {
+  await apiClient.lists.delete(listId)
+}
+
+const IMAGE_FIELD = 'image'
+
+export type AddedListItem = ListsAddItemResponseParsed['listItem']
+
+export interface AddListItemInput {
+  listId: string
+  product: ListsAddProductRequestInput
+  image: File | null
+}
+
+export async function addListItem({
+  listId,
+  product,
+  image,
+}: AddListItemInput): Promise<AddedListItem> {
+  const body = image === null ? product : buildAddProductFormData(product, image)
+  const { listItem } = await apiClient.lists.addItem(listId, body)
+  return listItem
+}
+
+export interface AddCatalogItemInput {
+  listId: string
+  item: ListsAddItemByIdRequestInput
+}
+
+export async function addCatalogItemToList({
+  listId,
+  item,
+}: AddCatalogItemInput): Promise<ListItemDetailParsed> {
+  const { listItem } = await apiClient.lists.addItem(listId, item)
+  return listItem
+}
+
+function buildAddProductFormData(product: ListsAddProductRequestInput, image: File): FormData {
+  const formData = new FormData()
+  Object.entries(product).forEach(([field, value]) => {
+    if (value === undefined || value === null) return
+    formData.set(field, typeof value === 'string' ? value : JSON.stringify(value))
+  })
+  formData.set(IMAGE_FIELD, image)
+  return formData
+}

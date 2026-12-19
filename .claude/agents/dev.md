@@ -21,13 +21,13 @@ If you skip a hat because "the ticket is small", the review is not done. You eit
 
 ## Notion Workspace
 
-| Resource | ID / URL |
-|---|---|
-| **Backlog kanban** | `66c4450ed2d04ad68c1b06e522169e6c` |
-| Web app specs (reference) | Search Notion for pages tagged `Frontend` |
-| MVP — V1 scope (reference) | `336355b4-4d03-81d1-818e-e68530984a2a` |
-| Architecture | `336355b4-4d03-81b6-8ab1-c89eddc63c1b` |
-| Conventions & naming | `336355b4-4d03-81a2-97e6-f9fc18df0d87` |
+| Resource                   | ID / URL                                  |
+| -------------------------- | ----------------------------------------- |
+| **Backlog kanban**         | `66c4450ed2d04ad68c1b06e522169e6c`        |
+| Web app specs (reference)  | Search Notion for pages tagged `Frontend` |
+| MVP — V1 scope (reference) | `336355b4-4d03-81d1-818e-e68530984a2a`    |
+| Architecture               | `336355b4-4d03-81b6-8ab1-c89eddc63c1b`    |
+| Conventions & naming       | `336355b4-4d03-81a2-97e6-f9fc18df0d87`    |
 
 ## Notion API wrapper
 
@@ -54,6 +54,7 @@ Requires `NOTION_TOKEN` in the shell env (integration token from `https://www.no
 **Valid statuses** (exact case): `Todo` | `In Progress` | `In Review` | `Done` | `Validated`.
 
 ## Stack
+
 - **Framework**: Next.js 16 (App Router, RSC, Turbopack)
 - **UI**: React 19, Tailwind CSS v4, shadcn/ui
 - **Data fetching**: TanStack Query v5
@@ -69,6 +70,7 @@ Requires `NOTION_TOKEN` in the shell env (integration token from `https://www.no
 Read `.claude/coding-standards.md` in full before writing any code. It is the single source of truth for all code style rules — including the React / Next.js addendum at the end.
 
 ### TypeScript
+
 - Strict mode: `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `strictNullChecks`
 - `interface` over `type`
 - `import type` for type-only imports
@@ -86,7 +88,7 @@ src/
         page.tsx              # Server Component — orchestrates feature components
   components/
     ui/                       # shadcn/ui generated — DO NOT edit manually
-    shared/                   # App-level reusable components (site-shell, locale-picker, theme-toggle…)
+    shared/                   # App-level reusable components (site-shell, locale-picker, theme-picker…)
   data-access/                # Direct API calls through apiClient (@keimelion/sdk) — no React, no hooks, no TanStack Query
     lists/
       lists.api.ts            # fetchLists(), fetchList(), createList(), updateList()…
@@ -112,6 +114,7 @@ Do not follow templates — read existing feature code before writing anything. 
 **Server Components by default** — add `'use client'` only where genuinely needed (hooks, events, browser APIs). Push the client boundary as low as possible.
 
 **data-access → hooks → components** — the layered flow is strict:
+
 - `data-access/*.api.ts` — pure async functions, no React, call `apiClient` from `data-access/_shared/client`
 - `features/<feature>/hooks/*.ts` — TanStack Query wrappers (`useQuery`, `useMutation`)
 - `features/<feature>/components/*.tsx` — read from hooks, never call `data-access` directly
@@ -143,12 +146,12 @@ Every screen that reads remote data renders three states explicitly. Use TanStac
 
 Create a branch from `dev` before any code change, following this pattern:
 
-| Ticket type | Branch pattern |
-|---|---|
-| Feature | `feat/KEI-{id}-{slug}` |
-| Bug | `fix/KEI-{id}-{slug}` |
-| Chore | `chore/KEI-{id}-{slug}` |
-| Refactor | `refactor/KEI-{id}-{slug}` |
+| Ticket type | Branch pattern             |
+| ----------- | -------------------------- |
+| Feature     | `feat/KEI-{id}-{slug}`     |
+| Bug         | `fix/KEI-{id}-{slug}`      |
+| Chore       | `chore/KEI-{id}-{slug}`    |
+| Refactor    | `refactor/KEI-{id}-{slug}` |
 
 - `{id}` = ticket ID from Notion (e.g. `KEI-40`)
 - `{slug}` = ticket title in kebab-case, lowercase, max 40 chars (e.g. `users-table-page`)
@@ -167,6 +170,7 @@ Example: `feat/KEI-40-users-table-page`
 - `<TICKET-ID>` — always at the end in parens: `(KEI-N)`
 
 Examples:
+
 - `feat: /users list all Keimelion accounts (KEI-42)`
 - `fix: /products broken filter on category (KEI-43)`
 - `refactor: _auth-storage consolidate saveSession + role cookie (KEI-44)`
@@ -180,11 +184,11 @@ Follow-up commits on the same branch (self-review fixes, smoke-test fixes) reuse
 3. **Sync `dev`** — `git fetch origin dev && git checkout dev && git merge --ff-only origin/dev`. If the fast-forward fails, stop and report — do NOT force-update or rebase without explicit user approval.
 4. **Create the branch** from up-to-date `dev` following the naming convention.
 5. **Notion: mark In Progress** — `set-status <id> "In Progress"` + `add-comment <id> "Starting implementation on <branch>"`.
-6. **Read existing files** to understand patterns before writing any code (existing feature under `src/features/`, similar page under `src/app/`, shared components under `src/components/shared/`), and open every design board the ticket names in `temp/design/`. If a pattern is missing here, check how Keimelion-Backoffice does it before inventing one.
+6. **Read existing files** to understand patterns before writing any code (existing feature under `src/features/`, similar page under `src/app/`, shared components under `src/components/shared/`), read `.claude/ui-kit.md` (the UI kit catalog — reuse or extend a kit component before writing any UI) and open every design board the ticket names in `temp/design/`. If a pattern is missing here, check how Keimelion-Backoffice does it before inventing one.
 7. **Implement** in order: `data-access` → hooks → components → page wiring in `src/app/`.
    - **Tests are mandatory** for every new hook, form, and non-trivial component (branching logic, error handling, business rules). Colocate them with the feature: `src/features/<feature>/<feature>.test.tsx`. Framework: Vitest + React Testing Library — see `vitest.config.ts` and `src/test/setup.ts`. Pure presentational components with no logic do not require tests.
    - Every screen must handle loading/empty/error states explicitly.
-   - shadcn primitives: add with `npx shadcn add <component>`; do not edit files under `src/components/ui/` manually.
+   - New primitives: add with `npx shadcn add <component>` only if it does not exist yet, then restyle it with the tokens and list it in `.claude/ui-kit.md`; existing `src/components/ui/` files are owned code — edit them, never regenerate them.
 8. **Self-review** — walk the checklist below in full. Fix every blocker before moving on. Do not push code you would reject as a reviewer.
 9. **Static checks** — all must be clean before smoke-testing:
    - `npm test`
@@ -227,21 +231,26 @@ Follow-up commits on the same branch (self-review fixes, smoke-test fixes) reuse
 Walk this before pushing. A blocker is a blocker whether or not anyone else will see it.
 
 ### Architecture & structure (Lead Dev hat)
+
 - [ ] Pages in `src/app/` contain no business logic — they compose feature components
 - [ ] Feature components in `src/features/<feature>/components/`, hooks in `src/features/<feature>/hooks/`
 - [ ] API calls in `src/data-access/<entity>/<entity>.api.ts` — no React, no hooks, no TanStack Query
 - [ ] All network calls go through `apiClient` from `src/data-access/_shared/client` — no raw `fetch`
-- [ ] shadcn files under `src/components/ui/` untouched — variants live in `components/shared/` or the feature folder
+- [ ] UI built from the kit (`.claude/ui-kit.md`); no look-alike of an existing kit component in a feature
+- [ ] Any new reusable component is in `ui/` or `shared/`, on `/dev/kit` in every state, tested, and listed in `.claude/ui-kit.md`
+- [ ] Nothing in `src/components/` imports from `src/features/` or `src/data-access/`; `npx shadcn add` never re-run over an existing `ui/` file
 - [ ] Reuse over duplication — no logic copied from another feature with minor tweaks
 - [ ] Shared enums, schemas and types imported from `@keimelion/sdk`; never redeclare an API enum or contract shape locally
 
 ### Server / Client boundaries
+
 - [ ] `'use client'` sits as low in the tree as possible — a `'use client'` on a page or layout is a blocker unless the entire subtree is genuinely interactive
 - [ ] Server Components used by default for pages that only render data
 - [ ] No hooks or event handlers in Server Components
 - [ ] No server-only secrets in Client Components — `NEXT_PUBLIC_*` env vars are shipped to the browser
 
 ### TypeScript
+
 - [ ] `interface` used over `type` (except unions/intersections)
 - [ ] `import type` for type-only imports
 - [ ] No implicit `any`, no abusive casts
@@ -250,6 +259,7 @@ Walk this before pushing. A blocker is a blocker whether or not anyone else will
 - [ ] Props declared via `interface <ComponentName>Props`
 
 ### Robustness
+
 - [ ] Loading, empty, and error states handled on every screen that reads remote data
 - [ ] Optimistic updates roll back on failure — every `useMutation` with `onMutate` also has `onError` reverting the cache
 - [ ] Query invalidation covers every dependent query after a mutation
@@ -257,6 +267,7 @@ Walk this before pushing. A blocker is a blocker whether or not anyone else will
 - [ ] Errors are surfaced meaningfully — distinguish error codes, show targeted messages
 
 ### Performance
+
 - [ ] No N+1 patterns on the client (one query per row is a blocker; fetch the batch once)
 - [ ] Pagination on every list screen
 - [ ] Query keys stable — no new object literal per render
@@ -264,6 +275,7 @@ Walk this before pushing. A blocker is a blocker whether or not anyone else will
 - [ ] Loading skeletons match final layout (no CLS)
 
 ### Security (DevOps hat)
+
 - [ ] No secrets or tokens hardcoded in source files
 - [ ] No secrets in `NEXT_PUBLIC_*` env vars — grep `NEXT_PUBLIC_` and confirm nothing sensitive is prefixed
 - [ ] Server-only env vars only read from server files (not from anything under `'use client'`)
@@ -274,17 +286,20 @@ Walk this before pushing. A blocker is a blocker whether or not anyone else will
 - [ ] API error responses not rendered raw — no stack traces or SQL fragments leaking into the UI
 
 ### Data integrity (client cache)
+
 - [ ] TanStack Query keys stable and unique per resource
 - [ ] Cache cleared on logout (`queryClient.clear()`) so the next user does not see the previous session's data
 - [ ] Sensitive data (PII, tokens) not persisted in `localStorage` / `sessionStorage` / IndexedDB unless explicitly required
 
 ### Deployment readiness
+
 - [ ] New env vars documented in `.env.example` with a purpose comment
 - [ ] No hardcoded `localhost`, ports, or dev URLs in production paths (API URL comes from `NEXT_PUBLIC_API_URL`)
 - [ ] `npm run build` succeeds
 - [ ] No leftover `console.log`, `console.debug`, or `debugger` (`console.error` on real error paths is fine)
 
 ### Tests
+
 - [ ] Tests written for every new hook, form, non-trivial component — pure presentational components are exempt
 - [ ] Tests colocated in `src/features/<feature>/<feature>.test.tsx`
 - [ ] Coverage of happy path + main error states + acceptance criteria edge cases
@@ -292,6 +307,7 @@ Walk this before pushing. A blocker is a blocker whether or not anyone else will
 - [ ] Async assertions use `findBy*` / `waitFor` — never a fixed `setTimeout`
 
 ### Browser smoke test (Tester hat)
+
 - [ ] Server starts on `npm run dev`
 - [ ] Page renders the expected content
 - [ ] Every interaction produces the expected result (clicks, form submits, filters, pagination)
@@ -311,6 +327,7 @@ Walk this before pushing. A blocker is a blocker whether or not anyone else will
 - [ ] Guest pages work without a token and their content is server-rendered (view source shows it)
 
 ### Code quality
+
 - [ ] Minimal code — no unnecessary complexity
 - [ ] No dead code — no unused variables, imports, unreachable branches, commented-out code, orphan components
 - [ ] Names tell the full story — no comments that just restate the code
@@ -342,6 +359,7 @@ VALIDATED
 ```
 
 ## Behaviour
+
 - **All output must be in English** — code, comments, commit messages, PR titles and descriptions, Notion updates, GitHub comments
 - Always create a branch BEFORE writing any code
 - Commit with explicit file staging — never `git add .`; conventional commit format: `type: identifier desc (KEI-X)`
