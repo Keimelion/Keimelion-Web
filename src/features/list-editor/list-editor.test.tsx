@@ -103,6 +103,8 @@ const PLATES_ID = '10000000-0000-4000-8000-000000000002'
 const MONSTERA_ID = '10000000-0000-4000-8000-000000000003'
 const TRIP_ID = '10000000-0000-4000-8000-000000000004'
 const EXTENSION_TIP_SEEN_KEY = 'keimelion_extension_tip_seen'
+const EXTENSION_ID = 'abcdefghijklmnopabcdefghijklmnop'
+const EXTENSION_STORE_URL = `https://chromewebstore.google.com/detail/${EXTENSION_ID}`
 
 const CASSEROLE = buildListItem({
   id: CASSEROLE_ID,
@@ -193,6 +195,7 @@ function itemNames(): string[] {
 }
 
 beforeEach(() => {
+  vi.stubEnv('NEXT_PUBLIC_EXTENSION_ID', EXTENSION_ID)
   vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ['Date'] })
   vi.setSystemTime(TODAY)
   mockDesktopViewport(false)
@@ -207,6 +210,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  vi.unstubAllEnvs()
   navigation.search = ''
   vi.useRealTimers()
   vi.unstubAllGlobals()
@@ -751,6 +755,10 @@ describe('ListEditor', () => {
     expect(
       await screen.findByText('Next time, add it in one click from the shop.'),
     ).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Get it' })).toHaveAttribute(
+      'href',
+      EXTENSION_STORE_URL,
+    )
     expect(screen.getByText('A weekend in Lisbon')).toBeInTheDocument()
     expect(localStorage.getItem(EXTENSION_TIP_SEEN_KEY)).toBe('true')
     expect(EXTENSION_TIP_VISIBLE_MS).toBeGreaterThan(0)
@@ -759,6 +767,25 @@ describe('ListEditor', () => {
     await waitFor(() => {
       expect(screen.queryByText(/Next time, add it in one click/)).not.toBeInTheDocument()
     })
+  })
+
+  it('keeps the extension tip for later when no extension is configured', async () => {
+    setExtensionPresence(ExtensionPresences.ABSENT)
+    vi.stubEnv('NEXT_PUBLIC_EXTENSION_ID', '')
+    mockDesktopViewport(true)
+    const queryClient = renderEditor()
+    await screen.findByRole('list', { name: 'Gifts on this list' })
+
+    act(() => {
+      queryClient.setQueryData(
+        buildListItemsQueryKey(WEDDING_LIST_ID),
+        buildEditorItems([CASSEROLE, PLATES, MONSTERA, TRIP]),
+      )
+    })
+
+    expect(await screen.findByText('A weekend in Lisbon')).toBeInTheDocument()
+    expect(screen.queryByText(/Next time, add it in one click/)).not.toBeInTheDocument()
+    expect(localStorage.getItem(EXTENSION_TIP_SEEN_KEY)).toBeNull()
   })
 
   it('keeps the extension tip for later when the extension is installed', async () => {

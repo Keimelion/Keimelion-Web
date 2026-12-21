@@ -53,7 +53,6 @@ describe('buildSitemap', () => {
     expect(sitemap.map((entry) => entry.url)).toEqual([
       `${ORIGIN}/`,
       `${ORIGIN}/browse`,
-      `${ORIGIN}/extension`,
       `${ORIGIN}/legal`,
       `${ORIGIN}/examples/first-year`,
       `${ORIGIN}/examples/house%20warming`,

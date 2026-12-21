@@ -15,12 +15,7 @@ const PRIVATE_PATH_PREFIXES: readonly string[] = [
   DEV_PATH_PREFIX,
 ]
 
-const INDEXABLE_STATIC_PATHS: readonly string[] = [
-  AppPaths.HOME,
-  AppPaths.BROWSE,
-  AppPaths.EXTENSION,
-  AppPaths.LEGAL,
-]
+const INDEXABLE_STATIC_PATHS: readonly string[] = [AppPaths.HOME, AppPaths.BROWSE, AppPaths.LEGAL]
 
 export function buildRobots(origin: string): MetadataRoute.Robots {
   const rules: MetadataRoute.Robots['rules'] = {
