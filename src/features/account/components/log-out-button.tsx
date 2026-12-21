@@ -17,7 +17,7 @@ export function LogOutButton({ size = 'md', className }: LogOutButtonProps): Rea
     <Button
       variant="danger"
       size={size}
-      isLoading={logout.isPending}
+      isLoading={!logout.isIdle}
       onClick={() => {
         logout.mutate()
       }}

@@ -8,9 +8,12 @@ const MOBILE_VIEWPORT = { width: 390, height: 844 }
 const DESKTOP_VIEWPORT = { width: 1440, height: 900 }
 const COLOR_SCHEMES = ['light', 'dark'] as const
 const HTTP_OK = 200
+const HTTP_NO_CONTENT = 204
+const HTTP_UNAUTHORIZED = 401
 const HTTP_SERVER_ERROR = 500
 const FAILED_RESOURCE_ERROR = 'Failed to load resource: the server responded with a status of'
 const UPDATE_PROFILE_ROUTE = 'PATCH /v1/users/me'
+const LOG_OUT_ROUTE = 'POST /v1/auth/logout'
 
 const NEWS_ON_RESPONSE: UsersUpdateProfileResponseInput = {
   user: {
@@ -34,6 +37,12 @@ const FRENCH_ACCOUNT_RESPONSE: UsersUpdateProfileResponseInput = {
 const SERVER_ERROR_BODY: ApiErrorBodyInput = {
   message: 'Internal error',
   code: 'INTERNAL_ERROR',
+  metadata: {},
+}
+
+const UNAUTHORIZED_BODY: ApiErrorBodyInput = {
+  message: 'Unauthorized',
+  code: 'UNAUTHORIZED',
   metadata: {},
 }
 
@@ -235,4 +244,19 @@ test('a failed load shows the error state, then Try again loads the profile', as
   await page.getByRole('button', { name: 'Try again' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Léa' })).toBeVisible()
   expectOnlyFailedResourceErrors(consoleErrors)
+})
+
+test('logging out leaves the profile for the home page', async ({ page, api }) => {
+  await page.setViewportSize(DESKTOP_VIEWPORT)
+  api.respond(LOG_OUT_ROUTE, { status: HTTP_NO_CONTENT, body: null })
+  await page.goto('/profile')
+  const logOutButton = page.getByRole('button', { name: 'Log out' })
+  await expect(logOutButton).toBeVisible()
+  api.respond(CURRENT_USER_ROUTE, { status: HTTP_UNAUTHORIZED, body: UNAUTHORIZED_BODY })
+  await logOutButton.click()
+
+  await expect(page.getByRole('link', { name: 'Log in' }).first()).toBeVisible()
+  await page.waitForLoadState('networkidle')
+  await expect(page).toHaveURL('/')
+  expect(api.handledRequests).toContain(LOG_OUT_ROUTE)
 })
