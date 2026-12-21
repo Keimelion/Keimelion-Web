@@ -87,7 +87,7 @@ describe('PopularGifts', () => {
     )
     renderWithQueryClient(<PopularGifts />)
     expect(await screen.findByText("The shelves didn't load")).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'See all' })).toHaveAttribute('href', '/browse')
+    expect(screen.getByRole('link', { name: 'See all' })).toHaveAttribute('href', '/en/browse')
   })
 })
 
@@ -125,7 +125,7 @@ describe('buildInspirationCards', () => {
         label: 'Birth',
         title: 'The first-year essentials',
         detail: '24 gifts',
-        href: '/examples/first-year-essentials',
+        href: '/inspiration/first-year-essentials',
       },
       expect.objectContaining({ occasionSlug: null, label: 'Inspiration', detail: '1 gift' }),
     ])

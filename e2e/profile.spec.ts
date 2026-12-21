@@ -114,7 +114,7 @@ for (const colorScheme of COLOR_SCHEMES) {
       )
       await expect(menu).toBeInViewport()
       await expect(menu.getByRole('link', { name: 'Send feedback' })).toHaveCount(0)
-      await expect(menu.getByRole('link', { name: 'Legal' })).toHaveAttribute('href', '/legal')
+      await expect(menu.getByRole('link', { name: 'Legal' })).toHaveAttribute('href', '/en/legal')
       await expect(menu.getByRole('button', { name: 'Log out' })).toHaveCount(0)
       await expect(
         page
@@ -257,6 +257,6 @@ test('logging out leaves the profile for the home page', async ({ page, api }) =
 
   await expect(page.getByRole('link', { name: 'Log in' }).first()).toBeVisible()
   await page.waitForLoadState('networkidle')
-  await expect(page).toHaveURL('/')
+  await expect(page).toHaveURL('/en')
   expect(api.handledRequests).toContain(LOG_OUT_ROUTE)
 })

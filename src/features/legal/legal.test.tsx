@@ -167,11 +167,11 @@ describe('LegalPageChips', () => {
     const nav = screen.getByRole('navigation', { name: 'Legal pages' })
     const links = within(nav).getAllByRole('link')
     expect(links.map((link) => link.getAttribute('href'))).toEqual([
-      '/legal#notice',
-      '/legal#terms',
-      '/legal#privacy',
-      '/legal#affiliate-links',
-      '/legal#cookies',
+      '/en/legal#notice',
+      '/en/legal#terms',
+      '/en/legal#privacy',
+      '/en/legal#affiliate-links',
+      '/en/legal#cookies',
     ])
   })
 })

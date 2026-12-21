@@ -1,10 +1,11 @@
 'use client'
 
-import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import { AppLink } from '@/components/shared/app-link'
 import { ListIcon, SearchIcon, UserIcon } from '@/components/icons'
 import type { LineIconProps } from '@/components/icons'
 import { AppPaths, isPathWithin } from '@/lib/app-paths'
+import { stripPathLocale } from '@/lib/i18n/localized-path'
 import type { MessageId } from '@/lib/i18n/messages'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { cn } from '@/lib/utils'
@@ -23,7 +24,7 @@ const TABS: readonly BottomBarTab[] = [
 
 export function BottomBar(): React.JSX.Element {
   const t = useTranslate()
-  const pathname = usePathname()
+  const pathname = stripPathLocale(usePathname())
   return (
     <nav
       aria-label={t('common.nav.label')}
@@ -51,7 +52,7 @@ interface BottomBarLinkProps {
 function BottomBarLink({ tab, isActive, children }: BottomBarLinkProps): React.JSX.Element {
   const Icon = tab.icon
   return (
-    <Link
+    <AppLink
       href={tab.href}
       aria-current={isActive ? 'page' : undefined}
       className={cn(
@@ -61,6 +62,6 @@ function BottomBarLink({ tab, isActive, children }: BottomBarLinkProps): React.J
     >
       <Icon className="size-6" />
       {children}
-    </Link>
+    </AppLink>
   )
 }

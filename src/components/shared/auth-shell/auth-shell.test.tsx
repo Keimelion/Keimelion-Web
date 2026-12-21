@@ -25,8 +25,8 @@ describe('AuthShell', () => {
     expect(
       within(screen.getByRole('main')).getByRole('button', { name: 'Submit' }),
     ).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Back' })).toHaveAttribute('href', '/')
-    expect(screen.getByRole('link', { name: /home/ })).toHaveAttribute('href', '/')
+    expect(screen.getByRole('link', { name: 'Back' })).toHaveAttribute('href', '/en')
+    expect(screen.getByRole('link', { name: /home/ })).toHaveAttribute('href', '/en')
     expect(screen.getByTestId('hero-art').closest('[aria-hidden="true"]')).not.toBeNull()
     expect(screen.queryByRole('button', { name: /language|theme/i })).not.toBeInTheDocument()
   })

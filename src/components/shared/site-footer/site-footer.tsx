@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import { AppLink } from '@/components/shared/app-link'
 import { BowLogo, BowLogoTones } from '@/components/shared/bow-logo'
 import { AppPaths } from '@/lib/app-paths'
 import type { MessageId } from '@/lib/i18n/messages'
@@ -39,10 +39,10 @@ export async function SiteFooter({
             : 'lg:grid lg:grid-cols-[1fr_auto_1fr]',
         )}
       >
-        <Link href={AppPaths.HOME} className="touch-target w-fit rounded-pill text-xl">
+        <AppLink href={AppPaths.HOME} className="touch-target w-fit rounded-pill text-xl">
           <BowLogo tone={BowLogoTones.ON_FOOTER} hasWordmark />
           <span className="sr-only">{t('common.nav.home_link')}</span>
-        </Link>
+        </AppLink>
         {hasAffiliateNote ? (
           <p className="hidden min-w-0 text-[13px] leading-5 lg:block">
             <AffiliateNote />
@@ -52,9 +52,9 @@ export async function SiteFooter({
           <ul className="flex flex-wrap gap-x-1.5 gap-y-2 text-small lg:gap-x-[22px] lg:text-sm">
             {FOOTER_LINKS.map((link) => (
               <li key={link.href}>
-                <Link href={link.href} className={FOOTER_LINK_CLASS_NAME}>
+                <AppLink href={link.href} className={FOOTER_LINK_CLASS_NAME}>
                   {t(link.labelId)}
-                </Link>
+                </AppLink>
               </li>
             ))}
           </ul>

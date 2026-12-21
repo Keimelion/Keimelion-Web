@@ -238,7 +238,7 @@ describe('AcceptInviteScreen', () => {
     renderWithQueryClient(<AcceptInviteScreen isSignedIn={false} />)
 
     expect(await screen.findByRole('heading', { level: 2, name: title })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Back to Keimêlion' })).toHaveAttribute('href', '/')
+    expect(screen.getByRole('link', { name: 'Back to Keimêlion' })).toHaveAttribute('href', '/en')
     await waitFor(() => {
       expect(readPendingInviteToken(null)).toBeNull()
     })

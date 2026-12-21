@@ -1,7 +1,7 @@
 'use client'
 
-import Link from 'next/link'
 import { useId, useState } from 'react'
+import { AppLink } from '@/components/shared/app-link'
 import { CheckIcon, ChevronRightIcon, EditIcon, LinkIcon, PlusIcon } from '@/components/icons'
 import { ChipGroup, ChipGroupLayouts } from '@/components/shared/chip-group'
 import { OccasionIcon } from '@/components/shared/occasion-icon'
@@ -84,13 +84,13 @@ export function EditorEmptyState({
       <QuickFilters categorySlug={categorySlug} onCategorySlugChange={setCategorySlug} />
       <Ideas list={list} categorySlug={categorySlug} currentUserId={currentUserId} />
       <div className="flex flex-col gap-2.5 border-t border-rule pt-4 xl:flex-row xl:items-center">
-        <Link
+        <AppLink
           href={AppPaths.BROWSE}
           className="touch-target inline-flex w-fit items-center gap-1.5 rounded-sm text-sm font-bold text-brand outline-none hover:underline focus-ring xl:mr-auto"
         >
           {t('lists.editor.empty_ideas')}
           <ChevronRightIcon className="size-4" />
-        </Link>
+        </AppLink>
         <p className="text-sm text-muted-foreground">{t('lists.editor.empty_other')}</p>
         <Button
           variant="ghost"

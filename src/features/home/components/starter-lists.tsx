@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import { AppLink } from '@/components/shared/app-link'
 import { OccasionIcon } from '@/components/shared/occasion-icon'
 import type { InspirationCard } from '@/features/home/inspiration'
 import { getServerTranslate } from '@/lib/i18n/server-translate'
@@ -50,12 +50,12 @@ export async function StarterLists({
                   {[card.label, card.detail].join(t('common.separator'))}
                 </span>
                 <h3 className="font-sans text-base leading-6 font-bold tracking-normal wrap-anywhere">
-                  <Link
+                  <AppLink
                     href={card.href}
                     className="outline-none after:absolute after:inset-0 after:rounded-[20px] focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-focus"
                   >
                     {card.title}
-                  </Link>
+                  </AppLink>
                 </h3>
               </span>
             </li>
