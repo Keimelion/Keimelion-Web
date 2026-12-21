@@ -1,9 +1,9 @@
-import type { NextRequest, NextResponse } from 'next/server'
-import { forwardPathLocale, redirectToLocalizedUrl } from '@/middlewares/localize-url'
+import { NextResponse } from 'next/server'
+import type { NextRequest } from 'next/server'
 import { requireSession } from '@/middlewares/require-session'
 
 export function proxy(request: NextRequest): NextResponse {
-  return requireSession(request) ?? redirectToLocalizedUrl(request) ?? forwardPathLocale(request)
+  return requireSession(request) ?? NextResponse.next()
 }
 
 export const config = {

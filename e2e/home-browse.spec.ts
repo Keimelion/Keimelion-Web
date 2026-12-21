@@ -180,7 +180,7 @@ for (const colorScheme of COLOR_SCHEMES) {
         await expect(page.getByRole('searchbox', { name: 'Search gifts' })).toBeVisible()
         await expect(page.getByRole('heading', { name: /Popular gifts/ })).toBeAttached()
         await page.getByRole('radio', { name: 'Tech' }).click()
-        await expect(page).toHaveURL('/en/browse?category=tech')
+        await expect(page).toHaveURL('/browse?category=tech')
         await expect(page.getByRole('button', { name: HEADPHONES_NAME, exact: true })).toBeVisible()
         await expect(page.getByRole('button', { name: CANDLES_NAME, exact: true })).toBeHidden()
         await expectNoAccessibilityViolations(page)
@@ -196,7 +196,7 @@ for (const colorScheme of COLOR_SCHEMES) {
         await tags.getByRole('radio', { name: MUSIC_TAG.name }).click()
         await expectNoAccessibilityViolations(page)
         await page.getByRole('button', { name: /^See \d+ gift/ }).click()
-        await expect(page).toHaveURL(`/en/browse?category=tech&tag=${MUSIC_TAG.slug}`)
+        await expect(page).toHaveURL(`/browse?category=tech&tag=${MUSIC_TAG.slug}`)
         await expect(page.getByRole('button', { name: HEADPHONES_NAME, exact: true })).toBeVisible()
         await expect(page.getByRole('button', { name: CANDLES_NAME, exact: true })).toBeHidden()
         await expectNoAccessibilityViolations(page)
@@ -244,7 +244,7 @@ for (const colorScheme of COLOR_SCHEMES) {
         await expectNoAccessibilityViolations(page)
 
         await page.getByRole('button', { name: 'Clear search' }).click()
-        await expect(page).toHaveURL('/en/browse')
+        await expect(page).toHaveURL('/browse')
         await expect(page.getByRole('button', { name: HEADPHONES_NAME, exact: true })).toBeVisible()
       })
 
@@ -338,7 +338,7 @@ test('a visitor tapping Add meets the sign-up gate that returns to the add', asy
   await page.goto('/browse')
 
   await addButton(page).click()
-  const returnPath = encodeURIComponent(`/en/browse?add=${HEADPHONES_ITEM_ID}`)
+  const returnPath = encodeURIComponent(`/browse?add=${HEADPHONES_ITEM_ID}`)
   await expect(page.getByRole('link', { name: 'Sign up with email' })).toHaveAttribute(
     'href',
     `/auth/signup?next=${returnPath}`,
@@ -362,7 +362,7 @@ test('after sign-up the picker reopens and the add ends with a notification', as
 
   const dialog = page.getByRole('dialog')
   await expect(dialog.getByRole('radio', { name: new RegExp(WEDDING_TITLE) })).toBeChecked()
-  await expect(page).toHaveURL('/en/browse')
+  await expect(page).toHaveURL('/browse')
   await dialog.getByRole('button', { name: `Add to ${WEDDING_TITLE}` }).click()
   await expect(page.getByText(`Added to ${WEDDING_TITLE}`)).toBeVisible()
 })
@@ -392,7 +392,7 @@ test('an empty category offers the way back to every category', async ({ page })
   await expect(page.getByRole('heading', { name: 'Nothing in this category yet' })).toBeVisible()
   await expect(page.getByRole('radio', { name: OUTDOORS_CATEGORY.name })).toBeChecked()
   await page.getByRole('button', { name: 'See every category' }).click()
-  await expect(page).toHaveURL('/en/browse')
+  await expect(page).toHaveURL('/browse')
   await expect(page.getByRole('radio', { name: 'All' })).toBeChecked()
 })
 

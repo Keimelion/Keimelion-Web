@@ -421,7 +421,7 @@ describe('BrowseCatalog', () => {
       await screen.findByRole('button', { name: `Add ${HEADPHONES_NAME} to a list` }),
     )
     const dialog = await screen.findByRole('dialog')
-    const returnPath = encodeURIComponent(`/en/browse?add=${HEADPHONES_ID}`)
+    const returnPath = encodeURIComponent(`/browse?add=${HEADPHONES_ID}`)
     expect(within(dialog).getByRole('link', { name: 'Sign up with email' })).toHaveAttribute(
       'href',
       `/auth/signup?next=${returnPath}`,

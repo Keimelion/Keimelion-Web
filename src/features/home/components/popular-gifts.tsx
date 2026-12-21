@@ -1,7 +1,7 @@
 'use client'
 
+import Link from 'next/link'
 import { useId } from 'react'
-import { AppLink } from '@/components/shared/app-link'
 import { ErrorState } from '@/components/shared/error-state'
 import { ProductCard } from '@/features/browse/components/product-card'
 import { ProductGrid } from '@/features/browse/components/product-grid'
@@ -34,12 +34,12 @@ export function PopularGifts(): React.JSX.Element | null {
         title={t('home.popular.title')}
         kicker={null}
         action={
-          <AppLink
+          <Link
             href={AppPaths.BROWSE}
             className="touch-target shrink-0 text-sm font-bold text-brand underline-offset-4 hover:underline lg:text-[15px]"
           >
             {t('home.popular.see_all')}
-          </AppLink>
+          </Link>
         }
       />
       <PopularGiftsBody

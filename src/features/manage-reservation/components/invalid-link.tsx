@@ -1,6 +1,6 @@
 'use client'
 
-import { AppLink } from '@/components/shared/app-link'
+import Link from 'next/link'
 import { BowIcon } from '@/components/icons'
 import { Button } from '@/components/ui/button'
 import { ReservationOutcome } from '@/features/manage-reservation/components/reservation-outcome'
@@ -32,18 +32,18 @@ export function InvalidLink({
     >
       {canLogIn ? (
         <Button asChild className="w-full">
-          <AppLink href={buildLoginPath(buildReservationPath(reservationId))}>
+          <Link href={buildLoginPath(buildReservationPath(reservationId))}>
             {t('manage_reservation.invalid.log_in')}
-          </AppLink>
+          </Link>
         </Button>
       ) : null}
       <Button asChild variant={canLogIn ? 'ghost' : 'primary'} className="w-full">
         {listSlug === null ? (
-          <AppLink href={AppPaths.HOME}>{t('manage_reservation.invalid.go_home')}</AppLink>
+          <Link href={AppPaths.HOME}>{t('manage_reservation.invalid.go_home')}</Link>
         ) : (
-          <AppLink href={buildPublicListPath(listSlug)}>
+          <Link href={buildPublicListPath(listSlug)}>
             {t('manage_reservation.invalid.see_list')}
-          </AppLink>
+          </Link>
         )}
       </Button>
     </ReservationOutcome>

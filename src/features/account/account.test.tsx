@@ -85,7 +85,7 @@ describe('LogOutButton', () => {
     await logOut()
 
     await waitFor(() => {
-      expect(router.replace).toHaveBeenCalledWith('/en')
+      expect(router.replace).toHaveBeenCalledWith('/')
     })
     expect(authApi.logout).toHaveBeenCalledWith('refresh-token')
     expect(authStorage.clearSession).toHaveBeenCalledTimes(1)
@@ -100,6 +100,6 @@ describe('LogOutButton', () => {
     await waitFor(() => {
       expect(authStorage.clearSession).toHaveBeenCalledTimes(1)
     })
-    expect(router.replace).toHaveBeenCalledWith('/en')
+    expect(router.replace).toHaveBeenCalledWith('/')
   })
 })

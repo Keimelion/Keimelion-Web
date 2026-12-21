@@ -166,8 +166,6 @@ describe('resolveFeedbackPage', () => {
   it.each([
     ['/', 'home'],
     ['/browse', 'browse'],
-    ['/fr/browse', 'browse'],
-    ['/en', 'home'],
     ['/lists', 'my_lists'],
     ['/lists/new', 'new_list'],
     ['/lists/abc', 'list_editor'],

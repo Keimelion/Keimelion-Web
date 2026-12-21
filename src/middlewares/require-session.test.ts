@@ -47,8 +47,6 @@ describe('requireSession', () => {
 
   it('sends a signed-in user from the landing page to My lists, and keeps the landing for guests', () => {
     expect(redirectTarget('/', 'user')).toBe(`${ORIGIN}/lists`)
-    expect(redirectTarget('/fr', 'user')).toBe(`${ORIGIN}/lists`)
-    expect(requireSession(buildRequest('/fr', null))).toBeNull()
     expect(requireSession(buildRequest('/', null))).toBeNull()
   })
 
@@ -65,12 +63,6 @@ describe('requireSession', () => {
     expect(redirectTarget('/auth/login?next=%2Flists%2F42%3Ftab%3Dguests', 'user')).toBe(
       `${ORIGIN}/lists/42?tab=guests`,
     )
-  })
-
-  it('sends a signed-in user back to a page whose address carries the language', () => {
-    expect(
-      redirectTarget('/auth/login?next=%2Ffr%2Finspiration%2Ffirst-year%3Fadd%3D42', 'user'),
-    ).toBe(`${ORIGIN}/fr/inspiration/first-year?add=42`)
   })
 
   it('ignores a return path pointing outside the app', () => {

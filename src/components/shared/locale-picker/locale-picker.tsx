@@ -11,7 +11,6 @@ import {
 import { LOCALES, LOCALE_NATIVE_NAMES } from '@/lib/i18n/locale'
 import type { Locale } from '@/lib/i18n/locale'
 import { useLocaleStore } from '@/lib/i18n/locale-store'
-import { isLocalizedPath, localizePath } from '@/lib/i18n/localized-path'
 import { useLocale } from '@/lib/i18n/use-locale'
 import { useTranslate } from '@/lib/i18n/use-translate'
 
@@ -20,11 +19,7 @@ const LOCALE_FLAG: Record<Locale, string> = {
   en: '🇬🇧',
 }
 
-interface LocalePickerProps {
-  className?: string | undefined
-}
-
-export function LocalePicker({ className }: LocalePickerProps): React.JSX.Element {
+export function LocalePicker(): React.JSX.Element {
   const locale = useLocale()
   const setLocale = useLocaleStore((state) => state.setLocale)
   const t = useTranslate()
@@ -32,18 +27,13 @@ export function LocalePicker({ className }: LocalePickerProps): React.JSX.Elemen
 
   const selectLocale = (nextLocale: Locale): void => {
     setLocale(nextLocale)
-    const { pathname, search, hash } = window.location
-    if (isLocalizedPath(pathname)) {
-      router.replace(localizePath(`${pathname}${search}${hash}`, nextLocale), { scroll: false })
-      return
-    }
     router.refresh()
   }
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="sm" className={className}>
+        <Button variant="ghost" size="sm">
           <span className="sr-only">{t('common.locale_picker.select_language')}</span>
           <span aria-hidden="true">{LOCALE_FLAG[locale]}</span>{' '}
           <span className="max-sm:sr-only">{LOCALE_NATIVE_NAMES[locale]}</span>

@@ -1,9 +1,8 @@
 'use client'
 
+import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { AppLink } from '@/components/shared/app-link'
 import { isPathWithin } from '@/lib/app-paths'
-import { stripPathLocale } from '@/lib/i18n/localized-path'
 import { cn } from '@/lib/utils'
 
 interface TopNavLinkProps {
@@ -12,10 +11,10 @@ interface TopNavLinkProps {
 }
 
 export function TopNavLink({ href, children }: TopNavLinkProps): React.JSX.Element {
-  const pathname = stripPathLocale(usePathname())
+  const pathname = usePathname()
   const isActive = isPathWithin(pathname, href)
   return (
-    <AppLink
+    <Link
       href={href}
       aria-current={isActive ? 'page' : undefined}
       className={cn(
@@ -24,6 +23,6 @@ export function TopNavLink({ href, children }: TopNavLinkProps): React.JSX.Eleme
       )}
     >
       {children}
-    </AppLink>
+    </Link>
   )
 }

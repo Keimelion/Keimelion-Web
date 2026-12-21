@@ -1,4 +1,4 @@
-import { AppLink } from '@/components/shared/app-link'
+import Link from 'next/link'
 import { ChevronRightIcon } from '@/components/icons'
 import {
   InspirationLayouts,
@@ -34,13 +34,13 @@ export async function ListsOverview({ dialog }: ListsOverviewProps): Promise<Rea
           title={t('home.inspiration.title')}
           kicker={t('home.inspiration.kicker')}
           action={
-            <AppLink
+            <Link
               href={AppPaths.BROWSE}
               className="touch-target inline-flex shrink-0 items-center gap-1 rounded-sm text-[15px] font-bold text-brand underline-offset-4 outline-none hover:underline focus-ring"
             >
               {t('lists.overview.ideas_link')}
               <ChevronRightIcon aria-hidden="true" className="size-4" />
-            </AppLink>
+            </Link>
           }
         />
       </div>

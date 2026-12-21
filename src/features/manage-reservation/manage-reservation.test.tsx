@@ -316,7 +316,7 @@ describe('ManageReservation', () => {
     expect(
       await screen.findByRole('heading', { name: 'This link no longer works' }),
     ).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Go to the home page' })).toHaveAttribute('href', '/en')
+    expect(screen.getByRole('link', { name: 'Go to the home page' })).toHaveAttribute('href', '/')
   })
 
   it('treats a malformed reservation id as a link that no longer works', async () => {

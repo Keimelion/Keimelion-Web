@@ -28,9 +28,7 @@ test.describe('mobile', () => {
 
     await expect(page.getByRole('navigation', { name: 'Main navigation' })).toHaveCount(0)
     await expect(page.getByRole('banner').getByRole('link', { name: 'Log in' })).toBeVisible()
-    await expect(
-      page.getByRole('banner').getByRole('button', { name: 'Select language' }),
-    ).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Select language' })).toHaveCount(0)
     await expect(page.getByRole('button', { name: 'Choose theme' })).toHaveCount(0)
     await expect(page.getByRole('contentinfo')).toBeVisible()
     await expectNoAccessibilityViolations(page)

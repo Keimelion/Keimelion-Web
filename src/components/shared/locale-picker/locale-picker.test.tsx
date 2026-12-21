@@ -5,10 +5,9 @@ import { createApiMock, type ApiMock } from '@/test/api-mock'
 import { renderWithIntl } from '@/test/test-utils'
 
 const refreshMock = vi.fn()
-const replaceMock = vi.fn()
 
 vi.mock('next/navigation', () => ({
-  useRouter: () => ({ refresh: refreshMock, replace: replaceMock }),
+  useRouter: () => ({ refresh: refreshMock }),
 }))
 
 vi.stubEnv('NEXT_PUBLIC_API_URL', 'http://localhost:3000')
@@ -21,8 +20,6 @@ let mock: ApiMock
 
 beforeEach(() => {
   refreshMock.mockClear()
-  replaceMock.mockClear()
-  window.history.replaceState(null, '', '/profile')
   useLocaleStore.setState({ locale: 'en' })
   mock = createApiMock()
 })
@@ -60,18 +57,6 @@ describe('LocalePicker', () => {
     await user.click(screen.getByRole('button', { name: /select language/i }))
     await user.click(screen.getByText(/Français/))
     expect(refreshMock).toHaveBeenCalledTimes(1)
-  })
-
-  it('opens the same page in the other language, query string kept, and remembers the choice', async () => {
-    window.history.replaceState(null, '', '/en/browse?category=tech&q=lamp')
-    const user = userEvent.setup()
-    renderWithIntl(<LocalePicker />)
-    await user.click(screen.getByRole('button', { name: /select language/i }))
-    await user.click(screen.getByText(/Français/))
-
-    expect(replaceMock).toHaveBeenCalledWith('/fr/browse?category=tech&q=lamp', { scroll: false })
-    expect(useLocaleStore.getState().locale).toBe('fr')
-    expect(document.cookie).toContain('keimelion_locale=fr')
   })
 
   it('propagates the selected locale to the SDK Accept-Language header', async () => {

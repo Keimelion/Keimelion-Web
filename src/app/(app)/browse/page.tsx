@@ -6,28 +6,14 @@ import {
   InspirationSection,
 } from '@/features/home/components/inspiration-section'
 import { loadHomeInspiration } from '@/features/home/load-home-inspiration'
-import { buildLocalizedAlternates } from '@/features/seo/alternates'
-import { AppPaths } from '@/lib/app-paths'
-import { requireLocale } from '@/lib/i18n/require-locale'
-import type { LocaleParams } from '@/lib/i18n/require-locale'
 import { getServerTranslate } from '@/lib/i18n/server-translate'
 
-interface BrowsePageProps {
-  params: Promise<LocaleParams>
-}
-
-export async function generateMetadata({ params }: BrowsePageProps): Promise<Metadata> {
-  const locale = requireLocale(await params)
+export async function generateMetadata(): Promise<Metadata> {
   const t = await getServerTranslate()
-  return {
-    title: t('common.nav.browse'),
-    description: t('browse.metadata.description'),
-    alternates: buildLocalizedAlternates(AppPaths.BROWSE, locale),
-  }
+  return { title: t('common.nav.browse'), description: t('browse.metadata.description') }
 }
 
-export default async function BrowsePage({ params }: BrowsePageProps): Promise<React.JSX.Element> {
-  requireLocale(await params)
+export default async function BrowsePage(): Promise<React.JSX.Element> {
   const t = await getServerTranslate()
   const [inspiration, isSignedIn] = await Promise.all([loadHomeInspiration(), hasServerSession()])
   return (
