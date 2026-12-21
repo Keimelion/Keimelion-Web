@@ -6,12 +6,14 @@ import { Button } from '@/components/ui/button'
 import { CloseButton } from '@/components/ui/close-button'
 import { useExtensionTileDismissal } from '@/features/lists/hooks/use-extension-tile-dismissal'
 import { AppPaths } from '@/lib/app-paths'
+import { ExtensionPresences, useExtensionPresence } from '@/lib/extension-presence'
 import { useTranslate } from '@/lib/i18n/use-translate'
 
 export function ExtensionTile(): React.JSX.Element | null {
   const t = useTranslate()
   const { isDismissed, dismiss } = useExtensionTileDismissal()
-  if (isDismissed) return null
+  const presence = useExtensionPresence()
+  if (isDismissed || presence !== ExtensionPresences.ABSENT) return null
   return (
     <li className="relative hidden flex-col gap-3 rounded-card bg-inverse p-[18px] text-on-inverse lg:flex">
       <BrowserBar />
