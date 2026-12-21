@@ -7,7 +7,7 @@ import { renderWithQueryClient } from '@/test/test-utils'
 import { AccountLink } from './components/account-link'
 import { LogOutButton } from './components/log-out-button'
 
-const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }))
+const fullPageNavigation = vi.hoisted(() => ({ replaceWithFullReload: vi.fn() }))
 const authStorage = vi.hoisted(() => ({
   getStoredUser: vi.fn<() => Pick<UserDetailParsed, 'username' | 'email'> | null>(),
   getRefreshToken: vi.fn<() => string | null>(),
@@ -23,9 +23,9 @@ const EMAIL_ONLY_USER = { username: null, email: 'axel@example.com' }
 const navigation = vi.hoisted(() => ({ pathname: '/' }))
 
 vi.mock('next/navigation', () => ({
-  useRouter: () => router,
   usePathname: () => navigation.pathname,
 }))
+vi.mock('@/lib/full-page-navigation', () => fullPageNavigation)
 vi.mock('@/data-access/_shared/auth-storage', () => authStorage)
 vi.mock('@/data-access/auth/auth.api', () => authApi)
 
@@ -85,12 +85,11 @@ describe('LogOutButton', () => {
     await logOut()
 
     await waitFor(() => {
-      expect(router.replace).toHaveBeenCalledWith('/')
+      expect(fullPageNavigation.replaceWithFullReload).toHaveBeenCalledWith('/')
     })
     expect(authApi.logout).toHaveBeenCalledWith('refresh-token')
     expect(authStorage.clearSession).toHaveBeenCalledTimes(1)
     expect(readPendingInviteToken(null)).toBeNull()
-    expect(router.refresh).toHaveBeenCalledTimes(1)
   })
 
   it('still logs out locally when the API cannot be reached', async () => {
@@ -100,6 +99,6 @@ describe('LogOutButton', () => {
     await waitFor(() => {
       expect(authStorage.clearSession).toHaveBeenCalledTimes(1)
     })
-    expect(router.replace).toHaveBeenCalledWith('/')
+    expect(fullPageNavigation.replaceWithFullReload).toHaveBeenCalledWith('/')
   })
 })
