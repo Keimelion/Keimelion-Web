@@ -1,6 +1,15 @@
 import { renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { ExtensionMessageTypes, offerSessionToExtension } from './extension-session'
+import {
+  ExtensionPresences,
+  setExtensionPresence,
+  useExtensionPresenceStore,
+} from '@/lib/extension-presence'
+import {
+  EXTENSION_ANSWER_TIMEOUT_MS,
+  ExtensionMessageTypes,
+  offerSessionToExtension,
+} from './extension-session'
 import type * as ExtensionSessionModule from './extension-session'
 
 const authApi = vi.hoisted(() => ({
@@ -32,13 +41,19 @@ function installExtension(answers: unknown[]): ReturnType<typeof vi.fn> {
   return sendMessage
 }
 
+function readPresence(): string {
+  return useExtensionPresenceStore.getState().presence
+}
+
 beforeEach(() => {
+  setExtensionPresence(ExtensionPresences.UNKNOWN)
   vi.clearAllMocks()
   authApi.createExtensionCode.mockResolvedValue({ code: CODE, expiresAt: new Date() })
   extensionId.value = 'extension-id'
 })
 
 afterEach(() => {
+  vi.useRealTimers()
   vi.unstubAllGlobals()
 })
 
@@ -94,6 +109,55 @@ describe('offerSessionToExtension', () => {
   })
 })
 
+describe('extension presence', () => {
+  it.each([true, false])('is installed when it answers needsSession: %s', async (needsSession) => {
+    installExtension([{ needsSession }])
+
+    await offerSessionToExtension(EXTENSION_ID)
+
+    expect(readPresence()).toBe(ExtensionPresences.INSTALLED)
+  })
+
+  it('stays installed when the code cannot be created', async () => {
+    installExtension([{ needsSession: true }])
+    authApi.createExtensionCode.mockRejectedValue(new Error('offline'))
+
+    await offerSessionToExtension(EXTENSION_ID)
+
+    expect(readPresence()).toBe(ExtensionPresences.INSTALLED)
+  })
+
+  it('is absent when the browser exposes no extension', async () => {
+    await offerSessionToExtension(EXTENSION_ID)
+
+    expect(readPresence()).toBe(ExtensionPresences.ABSENT)
+  })
+
+  it('is absent when the message is refused', async () => {
+    const sendMessage = vi.fn().mockRejectedValue(new Error('Could not establish connection'))
+    vi.stubGlobal('chrome', { runtime: { sendMessage } })
+
+    await offerSessionToExtension(EXTENSION_ID)
+
+    expect(readPresence()).toBe(ExtensionPresences.ABSENT)
+  })
+
+  it('is absent once the answer is overdue, then installed if it comes late', async () => {
+    vi.useFakeTimers()
+    const { promise, resolve } = Promise.withResolvers<unknown>()
+    vi.stubGlobal('chrome', { runtime: { sendMessage: vi.fn().mockReturnValue(promise) } })
+
+    const offer = offerSessionToExtension(EXTENSION_ID)
+    expect(readPresence()).toBe(ExtensionPresences.UNKNOWN)
+    vi.advanceTimersByTime(EXTENSION_ANSWER_TIMEOUT_MS)
+    expect(readPresence()).toBe(ExtensionPresences.ABSENT)
+
+    resolve({ needsSession: false })
+    await offer
+    expect(readPresence()).toBe(ExtensionPresences.INSTALLED)
+  })
+})
+
 describe('useExtensionSessionOffer', () => {
   it('asks the extension once per signed-in user', async () => {
     const sendMessage = installExtension([{ needsSession: false }, { needsSession: false }])
@@ -132,5 +196,6 @@ describe('useExtensionSessionOffer', () => {
     })
 
     expect(sendMessage).not.toHaveBeenCalled()
+    expect(readPresence()).toBe(ExtensionPresences.ABSENT)
   })
 })

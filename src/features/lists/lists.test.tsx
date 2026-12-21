@@ -23,6 +23,7 @@ import { ListsGreeting } from './components/lists-greeting'
 import { saveSession } from '@/data-access/_shared/auth-storage'
 import { buildEditorItems, buildListItem, buildPublicList } from '@/test/list-fixtures'
 import { RecordListVisit } from '@/features/public-list/components/record-list-visit'
+import { ExtensionPresences, setExtensionPresence } from '@/lib/extension-presence'
 import { MyLists } from './components/my-lists'
 import { MyListsLibraryLoader } from './components/my-lists-library-loader'
 import { resolveDuplicateListErrorId } from './duplicate-list'
@@ -333,7 +334,19 @@ describe('MyLists', () => {
     expect(screen.getByText('a wedding?')).toBeInTheDocument()
   })
 
+  it.each([ExtensionPresences.INSTALLED, ExtensionPresences.UNKNOWN])(
+    'does not offer the extension while its presence is %s',
+    async (presence) => {
+      setExtensionPresence(presence)
+      renderWithQueryClient(<MyLists />)
+
+      expect(await screen.findByRole('region', { name: 'My lists' })).toBeInTheDocument()
+      expect(screen.queryByRole('link', { name: 'Get it' })).not.toBeInTheDocument()
+    },
+  )
+
   it('offers the extension until it is dismissed, and remembers the dismissal', async () => {
+    setExtensionPresence(ExtensionPresences.ABSENT)
     const user = userEvent.setup()
     const { unmount } = renderWithQueryClient(<MyLists />)
 
@@ -461,6 +474,7 @@ describe('MyLists', () => {
   })
 
   it('still shows the board when the browser blocks storage', async () => {
+    setExtensionPresence(ExtensionPresences.ABSENT)
     const readStorage = localStorage.getItem.bind(localStorage)
     vi.spyOn(Storage.prototype, 'getItem').mockImplementation((key: string) => {
       if (key === EXTENSION_TILE_DISMISSED_KEY) throw new DOMException('blocked', 'SecurityError')
