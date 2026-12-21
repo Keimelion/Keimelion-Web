@@ -1,6 +1,6 @@
 'use client'
 
-import Link from 'next/link'
+import { AppLink } from '@/components/shared/app-link'
 import { INLINE_LINK_CLASS_NAME } from '@/components/shared/inline-link-styles'
 import type { OpenLegalDocument } from '@/features/legal/components/legal-document-sheet'
 import { LEGAL_PAGE_DETAILS, LegalPages } from '@/features/legal/legal-pages'
@@ -26,7 +26,7 @@ export function SignupTerms({
   const renderDocumentLink =
     (legalDocument: OpenLegalDocument) =>
     (chunks: React.ReactNode[]): React.ReactNode => (
-      <Link
+      <AppLink
         href={LEGAL_PAGE_DETAILS[legalDocument.page].path}
         className={INLINE_LINK_CLASS_NAME}
         onClick={(event) => {
@@ -36,7 +36,7 @@ export function SignupTerms({
         }}
       >
         {chunks}
-      </Link>
+      </AppLink>
     )
   return (
     <p className="text-small text-muted-foreground">

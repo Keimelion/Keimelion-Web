@@ -89,6 +89,14 @@ describe('resolveInitialLocale', () => {
     expect(mockLocalStorage.getItem(LOCALE_STORAGE_KEY)).toBe('fr')
   })
 
+  it('keeps the language of the page a first visit lands on over the browser language', async () => {
+    window.history.replaceState(null, '', '/fr/browse')
+    vi.stubGlobal('navigator', { language: 'en-US', languages: ['en-US'] })
+    const { resolveInitialLocale } = await importFresh()
+    expect(resolveInitialLocale()).toBe('fr')
+    window.history.replaceState(null, '', '/')
+  })
+
   it('ignores an unsupported locale cookie and falls back to the browser language', async () => {
     document.cookie = `${LOCALE_COOKIE_NAME}=de; path=/`
     vi.stubGlobal('navigator', { language: 'fr-FR', languages: ['fr-FR'] })

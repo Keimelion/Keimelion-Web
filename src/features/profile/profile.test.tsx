@@ -42,7 +42,10 @@ const authApi = vi.hoisted(() => ({
   requestPasswordReset: vi.fn<(email: string) => Promise<{ message: string }>>(),
 }))
 
-vi.mock('next/navigation', () => ({ useRouter: () => router }))
+vi.mock('next/navigation', () => ({
+  usePathname: () => '/profile',
+  useRouter: () => router,
+}))
 vi.mock('next-themes', () => ({
   useTheme: () => ({ theme: themeState.theme, setTheme: themeState.setTheme }),
 }))
@@ -161,7 +164,7 @@ describe('ProfileScreen on mobile', () => {
     expect(within(privacy).getByRole('button', { name: 'Download my data' })).toBeInTheDocument()
     expect(within(privacy).getByRole('link', { name: /Legal/ })).toHaveAttribute(
       'href',
-      AppPaths.LEGAL,
+      '/en/legal',
     )
     expect(within(privacy).getByRole('button', { name: /Send feedback/ })).toBeInTheDocument()
     expect(within(privacy).getByRole('button', { name: 'Delete my account' })).toBeInTheDocument()
@@ -281,7 +284,7 @@ describe('ProfileScreen on desktop', () => {
       .getAllByRole('link')
       .map((link) => link.textContent)
     expect(menuLabels).toEqual(['Personal info', 'Emails', 'Appearance', 'Privacy', 'Legal'])
-    expect(within(menu).getByRole('link', { name: 'Legal' })).toHaveAttribute('href', '/legal')
+    expect(within(menu).getByRole('link', { name: 'Legal' })).toHaveAttribute('href', '/en/legal')
     expect(within(menu).getByRole('link', { name: 'Appearance' })).toHaveAttribute(
       'href',
       '#appearance',

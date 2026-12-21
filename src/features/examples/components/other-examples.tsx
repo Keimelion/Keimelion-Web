@@ -1,7 +1,7 @@
 'use client'
 
-import Link from 'next/link'
 import type { InspirationListSummaryParsed } from '@keimelion/sdk/schemas'
+import { AppLink } from '@/components/shared/app-link'
 import { OccasionIcon } from '@/components/shared/occasion-icon'
 import { buildExamplePath } from '@/lib/app-paths'
 import { useTranslate } from '@/lib/i18n/use-translate'
@@ -26,7 +26,7 @@ export function OtherExamples({ examples }: OtherExamplesProps): React.JSX.Eleme
           const paper = getOccasionPaper(example.occasionType?.slug ?? null)
           return (
             <li key={example.id} className="shrink-0">
-              <Link
+              <AppLink
                 href={buildExamplePath(example.slug)}
                 className="flex min-h-11 items-center gap-3 rounded-[18px] bg-raised p-2.5 pr-4 outline-none hover:shadow-card focus-ring"
               >
@@ -45,7 +45,7 @@ export function OtherExamples({ examples }: OtherExamplesProps): React.JSX.Eleme
                     {t('examples.card.gift_count', { count: example.itemCount })}
                   </span>
                 </span>
-              </Link>
+              </AppLink>
             </li>
           )
         })}

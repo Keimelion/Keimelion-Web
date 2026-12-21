@@ -7,6 +7,7 @@ import {
   SIGNED_IN_PATH_PREFIXES,
   isPathWithin,
 } from '@/lib/app-paths'
+import { stripPathLocale } from '@/lib/i18n/localized-path'
 import { buildLoginPath, resolveLoginReturnPath } from '@/lib/login-return-path'
 
 export function requireSession(request: NextRequest): NextResponse | null {
@@ -18,7 +19,7 @@ export function requireSession(request: NextRequest): NextResponse | null {
     return NextResponse.redirect(new URL(returnPath, request.url))
   }
 
-  if (pathname === AppPaths.HOME && hasValidSession) {
+  if (stripPathLocale(pathname) === AppPaths.HOME && hasValidSession) {
     return NextResponse.redirect(new URL(AppPaths.LISTS, request.url))
   }
 

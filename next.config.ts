@@ -15,8 +15,8 @@ const SECURITY_HEADERS = [
 
 const RETIRED_PROFILE_PATHS = ['/profile/reservations', '/profile/invitations'] as const
 const MY_SPACE_PATH = '/lists'
-const FRENCH_EXAMPLE_PATH = '/exemples/:slug'
-const EXAMPLE_PATH = '/examples/:slug'
+const RETIRED_INSPIRATION_PATHS = ['/examples/:slug', '/exemples/:slug'] as const
+const INSPIRATION_PATH = '/inspiration/:slug'
 
 const nextConfig: NextConfig = {
   output: 'standalone',
@@ -32,7 +32,11 @@ const nextConfig: NextConfig = {
         destination: MY_SPACE_PATH,
         permanent: true,
       })),
-      { source: FRENCH_EXAMPLE_PATH, destination: EXAMPLE_PATH, permanent: true },
+      ...RETIRED_INSPIRATION_PATHS.map((source) => ({
+        source,
+        destination: INSPIRATION_PATH,
+        permanent: true,
+      })),
     ]
   },
   async headers() {

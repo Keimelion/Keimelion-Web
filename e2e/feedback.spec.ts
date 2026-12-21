@@ -156,14 +156,14 @@ test('an empty Browse search opens the sheet on Idea with the query', async ({ p
   await page.getByRole('link', { name: "Can't find it? Tell us what you were looking for" }).click()
   const sheet = page.getByRole('dialog', { name: /Tell us anything/ })
   await expect(sheet.getByRole('radio', { name: 'Idea' })).toBeChecked()
-  await expect(page).toHaveURL('/browse?q=purple%20yak')
+  await expect(page).toHaveURL('/en/browse?q=purple+yak')
   await sheet.getByRole('textbox', { name: 'Your message' }).fill('A purple yak plush')
   const payload = await sentFeedback(page, () =>
     sheet.getByRole('button', { name: 'Send' }).click(),
   )
 
   expect(payload).toMatchObject({
-    context: { type: 'idea', page: 'browse', route: '/browse', search: 'purple yak' },
+    context: { type: 'idea', page: 'browse', route: '/en/browse', search: 'purple yak' },
   })
 })
 

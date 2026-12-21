@@ -92,10 +92,11 @@ Every user-facing string is rendered through `react-intl`. There is no hardcoded
 - **Adding a new string**: add the key to BOTH `en` and `fr` in the same PR. A PR that ships a new English string without the French counterpart (or vice versa) is blocked (`fr.ts` enforces it at typecheck through `satisfies Record<MessageId, string>`).
 - **Interpolation**: use ICU syntax (`{name}`, `{count, plural, one {# gift} other {# gifts}}`), never string concatenation.
 - **Client components**: use the typed `useTranslate()` hook — `const t = useTranslate(); t('auth.login.title')`. The `id` parameter is typed as `MessageId`, so typos fail typecheck. Read the active locale with `useLocale()` (hydration-safe, backed by the provider) — never `useLocaleStore((state) => state.locale)` in render, it mismatches the server HTML. Never call `useIntl()` directly outside `src/lib/i18n/`.
-- **Server components** (pages, layouts, `generateMetadata`, OG images): use `await getServerTranslate()` and `await getRequestLocale()` from `src/lib/i18n/server-translate.ts`. The locale comes from the `keimelion_locale` cookie (written by the locale store next to `localStorage`), falling back to `Accept-Language`, then `en`.
-- **Outside React**: for imperative client contexts (mutation callbacks, `queryClient` handlers, toast helpers), use `translate(id, values)` from `src/lib/i18n/translate.ts` — it reads the current locale from the Zustand store.
+- **Server components** (pages, layouts, `generateMetadata`, OG images): use `await getServerTranslate()` and `await getRequestLocale()` from `src/lib/i18n/server-translate.ts`. The locale comes from the URL prefix when there is one (`/fr/…`, `/en/…`, forwarded by `src/proxy.ts` in a request header), then the `keimelion_locale` cookie (written by the locale store next to `localStorage`), then `Accept-Language`, then `en`.
+- **Outside React**: for imperative client contexts (mutation callbacks, `queryClient` handlers, toast helpers), use `translate(id, values)` from `src/lib/i18n/translate.ts` — it reads the active locale through `getActiveLocale()` (URL prefix, then the Zustand store).
 - **Tests**: wrap components in `IntlProvider` via `renderWithIntl` / `renderWithQueryClient` from `src/test/test-utils.tsx` — both already include the English catalog.
-- **Locale resolution and switching**: `resolve-locale.ts` resolves the initial client locale from `localStorage` → `navigator.language` → `en`, and persists it to `localStorage` + the locale cookie. The `LocalePicker` drives `useLocaleStore`, then calls `router.refresh()` so server components re-render in the new locale. The `I18nProvider` renders the server's request locale during hydration, then follows the store; it also keeps `<html lang>` in sync. The locale flows to the API through the `Accept-Language` header set in `src/data-access/_shared/client/`.
+- **Locale resolution and switching**: `resolve-locale.ts` resolves the initial client locale from `localStorage` → locale cookie → URL prefix → `navigator.language` → `en`, and persists it to `localStorage` + the locale cookie. The `LocalePicker` drives `useLocaleStore`, then opens the same page in the other language on a prefixed URL, or calls `router.refresh()` elsewhere, so server components re-render in the new locale. It sits in the footer of the pages with per-language URLs. The `I18nProvider` follows the URL prefix; without one it renders the server's request locale during hydration, then follows the store; it also keeps `<html lang>` in sync. The locale flows to the API through the `Accept-Language` header set in `src/data-access/_shared/client/`.
+- **Per-language URLs**: the indexable pages (home, `/browse`, `/legal`, `/inspiration/<slug>`) live under `/fr` and `/en`, in `[locale]` route folders whose page calls `requireLocale(await params)`. Without a prefix they redirect temporarily to the visitor's language (`src/middlewares/localize-url.ts`). The URL always wins over the stored locale, on the server and on the client. `src/lib/i18n/localized-path.ts` owns the list of localized paths. **Never hand-write a prefix**: link with `AppLink` (`src/components/shared/app-link.tsx`), which prefixes localized paths and leaves the others alone; outside a link, use `localizePath(path, locale)`. Compare `usePathname()` with `AppPaths` through `stripPathLocale()`. Signed-in, auth, invitation, `/l` and `/r` URLs carry no language.
 - **Enforcement**: no ESLint rule is wired today. Reviewers must reject any PR that introduces a raw string in JSX or a hardcoded label passed to a prop — the string belongs in the catalog.
 
 ### React/Next.js additions
@@ -125,10 +126,10 @@ Rules distilled from past BackOffice code reviews — follow unless there's an e
 ```
 src/
   app/                  # Next.js App Router — pages and layouts only, no business logic
-    (public)/           # Pages open to everyone with the full app chrome (SiteShell): / (home), browse, legal…
-    (guest)/            # Guest pages reached from a shared link (GuestShell for signed-out visitors: logo, Log in, footer, no bottom bar; SiteShell once signed in): shared lists (/l), guest reservations (/r)…
+    (public)/           # Pages open to everyone with the full app chrome (SiteShell): [locale] (home), [locale]/legal, feedback…
+    (guest)/            # Guest pages reached from a shared link (GuestShell for signed-out visitors: logo, Log in, footer, no bottom bar; SiteShell once signed in): shared lists (/l), guest reservations (/r), [locale]/inspiration…
     (auth)/             # AuthShell pages: /auth/login, /auth/verify-email, /auth/reset-password… and /invites/accept
-    (app)/              # Signed-in pages (owners, editors): /lists… — gated by src/middlewares/require-session.ts
+    (app)/              # Signed-in pages (owners, editors): /lists…, and [locale]/browse, open to guests — gated by src/middlewares/require-session.ts
     not-found.tsx       # 404 (the lost parcel) inside SiteShell; every route group has an error.tsx rendering RouteErrorState
   components/
     ui/                 # Our restyled primitives (shadcn + Radix) — owned code, see .claude/ui-kit.md
@@ -151,6 +152,7 @@ src/
     i18n/               # i18n infrastructure (client provider, locale store, server helper, catalogs)
   proxy.ts              # Edge proxy entry (Next.js 16 — formerly middleware.ts). Next.js requires this exact path. Keep thin: composes helpers from middlewares/
   middlewares/          # Individual middleware helpers, each returns NextResponse | null (null = pass through)
+    localize-url.ts     # Redirects unprefixed localized pages, forwards the URL language to server components
     require-session.ts  # Gates signed-in routes (SIGNED_IN_PATH_PREFIXES) on the session cookie
 e2e/                    # Playwright smoke specs; support/ holds the route-interception API mock and the axe helper
 temp/                   # Git-ignored. temp/design/*.html = design exports (visual specs only)
@@ -168,6 +170,10 @@ The API builds the account email links from `WebAppPaths` in `Keimelion-API/src/
 | `/r/<reservationId>`   | Manage (view, cancel) a guest reservation: reservation emails and the confirmation of the reserve sheet |
 
 They are declared in `AppPaths` (`src/lib/app-paths.ts`). Renaming one is a cross-repo change: API first, then here.
+
+### SEO
+
+`src/features/seo/` owns the sitemap, robots, canonical and hreflang links (`alternates.ts`) and the JSON-LD (`structured-data.ts`, rendered by `JsonLd`). A new indexable page is added to `localized-path.ts` and `INDEXABLE_STATIC_PATHS`, and declares `alternates: buildLocalizedAlternates(path, locale)`. Inspiration lists are written in French only: both languages open, but the canonical and the sitemap keep the `/fr` address, without hreflang. Shared lists (`/l`) and reservations (`/r`) stay noindex.
 
 ### data-access/ layer
 

@@ -22,7 +22,7 @@ export const AppPaths = {
   COOKIES: '/legal#cookies',
   ACCEPT_LIST_INVITE: '/invites/accept',
   PUBLIC_LIST: '/l',
-  EXAMPLES: '/examples',
+  INSPIRATION: '/inspiration',
   MANAGE_RESERVATION: '/r',
   DEV_TOKENS: '/dev/tokens',
 } as const
@@ -85,7 +85,7 @@ export function buildPublicListPath(slug: string): string {
 }
 
 export function buildExamplePath(slug: string): string {
-  return `${AppPaths.EXAMPLES}/${encodeURIComponent(slug)}`
+  return `${AppPaths.INSPIRATION}/${encodeURIComponent(slug)}`
 }
 
 export function buildExampleAddItemPath(slug: string, listItemId: string): string {
