@@ -725,7 +725,7 @@ describe('ListEditor', () => {
     expect(screen.getByRole('button', { name: 'Paste a link' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'See every idea in Browse' })).toHaveAttribute(
       'href',
-      '/browse',
+      '/en/browse',
     )
     expect(screen.queryByRole('switch', { name: /Show what's been given/ })).not.toBeInTheDocument()
 

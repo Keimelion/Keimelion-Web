@@ -1,10 +1,11 @@
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
+import { renderWithIntl } from '@/test/test-utils'
 import { ChipLink } from './chip-link'
 
 describe('ChipLink', () => {
   it('marks the current page and leaves the others plain', () => {
-    render(
+    renderWithIntl(
       <>
         <ChipLink href="/legal/privacy" isCurrent>
           Privacy

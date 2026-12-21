@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import { AppLink } from '@/components/shared/app-link'
 import { BowIcon } from '@/components/icons'
 import { Button } from '@/components/ui/button'
 import { AppPaths } from '@/lib/app-paths'
@@ -17,7 +17,7 @@ export async function Goodbye(): Promise<React.JSX.Element> {
       <h1 className="text-[34px] leading-[38px]">{t('privacy.goodbye.title')}</h1>
       <p className="text-body text-muted-foreground">{t('privacy.goodbye.description')}</p>
       <Button asChild className="mt-3">
-        <Link href={AppPaths.HOME}>{t('privacy.goodbye.home')}</Link>
+        <AppLink href={AppPaths.HOME}>{t('privacy.goodbye.home')}</AppLink>
       </Button>
     </section>
   )

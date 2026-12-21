@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import { AppLink } from '@/components/shared/app-link'
 import { OccasionIcon } from '@/components/shared/occasion-icon'
 import { buildInspirationCards } from '@/features/home/inspiration'
 import type { HomeInspiration, InspirationCard } from '@/features/home/inspiration'
@@ -103,12 +103,12 @@ function InspirationCardItem({ card, isGrid }: InspirationCardItemProps): React.
       >
         <span className="font-mono text-label text-muted-foreground uppercase">{card.label}</span>
         <h3 className="text-[19px] leading-[22px]">
-          <Link
+          <AppLink
             href={card.href}
             className="outline-none after:absolute after:inset-0 after:rounded-[24px] focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-focus"
           >
             {card.title}
-          </Link>
+          </AppLink>
         </h3>
         <span className="font-mono text-xs text-muted-foreground">{card.detail}</span>
       </span>

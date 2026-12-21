@@ -1,5 +1,8 @@
 import type { MetadataRoute } from 'next'
-import { AppPaths, buildExamplePath } from '@/lib/app-paths'
+import { buildInspirationCanonicalPath, buildLanguagePaths } from '@/features/seo/alternates'
+import { AppPaths } from '@/lib/app-paths'
+import { LOCALES } from '@/lib/i18n/locale'
+import { localizePath } from '@/lib/i18n/localized-path'
 
 const ALL_USER_AGENTS = '*'
 const AUTH_PATH_PREFIX = '/auth'
@@ -17,6 +20,11 @@ const PRIVATE_PATH_PREFIXES: readonly string[] = [
 
 const INDEXABLE_STATIC_PATHS: readonly string[] = [AppPaths.HOME, AppPaths.BROWSE, AppPaths.LEGAL]
 
+export interface InspirationEntry {
+  slug: string
+  updatedAt: Date
+}
+
 export function buildRobots(origin: string): MetadataRoute.Robots {
   const rules: MetadataRoute.Robots['rules'] = {
     userAgent: ALL_USER_AGENTS,
@@ -29,9 +37,27 @@ export function buildRobots(origin: string): MetadataRoute.Robots {
 
 export function buildSitemap(
   origin: string,
-  exampleSlugs: readonly string[],
+  inspirationEntries: readonly InspirationEntry[],
 ): MetadataRoute.Sitemap {
   if (origin === '') return []
-  const paths = [...INDEXABLE_STATIC_PATHS, ...exampleSlugs.map(buildExamplePath)]
-  return paths.map((path) => ({ url: `${origin}${path}` }))
+  return [
+    ...INDEXABLE_STATIC_PATHS.flatMap((path) => buildLocalizedEntries(origin, path)),
+    ...inspirationEntries.map(({ slug, updatedAt }) => ({
+      url: `${origin}${buildInspirationCanonicalPath(slug)}`,
+      lastModified: updatedAt,
+    })),
+  ]
+}
+
+function buildLocalizedEntries(origin: string, path: string): MetadataRoute.Sitemap {
+  const languages = Object.fromEntries(
+    Object.entries(buildLanguagePaths(path)).map(([language, languagePath]) => [
+      language,
+      `${origin}${languagePath}`,
+    ]),
+  )
+  return LOCALES.map((locale) => ({
+    url: `${origin}${localizePath(path, locale)}`,
+    alternates: { languages },
+  }))
 }
