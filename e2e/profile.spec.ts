@@ -105,7 +105,7 @@ for (const colorScheme of COLOR_SCHEMES) {
       )
       await expect(menu).toBeInViewport()
       await expect(menu.getByRole('link', { name: 'Send feedback' })).toHaveCount(0)
-      await expect(menu.getByRole('link', { name: 'Legal' })).toHaveAttribute('href', '/en/legal')
+      await expect(menu.getByRole('link', { name: 'Legal' })).toHaveAttribute('href', '/legal')
       await expect(menu.getByRole('button', { name: 'Log out' })).toHaveCount(0)
       await expect(
         page

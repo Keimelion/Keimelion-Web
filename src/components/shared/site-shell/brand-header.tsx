@@ -1,4 +1,4 @@
-import { AppLink } from '@/components/shared/app-link'
+import Link from 'next/link'
 import { BowLogo, BowLogoTones } from '@/components/shared/bow-logo'
 import { AppPaths } from '@/lib/app-paths'
 import { getServerTranslate } from '@/lib/i18n/server-translate'
@@ -25,10 +25,10 @@ export async function BrandHeader({
       )}
     >
       {isLogoCentered ? <span aria-hidden="true" /> : null}
-      <AppLink href={AppPaths.HOME} className="touch-target rounded-pill text-xl lg:text-[22px]">
+      <Link href={AppPaths.HOME} className="touch-target rounded-pill text-xl lg:text-[22px]">
         <BowLogo tone={BowLogoTones.BRAND} hasWordmark />
         <span className="sr-only">{t('common.nav.home_link')}</span>
-      </AppLink>
+      </Link>
       {action === null ? null : <div className="flex items-center justify-self-end">{action}</div>}
     </header>
   )

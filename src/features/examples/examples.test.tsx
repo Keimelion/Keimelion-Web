@@ -56,7 +56,7 @@ const usersApi = vi.hoisted(() => ({ fetchCurrentUser: vi.fn<() => Promise<UserD
 
 vi.mock('next/navigation', () => ({
   useRouter: () => router,
-  usePathname: () => '/en/inspiration/first-year-essentials',
+  usePathname: () => '/examples/first-year-essentials',
   useSearchParams: () => new URLSearchParams(navigation.search),
 }))
 vi.mock('@/features/auth/hooks/use-session-state', () => ({
@@ -171,7 +171,7 @@ describe('ExampleListView', () => {
     expect(screen.queryByRole('button', { name: /^Reserve/ })).not.toBeInTheDocument()
     expect(screen.getAllByRole('link', { name: /A cosy birthday/ })[0]).toHaveAttribute(
       'href',
-      '/en/inspiration/a-cosy-birthday',
+      '/examples/a-cosy-birthday',
     )
   })
 
@@ -183,7 +183,7 @@ describe('ExampleListView', () => {
     const dialog = await screen.findByRole('dialog')
     expect(within(dialog).getByRole('link', { name: 'Sign up with email' })).toHaveAttribute(
       'href',
-      `/auth/signup?next=%2Fen%2Finspiration%2F${SLUG}%3Fadd%3D${STROLLER_ID}`,
+      `/auth/signup?next=%2Fexamples%2F${SLUG}%3Fadd%3D${STROLLER_ID}`,
     )
   })
 
@@ -292,7 +292,7 @@ describe('ExampleListView', () => {
     const dialog = await screen.findByRole('dialog')
     expect(within(dialog).getByRole('link', { name: 'Sign up with email' })).toHaveAttribute(
       'href',
-      `/auth/signup?next=%2Fen%2Finspiration%2F${SLUG}%3Fgifts%3D${STROLLER_ID}`,
+      `/auth/signup?next=%2Fexamples%2F${SLUG}%3Fgifts%3D${STROLLER_ID}`,
     )
   })
 
@@ -312,7 +312,7 @@ describe('ExampleListView', () => {
     const dialog = await screen.findByRole('dialog')
     expect(within(dialog).getByRole('link', { name: 'Sign up with email' })).toHaveAttribute(
       'href',
-      `/auth/signup?next=%2Fen%2Finspiration%2F${SLUG}%3Fstart%3D${WEDDING_LIST_ID}`,
+      `/auth/signup?next=%2Fexamples%2F${SLUG}%3Fstart%3D${WEDDING_LIST_ID}`,
     )
     expect(listsApi.duplicateList).not.toHaveBeenCalled()
   })
@@ -367,7 +367,7 @@ describe('ExampleListView', () => {
     expect(
       await screen.findByRole('dialog', { name: 'Start your list from this one?' }),
     ).toBeInTheDocument()
-    expect(router.replace).toHaveBeenCalledWith(`/en/inspiration/${SLUG}`, { scroll: false })
+    expect(router.replace).toHaveBeenCalledWith(`/examples/${SLUG}`, { scroll: false })
   })
 
   it('says why the example could not be copied', async () => {

@@ -1,6 +1,5 @@
-import { DEFAULT_LOCALE, LOCALE_COOKIE_NAME, LOCALE_STORAGE_KEY, isLocale } from './locale'
+import { LOCALES, DEFAULT_LOCALE, LOCALE_COOKIE_NAME, LOCALE_STORAGE_KEY } from './locale'
 import type { Locale } from './locale'
-import { readPathLocale } from './localized-path'
 
 const LOCALE_COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 365
 const ACCEPT_LANGUAGE_SEPARATOR = ','
@@ -11,10 +10,14 @@ function extractLanguageCode(browserLocale: string): string {
   return browserLocale.split('-')[0]?.trim().toLowerCase() ?? ''
 }
 
+function isValidLocale(value: string): value is Locale {
+  return (LOCALES as readonly string[]).includes(value)
+}
+
 function resolveFromBrowser(navigatorLanguages: readonly string[]): Locale {
   for (const browserLocale of navigatorLanguages) {
     const code = extractLanguageCode(browserLocale)
-    if (isLocale(code)) return code
+    if (isValidLocale(code)) return code
   }
   return DEFAULT_LOCALE
 }
@@ -29,7 +32,7 @@ function parseAcceptLanguage(acceptLanguage: string): string[] {
 function readStoredLocale(): Locale | null {
   try {
     const stored = localStorage.getItem(LOCALE_STORAGE_KEY)
-    if (stored !== null && isLocale(stored)) return stored
+    if (stored !== null && isValidLocale(stored)) return stored
   } catch {
     return null
   }
@@ -45,12 +48,7 @@ function readCookieLocale(): Locale | null {
     .find((cookie) => cookie.startsWith(cookiePrefix))
   if (entry === undefined) return null
   const value = entry.slice(cookiePrefix.length)
-  return isLocale(value) ? value : null
-}
-
-function readCurrentPathLocale(): Locale | null {
-  if (typeof window === 'undefined') return null
-  return readPathLocale(window.location.pathname)
+  return isValidLocale(value) ? value : null
 }
 
 function writeLocaleCookie(locale: Locale): void {
@@ -77,12 +75,6 @@ export function resolveInitialLocale(): Locale {
     return cookieLocale
   }
 
-  const pathLocale = readCurrentPathLocale()
-  if (pathLocale !== null) {
-    persistLocale(pathLocale)
-    return pathLocale
-  }
-
   const browserLocales =
     typeof navigator !== 'undefined'
       ? navigator.languages.length > 0
@@ -99,7 +91,7 @@ export function resolveRequestLocale(
   cookieLocale: string | null,
   acceptLanguage: string | null,
 ): Locale {
-  if (cookieLocale !== null && isLocale(cookieLocale)) return cookieLocale
+  if (cookieLocale !== null && isValidLocale(cookieLocale)) return cookieLocale
   if (acceptLanguage === null) return DEFAULT_LOCALE
   return resolveFromBrowser(parseAcceptLanguage(acceptLanguage))
 }

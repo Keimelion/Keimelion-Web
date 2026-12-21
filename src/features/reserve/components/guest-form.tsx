@@ -1,9 +1,9 @@
 'use client'
 
 import { zodResolver } from '@hookform/resolvers/zod'
+import Link from 'next/link'
 import { useForm } from 'react-hook-form'
 import type { UseFormReturn } from 'react-hook-form'
-import { AppLink } from '@/components/shared/app-link'
 import { INLINE_LINK_CLASS_NAME } from '@/components/shared/inline-link-styles'
 import { Button } from '@/components/ui/button'
 import { Form } from '@/components/ui/form'
@@ -87,14 +87,14 @@ function GuestTerms(): React.JSX.Element {
   const renderLink =
     (href: string) =>
     (chunks: React.ReactNode[]): React.ReactNode => (
-      <AppLink
+      <Link
         href={href}
         target={NEW_TAB_TARGET}
         rel={NEW_TAB_REL}
         className={INLINE_LINK_CLASS_NAME}
       >
         {chunks}
-      </AppLink>
+      </Link>
     )
   return (
     <p className="text-center text-xs leading-[17px] text-muted-foreground">

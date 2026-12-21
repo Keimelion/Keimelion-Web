@@ -1,8 +1,8 @@
 'use client'
 
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useState } from 'react'
-import { AppLink } from '@/components/shared/app-link'
 import { AuthBackdrops, AuthShell } from '@/components/shared/auth-shell'
 import { FeedbackLink } from '@/components/shared/feedback-link'
 import { Button } from '@/components/ui/button'
@@ -154,7 +154,7 @@ function AccountSuspendedState(): React.JSX.Element {
         {t('auth.verify_email.suspended_description')}
       </p>
       <Button asChild variant="ghost" className="w-full">
-        <AppLink href={AppPaths.HOME}>{t('auth.verify_email.suspended_back_home')}</AppLink>
+        <Link href={AppPaths.HOME}>{t('auth.verify_email.suspended_back_home')}</Link>
       </Button>
     </AuthShell>
   )
@@ -243,7 +243,7 @@ function ContinueLink({ href, labelId }: ContinueLinkProps): React.JSX.Element {
   const t = useTranslate()
   return (
     <Button asChild className="w-full">
-      <AppLink href={href}>{t(labelId)}</AppLink>
+      <Link href={href}>{t(labelId)}</Link>
     </Button>
   )
 }

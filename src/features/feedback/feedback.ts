@@ -9,7 +9,6 @@ import type {
   FeedbackType,
 } from '@/lib/feedback'
 import type { Locale } from '@/lib/i18n/locale'
-import { stripPathLocale } from '@/lib/i18n/localized-path'
 
 export const FEEDBACK_TITLE_MAX_LENGTH = 60
 
@@ -137,8 +136,7 @@ const MOMENT_TITLES: Readonly<Record<FeedbackMoment, string>> = {
   [FeedbackMoments.RESERVATION]: 'Reservation',
 }
 
-export function resolveFeedbackPage(currentPathname: string): FeedbackPage {
-  const pathname = stripPathLocale(currentPathname)
+export function resolveFeedbackPage(pathname: string): FeedbackPage {
   if (pathname === AppPaths.HOME) return FeedbackPages.HOME
   if (pathname === AppPaths.LISTS) return FeedbackPages.MY_LISTS
   const prefixed = PAGE_PREFIXES.find(([prefix]) => isPathWithin(pathname, prefix))

@@ -59,7 +59,7 @@ for (const colorScheme of COLOR_SCHEMES) {
 
       const chips = page.getByRole('navigation', { name: 'Legal pages' })
       await chips.getByRole('link', { name: 'Cookies' }).click()
-      await expect(page).toHaveURL('/en/legal#cookies')
+      await expect(page).toHaveURL('/legal#cookies')
       await expect(page.getByRole('heading', { level: 2, name: 'Cookies' })).toBeInViewport()
     })
 

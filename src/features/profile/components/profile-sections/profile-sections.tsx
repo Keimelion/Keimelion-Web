@@ -1,8 +1,8 @@
 'use client'
 
 import type { UserDetailParsed } from '@keimelion/sdk/schemas'
+import Link from 'next/link'
 import { ArrowUpRight } from 'lucide-react'
-import { AppLink } from '@/components/shared/app-link'
 import { EyeIcon, LockIcon, MailIcon, UserIcon } from '@/components/icons'
 import { AppearancePicker } from '@/components/shared/appearance-picker'
 import { INLINE_LINK_CLASS_NAME } from '@/components/shared/inline-link-styles'
@@ -90,12 +90,12 @@ export function ProfileSections({ user }: ProfileSectionsProps): React.JSX.Eleme
 function LegalLink(): React.JSX.Element {
   const t = useTranslate()
   return (
-    <AppLink
+    <Link
       href={AppPaths.LEGAL}
       className={cn(INLINE_LINK_CLASS_NAME, 'inline-flex min-h-11 items-center gap-1.5 px-3.5')}
     >
       {t('profile.privacy.legal_title')}
       <ArrowUpRight aria-hidden="true" className="size-4" />
-    </AppLink>
+    </Link>
   )
 }

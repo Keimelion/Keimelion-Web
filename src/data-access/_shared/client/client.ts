@@ -13,7 +13,7 @@ import {
   rotateTokens,
 } from '@/data-access/_shared/auth-storage'
 import { buildLoginPathFromCurrentPage } from '@/lib/login-return-path'
-import { getActiveLocale } from '@/lib/i18n/active-locale'
+import { useLocaleStore } from '@/lib/i18n/locale-store'
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? ''
 const REQUEST_TIMEOUT_MS = 2 * 60 * 1000
@@ -44,7 +44,7 @@ export function refreshAccessToken(): Promise<string> {
 
 function fetchWithAppLocale(url: string, init: RequestInit): Promise<Response> {
   const headers = new Headers(init.headers)
-  headers.set(ACCEPT_LANGUAGE_HEADER, getActiveLocale())
+  headers.set(ACCEPT_LANGUAGE_HEADER, useLocaleStore.getState().locale)
   return globalThis.fetch(url, { ...init, headers, keepalive: isBodylessDelete(init) })
 }
 

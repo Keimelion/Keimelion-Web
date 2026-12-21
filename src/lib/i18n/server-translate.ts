@@ -1,6 +1,6 @@
 import { cookies, headers } from 'next/headers'
 import { createIntl } from 'react-intl/server'
-import { DEFAULT_LOCALE, LOCALE_COOKIE_NAME, PATH_LOCALE_HEADER, isLocale } from '@/lib/i18n/locale'
+import { DEFAULT_LOCALE, LOCALE_COOKIE_NAME } from '@/lib/i18n/locale'
 import type { Locale } from '@/lib/i18n/locale'
 import { MESSAGES } from '@/lib/i18n/messages'
 import { resolveRequestLocale } from '@/lib/i18n/resolve-locale'
@@ -10,8 +10,6 @@ const ACCEPT_LANGUAGE_HEADER = 'accept-language'
 
 export async function getRequestLocale(): Promise<Locale> {
   const [cookieStore, headerStore] = await Promise.all([cookies(), headers()])
-  const pathLocale = headerStore.get(PATH_LOCALE_HEADER)
-  if (pathLocale !== null && isLocale(pathLocale)) return pathLocale
   return resolveRequestLocale(
     cookieStore.get(LOCALE_COOKIE_NAME)?.value ?? null,
     headerStore.get(ACCEPT_LANGUAGE_HEADER),

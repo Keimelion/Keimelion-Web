@@ -9,8 +9,7 @@ import type { LoadedPublicList } from '@/features/public-list/load-public-list-p
 import { hasShopLinks } from '@/features/public-list/public-list'
 import { appendSearch } from '@/lib/append-search'
 import { buildExamplePath, buildPublicListPath } from '@/lib/app-paths'
-import { localizePath } from '@/lib/i18n/localized-path'
-import { getRequestLocale, getServerTranslate } from '@/lib/i18n/server-translate'
+import { getServerTranslate } from '@/lib/i18n/server-translate'
 
 const NOINDEX: Metadata['robots'] = { index: false, follow: false }
 
@@ -51,8 +50,7 @@ export default async function PublicListPage({
   ])
   if (page === null) notFound()
   if (page.list.isInspiration) {
-    const inspirationPath = localizePath(buildExamplePath(slug), await getRequestLocale())
-    redirect(appendSearch(inspirationPath, toSearch(search)))
+    redirect(appendSearch(buildExamplePath(slug), toSearch(search)))
   }
   return (
     <>
