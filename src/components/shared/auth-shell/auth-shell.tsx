@@ -1,6 +1,6 @@
 'use client'
 
-import Link from 'next/link'
+import { AppLink } from '@/components/shared/app-link'
 import { ChevronLeftIcon } from '@/components/icons'
 import { BowLogo, BowLogoTones } from '@/components/shared/bow-logo'
 import { AppPaths } from '@/lib/app-paths'
@@ -141,27 +141,27 @@ function AuthShellHeader({ backHref }: AuthShellHeaderProps): React.JSX.Element 
         {backHref === null ? (
           <span aria-hidden="true" className="size-9 lg:hidden" />
         ) : (
-          <Link
+          <AppLink
             href={backHref}
             className="touch-target inline-flex size-9 items-center justify-center rounded-pill text-ink transition-press outline-none hover:bg-raised/40 focus-ring lg:hidden"
           >
             <ChevronLeftIcon className="size-[22px]" />
             <span className="sr-only">{t('common.nav.back')}</span>
-          </Link>
+          </AppLink>
         )}
-        <Link href={AppPaths.HOME} className="touch-target rounded-pill text-xl lg:text-[22px]">
+        <AppLink href={AppPaths.HOME} className="touch-target rounded-pill text-xl lg:text-[22px]">
           <BowLogo tone={BowLogoTones.INK} hasWordmark className="lg:hidden" />
           <BowLogo tone={BowLogoTones.BRAND} hasWordmark className="hidden lg:inline-flex" />
           <span className="sr-only">{t('common.nav.home_link')}</span>
-        </Link>
+        </AppLink>
         <span aria-hidden="true" className="size-9 lg:hidden" />
-        <Link
+        <AppLink
           href={AppPaths.HOME}
           className="hidden items-center gap-1 rounded-pill px-1 py-1.5 text-[15px] font-semibold text-muted-foreground transition-press outline-none hover:text-ink focus-ring lg:inline-flex"
         >
           <ChevronLeftIcon className="size-4" />
           {t('common.nav.home')}
-        </Link>
+        </AppLink>
       </div>
     </header>
   )

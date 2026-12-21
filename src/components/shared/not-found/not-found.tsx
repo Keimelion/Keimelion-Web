@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import { AppLink } from '@/components/shared/app-link'
 import { FeedbackLink } from '@/components/shared/feedback-link'
 import { Button } from '@/components/ui/button'
 import { AppPaths } from '@/lib/app-paths'
@@ -37,13 +37,13 @@ export async function NotFound({ isSignedIn }: NotFoundProps): Promise<React.JSX
         </p>
         <div className="mt-1 flex w-full flex-col gap-3 lg:w-auto lg:flex-row">
           <Button asChild>
-            <Link href={AppPaths.HOME}>{t('error.not_found.back_home')}</Link>
+            <AppLink href={AppPaths.HOME}>{t('error.not_found.back_home')}</AppLink>
           </Button>
           <Button asChild variant="ghost">
             {isSignedIn ? (
-              <Link href={AppPaths.LISTS}>{t('common.nav.my_lists')}</Link>
+              <AppLink href={AppPaths.LISTS}>{t('common.nav.my_lists')}</AppLink>
             ) : (
-              <Link href={AppPaths.NEW_LIST}>{t('common.nav.create_my_list')}</Link>
+              <AppLink href={AppPaths.NEW_LIST}>{t('common.nav.create_my_list')}</AppLink>
             )}
           </Button>
         </div>

@@ -30,7 +30,7 @@ const COLOR_SCHEMES = ['light', 'dark'] as const
 const HTTP_OK = 200
 const HTTP_CREATED = 201
 const FIXTURE_TIMESTAMP = '2026-11-01T00:00:00.000Z'
-const INSPIRATION_PATH = `/examples/${INSPIRATION_SLUG}`
+const INSPIRATION_PATH = `/en/inspiration/${INSPIRATION_SLUG}`
 const LEGACY_PATH = `/l/${INSPIRATION_SLUG}`
 const ADD_ITEM_ROUTE = `POST /v1/lists/${OWNER_LIST_ID}/items`
 const INSPIRATION_LIST_ID = INSPIRATION_LIST_RESPONSE.list.id
@@ -256,13 +256,6 @@ test('after signing up the start sheet reopens on the example', async ({ page, b
   const dialog = page.getByRole('dialog', { name: 'Start your list from this one?' })
   await expect(dialog.getByRole('button', { name: 'Create my list' })).toBeVisible()
   await expect(page).toHaveURL(INSPIRATION_PATH)
-})
-
-test('the French address of an example opens its example page', async ({ page }) => {
-  await page.goto(`/exemples/${INSPIRATION_SLUG}`)
-
-  await expect(page).toHaveURL(INSPIRATION_PATH)
-  await expect(page.getByRole('heading', { level: 1, name: INSPIRATION_TITLE })).toBeVisible()
 })
 
 test('the old shared link of an example opens its example page', async ({ page }) => {

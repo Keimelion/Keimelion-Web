@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { screen, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createEnglishServerTranslate } from '@/test/server-translate-mock'
@@ -24,7 +25,9 @@ beforeEach(() => {
 })
 
 async function renderTopNav(isSignedIn: boolean): Promise<void> {
-  renderWithIntl(await TopNav({ isSignedIn, accountLink: <a href="/profile">Your profile</a> }))
+  renderWithIntl(
+    await TopNav({ isSignedIn, accountLink: <Link href="/profile">Your profile</Link> }),
+  )
 }
 
 function navLinkNames(): string[] {
@@ -65,10 +68,18 @@ describe('TopNav', () => {
     expect(screen.queryByRole('link', { name: 'Your profile' })).not.toBeInTheDocument()
   })
 
+  it('marks Browse as the current page under its localized address', async () => {
+    navigation.pathname = '/fr/browse'
+    await renderTopNav(true)
+
+    expect(screen.getByRole('link', { name: 'Browse' })).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByRole('link', { name: 'My lists' })).not.toHaveAttribute('aria-current')
+  })
+
   it('links the logo home', async () => {
     await renderTopNav(false)
 
-    expect(screen.getByRole('link', { name: /home/ })).toHaveAttribute('href', '/')
+    expect(screen.getByRole('link', { name: /home/ })).toHaveAttribute('href', '/en')
   })
 
   it('underlines the link of the current section in brand', async () => {

@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import { AppLink } from '@/components/shared/app-link'
 import { RowContent, RowIndicators } from './row-content'
 import type { RowContentProps } from './row-content'
 import { RowItem } from './row-item'
@@ -11,9 +11,9 @@ interface LinkRowProps extends RowContentProps {
 export function LinkRow({ href, ...content }: LinkRowProps): React.JSX.Element {
   return (
     <RowItem>
-      <Link href={href} className={ROW_CLASS_NAME}>
+      <AppLink href={href} className={ROW_CLASS_NAME}>
         <RowContent {...content} indicator={RowIndicators.GO_TO_PAGE} />
-      </Link>
+      </AppLink>
     </RowItem>
   )
 }
