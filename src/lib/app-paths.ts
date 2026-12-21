@@ -23,6 +23,7 @@ export const AppPaths = {
   ACCEPT_LIST_INVITE: '/invites/accept',
   PUBLIC_LIST: '/l',
   INSPIRATION: '/inspiration',
+  INSPIRATION_OCCASION: '/inspiration/occasion',
   MANAGE_RESERVATION: '/r',
   DEV_TOKENS: '/dev/tokens',
 } as const

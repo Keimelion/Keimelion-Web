@@ -20,6 +20,7 @@ export function stripPathLocale(pathname: string): string {
 
 export function isLocalizedPath(pathname: string): boolean {
   const unprefixedPath = stripPathLocale(pathname)
+  if (unprefixedPath === AppPaths.INSPIRATION_OCCASION) return false
   return (
     LOCALIZED_STATIC_PATHS.includes(unprefixedPath) || INSPIRATION_LIST_PATTERN.test(unprefixedPath)
   )

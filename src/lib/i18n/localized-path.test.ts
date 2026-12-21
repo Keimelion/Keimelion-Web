@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { AppPaths } from '@/lib/app-paths'
 import { isLocalizedPath, localizePath, readPathLocale, stripPathLocale } from './localized-path'
 
 describe('readPathLocale', () => {
@@ -42,6 +43,7 @@ describe('isLocalizedPath', () => {
     '/feedback',
     '/legal/imprint',
     '/inspiration',
+    AppPaths.INSPIRATION_OCCASION,
     '/fr/lists',
   ])('refuses %s', (pathname) => {
     expect(isLocalizedPath(pathname)).toBe(false)
