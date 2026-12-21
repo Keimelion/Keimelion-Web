@@ -170,14 +170,7 @@ const SCREENS: readonly A11yScreen[] = [
   },
 ]
 
-const GUEST_PAGES = [
-  '/',
-  '/browse',
-  '/auth/signup',
-  '/auth/forgot-password',
-  '/feedback',
-  '/extension',
-]
+const GUEST_PAGES = ['/', '/browse', '/auth/signup', '/auth/forgot-password', '/feedback']
 const SIGNED_IN_PAGES = ['/lists/new', '/profile']
 
 function addGiftTrigger(page: Page): Locator {

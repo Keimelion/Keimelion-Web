@@ -1,19 +1,21 @@
 'use client'
 
 import { AnimatePresence, motion } from 'motion/react'
-import Link from 'next/link'
 import { BowIcon } from '@/components/icons'
 import { Button } from '@/components/ui/button'
-import { AppPaths } from '@/lib/app-paths'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { bob, notificationIn } from '@/lib/motion'
 
+const NEW_TAB_TARGET = '_blank'
+const NEW_TAB_REL = 'noopener noreferrer'
+
 interface ExtensionTipProps {
+  storeUrl: string
   isOpen: boolean
   onClose: () => void
 }
 
-export function ExtensionTip({ isOpen, onClose }: ExtensionTipProps): React.JSX.Element {
+export function ExtensionTip({ storeUrl, isOpen, onClose }: ExtensionTipProps): React.JSX.Element {
   const t = useTranslate()
   return (
     <AnimatePresence>
@@ -36,7 +38,9 @@ export function ExtensionTip({ isOpen, onClose }: ExtensionTipProps): React.JSX.
           </div>
           <div className="flex shrink-0 flex-col items-end gap-1.5">
             <Button asChild variant="light" size="sm" className="text-ink">
-              <Link href={AppPaths.EXTENSION}>{t('lists.editor.tip_get_it')}</Link>
+              <a href={storeUrl} target={NEW_TAB_TARGET} rel={NEW_TAB_REL}>
+                {t('lists.editor.tip_get_it')}
+              </a>
             </Button>
             <button
               type="button"

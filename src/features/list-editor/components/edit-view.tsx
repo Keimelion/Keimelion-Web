@@ -28,6 +28,7 @@ import { useReorderItems } from '@/features/list-editor/hooks/use-reorder-items'
 import type { EditorItems, EditorList, EditorRole } from '@/features/list-editor/list-editor'
 import { isAddedByHand } from '@/features/public-list/public-list'
 import type { EditorItem } from '@/features/list-editor/list-editor'
+import { getExtensionStoreUrl } from '@/lib/extension-store'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { getOccasionPaper } from '@/lib/occasions/occasion-paper'
 import type { OccasionPaper } from '@/lib/occasions/occasion-paper'
@@ -145,7 +146,8 @@ function LoadedItems({
   const hasArrivedByHand = items.some(
     (listItem) => arrivedItemIds.has(listItem.id) && isAddedByHand(listItem),
   )
-  const extensionTip = useExtensionTip(isDesktop && hasArrivedByHand)
+  const storeUrl = getExtensionStoreUrl()
+  const extensionTip = useExtensionTip(isDesktop && hasArrivedByHand && storeUrl !== null)
   return (
     <>
       {items.length === 0 ? (
@@ -172,7 +174,13 @@ function LoadedItems({
           <AddGiftFab onAddGift={onAddGift} />
         </>
       )}
-      <ExtensionTip isOpen={extensionTip.isOpen} onClose={extensionTip.close} />
+      {storeUrl === null ? null : (
+        <ExtensionTip
+          storeUrl={storeUrl}
+          isOpen={extensionTip.isOpen}
+          onClose={extensionTip.close}
+        />
+      )}
     </>
   )
 }

@@ -24,7 +24,6 @@ export const AppPaths = {
   PUBLIC_LIST: '/l',
   EXAMPLES: '/examples',
   MANAGE_RESERVATION: '/r',
-  EXTENSION: '/extension',
   DEV_TOKENS: '/dev/tokens',
 } as const
 

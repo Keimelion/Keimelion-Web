@@ -90,6 +90,8 @@ const PARTY_LIST_ID = 'e5e5e5e5-e5e5-4e5e-8e5e-e5e5e5e5e5e5'
 const FLAP_STEP_MS = 1400
 const FLAP_REMAINING_STEPS = ['birthday', 'other', 'wedding']
 const EXTENSION_TILE_DISMISSED_KEY = 'keimelion_extension_tile_dismissed'
+const EXTENSION_ID = 'abcdefghijklmnopabcdefghijklmnop'
+const EXTENSION_STORE_URL = `https://chromewebstore.google.com/detail/${EXTENSION_ID}`
 const CREATED_AT = new Date('2026-11-01T00:00:00.000Z')
 
 const OCCASION_TYPES: OccasionTypesListResponseParsed = [
@@ -192,6 +194,7 @@ function card(title: string): HTMLElement {
 }
 
 beforeEach(() => {
+  vi.stubEnv('NEXT_PUBLIC_EXTENSION_ID', EXTENSION_ID)
   vi.resetAllMocks()
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(TODAY)
@@ -208,6 +211,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  vi.unstubAllEnvs()
   vi.useRealTimers()
   vi.restoreAllMocks()
 })
@@ -333,13 +337,21 @@ describe('MyLists', () => {
     expect(screen.getByText('a wedding?')).toBeInTheDocument()
   })
 
+  it('does not offer the extension when none is configured', async () => {
+    vi.stubEnv('NEXT_PUBLIC_EXTENSION_ID', '')
+    renderWithQueryClient(<MyLists />)
+
+    expect(await screen.findByRole('region', { name: 'My lists' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Get it' })).not.toBeInTheDocument()
+  })
+
   it('offers the extension until it is dismissed, and remembers the dismissal', async () => {
     const user = userEvent.setup()
     const { unmount } = renderWithQueryClient(<MyLists />)
 
     expect(await screen.findByRole('link', { name: 'Get it' })).toHaveAttribute(
       'href',
-      '/extension',
+      EXTENSION_STORE_URL,
     )
     await user.click(screen.getByRole('button', { name: 'Hide the extension tile' }))
     await waitFor(() => {

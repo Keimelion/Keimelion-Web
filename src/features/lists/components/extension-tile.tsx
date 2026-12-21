@@ -1,14 +1,19 @@
 'use client'
 
-import Link from 'next/link'
 import { BowIcon } from '@/components/icons'
 import { Button } from '@/components/ui/button'
 import { CloseButton } from '@/components/ui/close-button'
 import { useExtensionTileDismissal } from '@/features/lists/hooks/use-extension-tile-dismissal'
-import { AppPaths } from '@/lib/app-paths'
 import { useTranslate } from '@/lib/i18n/use-translate'
 
-export function ExtensionTile(): React.JSX.Element | null {
+const NEW_TAB_TARGET = '_blank'
+const NEW_TAB_REL = 'noopener noreferrer'
+
+interface ExtensionTileProps {
+  storeUrl: string
+}
+
+export function ExtensionTile({ storeUrl }: ExtensionTileProps): React.JSX.Element | null {
   const t = useTranslate()
   const { isDismissed, dismiss } = useExtensionTileDismissal()
   if (isDismissed) return null
@@ -24,7 +29,9 @@ export function ExtensionTile(): React.JSX.Element | null {
       <div className="mt-auto flex items-center justify-between gap-3">
         <p className="text-sm">{t('lists.extension_tile.description')}</p>
         <Button asChild variant="light" size="sm">
-          <Link href={AppPaths.EXTENSION}>{t('lists.extension_tile.get_it')}</Link>
+          <a href={storeUrl} target={NEW_TAB_TARGET} rel={NEW_TAB_REL}>
+            {t('lists.extension_tile.get_it')}
+          </a>
         </Button>
       </div>
     </li>
