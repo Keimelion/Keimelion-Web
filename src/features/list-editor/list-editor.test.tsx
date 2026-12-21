@@ -34,6 +34,7 @@ import { createTestQueryClient } from '@/test/test-utils'
 import { mockDesktopViewport } from '@/test/viewport-mock'
 import { buildListItemsQueryKey } from '@/features/lists/lists-query-keys'
 import type { EditorItems } from '@/features/list-editor/list-editor'
+import { ExtensionPresences, setExtensionPresence } from '@/lib/extension-presence'
 import { ListEditor } from './components/list-editor'
 import { getGivenProgress, isFullyGiven } from './given-progress'
 import { EXTENSION_TIP_VISIBLE_MS } from './hooks/use-extension-tip'
@@ -737,6 +738,7 @@ describe('ListEditor', () => {
   })
 
   it('shows the extension tip once, on desktop, after an item added by hand arrives', async () => {
+    setExtensionPresence(ExtensionPresences.ABSENT)
     const user = userEvent.setup()
     mockDesktopViewport(true)
     const queryClient = renderEditor()
@@ -768,6 +770,7 @@ describe('ListEditor', () => {
   })
 
   it('keeps the extension tip for later when no extension is configured', async () => {
+    setExtensionPresence(ExtensionPresences.ABSENT)
     vi.stubEnv('NEXT_PUBLIC_EXTENSION_ID', '')
     mockDesktopViewport(true)
     const queryClient = renderEditor()
@@ -785,7 +788,26 @@ describe('ListEditor', () => {
     expect(localStorage.getItem(EXTENSION_TIP_SEEN_KEY)).toBeNull()
   })
 
+  it('keeps the extension tip for later when the extension is installed', async () => {
+    setExtensionPresence(ExtensionPresences.INSTALLED)
+    mockDesktopViewport(true)
+    const queryClient = renderEditor()
+    await screen.findByRole('list', { name: 'Gifts on this list' })
+
+    act(() => {
+      queryClient.setQueryData(
+        buildListItemsQueryKey(WEDDING_LIST_ID),
+        buildEditorItems([CASSEROLE, PLATES, MONSTERA, TRIP]),
+      )
+    })
+
+    expect(await screen.findByText('A weekend in Lisbon')).toBeInTheDocument()
+    expect(screen.queryByText(/Next time, add it in one click/)).not.toBeInTheDocument()
+    expect(localStorage.getItem(EXTENSION_TIP_SEEN_KEY)).toBeNull()
+  })
+
   it('never shows the extension tip again once it has been seen', async () => {
+    setExtensionPresence(ExtensionPresences.ABSENT)
     mockDesktopViewport(true)
     localStorage.setItem(EXTENSION_TIP_SEEN_KEY, 'true')
     const queryClient = renderEditor()
