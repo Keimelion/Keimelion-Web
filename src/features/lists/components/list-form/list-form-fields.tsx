@@ -1,6 +1,10 @@
 'use client'
 
-import { MAX_TAG_NAME_LENGTH, MAX_TAGS_PER_RESOURCE } from '@keimelion/sdk/schemas'
+import {
+  MAX_LIST_PERSONAL_NOTE_LENGTH,
+  MAX_TAG_NAME_LENGTH,
+  MAX_TAGS_PER_RESOURCE,
+} from '@keimelion/sdk/schemas'
 import type { Control } from 'react-hook-form'
 import { DatePicker, DatePickerAppearances } from '@/components/shared/date-picker'
 import { TagInput } from '@/components/shared/tag-input'
@@ -23,12 +27,14 @@ import { OccasionField } from './occasion-field'
 interface ListFormFieldsProps {
   control: Control<ListFormInput>
   isOwner: boolean
+  hasPersonalNote: boolean
   isDisabled: boolean
 }
 
 export function ListFormFields({
   control,
   isOwner,
+  hasPersonalNote,
   isDisabled,
 }: ListFormFieldsProps): React.JSX.Element {
   return (
@@ -40,6 +46,7 @@ export function ListFormFields({
         <TagsField control={control} isDisabled={isDisabled} />
       </div>
       <DescriptionField control={control} isDisabled={isDisabled} />
+      {hasPersonalNote ? <PersonalNoteField control={control} isDisabled={isDisabled} /> : null}
     </div>
   )
 }
@@ -154,6 +161,41 @@ function DescriptionField({ control, isDisabled }: FieldProps): React.JSX.Elemen
               {...field}
             />
           </FormControl>
+          <FormMessage />
+        </FormItem>
+      )}
+    />
+  )
+}
+
+function PersonalNoteField({ control, isDisabled }: FieldProps): React.JSX.Element {
+  const t = useTranslate()
+  return (
+    <FormField
+      control={control}
+      name="personalNote"
+      render={({ field }) => (
+        <FormItem>
+          <FormLabel>
+            <OptionalLabel labelId="lists.form.personal_note_label" />
+          </FormLabel>
+          <FormControl>
+            <Textarea
+              placeholder={t('lists.form.personal_note_placeholder')}
+              disabled={isDisabled}
+              className="min-h-[76px]"
+              {...field}
+            />
+          </FormControl>
+          <FormDescription className="flex justify-between gap-3">
+            <span>{t('lists.form.personal_note_hint')}</span>
+            <span className="shrink-0 font-mono">
+              {t('lists.form.personal_note_count', {
+                count: field.value.trim().length,
+                max: MAX_LIST_PERSONAL_NOTE_LENGTH,
+              })}
+            </span>
+          </FormDescription>
           <FormMessage />
         </FormItem>
       )}

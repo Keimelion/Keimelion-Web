@@ -1,5 +1,6 @@
 import type { APIRequestContext } from '@playwright/test'
 import {
+  INSPIRATION_LISTS_RESPONSE,
   INSPIRATION_SLUG,
   INSPIRATION_TITLE,
   STROLLER_NAME,
@@ -10,6 +11,7 @@ import { expect, test } from './support/test'
 const HTTP_TEMPORARY_REDIRECT = 307
 const HTTP_NOT_FOUND = 404
 const LOCALE_COOKIE_NAME = 'keimelion_locale'
+const INSPIRATION_LISTING_COUNT = 5
 const LOCALES = ['fr', 'en'] as const
 const JSON_LD_PATTERN = /<script type="application\/ld\+json">(.*?)<\/script>/
 
@@ -84,20 +86,43 @@ test('a page without a language redirects temporarily, query string kept', async
   expect(response.headers().location).toContain('/fr/browse?q=lamp&category=tech')
 })
 
-for (const locale of LOCALES) {
-  test(`an inspiration list under /${locale} is served in its language, without canonical nor hreflang`, async ({
-    request,
-  }) => {
-    const html = await fetchHtml(request, `/${locale}/inspiration/${INSPIRATION_SLUG}`)
+test('an inspiration list declares only the address in its own language', async ({ request }) => {
+  const path = `/en/inspiration/${INSPIRATION_SLUG}`
+  const html = await fetchHtml(request, path)
 
-    expect(html).toContain(`<html lang="${locale}"`)
-    expect(html).toContain(INSPIRATION_TITLE)
-    expect(readLinks(html, 'canonical')).toEqual([])
-    expect(readLinks(html, 'alternate')).toEqual([])
-    expect(readStructuredDataTypes(html)).toEqual(['ItemList', 'BreadcrumbList'])
-    expect(JSON_LD_PATTERN.exec(html)?.[1]).toContain(STROLLER_NAME)
+  expect(html).toContain('<html lang="en"')
+  expect(html).toContain(INSPIRATION_TITLE)
+  expect(readLinks(html, 'canonical')).toEqual([path])
+  expect(readLinks(html, 'alternate')).toEqual([`en ${path}`, `x-default ${path}`])
+  expect(readStructuredDataTypes(html)).toEqual(['ItemList', 'BreadcrumbList'])
+  expect(JSON_LD_PATTERN.exec(html)?.[1]).toContain(STROLLER_NAME)
+})
+
+for (const path of ['/inspiration', '/inspiration/occasion/birth']) {
+  test(`${path} declares both languages when both have lists`, async ({ request }) => {
+    const html = await fetchHtml(request, `/fr${path}`)
+
+    expect(readLinks(html, 'canonical')).toEqual([`/fr${path}`])
+    expect(readLinks(html, 'alternate')).toEqual([
+      `fr /fr${path}`,
+      `en /en${path}`,
+      `x-default /en${path}`,
+    ])
+    expect(html).not.toContain('noindex')
   })
 }
+
+test('an occasion page describes its questions and is indexed only with lists', async ({
+  request,
+}) => {
+  const frenchPage = await fetchHtml(request, '/fr/inspiration/occasion/first-apartment')
+  const englishPage = await fetchHtml(request, '/en/inspiration/occasion/first-apartment')
+
+  expect(readStructuredDataTypes(frenchPage)).toEqual(['FAQPage'])
+  expect(readLinks(frenchPage, 'alternate')).toEqual([])
+  expect(frenchPage).not.toContain('noindex')
+  expect(englishPage).toContain('<meta name="robots" content="noindex, follow"/>')
+})
 
 test('the home page describes the organization and the site', async ({ request }) => {
   const html = await fetchHtml(request, '/fr')
@@ -105,7 +130,7 @@ test('the home page describes the organization and the site', async ({ request }
   expect(readStructuredDataTypes(html)).toEqual(['Organization', 'WebSite'])
 })
 
-test('the sitemap lists both languages of every indexable page', async ({ request }) => {
+test('the sitemap lists every indexable page, each inspiration list once', async ({ request }) => {
   const sitemap = await fetchHtml(request, '/sitemap.xml')
   const paths = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(
     ([, url]) => new URL(url ?? '').pathname,
@@ -118,10 +143,18 @@ test('the sitemap lists both languages of every indexable page', async ({ reques
     '/en/browse',
     '/fr/legal',
     '/en/legal',
-    `/fr/inspiration/${INSPIRATION_SLUG}`,
-    `/en/inspiration/${INSPIRATION_SLUG}`,
+    '/fr/inspiration',
+    '/en/inspiration',
+    '/fr/inspiration/occasion/first-apartment',
+    '/fr/inspiration/occasion/birth',
+    '/en/inspiration/occasion/birth',
+    ...INSPIRATION_LISTS_RESPONSE.lists.map(
+      ({ language, slug }) => `/${language}/inspiration/${slug}`,
+    ),
   ])
-  expect(sitemap.match(/<lastmod>/g)).toHaveLength(LOCALES.length)
+  expect(sitemap.match(/<lastmod>/g)).toHaveLength(
+    INSPIRATION_LISTING_COUNT + INSPIRATION_LISTS_RESPONSE.lists.length,
+  )
 })
 
 test('a shared list keeps its address and stays out of search results', async ({ request }) => {

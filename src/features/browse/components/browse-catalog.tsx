@@ -46,10 +46,10 @@ type CatalogQuery = ReturnType<typeof useCatalogItems>
 
 interface BrowseCatalogProps {
   heading: React.ReactNode
-  examples: React.ReactNode
+  inspirations: React.ReactNode
 }
 
-export function BrowseCatalog({ heading, examples }: BrowseCatalogProps): React.JSX.Element {
+export function BrowseCatalog({ heading, inspirations }: BrowseCatalogProps): React.JSX.Element {
   const t = useTranslate()
   const sheet = useProductSheet()
   const [openDialog, setOpenDialog] = useState<BrowseDialog | null>(null)
@@ -121,7 +121,7 @@ export function BrowseCatalog({ heading, examples }: BrowseCatalogProps): React.
           {renderControls(false)}
         </div>
       </div>
-      {isFiltering ? null : <div className="hidden lg:block">{examples}</div>}
+      {isFiltering ? null : <div className="hidden lg:block">{inspirations}</div>}
       <section aria-labelledby="browse-popular" className="flex min-w-0 flex-col gap-3.5">
         <h2
           id="browse-popular"

@@ -14,12 +14,28 @@ interface BottomBarTab {
   href: string
   labelId: MessageId
   icon: React.ComponentType<LineIconProps>
+  pathPrefixes: readonly string[]
 }
 
 const TABS: readonly BottomBarTab[] = [
-  { href: AppPaths.LISTS, labelId: 'common.nav.my_lists', icon: ListIcon },
-  { href: AppPaths.BROWSE, labelId: 'common.nav.browse', icon: SearchIcon },
-  { href: AppPaths.PROFILE, labelId: 'common.nav.profile', icon: UserIcon },
+  {
+    href: AppPaths.LISTS,
+    labelId: 'common.nav.my_lists',
+    icon: ListIcon,
+    pathPrefixes: [AppPaths.LISTS],
+  },
+  {
+    href: AppPaths.BROWSE,
+    labelId: 'common.nav.browse',
+    icon: SearchIcon,
+    pathPrefixes: [AppPaths.BROWSE, AppPaths.INSPIRATION],
+  },
+  {
+    href: AppPaths.PROFILE,
+    labelId: 'common.nav.profile',
+    icon: UserIcon,
+    pathPrefixes: [AppPaths.PROFILE],
+  },
 ]
 
 export function BottomBar(): React.JSX.Element {
@@ -33,7 +49,10 @@ export function BottomBar(): React.JSX.Element {
       <ul className="mx-auto flex justify-around px-[18px] pt-2.5 md:max-w-tablet">
         {TABS.map((tab) => (
           <li key={tab.href}>
-            <BottomBarLink tab={tab} isActive={isPathWithin(pathname, tab.href)}>
+            <BottomBarLink
+              tab={tab}
+              isActive={tab.pathPrefixes.some((prefix) => isPathWithin(pathname, prefix))}
+            >
               {t(tab.labelId)}
             </BottomBarLink>
           </li>

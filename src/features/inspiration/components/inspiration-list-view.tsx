@@ -1,93 +1,96 @@
 'use client'
 
-import type {
-  InspirationListSummaryParsed,
-  OccasionTypeSummaryParsed,
-} from '@keimelion/sdk/schemas'
-import { ExampleCard } from '@/features/examples/components/example-card'
-import { OtherExamples } from '@/features/examples/components/other-examples'
-import { SelectionBar } from '@/features/examples/components/selection-bar'
-import { useGiftSelection } from '@/features/examples/hooks/use-gift-selection'
+import { AddAccesses, useAddAccess } from '@/features/browse/hooks/use-add-access'
+import { GiftAddSheet } from '@/features/inspiration/components/gift-add-sheet'
+import { InspirationGifts } from '@/features/inspiration/components/inspiration-gifts'
+import { ListActions } from '@/features/inspiration/components/list-actions'
+import type { ListActionsState } from '@/features/inspiration/components/list-actions'
+import { ListBar } from '@/features/inspiration/components/list-bar'
+import { ListSummaryCard } from '@/features/inspiration/components/list-summary-card'
+import { SelectionBar } from '@/features/inspiration/components/selection-bar'
+import { StartListSheet } from '@/features/inspiration/components/start-list-sheet'
+import { useGiftAdd } from '@/features/inspiration/hooks/use-gift-add'
+import { useGiftSelection } from '@/features/inspiration/hooks/use-gift-selection'
+import { useStartList } from '@/features/inspiration/hooks/use-start-list'
+import type { InspirationOccasion } from '@/features/inspiration/inspiration'
 import { useMyListsLibrary } from '@/features/lists/hooks/use-my-lists-library'
-import { ExampleAddSheet } from '@/features/public-list/components/example-add-sheet'
-import { GiftFilterChips } from '@/features/public-list/components/gift-filter-chips'
-import { PublicGifts } from '@/features/public-list/components/public-gifts'
-import { StartFromExampleSheet } from '@/features/public-list/components/start-from-example-sheet'
-import { useExampleAdd } from '@/features/public-list/hooks/use-example-add'
-import { useGiftFilter } from '@/features/public-list/hooks/use-gift-filter'
-import { useStartFromExample } from '@/features/public-list/hooks/use-start-from-example'
 import type { PublicList } from '@/features/public-list/public-list'
 import { getOccasionPaper } from '@/lib/occasions/occasion-paper'
+import { useIsScrolledPast } from '@/lib/use-is-scrolled-past'
 
-interface ExampleListViewProps {
+interface InspirationListViewProps {
   list: PublicList
-  occasion: OccasionTypeSummaryParsed | null
-  otherExamples: readonly InspirationListSummaryParsed[]
+  occasion: InspirationOccasion | null
+  cover: React.ReactNode
+  heading: React.ReactNode
+  description: React.ReactNode
 }
 
-export function ExampleListView({
+export function InspirationListView({
   list,
   occasion,
-  otherExamples,
-}: ExampleListViewProps): React.JSX.Element {
+  cover,
+  heading,
+  description,
+}: InspirationListViewProps): React.JSX.Element {
+  const isSignedIn = useAddAccess() !== AddAccesses.SIGNUP_GATE
   const { listIdsByItemId } = useMyListsLibrary()
-  const giftFilter = useGiftFilter(list.items)
-  const exampleAdd = useExampleAdd(list.items)
-  const startFromExample = useStartFromExample(list.id)
+  const giftAdd = useGiftAdd(list.items)
+  const startList = useStartList(list.id)
   const selection = useGiftSelection(list.items.map(({ id }) => id))
+  const actionsPosition = useIsScrolledPast<HTMLDivElement>()
+  const giftsPosition = useIsScrolledPast<HTMLElement>()
   const selectedItems = list.items.filter(({ id }) => selection.selectedIds.has(id))
+  const actions: ListActionsState = {
+    hasGifts: list.items.length > 0,
+    isSelecting: selection.isSelecting,
+    isStarting: startList.isStarting,
+    onStart: startList.open,
+    onToggleSelection: () => {
+      if (selection.isSelecting) {
+        selection.stop()
+        return
+      }
+      selection.start(null)
+      giftsPosition.ref.current?.scrollIntoView({ block: 'start' })
+    },
+  }
   return (
-    <div className="grid min-w-0 gap-4 pt-1 lg:grid-cols-[340px_minmax(0,1fr)] lg:items-start lg:gap-9 lg:pt-2">
-      <div className="flex min-w-0 flex-col gap-5 lg:sticky lg:top-6">
-        <ExampleCard
-          list={list}
-          occasion={occasion}
-          isSelecting={selection.isSelecting}
-          isStarting={startFromExample.isStarting}
-          onStart={startFromExample.open}
-          onChooseGifts={() => {
-            if (selection.isSelecting) {
-              selection.stop()
-              return
-            }
-            selection.start(null)
-          }}
-        />
-        <div className="hidden lg:block">
-          <OtherExamples examples={otherExamples} />
+    <>
+      <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,560fr)_minmax(0,248fr)_minmax(0,400fr)] lg:grid-rows-[3fr_1fr_auto] lg:gap-x-10 lg:gap-y-5">
+        <div className="lg:row-span-2 lg:row-start-1">{cover}</div>
+        <div className="min-w-0 lg:col-span-2 lg:col-start-2 lg:row-start-1 lg:self-end">
+          {heading}
+        </div>
+        {description === null ? null : (
+          <div className="min-w-0 lg:col-span-2 lg:row-start-3 lg:max-w-tablet lg:pt-4">
+            {description}
+          </div>
+        )}
+        <div
+          ref={actionsPosition.ref}
+          className="min-w-0 lg:col-span-2 lg:col-start-2 lg:row-start-2 lg:self-start"
+        >
+          <ListActions actions={actions} />
+        </div>
+        <div className="hidden min-w-0 lg:col-start-3 lg:row-start-3 lg:block lg:pt-4">
+          <ListSummaryCard items={list.items} />
         </div>
       </div>
-      <div className="flex min-w-0 flex-col gap-4">
-        {list.items.length === 0 ? null : (
-          <GiftFilterChips
-            items={list.items}
-            hasAvailableFilter={false}
-            budget={giftFilter.budget}
-            value={giftFilter.filter}
-            onValueChange={giftFilter.selectFilter}
-          />
-        )}
-        <PublicGifts
-          list={list}
+      <section
+        ref={giftsPosition.ref}
+        className="flex scroll-mt-4 min-w-0 flex-col gap-4 lg:scroll-mt-24"
+      >
+        <InspirationGifts
+          items={list.items}
           paper={getOccasionPaper(occasion?.slug ?? null)}
-          visibleItems={giftFilter.visibleItems}
           mode={{
-            kind: 'example',
+            selectedIds: selection.isSelecting ? selection.selectedIds : null,
             isInMyLists: ({ itemId }) => listIdsByItemId.has(itemId),
-            selection: selection.isSelecting
-              ? {
-                  selectedIds: selection.selectedIds,
-                  onToggle: ({ id }) => {
-                    selection.toggle(id)
-                  },
-                }
-              : null,
-            onAdd: exampleAdd.open,
-            onLongPress: ({ id }) => {
-              selection.start(id)
-            },
+            onAdd: giftAdd.open,
+            onToggle: selection.toggle,
+            onStartSelection: selection.start,
           }}
-          onShowAll={giftFilter.showAll}
         />
         {selection.isSelecting ? (
           <SelectionBar
@@ -98,24 +101,24 @@ export function ExampleListView({
             onCancel={selection.stop}
           />
         ) : null}
-      </div>
+      </section>
       <div className="lg:hidden">
-        <OtherExamples examples={otherExamples} />
+        <ListSummaryCard items={list.items} />
       </div>
-      {exampleAdd.listItem === null ? null : (
-        <ExampleAddSheet
-          listItem={exampleAdd.listItem}
-          slug={list.slug}
-          onClose={exampleAdd.close}
-        />
-      )}
-      {startFromExample.isSheetOpen ? (
-        <StartFromExampleSheet
-          list={list}
-          occasion={occasion}
-          startFromExample={startFromExample}
+      {actionsPosition.isScrolledPast ? (
+        <ListBar
+          title={list.title}
+          isSignedIn={isSignedIn}
+          isHiddenOnMobile={selection.isSelecting || giftsPosition.isScrolledPast}
+          actions={actions}
         />
       ) : null}
-    </div>
+      {giftAdd.listItem === null ? null : (
+        <GiftAddSheet listItem={giftAdd.listItem} slug={list.slug} onClose={giftAdd.close} />
+      )}
+      {startList.isSheetOpen ? (
+        <StartListSheet list={list} occasion={occasion} startList={startList} />
+      ) : null}
+    </>
   )
 }

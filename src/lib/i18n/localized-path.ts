@@ -2,8 +2,13 @@ import { AppPaths } from '@/lib/app-paths'
 import { isLocale } from '@/lib/i18n/locale'
 import type { Locale } from '@/lib/i18n/locale'
 
-const LOCALIZED_STATIC_PATHS: readonly string[] = [AppPaths.HOME, AppPaths.BROWSE, AppPaths.LEGAL]
-const INSPIRATION_LIST_PATTERN = new RegExp(`^${AppPaths.INSPIRATION}/[^/]+$`)
+const LOCALIZED_STATIC_PATHS: readonly string[] = [
+  AppPaths.HOME,
+  AppPaths.BROWSE,
+  AppPaths.LEGAL,
+  AppPaths.INSPIRATION,
+]
+const INSPIRATION_PAGE_PATTERN = new RegExp(`^${AppPaths.INSPIRATION}/(occasion/)?[^/]+$`)
 const SEARCH_OR_HASH_START = /[?#]/
 
 export function readPathLocale(pathname: string | null): Locale | null {
@@ -22,7 +27,7 @@ export function isLocalizedPath(pathname: string): boolean {
   const unprefixedPath = stripPathLocale(pathname)
   if (unprefixedPath === AppPaths.INSPIRATION_OCCASION) return false
   return (
-    LOCALIZED_STATIC_PATHS.includes(unprefixedPath) || INSPIRATION_LIST_PATTERN.test(unprefixedPath)
+    LOCALIZED_STATIC_PATHS.includes(unprefixedPath) || INSPIRATION_PAGE_PATTERN.test(unprefixedPath)
   )
 }
 

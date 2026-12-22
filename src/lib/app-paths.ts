@@ -85,26 +85,33 @@ export function buildPublicListPath(slug: string): string {
   return `${AppPaths.PUBLIC_LIST}/${encodeURIComponent(slug)}`
 }
 
-export function buildExamplePath(slug: string): string {
+export function buildInspirationPath(slug: string): string {
   return `${AppPaths.INSPIRATION}/${encodeURIComponent(slug)}`
 }
 
-export function buildExampleAddItemPath(slug: string, listItemId: string): string {
+export function buildInspirationOccasionPath(occasionSlug: string): string {
+  return `${AppPaths.INSPIRATION_OCCASION}/${encodeURIComponent(occasionSlug)}`
+}
+
+export function buildInspirationAddItemPath(slug: string, listItemId: string): string {
   const query = new URLSearchParams()
   query.set(ADD_ITEM_PARAM, listItemId)
-  return `${buildExamplePath(slug)}?${query.toString()}`
+  return `${buildInspirationPath(slug)}?${query.toString()}`
 }
 
-export function buildExampleStartPath(slug: string, listId: string): string {
+export function buildInspirationStartPath(slug: string, listId: string): string {
   const query = new URLSearchParams()
   query.set(START_FROM_LIST_PARAM, listId)
-  return `${buildExamplePath(slug)}?${query.toString()}`
+  return `${buildInspirationPath(slug)}?${query.toString()}`
 }
 
-export function buildExampleSelectionPath(slug: string, listItemIds: readonly string[]): string {
+export function buildInspirationSelectionPath(
+  slug: string,
+  listItemIds: readonly string[],
+): string {
   const query = new URLSearchParams()
   query.set(SELECTED_GIFTS_PARAM, listItemIds.join(','))
-  return `${buildExamplePath(slug)}?${query.toString()}`
+  return `${buildInspirationPath(slug)}?${query.toString()}`
 }
 
 export function buildReservationPath(reservationId: string): string {

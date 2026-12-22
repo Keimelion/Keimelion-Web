@@ -18,9 +18,10 @@ describe('SiteFooter', () => {
   it('links once to the legal pages, without a feedback link', async () => {
     renderWithIntl(await SiteFooter({}))
 
-    const nav = screen.getByRole('navigation', { name: 'Legal and feedback' })
+    const nav = screen.getByRole('navigation', { name: 'Footer links' })
     const links = within(nav).getAllByRole('link')
     expect(links.map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
+      ['Inspiration', '/en/inspiration'],
       ['Legal information', '/en/legal'],
     ])
   })

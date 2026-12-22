@@ -13,7 +13,6 @@ import { createEnglishServerTranslate } from '@/test/server-translate-mock'
 import { mockDesktopViewport } from '@/test/viewport-mock'
 import { PopularGifts } from './components/popular-gifts'
 import { buildInspirationCards, HomeInspirationKinds } from './inspiration'
-import { loadHomeInspiration } from './load-home-inspiration'
 
 vi.mock('motion/react', async (importOriginal) => {
   const { mockMotionWithReducedMotionPreference } = await import('@/test/reduced-motion-mock')
@@ -27,11 +26,6 @@ const itemsApi = vi.hoisted(() => ({
 const occasionTypesApi = vi.hoisted(() => ({
   fetchOccasionTypes: vi.fn<() => Promise<OccasionTypesListResponseParsed>>(),
 }))
-const serverApi = vi.hoisted(() => ({
-  fetchInspirationListsOnServer: vi.fn<() => Promise<InspirationListSummaryParsed[]>>(),
-  fetchOccasionTypesOnServer: vi.fn<() => Promise<OccasionTypesListResponseParsed>>(),
-}))
-
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
   usePathname: () => '/',
@@ -40,12 +34,6 @@ vi.mock('next/navigation', () => ({
 }))
 vi.mock('@/data-access/items/items.api', () => itemsApi)
 vi.mock('@/data-access/occasion-types/occasion-types.api', () => occasionTypesApi)
-vi.mock('@/data-access/public-lists/public-lists.server-api', () => ({
-  fetchInspirationListsOnServer: serverApi.fetchInspirationListsOnServer,
-}))
-vi.mock('@/data-access/occasion-types/occasion-types.server-api', () => ({
-  fetchOccasionTypesOnServer: serverApi.fetchOccasionTypesOnServer,
-}))
 
 const OCCASION_TYPES: OccasionTypesListResponseParsed = [
   { id: '55555555-5555-4555-8555-555555555555', slug: 'other', label: 'Other', emoji: null },
@@ -96,6 +84,9 @@ const FIRST_YEAR_LIST: InspirationListSummaryParsed = {
   slug: 'first-year-essentials',
   title: 'The first-year essentials',
   description: null,
+  personalNote: null,
+  language: 'en',
+  creator: null,
   occasionType: { id: WEDDING_TYPE_ID, slug: 'birth', label: 'Birth', emoji: null },
   itemCount: 24,
   cover: null,
@@ -106,7 +97,7 @@ const FIRST_YEAR_LIST: InspirationListSummaryParsed = {
 describe('buildInspirationCards', () => {
   const t = createEnglishServerTranslate()
 
-  it('turns the inspiration lists into occasion cards linking to their example page', () => {
+  it('turns the inspiration lists into occasion cards linking to their page', () => {
     const cards = buildInspirationCards({
       inspiration: {
         kind: HomeInspirationKinds.LISTS,
@@ -152,46 +143,5 @@ describe('buildInspirationCards', () => {
       t,
     })
     expect(cards[0]?.href).toBe(`/lists/new?occasion=${WEDDING_TYPE_ID}`)
-  })
-})
-
-describe('loadHomeInspiration', () => {
-  beforeEach(() => {
-    serverApi.fetchOccasionTypesOnServer.mockResolvedValue(OCCASION_TYPES)
-  })
-
-  it('returns the inspiration lists without loading the occasions', async () => {
-    serverApi.fetchInspirationListsOnServer.mockResolvedValue([FIRST_YEAR_LIST])
-    await expect(loadHomeInspiration()).resolves.toEqual({
-      kind: HomeInspirationKinds.LISTS,
-      lists: [FIRST_YEAR_LIST],
-    })
-    expect(serverApi.fetchOccasionTypesOnServer).not.toHaveBeenCalled()
-  })
-
-  it('falls back to the occasions when there is no inspiration list', async () => {
-    serverApi.fetchInspirationListsOnServer.mockResolvedValue([])
-    await expect(loadHomeInspiration()).resolves.toEqual({
-      kind: HomeInspirationKinds.OCCASIONS,
-      occasionTypes: OCCASION_TYPES,
-    })
-  })
-
-  it('falls back to the occasions when the inspiration lists fail', async () => {
-    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined)
-    serverApi.fetchInspirationListsOnServer.mockRejectedValue(
-      new ApiError({
-        status: 429,
-        code: 'RATE_LIMIT_EXCEEDED',
-        message: 'slow down',
-        metadata: {},
-      }),
-    )
-    await expect(loadHomeInspiration()).resolves.toEqual({
-      kind: HomeInspirationKinds.OCCASIONS,
-      occasionTypes: OCCASION_TYPES,
-    })
-    expect(consoleError).toHaveBeenCalledOnce()
-    consoleError.mockRestore()
   })
 })

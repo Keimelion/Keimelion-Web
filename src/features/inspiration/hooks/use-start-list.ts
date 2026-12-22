@@ -18,21 +18,21 @@ import { translate } from '@/lib/i18n/translate'
 import { notifyError, notifySuccess } from '@/lib/notify'
 import { useConsumedSearchParam } from '@/lib/use-consumed-search-param'
 
-export interface ExampleStart {
+export interface ListStart {
   values: ListFormInput
   isTakingGifts: boolean
 }
 
-export interface StartFromExampleState {
+export interface StartListState {
   access: AddAccess
   isSheetOpen: boolean
   isStarting: boolean
   open: () => void
-  start: (exampleStart: ExampleStart) => void
+  start: (listStart: ListStart) => void
   closeSheet: () => void
 }
 
-export function useStartFromExample(listId: string): StartFromExampleState {
+export function useStartList(listId: string): StartListState {
   const access = useAddAccess()
   const router = useRouter()
   const duplicate = useDuplicateList()
@@ -47,10 +47,10 @@ export function useStartFromExample(listId: string): StartFromExampleState {
     setIsResumePending(false)
     setIsOpenedByVisitor(false)
   }
-  const createFromExample = async ({
+  const createFromInspiration = async ({
     values,
     isTakingGifts,
-  }: ExampleStart): Promise<ListDetailParsed> => {
+  }: ListStart): Promise<ListDetailParsed> => {
     if (!isTakingGifts) return createList.mutateAsync(toCreateListRequest(values))
     const copy = await duplicate.mutateAsync({ listId, title: values.title })
     if (values.eventDate === null) return copy
@@ -63,10 +63,10 @@ export function useStartFromExample(listId: string): StartFromExampleState {
       return copy
     }
   }
-  const start = async (exampleStart: ExampleStart): Promise<void> => {
+  const start = async (listStart: ListStart): Promise<void> => {
     setIsStarting(true)
     try {
-      const list = await createFromExample(exampleStart)
+      const list = await createFromInspiration(listStart)
       notifySuccess({ title: translate('lists.duplicate.done', { title: list.title }) })
       router.push(buildCreatedListPath(list.id))
     } catch (error) {
@@ -86,8 +86,8 @@ export function useStartFromExample(listId: string): StartFromExampleState {
     open: () => {
       setIsOpenedByVisitor(true)
     },
-    start: (exampleStart) => {
-      void start(exampleStart)
+    start: (listStart) => {
+      void start(listStart)
     },
     closeSheet,
   }

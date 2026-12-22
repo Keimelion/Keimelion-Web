@@ -130,6 +130,22 @@ const SCREENS: readonly A11yScreen[] = [
     },
   },
   {
+    name: 'inspiration index',
+    isSignedIn: false,
+    open: async ({ page }) => {
+      await page.goto('/en/inspiration')
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    },
+  },
+  {
+    name: 'inspiration occasion',
+    isSignedIn: false,
+    open: async ({ page }) => {
+      await page.goto('/en/inspiration/occasion/birth')
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    },
+  },
+  {
     name: 'inspiration list',
     isSignedIn: false,
     open: async ({ page }) => {
@@ -141,7 +157,7 @@ const SCREENS: readonly A11yScreen[] = [
     isSignedIn: false,
     open: async ({ page }) => {
       await openInspirationList(page)
-      await exampleAddTrigger(page).click()
+      await giftAddTrigger(page).click()
       await expect(page.getByRole('dialog')).toBeVisible()
     },
   },
@@ -186,13 +202,13 @@ async function openPublicList(page: Page): Promise<void> {
   await expect(reserveTrigger(page)).toBeVisible()
 }
 
-function exampleAddTrigger(page: Page): Locator {
+function giftAddTrigger(page: Page): Locator {
   return page.getByRole('button', { name: `Add ${STROLLER_NAME}` })
 }
 
 async function openInspirationList(page: Page): Promise<void> {
   await page.goto(INSPIRATION_PATH)
-  await expect(exampleAddTrigger(page)).toBeVisible()
+  await expect(giftAddTrigger(page)).toBeVisible()
 }
 
 async function openManageReservation(page: Page, api: MockApi): Promise<void> {
@@ -318,7 +334,7 @@ test.describe('keyboard', () => {
       await page.setViewportSize(viewport)
       await openInspirationList(page)
 
-      await exampleAddTrigger(page).focus()
+      await giftAddTrigger(page).focus()
       await page.keyboard.press('Enter')
       const dialog = page.getByRole('dialog')
       await expect(dialog).toBeVisible()
@@ -326,7 +342,7 @@ test.describe('keyboard', () => {
 
       await page.keyboard.press('Escape')
       await expect(dialog).toBeHidden()
-      await expect(exampleAddTrigger(page)).toBeFocused()
+      await expect(giftAddTrigger(page)).toBeFocused()
     })
 
     test(`the add a gift dialog traps focus, closes on Esc and gives focus back at ${size}`, async ({

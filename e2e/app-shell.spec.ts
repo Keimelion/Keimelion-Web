@@ -86,7 +86,7 @@ test.describe('desktop', () => {
     await signIn(context, baseURL)
     await page.goto('/lists')
 
-    expect(await mainNavigationLinks(page)).toEqual(['My lists', 'Browse'])
+    expect(await mainNavigationLinks(page)).toEqual(['My lists', 'Browse', 'Inspiration'])
     await expect(page.getByRole('link', { name: 'My lists' })).toHaveAttribute(
       'aria-current',
       'page',
@@ -108,10 +108,13 @@ test.describe('desktop', () => {
 
     await expect(page).toHaveURL('/lists')
     await expect(page.getByRole('heading', { level: 1, name: 'My lists' })).toBeVisible()
-    await expect(page.getByRole('heading', { level: 2, name: 'Need ideas?' })).toBeVisible()
+    await expect(
+      page.getByRole('heading', { level: 2, name: 'The latest inspiration' }),
+    ).toBeVisible()
     const footer = page.getByRole('contentinfo')
     await expect(footer).toContainText(/© \d{4} Keimêlion · v\d+\.\d+\.\d+/)
     expect(await footer.getByRole('navigation').getByRole('link').allInnerTexts()).toEqual([
+      'Inspiration',
       'Legal information',
     ])
     await expect(footer.getByRole('link', { name: 'Feedback' })).toHaveCount(0)
@@ -124,6 +127,7 @@ test.describe('desktop', () => {
 
     const footer = page.getByRole('contentinfo')
     expect(await footer.getByRole('navigation').getByRole('link').allInnerTexts()).toEqual([
+      'Inspiration',
       'Legal information',
     ])
     await expect(footer).toContainText(/© \d{4} Keimêlion · v\d+\.\d+\.\d+/)

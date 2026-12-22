@@ -1,14 +1,13 @@
-import type { InspirationListSummaryParsed } from '@keimelion/sdk/schemas'
-import { fetchInspirationListsOnServer } from '@/data-access/public-lists/public-lists.server-api'
 import { unstable_rethrow as rethrowNextControlFlow } from 'next/navigation'
+import { fetchInspirationListsOnServer } from '@/data-access/public-lists/public-lists.server-api'
+import type { InspirationList } from '@/features/inspiration/inspiration'
 
-export async function loadOtherExamples(slug: string): Promise<InspirationListSummaryParsed[]> {
+export async function loadInspirationListsOrNone(): Promise<InspirationList[]> {
   try {
-    const examples = await fetchInspirationListsOnServer()
-    return examples.filter((example) => example.slug !== slug)
+    return await fetchInspirationListsOnServer()
   } catch (error) {
     rethrowNextControlFlow(error)
-    console.error('Inspiration lists unavailable, showing the example alone:', error)
+    console.error('Inspiration lists unavailable, rendering the page without them:', error)
     return []
   }
 }

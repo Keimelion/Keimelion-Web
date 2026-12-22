@@ -1,5 +1,5 @@
-import { getInitial } from '@/components/shared/avatar-stack'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+import { getInitial } from '@/lib/initial'
 import { getPersonPaper, OCCASION_PAPER_CLASS_NAMES } from '@/lib/occasions/occasion-paper'
 import type { OccasionPaper } from '@/lib/occasions/occasion-paper'
 import { cn } from '@/lib/utils'
@@ -9,6 +9,7 @@ interface PersonAvatarProps {
   seed: string
   backgroundPaper: OccasionPaper
   className?: string | undefined
+  initialClassName?: string | undefined
 }
 
 export function PersonAvatar({
@@ -16,6 +17,7 @@ export function PersonAvatar({
   seed,
   backgroundPaper,
   className,
+  initialClassName,
 }: PersonAvatarProps): React.JSX.Element {
   return (
     <span aria-hidden="true" className={cn('inline-flex shrink-0', className)}>
@@ -24,6 +26,7 @@ export function PersonAvatar({
           className={cn(
             'text-[9px]',
             OCCASION_PAPER_CLASS_NAMES[getPersonPaper(seed, backgroundPaper)].paper,
+            initialClassName,
           )}
         >
           {getInitial(name)}

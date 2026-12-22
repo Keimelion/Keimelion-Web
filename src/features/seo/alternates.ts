@@ -12,9 +12,23 @@ export function buildLanguagePaths(path: string): Record<string, string> {
   }
 }
 
+type Alternates = NonNullable<Metadata['alternates']>
+
 export function buildLocalizedAlternates(
   path: string,
   locale: Locale,
-): NonNullable<Metadata['alternates']> {
-  return { canonical: localizePath(path, locale), languages: buildLanguagePaths(path) }
+  availableLocales: readonly Locale[] = LOCALES,
+): Alternates {
+  const canonical = localizePath(path, locale)
+  if (!isAvailableInEveryLocale(availableLocales)) return { canonical }
+  return { canonical, languages: buildLanguagePaths(path) }
+}
+
+export function buildSingleLanguageAlternates(path: string, language: Locale): Alternates {
+  const canonical = localizePath(path, language)
+  return { canonical, languages: { [language]: canonical, [X_DEFAULT]: canonical } }
+}
+
+export function isAvailableInEveryLocale(availableLocales: readonly Locale[]): boolean {
+  return LOCALES.every((locale) => availableLocales.includes(locale))
 }

@@ -1,7 +1,9 @@
 import type { MetadataRoute } from 'next'
-import { buildLanguagePaths } from '@/features/seo/alternates'
-import { AppPaths, buildExamplePath } from '@/lib/app-paths'
+import { findLatestUpdate, findLocalesWithLists } from '@/features/inspiration/inspiration'
+import { buildLanguagePaths, isAvailableInEveryLocale } from '@/features/seo/alternates'
+import { AppPaths, buildInspirationOccasionPath, buildInspirationPath } from '@/lib/app-paths'
 import { LOCALES } from '@/lib/i18n/locale'
+import type { Locale } from '@/lib/i18n/locale'
 import { localizePath } from '@/lib/i18n/localized-path'
 
 const ALL_USER_AGENTS = '*'
@@ -22,6 +24,8 @@ const INDEXABLE_STATIC_PATHS: readonly string[] = [AppPaths.HOME, AppPaths.BROWS
 
 export interface InspirationEntry {
   slug: string
+  language: Locale
+  occasionSlug: string
   updatedAt: Date
 }
 
@@ -42,24 +46,56 @@ export function buildSitemap(
   if (origin === '') return []
   return [
     ...INDEXABLE_STATIC_PATHS.flatMap((path) => buildLocalizedEntries(origin, path)),
-    ...inspirationEntries.flatMap(({ slug, updatedAt }) =>
-      LOCALES.map((locale) => ({
-        url: `${origin}${localizePath(buildExamplePath(slug), locale)}`,
-        lastModified: updatedAt,
-      })),
+    ...buildListingEntries(origin, AppPaths.INSPIRATION, inspirationEntries),
+    ...listOccasionSlugs(inspirationEntries).flatMap((occasionSlug) =>
+      buildListingEntries(
+        origin,
+        buildInspirationOccasionPath(occasionSlug),
+        inspirationEntries.filter((entry) => entry.occasionSlug === occasionSlug),
+      ),
     ),
+    ...inspirationEntries.map(({ slug, language, updatedAt }) => ({
+      url: `${origin}${localizePath(buildInspirationPath(slug), language)}`,
+      lastModified: updatedAt,
+    })),
   ]
 }
 
+function listOccasionSlugs(entries: readonly InspirationEntry[]): string[] {
+  return [...new Set(entries.map(({ occasionSlug }) => occasionSlug))]
+}
+
+function buildListingEntries(
+  origin: string,
+  path: string,
+  entries: readonly InspirationEntry[],
+): MetadataRoute.Sitemap {
+  const locales = findLocalesWithLists(entries)
+  return locales.map((locale) => {
+    const latestUpdate = findLatestUpdate(entries.filter(({ language }) => language === locale))
+    return {
+      url: `${origin}${localizePath(path, locale)}`,
+      ...(latestUpdate === null ? {} : { lastModified: latestUpdate }),
+      ...(isAvailableInEveryLocale(locales)
+        ? { alternates: { languages: buildAbsoluteLanguageUrls(origin, path) } }
+        : {}),
+    }
+  })
+}
+
 function buildLocalizedEntries(origin: string, path: string): MetadataRoute.Sitemap {
-  const languages = Object.fromEntries(
+  const languages = buildAbsoluteLanguageUrls(origin, path)
+  return LOCALES.map((locale) => ({
+    url: `${origin}${localizePath(path, locale)}`,
+    alternates: { languages },
+  }))
+}
+
+function buildAbsoluteLanguageUrls(origin: string, path: string): Record<string, string> {
+  return Object.fromEntries(
     Object.entries(buildLanguagePaths(path)).map(([language, languagePath]) => [
       language,
       `${origin}${languagePath}`,
     ]),
   )
-  return LOCALES.map((locale) => ({
-    url: `${origin}${localizePath(path, locale)}`,
-    alternates: { languages },
-  }))
 }

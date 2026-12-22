@@ -83,8 +83,8 @@ export function translateListKicker(
   t: TranslateFn,
 ): string {
   if (!isInspiration) return t(getOccasionKickerId(occasion?.slug ?? null))
-  if (occasion === null) return t('public_list.example.kicker_no_occasion')
-  return t('public_list.example.kicker', { occasion: occasion.label })
+  if (occasion === null) return t('public_list.inspiration.kicker_no_occasion')
+  return t('public_list.inspiration.kicker', { occasion: occasion.label })
 }
 
 function findShopSource(sources: readonly ItemSource[]): ItemSource | null {

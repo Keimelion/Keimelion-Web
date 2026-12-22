@@ -4,13 +4,13 @@ import { useEffect, useRef, useState } from 'react'
 import { useAddItemIdParam } from '@/features/browse/hooks/use-add-item-id-param'
 import type { PublicListItem } from '@/features/public-list/public-list'
 
-export interface ExampleAddState {
+export interface GiftAddState {
   listItem: PublicListItem | null
   open: (listItem: PublicListItem) => void
   close: () => void
 }
 
-export function useExampleAdd(items: readonly PublicListItem[]): ExampleAddState {
+export function useGiftAdd(items: readonly PublicListItem[]): GiftAddState {
   const [listItem, setListItem] = useState<PublicListItem | null>(null)
   const addItemId = useAddItemIdParam()
   const resumedItemId = useRef<string | null>(null)

@@ -8,19 +8,15 @@ import { AddAccesses, useAddAccess } from '@/features/browse/hooks/use-add-acces
 import { ItemThumb } from '@/features/public-list/components/item-thumb'
 import { toItemCopy } from '@/features/public-list/public-list'
 import type { PublicListItem } from '@/features/public-list/public-list'
-import { buildExampleAddItemPath } from '@/lib/app-paths'
+import { buildInspirationAddItemPath } from '@/lib/app-paths'
 
-interface ExampleAddSheetProps {
+interface GiftAddSheetProps {
   listItem: PublicListItem
   slug: string
   onClose: () => void
 }
 
-export function ExampleAddSheet({
-  listItem,
-  slug,
-  onClose,
-}: ExampleAddSheetProps): React.JSX.Element {
+export function GiftAddSheet({ listItem, slug, onClose }: GiftAddSheetProps): React.JSX.Element {
   const addAccess = useAddAccess()
   return (
     <ResponsiveDialog
@@ -43,7 +39,7 @@ export function ExampleAddSheet({
         item={toItemCopy(listItem)}
         product={listItem.item}
         addAccess={addAccess}
-        signupReturnPath={buildExampleAddItemPath(slug, listItem.id)}
+        signupReturnPath={buildInspirationAddItemPath(slug, listItem.id)}
         onAdded={onClose}
       />
     </ResponsiveDialog>

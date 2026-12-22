@@ -71,8 +71,6 @@
   "home.free.kicker": "and for everyone, it's",
   "home.free.title": "Free.",
   "home.free.text": "Keimêlion is funded by affiliate links: the store pays us a small commission, and the price stays exactly the same for your guests.",
-  "home.inspiration.title": "Need ideas?",
-  "home.inspiration.kicker": "lists to start from",
   "home.inspiration.start": "Start with this list",
   "home.inspiration.list_label": "Inspiration",
   "home.inspiration.gift_count": "{count, plural, =0 {No gifts yet} one {# gift} other {# gifts}}",

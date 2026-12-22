@@ -12,6 +12,7 @@ interface FooterLink {
 }
 
 const FOOTER_LINKS: readonly FooterLink[] = [
+  { href: AppPaths.INSPIRATION, labelId: 'common.nav.inspiration' },
   { href: AppPaths.LEGAL, labelId: 'common.footer.legal' },
 ]
 
@@ -48,7 +49,7 @@ export async function SiteFooter({
             <AffiliateNote />
           </p>
         ) : null}
-        <nav className="shrink-0" aria-label={t('common.footer.legal_label')}>
+        <nav className="shrink-0" aria-label={t('common.footer.links_label')}>
           <ul className="flex flex-wrap gap-x-1.5 gap-y-2 text-small lg:gap-x-[22px] lg:text-sm">
             {FOOTER_LINKS.map((link) => (
               <li key={link.href}>

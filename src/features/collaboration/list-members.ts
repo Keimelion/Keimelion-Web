@@ -1,6 +1,6 @@
 import { InviteStatuses, ListUserRoles } from '@keimelion/sdk/enums'
 import type { InviteStatus, ListUserRole } from '@keimelion/sdk/enums'
-import { getInitial } from '@/features/collaboration/collaboration'
+import { getInitial } from '@/lib/initial'
 import type { EditorList } from '@/features/list-editor/list-editor'
 
 type Collaborator = EditorList['collaborators'][number]

@@ -20,12 +20,12 @@ import {
 import { ConfirmEmailCallout } from '@/features/browse/components/confirm-email-callout'
 import { SignupGate } from '@/features/browse/components/signup-gate'
 import { AddAccesses, useAddAccess } from '@/features/browse/hooks/use-add-access'
-import { useAddSelection } from '@/features/examples/hooks/use-add-selection'
+import { useAddSelection } from '@/features/inspiration/hooks/use-add-selection'
 import { useLastUsedListId } from '@/features/lists/hooks/use-last-used-list-id'
 import { useMyLists } from '@/features/lists/hooks/use-my-lists'
 import { toItemCopy } from '@/features/public-list/public-list'
 import type { PublicListItem } from '@/features/public-list/public-list'
-import { AppPaths, buildExampleSelectionPath } from '@/lib/app-paths'
+import { AppPaths, buildInspirationSelectionPath } from '@/lib/app-paths'
 import { translate } from '@/lib/i18n/translate'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { notifyError, notifySuccess } from '@/lib/notify'
@@ -53,23 +53,23 @@ export function SelectionBar({
   return (
     <div
       role="region"
-      aria-label={t('examples.selection.label')}
+      aria-label={t('inspiration.selection.label')}
       className={cn(
-        'sticky bottom-4 z-20 flex min-w-0 flex-col gap-2.5 rounded-[20px] bg-inverse p-3 text-on-inverse shadow-float lg:flex-row lg:items-center lg:gap-4 lg:px-5',
+        'sticky bottom-4 z-20 flex min-w-0 flex-wrap items-center gap-2 rounded-[20px] bg-inverse p-3 text-on-inverse shadow-float lg:bottom-20 lg:gap-4 lg:px-5',
         addAccess !== AddAccesses.SIGNUP_GATE && 'max-lg:bottom-fab-bottom',
       )}
     >
-      <p role="status" className="text-sm font-bold lg:mr-auto">
-        {t('examples.selection.count', { count })}
+      <p role="status" className="mr-auto text-sm font-bold">
+        {t('inspiration.selection.count', { count })}
       </p>
       <div className="flex flex-wrap items-center gap-2">
         {isAllSelected ? null : (
           <Button variant="light" size="sm" className="shadow-none" onClick={onSelectAll}>
-            {t('examples.selection.select_all')}
+            {t('inspiration.selection.select_all')}
           </Button>
         )}
         <Button variant="light" size="sm" className="shadow-none" onClick={onCancel}>
-          {t('examples.selection.cancel')}
+          {t('inspiration.selection.cancel')}
         </Button>
       </div>
       {addAccess === AddAccesses.LIST_PICKER ? (
@@ -82,7 +82,7 @@ export function SelectionBar({
             setIsGateOpen(true)
           }}
         >
-          {t('examples.selection.add', { count })}
+          {t('inspiration.selection.add', { count })}
         </Button>
       )}
       {isGateOpen ? (
@@ -91,7 +91,7 @@ export function SelectionBar({
           onOpenChange={(isOpen) => {
             if (!isOpen) setIsGateOpen(false)
           }}
-          title={t('examples.selection.gate_title', { count })}
+          title={t('inspiration.selection.gate_title', { count })}
           description={null}
           footer={null}
           size={ResponsiveDialogSizes.DEFAULT}
@@ -100,7 +100,7 @@ export function SelectionBar({
             <ConfirmEmailCallout />
           ) : (
             <SignupGate
-              returnPath={buildExampleSelectionPath(
+              returnPath={buildInspirationSelectionPath(
                 slug,
                 selectedItems.map(({ id }) => id),
               )}
@@ -148,7 +148,7 @@ function SignedInAdd({ selectedItems, onAdded }: SignedInAddProps): React.JSX.El
         })),
       })
       notifySuccess({
-        title: translate('examples.selection.added', { count: addedCount, title: list.title }),
+        title: translate('inspiration.selection.added', { count: addedCount, title: list.title }),
       })
       onAdded()
     } catch (error) {
@@ -156,12 +156,12 @@ function SignedInAdd({ selectedItems, onAdded }: SignedInAddProps): React.JSX.El
     }
   }
   return (
-    <div className="flex min-w-0 flex-wrap items-center gap-2">
-      <span className="text-sm">{t('examples.selection.add_to')}</span>
+    <div className="flex min-w-0 items-center gap-2 max-lg:w-full">
+      <span className="hidden text-sm lg:inline">{t('inspiration.selection.add_to')}</span>
       <Select value={listId ?? ''} onValueChange={setChosenListId}>
         <SelectTrigger
-          aria-label={t('examples.selection.list_label')}
-          className="h-10 w-auto min-w-40 bg-raised text-ink"
+          aria-label={t('inspiration.selection.list_label')}
+          className="h-10 w-auto min-w-0 bg-raised text-ink max-lg:flex-1 lg:min-w-40"
         >
           <SelectValue />
         </SelectTrigger>
@@ -179,7 +179,7 @@ function SignedInAdd({ selectedItems, onAdded }: SignedInAddProps): React.JSX.El
         isLoading={addSelection.isPending}
         onClick={() => void addToList()}
       >
-        {t('examples.selection.add', { count })}
+        {t('inspiration.selection.add', { count })}
       </Button>
     </div>
   )

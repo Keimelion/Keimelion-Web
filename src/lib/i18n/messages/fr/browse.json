@@ -70,7 +70,6 @@
   "browse.catalog.popular_title": "Cadeaux populaires",
   "browse.catalog.popular_kicker": "les plus ajoutés",
   "browse.catalog.results_title": "Cadeaux",
-  "browse.examples.title": "Listes pour bien démarrer",
   "browse.filters.active_count": "{count, plural, one {# actif} other {# actifs}}",
   "browse.filters.clear_all": "Tout effacer",
   "browse.filters.remove": "Retirer le filtre",

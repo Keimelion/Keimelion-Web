@@ -1,11 +1,7 @@
 import type { Metadata } from 'next'
-import { hasServerSession } from '@/data-access/_shared/auth-storage/server-session'
 import { BrowseCatalog } from '@/features/browse/components/browse-catalog'
-import {
-  InspirationLayouts,
-  InspirationSection,
-} from '@/features/home/components/inspiration-section'
-import { loadHomeInspiration } from '@/features/home/load-home-inspiration'
+import { LatestInspirations } from '@/features/inspiration/components/latest-inspirations'
+import { loadLatestLists } from '@/features/inspiration/load-latest-lists'
 import { buildLocalizedAlternates } from '@/features/seo/alternates'
 import { AppPaths } from '@/lib/app-paths'
 import { requireLocale } from '@/lib/i18n/require-locale'
@@ -28,8 +24,7 @@ export async function generateMetadata({ params }: BrowsePageProps): Promise<Met
 
 export default async function BrowsePage({ params }: BrowsePageProps): Promise<React.JSX.Element> {
   requireLocale(await params)
-  const t = await getServerTranslate()
-  const [inspiration, isSignedIn] = await Promise.all([loadHomeInspiration(), hasServerSession()])
+  const [t, latestLists] = await Promise.all([getServerTranslate(), loadLatestLists()])
   return (
     <div className="pt-1.5 pb-8 lg:pt-8 xl:px-12">
       <BrowseCatalog
@@ -43,16 +38,7 @@ export default async function BrowsePage({ params }: BrowsePageProps): Promise<R
             </h1>
           </hgroup>
         }
-        examples={
-          <InspirationSection
-            inspiration={inspiration}
-            isSignedIn={isSignedIn}
-            layout={InspirationLayouts.STARTERS}
-            title={t('browse.examples.title')}
-            kicker={null}
-            action={null}
-          />
-        }
+        inspirations={<LatestInspirations lists={latestLists} />}
       />
     </div>
   )

@@ -61,6 +61,9 @@ const OWNER_LIST: ListFixture = {
   owner: LEA,
   collaborators: [],
   tags: [],
+  personalNote: null,
+  isInspiration: false,
+  language: null,
   createdAt: FIXTURE_TIMESTAMP,
   updatedAt: FIXTURE_TIMESTAMP,
 }

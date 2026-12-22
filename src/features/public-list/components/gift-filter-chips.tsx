@@ -16,7 +16,6 @@ const COUNTED_FILTERS: ReadonlySet<string> = new Set(Object.values(GiftFilters))
 
 interface GiftFilterChipsProps {
   items: readonly PublicListItem[]
-  hasAvailableFilter: boolean
   budget: Budget
   value: string
   onValueChange: (filter: string) => void
@@ -24,15 +23,12 @@ interface GiftFilterChipsProps {
 
 export function GiftFilterChips({
   items,
-  hasAvailableFilter,
   budget,
   value,
   onValueChange,
 }: GiftFilterChipsProps): React.JSX.Element {
   const t = useTranslate()
-  const options = useGiftFilterOptions(items, budget).filter(
-    (option) => hasAvailableFilter || option.value !== GiftFilters.AVAILABLE,
-  )
+  const options = useGiftFilterOptions(items, budget)
   return (
     <ChipGroup
       selectionMode="single"
