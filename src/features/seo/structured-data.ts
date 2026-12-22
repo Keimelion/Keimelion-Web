@@ -1,5 +1,7 @@
+import type { BreadcrumbLink } from '@/components/shared/breadcrumb'
+import type { FrequentQuestion } from '@/features/inspiration/frequent-questions'
 import type { PublicList } from '@/features/public-list/public-list'
-import { AppPaths, buildExamplePath } from '@/lib/app-paths'
+import { AppPaths, buildInspirationPath } from '@/lib/app-paths'
 import type { Locale } from '@/lib/i18n/locale'
 import { localizePath } from '@/lib/i18n/localized-path'
 
@@ -21,7 +23,7 @@ interface HomeStructuredDataInput {
 interface InspirationStructuredDataInput {
   origin: string
   locale: Locale
-  homeLabel: string
+  breadcrumbLinks: readonly BreadcrumbLink[]
   list: Pick<PublicList, 'slug' | 'title'> & {
     items: readonly Pick<PublicList['items'][number], 'name'>[]
   }
@@ -62,10 +64,10 @@ export function buildHomeStructuredData({
 export function buildInspirationStructuredData({
   origin,
   locale,
-  homeLabel,
+  breadcrumbLinks,
   list,
 }: InspirationStructuredDataInput): StructuredData {
-  const listUrl = `${origin}${localizePath(buildExamplePath(list.slug), locale)}`
+  const listUrl = `${origin}${localizePath(buildInspirationPath(list.slug), locale)}`
   return {
     '@context': SCHEMA_CONTEXT,
     '@graph': [
@@ -83,14 +85,37 @@ export function buildInspirationStructuredData({
       {
         '@type': 'BreadcrumbList',
         itemListElement: [
+          ...breadcrumbLinks.map(({ href, label }, index) => ({
+            '@type': 'ListItem',
+            position: index + 1,
+            name: label,
+            item: `${origin}${localizePath(href, locale)}`,
+          })),
           {
             '@type': 'ListItem',
-            position: 1,
-            name: homeLabel,
-            item: `${origin}${localizePath(AppPaths.HOME, locale)}`,
+            position: breadcrumbLinks.length + 1,
+            name: list.title,
+            item: listUrl,
           },
-          { '@type': 'ListItem', position: 2, name: list.title, item: listUrl },
         ],
+      },
+    ],
+  }
+}
+
+export function buildFrequentQuestionsStructuredData(
+  questions: readonly FrequentQuestion[],
+): StructuredData {
+  return {
+    '@context': SCHEMA_CONTEXT,
+    '@graph': [
+      {
+        '@type': 'FAQPage',
+        mainEntity: questions.map(({ question, answer }) => ({
+          '@type': 'Question',
+          name: question,
+          acceptedAnswer: { '@type': 'Answer', text: answer },
+        })),
       },
     ],
   }

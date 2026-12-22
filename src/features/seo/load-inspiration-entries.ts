@@ -1,14 +1,13 @@
-import { unstable_rethrow as rethrowNextControlFlow } from 'next/navigation'
-import { fetchInspirationListsOnServer } from '@/data-access/public-lists/public-lists.server-api'
+import { getOccasionSlug } from '@/features/inspiration/inspiration'
+import { loadInspirationListsOrNone } from '@/features/inspiration/load-inspiration'
 import type { InspirationEntry } from '@/features/seo/seo'
 
 export async function loadInspirationEntries(): Promise<InspirationEntry[]> {
-  try {
-    const lists = await fetchInspirationListsOnServer()
-    return lists.map(({ slug, updatedAt }) => ({ slug, updatedAt }))
-  } catch (error) {
-    rethrowNextControlFlow(error)
-    console.error('Inspiration lists unavailable, leaving them out of the sitemap:', error)
-    return []
-  }
+  const lists = await loadInspirationListsOrNone()
+  return lists.map((list) => ({
+    slug: list.slug,
+    language: list.language,
+    occasionSlug: getOccasionSlug(list),
+    updatedAt: list.updatedAt,
+  }))
 }

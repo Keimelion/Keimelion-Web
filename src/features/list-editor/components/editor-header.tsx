@@ -9,6 +9,7 @@ import { OccasionIcon } from '@/components/shared/occasion-icon'
 import { PaperEdge, PaperEdgeVariants } from '@/components/shared/paper-edge'
 import { Tag, TagTones } from '@/components/shared/tag'
 import { Button } from '@/components/ui/button'
+import { PersonalNote } from '@/features/lists/components/personal-note'
 import { EditorRoles } from '@/features/list-editor/list-editor'
 import type { EditorList, EditorRole } from '@/features/list-editor/list-editor'
 import { countEditors } from '@/features/collaboration/list-members'
@@ -96,6 +97,7 @@ export function EditorHeader({
         <TitleEdit list={list} />
       </motion.h1>
       <DescriptionEdit list={list} />
+      {list.personalNote === null ? null : <PersonalNote note={list.personalNote} />}
       <ListTags list={list} />
       <EditorPeople list={list} paper={paper} itemCount={itemCount} />
       <motion.span

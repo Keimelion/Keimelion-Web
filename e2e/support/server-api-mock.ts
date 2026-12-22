@@ -6,6 +6,8 @@ import {
   BROKEN_LIST_SLUG,
   EMPTY_LIST_RESPONSE,
   EMPTY_LIST_SLUG,
+  FRENCH_LIST_RESPONSE,
+  FRENCH_LIST_SLUG,
   INSPIRATION_LIST_RESPONSE,
   INSPIRATION_LISTS_RESPONSE,
   INSPIRATION_SLUG,
@@ -37,6 +39,7 @@ const SERVER_RESPONSES: ReadonlyMap<string, MockResponse> = new Map([
     `GET /v1/public/lists/${INSPIRATION_SLUG}`,
     { status: HTTP_OK, body: INSPIRATION_LIST_RESPONSE },
   ],
+  [`GET /v1/public/lists/${FRENCH_LIST_SLUG}`, { status: HTTP_OK, body: FRENCH_LIST_RESPONSE }],
   ['GET /v1/public/inspiration-lists', { status: HTTP_OK, body: INSPIRATION_LISTS_RESPONSE }],
   [
     `GET /v1/public/lists/${BROKEN_LIST_SLUG}`,

@@ -21,10 +21,10 @@ function tabNames(): string[] {
 }
 
 describe('BottomBar', () => {
-  it('offers My lists, Browse and Profile', () => {
+  it('offers My lists, Browse, Inspiration and Profile', () => {
     renderWithIntl(<BottomBar />)
 
-    expect(tabNames()).toEqual(['My lists', 'Browse', 'Profile'])
+    expect(tabNames()).toEqual(['My lists', 'Browse', 'Inspiration', 'Profile'])
     expect(screen.getByRole('link', { name: 'My lists' })).toHaveAttribute('href', '/lists')
     expect(screen.getByRole('link', { name: 'Profile' })).toHaveAttribute('href', '/profile')
   })

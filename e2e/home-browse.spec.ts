@@ -7,6 +7,7 @@ import type {
 } from '@keimelion/sdk/schemas'
 import { OWNER_LIST_ITEMS_RESPONSE } from './support/a11y-fixtures'
 import {
+  CURRENT_USER_ROUTE,
   CATALOG_RESPONSE,
   CATALOG_ROUTE,
   CURRENT_USER_ID,
@@ -57,6 +58,9 @@ const WEDDING_LIST: ListFixture = {
   owner: { id: CURRENT_USER_ID, email: 'lea@example.com', username: 'Léa', avatar: null },
   collaborators: [],
   tags: [],
+  personalNote: null,
+  isInspiration: false,
+  language: null,
   createdAt: FIXTURE_TIMESTAMP,
   updatedAt: FIXTURE_TIMESTAMP,
   itemCount: 0,
@@ -332,6 +336,15 @@ test('a visitor loads no list', async ({ page, api }) => {
 
   await expect(addButton(page)).toBeVisible()
   expect(api.handledRequests.filter((route) => route.startsWith(LISTS_ROUTE))).toEqual([])
+})
+
+test('a visitor browses without being sent to the login page', async ({ page, api }) => {
+  await page.goto('/en/browse')
+  await expect(page.getByText(HEADPHONES_NAME).first()).toBeVisible()
+  await page.waitForLoadState('networkidle')
+
+  await expect(page).toHaveURL('/en/browse')
+  expect(api.handledRequests).not.toContain(CURRENT_USER_ROUTE)
 })
 
 test('a visitor tapping Add meets the sign-up gate that returns to the add', async ({ page }) => {

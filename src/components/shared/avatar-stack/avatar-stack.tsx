@@ -2,6 +2,7 @@
 
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { useTranslate } from '@/lib/i18n/use-translate'
+import { getInitial } from '@/lib/initial'
 import { OCCASION_PAPER_CLASS_NAMES } from '@/lib/occasions/occasion-paper'
 import type { OccasionPaper } from '@/lib/occasions/occasion-paper'
 import { cn } from '@/lib/utils'
@@ -79,9 +80,4 @@ export function AvatarStack({
       ) : null}
     </ul>
   )
-}
-
-export function getInitial(name: string): string {
-  const [firstCharacter = ''] = Array.from(name.trim())
-  return firstCharacter.toLocaleUpperCase()
 }

@@ -6,6 +6,7 @@ import { Countdown } from '@/components/shared/countdown'
 import { OccasionIcon } from '@/components/shared/occasion-icon'
 import { PaperEdge, PaperEdgeVariants } from '@/components/shared/paper-edge'
 import { Progress } from '@/components/shared/progress'
+import { PersonalNote } from '@/features/lists/components/personal-note'
 import type { PublicList } from '@/features/public-list/public-list'
 import type { ReservedProgress } from '@/features/public-list/reserved-progress'
 import { fromCalendarDate } from '@/lib/calendar-date'
@@ -20,7 +21,7 @@ import { OCCASION_SHAPE_BY_PAPER } from '@/lib/occasions/occasion-shape'
 import { cn } from '@/lib/utils'
 
 interface PublicListHeaderProps {
-  list: Pick<PublicList, 'title' | 'description' | 'eventDate' | 'owner'>
+  list: Pick<PublicList, 'title' | 'description' | 'personalNote' | 'eventDate' | 'owner'>
   occasion: OccasionTypeSummaryParsed | null
   kicker: string
   progress: ReservedProgress | null
@@ -69,6 +70,7 @@ export function PublicListHeader({
           {list.description}
         </p>
       )}
+      {list.personalNote === null ? null : <PersonalNote note={list.personalNote} />}
       {progress === null ? null : (
         <Progress
           isStacked

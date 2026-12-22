@@ -473,6 +473,20 @@ describe('ListEditor', () => {
     expect(await screen.findByText('2 editors · 3 items')).toBeInTheDocument()
   })
 
+  it('shows who added each gift when the list has several authors', async () => {
+    renderEditor()
+
+    expect(await screen.findByText('By')).toBeInTheDocument()
+  })
+
+  it('has no author column when the list has a single author', async () => {
+    listsApi.fetchList.mockResolvedValue(buildEditorList({ collaborators: [] }))
+    renderEditor()
+
+    expect(await screen.findByText('Price')).toBeInTheDocument()
+    expect(screen.queryByText('By')).not.toBeInTheDocument()
+  })
+
   it('lands a just-created list in the editor, then drops the marker from the URL', async () => {
     navigation.search = `?created=${WEDDING_LIST_ID}`
     renderEditor()

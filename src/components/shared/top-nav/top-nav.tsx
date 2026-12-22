@@ -20,12 +20,13 @@ export async function TopNav({ isSignedIn, accountLink }: TopNavProps): Promise<
             <BowLogo tone={BowLogoTones.BRAND} hasWordmark />
             <span className="sr-only">{t('common.nav.home_link')}</span>
           </AppLink>
-          {isSignedIn ? (
-            <nav aria-label={t('common.nav.label')} className="flex gap-7">
+          <nav aria-label={t('common.nav.label')} className="flex gap-7">
+            {isSignedIn ? (
               <TopNavLink href={AppPaths.LISTS}>{t('common.nav.my_lists')}</TopNavLink>
-              <TopNavLink href={AppPaths.BROWSE}>{t('common.nav.browse')}</TopNavLink>
-            </nav>
-          ) : null}
+            ) : null}
+            <TopNavLink href={AppPaths.BROWSE}>{t('common.nav.browse')}</TopNavLink>
+            <TopNavLink href={AppPaths.INSPIRATION}>{t('common.nav.inspiration')}</TopNavLink>
+          </nav>
         </div>
         {isSignedIn ? accountLink : <GuestLoginLink />}
       </div>

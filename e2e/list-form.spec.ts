@@ -42,6 +42,9 @@ const LIST: ListFixture = {
   owner: { id: CURRENT_USER_ID, email: 'lea@example.com', username: 'Léa', avatar: null },
   collaborators: [],
   tags: [],
+  personalNote: null,
+  isInspiration: false,
+  language: null,
   createdAt: FIXTURE_TIMESTAMP,
   updatedAt: FIXTURE_TIMESTAMP,
 }

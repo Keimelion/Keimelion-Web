@@ -1,5 +1,6 @@
 import {
   MAX_LIST_EVENT_DATE,
+  MAX_LIST_PERSONAL_NOTE_LENGTH,
   MAX_LIST_TITLE_LENGTH,
   MAX_TAG_NAME_LENGTH,
   MAX_TAGS_PER_RESOURCE,
@@ -51,6 +52,13 @@ export const listFormInputSchema = z.object({
     error: () => translate('lists.form.tags_too_many', { max: MAX_TAGS_PER_RESOURCE }),
   }),
   description: z.string().trim(),
+  personalNote: z
+    .string()
+    .trim()
+    .max(MAX_LIST_PERSONAL_NOTE_LENGTH, {
+      error: () =>
+        translate('lists.form.personal_note_too_long', { max: MAX_LIST_PERSONAL_NOTE_LENGTH }),
+    }),
 })
 
 export type ListFormInput = z.infer<typeof listFormInputSchema>

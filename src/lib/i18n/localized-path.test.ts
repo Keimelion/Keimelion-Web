@@ -26,12 +26,18 @@ describe('stripPathLocale', () => {
 })
 
 describe('isLocalizedPath', () => {
-  it.each(['/', '/browse', '/legal', '/inspiration/first-year', '/fr', '/en/legal'])(
-    'accepts %s',
-    (pathname) => {
-      expect(isLocalizedPath(pathname)).toBe(true)
-    },
-  )
+  it.each([
+    '/',
+    '/browse',
+    '/legal',
+    '/inspiration',
+    '/inspiration/first-year',
+    '/inspiration/occasion/birth',
+    '/fr',
+    '/en/legal',
+  ])('accepts %s', (pathname) => {
+    expect(isLocalizedPath(pathname)).toBe(true)
+  })
 
   it.each([
     '/lists',
@@ -42,7 +48,7 @@ describe('isLocalizedPath', () => {
     '/r/42',
     '/feedback',
     '/legal/imprint',
-    '/inspiration',
+    '/inspiration/occasion/birth/more',
     AppPaths.INSPIRATION_OCCASION,
     '/fr/lists',
   ])('refuses %s', (pathname) => {

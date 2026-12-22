@@ -23,20 +23,20 @@ async function mainNavigationLinks(page: Page): Promise<string[]> {
 test.describe('mobile', () => {
   test.use({ viewport: MOBILE_VIEWPORT })
 
-  test('a guest only gets the logo and Log in, without a bottom bar', async ({ page }) => {
+  test('a guest gets the logo, Inspiration and Log in, without a bottom bar', async ({ page }) => {
     await page.goto('/')
 
-    await expect(page.getByRole('navigation', { name: 'Main navigation' })).toHaveCount(0)
+    expect(await mainNavigationLinks(page)).toEqual(['Inspiration'])
     await expect(page.getByRole('banner').getByRole('link', { name: 'Log in' })).toBeVisible()
     await expect(
       page.getByRole('banner').getByRole('button', { name: 'Select language' }),
     ).toHaveCount(0)
     await expect(page.getByRole('button', { name: 'Choose theme' })).toHaveCount(0)
-    await expect(page.getByRole('contentinfo')).toBeVisible()
+    await expect(page.getByRole('contentinfo').getByRole('link', { name: 'Browse' })).toBeVisible()
     await expectNoAccessibilityViolations(page)
   })
 
-  test('a signed-in user gets My lists, Browse and Profile, My lists active', async ({
+  test('a signed-in user gets My lists, Browse, Inspiration and Profile, My lists active', async ({
     page,
     context,
     baseURL,
@@ -44,7 +44,12 @@ test.describe('mobile', () => {
     await signIn(context, baseURL)
     await page.goto('/lists')
 
-    expect(await mainNavigationLinks(page)).toEqual(['My lists', 'Browse', 'Profile'])
+    expect(await mainNavigationLinks(page)).toEqual([
+      'My lists',
+      'Browse',
+      'Inspiration',
+      'Profile',
+    ])
     await expect(page.getByRole('link', { name: 'My lists' })).toHaveAttribute(
       'aria-current',
       'page',
@@ -68,14 +73,13 @@ test.describe('mobile', () => {
 test.describe('desktop', () => {
   test.use({ viewport: DESKTOP_VIEWPORT })
 
-  test('a guest only gets the logo and Log in in the top nav', async ({ page }) => {
+  test('a guest gets the logo, Browse, Inspiration and Log in in the top nav', async ({ page }) => {
     await page.goto('/')
 
-    await expect(page.getByRole('navigation', { name: 'Main navigation' })).toHaveCount(0)
+    expect(await mainNavigationLinks(page)).toEqual(['Browse', 'Inspiration'])
     const header = page.getByRole('banner')
     await expect(header.getByRole('link', { name: 'Log in' })).toBeVisible()
     await expect(header.getByRole('link', { name: 'Create my list' })).toHaveCount(0)
-    await expect(header.getByRole('link', { name: 'Browse' })).toHaveCount(0)
   })
 
   test('a signed-in user gets My lists underlined, no New list and the account link opening the profile', async ({
@@ -86,7 +90,7 @@ test.describe('desktop', () => {
     await signIn(context, baseURL)
     await page.goto('/lists')
 
-    expect(await mainNavigationLinks(page)).toEqual(['My lists', 'Browse'])
+    expect(await mainNavigationLinks(page)).toEqual(['My lists', 'Browse', 'Inspiration'])
     await expect(page.getByRole('link', { name: 'My lists' })).toHaveAttribute(
       'aria-current',
       'page',
@@ -108,7 +112,9 @@ test.describe('desktop', () => {
 
     await expect(page).toHaveURL('/lists')
     await expect(page.getByRole('heading', { level: 1, name: 'My lists' })).toBeVisible()
-    await expect(page.getByRole('heading', { level: 2, name: 'Need ideas?' })).toBeVisible()
+    await expect(
+      page.getByRole('heading', { level: 2, name: 'The latest inspiration' }),
+    ).toBeVisible()
     const footer = page.getByRole('contentinfo')
     await expect(footer).toContainText(/© \d{4} Keimêlion · v\d+\.\d+\.\d+/)
     expect(await footer.getByRole('navigation').getByRole('link').allInnerTexts()).toEqual([

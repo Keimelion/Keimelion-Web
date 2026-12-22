@@ -1,8 +1,7 @@
 'use client'
 
 import { useId, useState } from 'react'
-import { AppLink } from '@/components/shared/app-link'
-import { CheckIcon, ChevronRightIcon, EditIcon, LinkIcon, PlusIcon } from '@/components/icons'
+import { CheckIcon, EditIcon, LinkIcon, PlusIcon } from '@/components/icons'
 import { ChipGroup, ChipGroupLayouts } from '@/components/shared/chip-group'
 import { OccasionIcon } from '@/components/shared/occasion-icon'
 import { ThumbSizes } from '@/components/shared/thumb'
@@ -20,6 +19,7 @@ import { CatalogThumb } from '@/features/browse/components/catalog-thumb'
 import { InMyListTag } from '@/features/browse/components/in-my-list-tag'
 import { useAddToList } from '@/features/browse/hooks/use-add-to-list'
 import { useCatalogItems } from '@/features/browse/hooks/use-catalog-items'
+import { TextLink } from '@/features/inspiration/components/text-link'
 import { useMyListsLibrary } from '@/features/lists/hooks/use-my-lists-library'
 import type { EditorList } from '@/features/list-editor/list-editor'
 import { AppPaths } from '@/lib/app-paths'
@@ -84,13 +84,10 @@ export function EditorEmptyState({
       <QuickFilters categorySlug={categorySlug} onCategorySlugChange={setCategorySlug} />
       <Ideas list={list} categorySlug={categorySlug} currentUserId={currentUserId} />
       <div className="flex flex-col gap-2.5 border-t border-rule pt-4 xl:flex-row xl:items-center">
-        <AppLink
-          href={AppPaths.BROWSE}
-          className="touch-target inline-flex w-fit items-center gap-1.5 rounded-sm text-sm font-bold text-brand outline-none hover:underline focus-ring xl:mr-auto"
-        >
-          {t('lists.editor.empty_ideas')}
-          <ChevronRightIcon className="size-4" />
-        </AppLink>
+        <div className="flex flex-wrap gap-x-5 gap-y-2.5 xl:mr-auto">
+          <TextLink href={AppPaths.BROWSE}>{t('lists.editor.empty_ideas')}</TextLink>
+          <TextLink href={AppPaths.INSPIRATION}>{t('lists.editor.empty_inspiration')}</TextLink>
+        </div>
         <p className="text-sm text-muted-foreground">{t('lists.editor.empty_other')}</p>
         <Button
           variant="ghost"

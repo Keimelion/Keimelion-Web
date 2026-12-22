@@ -30,6 +30,16 @@ const MS_PER_DAY = 24 * 60 * 60 * 1000
 const CALENDAR_DATE_LENGTH = 10
 const WEDDING_IN_DAYS = 200
 const OWNER_ID = '6f1c2a4e-0b7d-4c35-9e21-3a8f5d6b7c90'
+const KEIMELION_CREATOR = {
+  id: '7f1c2a4e-0b7d-4c35-9e21-3a8f5d6b7c90',
+  username: 'keimelion',
+  avatar: null,
+}
+const INES_CREATOR = {
+  id: '8f1c2a4e-0b7d-4c35-9e21-3a8f5d6b7c90',
+  username: 'ines.a.la.maison',
+  avatar: null,
+}
 const KITCHEN: CategoryFixture = {
   id: '40000000-0000-4000-8000-000000000001',
   parentId: null,
@@ -104,13 +114,17 @@ function publicList(
   input: Pick<
     PublicListFixture,
     'slug' | 'title' | 'description' | 'occasionTypeId' | 'eventDate' | 'isInspiration' | 'items'
-  >,
+  > &
+    Partial<PublicListFixture>,
 ): PublicListsGetResponseInput {
   return {
     list: {
       id: '50000000-0000-4000-8000-000000000001',
       owner: { id: OWNER_ID, username: 'Léa', avatar: null },
       tags: [],
+      personalNote: 'Thank you for being there with us.',
+      language: null,
+      creator: null,
       createdAt: FIXTURE_TIMESTAMP,
       updatedAt: FIXTURE_TIMESTAMP,
       ...input,
@@ -182,6 +196,8 @@ export const INSPIRATION_LIST_RESPONSE = publicList({
   occasionTypeId: occasionTypeId('birth'),
   eventDate: null,
   isInspiration: true,
+  language: 'en',
+  creator: KEIMELION_CREATOR,
   items: [
     {
       ...item({
@@ -208,13 +224,119 @@ export const INSPIRATION_LIST_RESPONSE = publicList({
   ],
 })
 
+const TABLE: CategoryFixture = {
+  id: '40000000-0000-4000-8000-000000000002',
+  parentId: null,
+  name: 'Table',
+  slug: 'table',
+  depth: 0,
+}
+
+const FRENCH_GIFTS = [
+  { name: 'Cocotte en fonte 24 cm', price: '89.00', note: 'elle passe du four à la table' },
+  { name: 'Assiettes en grès, lot de 4', price: '48.00', note: 'assez belles pour recevoir' },
+  { name: 'Monstera en pot', price: '34.00', note: null },
+  { name: 'Lampe à poser', price: '129.00', note: 'la lumière douce qui manque au salon' },
+  { name: 'Carafe et verres', price: '38.00', note: null },
+  { name: 'Vase artisanal', price: '45.00', note: null },
+  { name: 'Cafetière à piston', price: '29.00', note: 'simple, sans capsule' },
+  { name: 'Livre de cuisine de saison', price: '25.00', note: null },
+  { name: 'Plaid en laine', price: '75.00', note: null },
+  { name: 'Planche en olivier', price: '32.00', note: null },
+] as const
+
+export const FRENCH_LIST_SLUG = 'une-cremaillere-qui-a-du-gout'
+export const FRENCH_LIST_TITLE = 'Une crémaillère qui a du goût'
+export const FRENCH_LIST_NOTE = "Tout ce qui m'a vraiment servi la première année."
+export const FRENCH_GIFT_COUNT = FRENCH_GIFTS.length
+export const FRENCH_BIRTH_LIST_COUNT = 11
+const FRENCH_LIST_ID = '50000000-0000-4000-8000-000000000021'
+const FRENCH_UPDATED_AT = '2026-12-02T10:00:00.000Z'
+const FRENCH_DESCRIPTION = [
+  "Pendre la crémaillère, c'est inviter les gens qu'on aime dans un lieu encore un peu vide. Cette liste part de là : de quoi recevoir dès le premier soir, sans transformer votre entrée en entrepôt.",
+  "On a cherché des objets qui servent tous les jours et qui vieillissent bien. Une vraie cocotte plutôt qu'un gadget, des verres solides, un plaid qu'on sort tout l'hiver.",
+  'Prenez la liste telle quelle ou gardez seulement ce qui vous ressemble : elle est faite pour être reprise.',
+].join('\n\n')
+
+function sequenceId(prefix: string, position: number): string {
+  return `${prefix}0000000-0000-4000-8000-${String(position).padStart(12, '0')}`
+}
+
+export const FRENCH_LIST_RESPONSE = publicList({
+  id: FRENCH_LIST_ID,
+  slug: FRENCH_LIST_SLUG,
+  title: FRENCH_LIST_TITLE,
+  description: FRENCH_DESCRIPTION,
+  occasionTypeId: occasionTypeId('first-apartment'),
+  eventDate: null,
+  isInspiration: true,
+  language: 'fr',
+  personalNote: FRENCH_LIST_NOTE,
+  creator: INES_CREATOR,
+  updatedAt: FRENCH_UPDATED_AT,
+  items: FRENCH_GIFTS.map(({ name, price, note }, position) =>
+    item({
+      id: sequenceId('6', position),
+      name,
+      quantityDesired: 1,
+      quantityReservedTotal: 0,
+      creatorNote: note,
+      sources: [source(sequenceId('7', position), price, 'https://shop.example/cadeau')],
+      categories: [position % 2 === 0 ? KITCHEN : TABLE],
+    }),
+  ),
+})
+
+type InspirationSummaryFixture = InspirationListsListResponseInput['lists'][number]
+
+const FRENCH_BIRTH_LISTS: InspirationSummaryFixture[] = Array.from(
+  { length: FRENCH_BIRTH_LIST_COUNT },
+  (_, position) => ({
+    id: sequenceId('8', position),
+    slug: `naissance-${String(position + 1)}`,
+    title: `Une liste toute douce n° ${String(position + 1)}`,
+    description: null,
+    personalNote: null,
+    language: 'fr',
+    creator: KEIMELION_CREATOR,
+    occasionType: { id: occasionTypeId('birth') ?? '', slug: 'birth', label: 'Birth', emoji: null },
+    itemCount: 12,
+    cover: null,
+    createdAt: FIXTURE_TIMESTAMP,
+    updatedAt: FIXTURE_TIMESTAMP,
+  }),
+)
+
 export const INSPIRATION_LISTS_RESPONSE: InspirationListsListResponseInput = {
   lists: [
     {
-      id: '50000000-0000-4000-8000-000000000011',
+      id: FRENCH_LIST_ID,
+      slug: FRENCH_LIST_SLUG,
+      title: FRENCH_LIST_TITLE,
+      description: FRENCH_DESCRIPTION,
+      personalNote: FRENCH_LIST_NOTE,
+      language: 'fr',
+      creator: INES_CREATOR,
+      occasionType: {
+        id: occasionTypeId('first-apartment') ?? '',
+        slug: 'first-apartment',
+        label: 'First apartment',
+        emoji: null,
+      },
+      itemCount: FRENCH_GIFT_COUNT,
+      cover: null,
+      createdAt: FRENCH_UPDATED_AT,
+      updatedAt: FRENCH_UPDATED_AT,
+    },
+    ...FRENCH_BIRTH_LISTS,
+    {
+      id: '50000000-0000-4000-8000-000000000001',
       slug: INSPIRATION_SLUG,
       title: INSPIRATION_TITLE,
       description: 'A calm, useful starter list. Take what you like.',
+      personalNote: null,
+      language: 'en',
+      creator: KEIMELION_CREATOR,
       occasionType: {
         id: occasionTypeId('birth') ?? '',
         slug: 'birth',

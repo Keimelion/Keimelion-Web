@@ -19,7 +19,7 @@ export function TopNavLink({ href, children }: TopNavLinkProps): React.JSX.Eleme
       href={href}
       aria-current={isActive ? 'page' : undefined}
       className={cn(
-        'px-0.5 py-1.5 text-[15px] font-semibold transition-press hover:text-ink',
+        'touch-target px-0.5 py-1.5 text-[15px] font-semibold transition-press hover:text-ink',
         isActive ? 'text-ink shadow-[inset_0_-2px_0_var(--brand)]' : 'text-muted-foreground',
       )}
     >
