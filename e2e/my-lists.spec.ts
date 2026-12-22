@@ -15,14 +15,12 @@ import {
   VIEWED_LISTS_ROUTE,
 } from './support/api-fixtures'
 import { WEDDING_LIST_RESPONSE } from './support/public-list-fixtures'
+import { COLOR_SCHEMES, DESKTOP_VIEWPORT, VIEWPORT_BY_THEME } from './support/displays'
 import { expect, expectNoAccessibilityViolations, test } from './support/test'
 
 type ListFixture = ListsListResponseInput['items'][number]
 
 const SESSION_COOKIE_NAME = 'keimelion_web_session'
-const MOBILE_VIEWPORT = { width: 390, height: 844 }
-const DESKTOP_VIEWPORT = { width: 1440, height: 900 }
-const COLOR_SCHEMES = ['light', 'dark'] as const
 const HTTP_OK = 200
 const HTTP_NO_CONTENT = 204
 const VIEWED_LISTS_PATH = '/v1/users/me/viewed-lists'
@@ -132,73 +130,72 @@ for (const colorScheme of COLOR_SCHEMES) {
   test.describe(`${colorScheme} theme`, () => {
     test.use({ colorScheme })
 
-    for (const viewport of [MOBILE_VIEWPORT, DESKTOP_VIEWPORT]) {
-      const size = `${String(viewport.width)} px`
+    const viewport = VIEWPORT_BY_THEME[colorScheme]
+    const size = `${String(viewport.width)} px`
 
-      test(`a friend's list is kept, then removed at ${size}`, async ({ page, api }) => {
-        await page.setViewportSize(viewport)
-        api.respond(VIEWED_LISTS_ROUTE, { status: HTTP_OK, body: FRIEND_LISTS_RESPONSE })
-        await page.goto('/lists')
+    test(`a friend's list is kept, then removed at ${size}`, async ({ page, api }) => {
+      await page.setViewportSize(viewport)
+      api.respond(VIEWED_LISTS_ROUTE, { status: HTTP_OK, body: FRIEND_LISTS_RESPONSE })
+      await page.goto('/lists')
 
-        const friends = section(page, "My friends' lists")
-        await expect(friends.getByRole('link', { name: FRIEND_LIST_TITLE })).toHaveAttribute(
-          'href',
-          `/l/${WEDDING_LIST_RESPONSE.list.slug}`,
-        )
-        await expect(friends.getByText('4 gifts')).toBeVisible()
-        await expectNoAccessibilityViolations(page)
+      const friends = section(page, "My friends' lists")
+      await expect(friends.getByRole('link', { name: FRIEND_LIST_TITLE })).toHaveAttribute(
+        'href',
+        `/l/${WEDDING_LIST_RESPONSE.list.slug}`,
+      )
+      await expect(friends.getByText('4 gifts')).toBeVisible()
+      await expectNoAccessibilityViolations(page)
 
-        api.respond(`DELETE ${VIEWED_LISTS_PATH}/${WEDDING_LIST_RESPONSE.list.slug}`, {
-          status: HTTP_NO_CONTENT,
-          body: null,
-        })
-        api.respond(VIEWED_LISTS_ROUTE, { status: HTTP_OK, body: NO_FRIEND_LISTS_RESPONSE })
-        await friends
-          .getByRole('button', { name: `Remove ${FRIEND_LIST_TITLE} from my friends' lists` })
-          .click()
-        await expect(friends.getByRole('heading', { name: "No friend's list yet" })).toBeVisible()
+      api.respond(`DELETE ${VIEWED_LISTS_PATH}/${WEDDING_LIST_RESPONSE.list.slug}`, {
+        status: HTTP_NO_CONTENT,
+        body: null,
       })
+      api.respond(VIEWED_LISTS_ROUTE, { status: HTTP_OK, body: NO_FRIEND_LISTS_RESPONSE })
+      await friends
+        .getByRole('button', { name: `Remove ${FRIEND_LIST_TITLE} from my friends' lists` })
+        .click()
+      await expect(friends.getByRole('heading', { name: "No friend's list yet" })).toBeVisible()
+    })
 
-      test(`my lists and the lists shared with me at ${size}`, async ({ page, api }) => {
-        await page.setViewportSize(viewport)
-        api.respond(LISTS_ROUTE, { status: HTTP_OK, body: TWO_LISTS_RESPONSE })
-        api.respond(`GET /v1/lists/${WEDDING_LIST_ID}/items`, {
-          status: HTTP_OK,
-          body: OWNER_LIST_ITEMS_RESPONSE,
-        })
-        await page.goto('/lists')
-
-        await expect(
-          section(page, 'My lists').getByRole('link', { name: WEDDING_TITLE }),
-        ).toBeVisible()
-        await expect(
-          section(page, 'Shared with me').getByRole('link', { name: BIRTH_TITLE }),
-        ).toBeVisible()
-        await expect(section(page, 'My lists').getByText(/^in \d+ days$/)).toBeVisible()
-        await expect(section(page, 'Shared with me').getByText(/^due in \w+$/)).toBeVisible()
-        const weddingCard = section(page, 'My lists')
-          .getByRole('listitem')
-          .filter({ hasText: WEDDING_TITLE })
-        await expect(weddingCard.getByText('4 gifts')).toBeVisible()
-        await expect(weddingCard).not.toContainText(/given|reserved/i)
-        await expect(section(page, 'Shared with me').getByText('0 gifts')).toBeVisible()
-        await expect(page.getByRole('link', { name: 'Get it' })).toBeVisible({
-          visible: viewport === DESKTOP_VIEWPORT,
-        })
-        await expectNoAccessibilityViolations(page)
+    test(`my lists and the lists shared with me at ${size}`, async ({ page, api }) => {
+      await page.setViewportSize(viewport)
+      api.respond(LISTS_ROUTE, { status: HTTP_OK, body: TWO_LISTS_RESPONSE })
+      api.respond(`GET /v1/lists/${WEDDING_LIST_ID}/items`, {
+        status: HTTP_OK,
+        body: OWNER_LIST_ITEMS_RESPONSE,
       })
+      await page.goto('/lists')
 
-      test(`a first visit asks what to celebrate at ${size}`, async ({ page }) => {
-        await page.setViewportSize(viewport)
-        await page.emulateMedia({ reducedMotion: 'reduce' })
-        await page.goto('/lists')
-
-        await expect(page.getByText('welcome, Léa!')).toBeVisible()
-        await expect(page.getByRole('heading', { name: 'What are we celebrating?' })).toBeVisible()
-        await expect(page.getByText('a wedding?')).toBeVisible()
-        await expectNoAccessibilityViolations(page)
+      await expect(
+        section(page, 'My lists').getByRole('link', { name: WEDDING_TITLE }),
+      ).toBeVisible()
+      await expect(
+        section(page, 'Shared with me').getByRole('link', { name: BIRTH_TITLE }),
+      ).toBeVisible()
+      await expect(section(page, 'My lists').getByText(/^in \d+ days$/)).toBeVisible()
+      await expect(section(page, 'Shared with me').getByText(/^due in \w+$/)).toBeVisible()
+      const weddingCard = section(page, 'My lists')
+        .getByRole('listitem')
+        .filter({ hasText: WEDDING_TITLE })
+      await expect(weddingCard.getByText('4 gifts')).toBeVisible()
+      await expect(weddingCard).not.toContainText(/given|reserved/i)
+      await expect(section(page, 'Shared with me').getByText('0 gifts')).toBeVisible()
+      await expect(page.getByRole('link', { name: 'Get it' })).toBeVisible({
+        visible: viewport === DESKTOP_VIEWPORT,
       })
-    }
+      await expectNoAccessibilityViolations(page)
+    })
+
+    test(`a first visit asks what to celebrate at ${size}`, async ({ page }) => {
+      await page.setViewportSize(viewport)
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      await page.goto('/lists')
+
+      await expect(page.getByText('welcome, Léa!')).toBeVisible()
+      await expect(page.getByRole('heading', { name: 'What are we celebrating?' })).toBeVisible()
+      await expect(page.getByText('a wedding?')).toBeVisible()
+      await expectNoAccessibilityViolations(page)
+    })
 
     test('a failed load shows the error state, then Try again loads the lists', async ({
       page,

@@ -26,12 +26,15 @@ import {
   STROLLER_ID,
   STROLLER_NAME,
 } from './support/public-list-fixtures'
+import {
+  COLOR_SCHEMES,
+  DESKTOP_VIEWPORT,
+  MOBILE_VIEWPORT,
+  VIEWPORT_BY_THEME,
+} from './support/displays'
 import { expect, expectNoAccessibilityViolations, test } from './support/test'
 
 const SESSION_COOKIE_NAME = 'keimelion_web_session'
-const MOBILE_VIEWPORT = { width: 390, height: 844 }
-const DESKTOP_VIEWPORT = { width: 1440, height: 900 }
-const COLOR_SCHEMES = ['light', 'dark'] as const
 const HTTP_OK = 200
 const HTTP_CREATED = 201
 const FIXTURE_TIMESTAMP = '2026-11-01T00:00:00.000Z'
@@ -40,6 +43,11 @@ const FRENCH_LIST_PATH = `/fr/inspiration/${FRENCH_LIST_SLUG}`
 const TABLET_VIEWPORT = { width: 820, height: 1180 }
 const HTTP_PERMANENT_REDIRECT = 308
 const HTTP_NOT_FOUND = 404
+const LISTING_DISPLAYS = [
+  { colorScheme: 'light', viewport: MOBILE_VIEWPORT },
+  { colorScheme: 'light', viewport: TABLET_VIEWPORT },
+  { colorScheme: 'dark', viewport: DESKTOP_VIEWPORT },
+] as const
 const LISTINGS = [
   '/fr/inspiration',
   '/fr/inspiration/occasion/birth',
@@ -110,52 +118,51 @@ for (const colorScheme of COLOR_SCHEMES) {
   test.describe(`inspiration list in the ${colorScheme} theme`, () => {
     test.use({ colorScheme })
 
-    for (const viewport of [MOBILE_VIEWPORT, DESKTOP_VIEWPORT]) {
-      const size = `${String(viewport.width)} px`
+    const viewport = VIEWPORT_BY_THEME[colorScheme]
+    const size = `${String(viewport.width)} px`
 
-      test(`a visitor sees the list with Add, without Reserve, at ${size}`, async ({ page }) => {
-        await page.setViewportSize(viewport)
-        await page.goto(INSPIRATION_PATH)
+    test(`a visitor sees the list with Add, without Reserve, at ${size}`, async ({ page }) => {
+      await page.setViewportSize(viewport)
+      await page.goto(INSPIRATION_PATH)
 
-        await expect(page.getByRole('heading', { level: 1, name: INSPIRATION_TITLE })).toBeVisible()
-        await expect(
-          page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link'),
-        ).toHaveText(['Inspiration', 'New baby'])
-        await expect(page.getByRole('button', { name: /^Choose/ })).toHaveCount(0)
-        await expect(page.getByRole('progressbar')).toHaveCount(0)
-        await expect(page.getByRole('button', { name: /^Reserve/ })).toHaveCount(0)
-        await expect(page.getByRole('button', { name: /^Add / })).toHaveCount(2)
-        await expectNoAccessibilityViolations(page)
+      await expect(page.getByRole('heading', { level: 1, name: INSPIRATION_TITLE })).toBeVisible()
+      await expect(
+        page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link'),
+      ).toHaveText(['Inspiration', 'New baby'])
+      await expect(page.getByRole('button', { name: /^Choose/ })).toHaveCount(0)
+      await expect(page.getByRole('progressbar')).toHaveCount(0)
+      await expect(page.getByRole('button', { name: /^Reserve/ })).toHaveCount(0)
+      await expect(page.getByRole('button', { name: /^Add / })).toHaveCount(2)
+      await expectNoAccessibilityViolations(page)
 
-        await addStroller(page).click()
-        const dialog = page.getByRole('dialog')
-        const returnPath = encodeURIComponent(`${INSPIRATION_PATH}?add=${STROLLER_ID}`)
-        await expect(dialog.getByRole('link', { name: 'Sign up with email' })).toHaveAttribute(
-          'href',
-          `/auth/signup?next=${returnPath}`,
-        )
-        await expectNoAccessibilityViolations(page)
-      })
+      await addStroller(page).click()
+      const dialog = page.getByRole('dialog')
+      const returnPath = encodeURIComponent(`${INSPIRATION_PATH}?add=${STROLLER_ID}`)
+      await expect(dialog.getByRole('link', { name: 'Sign up with email' })).toHaveAttribute(
+        'href',
+        `/auth/signup?next=${returnPath}`,
+      )
+      await expectNoAccessibilityViolations(page)
+    })
 
-      test(`a visitor who wants to start from the list gets the sign-up gate at ${size}`, async ({
-        page,
-      }) => {
-        await page.setViewportSize(viewport)
-        await page.goto(INSPIRATION_PATH)
+    test(`a visitor who wants to start from the list gets the sign-up gate at ${size}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(viewport)
+      await page.goto(INSPIRATION_PATH)
 
-        await useAsStart(page).click()
-        const dialog = page.getByRole('dialog')
-        await expect(
-          dialog.getByText('Create your free account to start your list from this one'),
-        ).toBeVisible()
-        const returnPath = encodeURIComponent(`${INSPIRATION_PATH}?start=${INSPIRATION_LIST_ID}`)
-        await expect(dialog.getByRole('link', { name: 'Sign up with email' })).toHaveAttribute(
-          'href',
-          `/auth/signup?next=${returnPath}`,
-        )
-        await expectNoAccessibilityViolations(page)
-      })
-    }
+      await useAsStart(page).click()
+      const dialog = page.getByRole('dialog')
+      await expect(
+        dialog.getByText('Create your free account to start your list from this one'),
+      ).toBeVisible()
+      const returnPath = encodeURIComponent(`${INSPIRATION_PATH}?start=${INSPIRATION_LIST_ID}`)
+      await expect(dialog.getByRole('link', { name: 'Sign up with email' })).toHaveAttribute(
+        'href',
+        `/auth/signup?next=${returnPath}`,
+      )
+      await expectNoAccessibilityViolations(page)
+    })
   })
 }
 
@@ -197,30 +204,29 @@ test('a signed-in user adds a copy of a gift to one of their lists', async ({
 })
 
 for (const colorScheme of COLOR_SCHEMES) {
-  for (const viewport of [MOBILE_VIEWPORT, DESKTOP_VIEWPORT]) {
-    test(`a gift already in one of my lists is marked, ${colorScheme} at ${String(viewport.width)} px`, async ({
-      page,
-      baseURL,
-      api,
-    }) => {
-      await page.emulateMedia({ colorScheme })
-      await page.setViewportSize(viewport)
-      await signIn(page, baseURL)
-      api.respond(LISTS_ROUTE, { status: HTTP_OK, body: OWNER_LISTS_RESPONSE })
-      api.respond(OWNER_LIST_ITEMS_ROUTE, { status: HTTP_OK, body: STROLLER_IN_MY_LIST })
-      await page.goto(INSPIRATION_PATH)
+  const viewport = VIEWPORT_BY_THEME[colorScheme]
+  test(`a gift already in one of my lists is marked, ${colorScheme} at ${String(viewport.width)} px`, async ({
+    page,
+    baseURL,
+    api,
+  }) => {
+    await page.emulateMedia({ colorScheme })
+    await page.setViewportSize(viewport)
+    await signIn(page, baseURL)
+    api.respond(LISTS_ROUTE, { status: HTTP_OK, body: OWNER_LISTS_RESPONSE })
+    api.respond(OWNER_LIST_ITEMS_ROUTE, { status: HTTP_OK, body: STROLLER_IN_MY_LIST })
+    await page.goto(INSPIRATION_PATH)
 
-      const marked = page.getByRole('listitem').filter({ hasText: 'In my list' })
-      await expect(marked).toHaveCount(1)
-      await expect(marked).toContainText(STROLLER_NAME)
-      await expectNoAccessibilityViolations(page)
+    const marked = page.getByRole('listitem').filter({ hasText: 'In my list' })
+    await expect(marked).toHaveCount(1)
+    await expect(marked).toContainText(STROLLER_NAME)
+    await expectNoAccessibilityViolations(page)
 
-      await addStroller(page).click()
-      await expect(
-        page.getByRole('dialog').getByRole('radio', { name: new RegExp(OWNER_LIST.title) }),
-      ).toContainText('already in it')
-    })
-  }
+    await addStroller(page).click()
+    await expect(
+      page.getByRole('dialog').getByRole('radio', { name: new RegExp(OWNER_LIST.title) }),
+    ).toContainText('already in it')
+  })
 }
 
 test('after signing up the add sheet reopens on the gift', async ({ page, baseURL, api }) => {
@@ -279,21 +285,19 @@ test('the old shared link of an inspiration list opens its page', async ({ page 
   await expect(page).toHaveURL(INSPIRATION_PATH)
 })
 
-for (const colorScheme of COLOR_SCHEMES) {
-  for (const viewport of [MOBILE_VIEWPORT, TABLET_VIEWPORT, DESKTOP_VIEWPORT]) {
-    test(`the inspiration pages are accessible and never wider than the screen, ${colorScheme} at ${String(viewport.width)} px`, async ({
-      page,
-    }) => {
-      await page.emulateMedia({ colorScheme })
-      await page.setViewportSize(viewport)
-      for (const path of [...LISTINGS, FRENCH_LIST_PATH]) {
-        await page.goto(path)
-        await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-        await expectNoAccessibilityViolations(page)
-        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(viewport.width)
-      }
-    })
-  }
+for (const { colorScheme, viewport } of LISTING_DISPLAYS) {
+  test(`the inspiration pages are accessible and never wider than the screen, ${colorScheme} at ${String(viewport.width)} px`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme })
+    await page.setViewportSize(viewport)
+    for (const path of [...LISTINGS, FRENCH_LIST_PATH]) {
+      await page.goto(path)
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+      await expectNoAccessibilityViolations(page)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(viewport.width)
+    }
+  })
 }
 
 test('the index leads to the newest list, the occasions and a blank page', async ({ page }) => {

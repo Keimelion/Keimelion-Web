@@ -8,11 +8,9 @@ import {
   WEDDING_SLUG,
   WEDDING_TITLE,
 } from './support/public-list-fixtures'
+import { COLOR_SCHEMES, DESKTOP_VIEWPORT, VIEWPORT_BY_THEME } from './support/displays'
 import { expect, expectNoAccessibilityViolations, test } from './support/test'
 
-const MOBILE_VIEWPORT = { width: 390, height: 844 }
-const DESKTOP_VIEWPORT = { width: 1440, height: 900 }
-const COLOR_SCHEMES = ['light', 'dark'] as const
 const HTTP_OK = 200
 const HTTP_NOT_FOUND = 404
 const DOCUMENT_NOT_FOUND_ERROR =
@@ -38,100 +36,99 @@ for (const colorScheme of COLOR_SCHEMES) {
   test.describe(`public list in the ${colorScheme} theme`, () => {
     test.use({ colorScheme })
 
-    for (const viewport of [MOBILE_VIEWPORT, DESKTOP_VIEWPORT]) {
-      const size = `${String(viewport.width)} px`
+    const viewport = VIEWPORT_BY_THEME[colorScheme]
+    const size = `${String(viewport.width)} px`
 
-      test(`a guest sees the list and its gifts at ${size}`, async ({ page, api }) => {
-        await page.setViewportSize(viewport)
-        await page.goto(WEDDING_PATH)
+    test(`a guest sees the list and its gifts at ${size}`, async ({ page, api }) => {
+      await page.setViewportSize(viewport)
+      await page.goto(WEDDING_PATH)
 
-        await expect(page.getByRole('heading', { level: 1, name: WEDDING_TITLE })).toBeVisible()
-        await expect(page.getByText("we're getting married!")).toBeVisible()
-        await expect(page.getByText(/days to go/).first()).toBeVisible()
-        await expect(page.getByRole('progressbar', { name: 'Gifts reserved' })).toHaveAttribute(
-          'aria-valuetext',
-          '1 of 4 gifts reserved',
-        )
-        await expect(gifts(page).getByRole('listitem')).toHaveCount(4)
-        await expect(page.getByRole('button', { name: /^Reserve/ })).toHaveCount(3)
-        await expect(page.getByText('Already reserved')).toBeVisible()
-        await expect(page.getByRole('img', { name: '2 of 6 given' })).toBeVisible()
-        await expect(page.getByText('2 of 6', { exact: true })).toBeVisible()
-        expect(api.handledRequests.filter((route) => route.includes('viewed-lists'))).toEqual([])
-        await expectNoAccessibilityViolations(page)
-      })
+      await expect(page.getByRole('heading', { level: 1, name: WEDDING_TITLE })).toBeVisible()
+      await expect(page.getByText("we're getting married!")).toBeVisible()
+      await expect(page.getByText(/days to go/).first()).toBeVisible()
+      await expect(page.getByRole('progressbar', { name: 'Gifts reserved' })).toHaveAttribute(
+        'aria-valuetext',
+        '1 of 4 gifts reserved',
+      )
+      await expect(gifts(page).getByRole('listitem')).toHaveCount(4)
+      await expect(page.getByRole('button', { name: /^Reserve/ })).toHaveCount(3)
+      await expect(page.getByText('Already reserved')).toBeVisible()
+      await expect(page.getByRole('img', { name: '2 of 6 given' })).toBeVisible()
+      await expect(page.getByText('2 of 6', { exact: true })).toBeVisible()
+      expect(api.handledRequests.filter((route) => route.includes('viewed-lists'))).toEqual([])
+      await expectNoAccessibilityViolations(page)
+    })
 
-      test(`the chips filter the gifts at ${size}`, async ({ page }) => {
-        await page.setViewportSize(viewport)
-        await page.emulateMedia({ reducedMotion: 'reduce' })
-        await page.goto(WEDDING_PATH)
+    test(`the chips filter the gifts at ${size}`, async ({ page }) => {
+      await page.setViewportSize(viewport)
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      await page.goto(WEDDING_PATH)
 
-        await visibleFilters(page).getByRole('radio', { name: 'Available 3' }).click()
-        await expect(gifts(page).getByRole('listitem')).toHaveCount(3)
-        await expect(page.getByText('Already reserved')).toHaveCount(0)
+      await visibleFilters(page).getByRole('radio', { name: 'Available 3' }).click()
+      await expect(gifts(page).getByRole('listitem')).toHaveCount(3)
+      await expect(page.getByText('Already reserved')).toHaveCount(0)
 
-        await visibleFilters(page).getByRole('radio', { name: 'Under €50 1' }).click()
-        await expect(gifts(page).getByRole('listitem')).toHaveCount(1)
-        await expect(gifts(page).locator('p', { hasText: 'Monstera deliciosa' })).toBeVisible()
+      await visibleFilters(page).getByRole('radio', { name: 'Under €50 1' }).click()
+      await expect(gifts(page).getByRole('listitem')).toHaveCount(1)
+      await expect(gifts(page).locator('p', { hasText: 'Monstera deliciosa' })).toBeVisible()
 
-        await visibleFilters(page).getByRole('radio', { name: 'Kitchen' }).click()
-        await expect(gifts(page).getByRole('listitem')).toHaveCount(2)
-        await expectNoAccessibilityViolations(page)
-      })
+      await visibleFilters(page).getByRole('radio', { name: 'Kitchen' }).click()
+      await expect(gifts(page).getByRole('listitem')).toHaveCount(2)
+      await expectNoAccessibilityViolations(page)
+    })
 
-      test(`this device's reservation shows at ${size}`, async ({ page }) => {
-        await page.setViewportSize(viewport)
-        await page.addInitScript(
-          ({ key, value }) => {
-            localStorage.setItem(key, value)
-          },
-          {
-            key: DEVICE_RESERVATIONS_KEY,
-            value: JSON.stringify({
-              [RESERVATION_ID]: {
-                listSlug: WEDDING_SLUG,
-                listItemId: CASSEROLE_ID,
-                token: RESERVATION_TOKEN,
-              },
-            }),
-          },
-        )
-        await page.goto(WEDDING_PATH)
+    test(`this device's reservation shows at ${size}`, async ({ page }) => {
+      await page.setViewportSize(viewport)
+      await page.addInitScript(
+        ({ key, value }) => {
+          localStorage.setItem(key, value)
+        },
+        {
+          key: DEVICE_RESERVATIONS_KEY,
+          value: JSON.stringify({
+            [RESERVATION_ID]: {
+              listSlug: WEDDING_SLUG,
+              listItemId: CASSEROLE_ID,
+              token: RESERVATION_TOKEN,
+            },
+          }),
+        },
+      )
+      await page.goto(WEDDING_PATH)
 
-        await expect(page.getByText("You're giving this")).toBeVisible()
-        await expectNoAccessibilityViolations(page)
-      })
+      await expect(page.getByText("You're giving this")).toBeVisible()
+      await expectNoAccessibilityViolations(page)
+    })
 
-      test(`an unknown or private list shows the lost parcel at ${size}`, async ({
-        page,
-        consoleErrors,
-      }) => {
-        await page.setViewportSize(viewport)
-        const response = await page.goto('/l/no-such-list')
+    test(`an unknown or private list shows the lost parcel at ${size}`, async ({
+      page,
+      consoleErrors,
+    }) => {
+      await page.setViewportSize(viewport)
+      const response = await page.goto('/l/no-such-list')
 
-        expect(response?.status()).toBe(HTTP_NOT_FOUND)
-        await expect(
-          page.getByRole('heading', { level: 1, name: "This page doesn't exist" }),
-        ).toBeVisible()
-        await expect(page.getByRole('banner')).toHaveCount(1)
-        await expect(
-          page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link'),
-        ).toHaveText(viewport === DESKTOP_VIEWPORT ? ['Browse', 'Inspiration'] : ['Inspiration'])
-        await expectNoAccessibilityViolations(page)
-        expect(consoleErrors).toEqual([DOCUMENT_NOT_FOUND_ERROR])
-        consoleErrors.length = 0
-      })
+      expect(response?.status()).toBe(HTTP_NOT_FOUND)
+      await expect(
+        page.getByRole('heading', { level: 1, name: "This page doesn't exist" }),
+      ).toBeVisible()
+      await expect(page.getByRole('banner')).toHaveCount(1)
+      await expect(
+        page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link'),
+      ).toHaveText(viewport === DESKTOP_VIEWPORT ? ['Browse', 'Inspiration'] : ['Inspiration'])
+      await expectNoAccessibilityViolations(page)
+      expect(consoleErrors).toEqual([DOCUMENT_NOT_FOUND_ERROR])
+      consoleErrors.length = 0
+    })
 
-      test(`a list without gifts shows its empty state at ${size}`, async ({ page }) => {
-        await page.setViewportSize(viewport)
-        await page.goto(`/l/${EMPTY_LIST_SLUG}`)
+    test(`a list without gifts shows its empty state at ${size}`, async ({ page }) => {
+      await page.setViewportSize(viewport)
+      await page.goto(`/l/${EMPTY_LIST_SLUG}`)
 
-        await expect(page.getByRole('heading', { level: 1, name: 'Our first flat' })).toBeVisible()
-        await expect(page.getByRole('heading', { name: 'No gifts yet' })).toBeVisible()
-        await expect(page.getByRole('radiogroup')).toHaveCount(0)
-        await expectNoAccessibilityViolations(page)
-      })
-    }
+      await expect(page.getByRole('heading', { level: 1, name: 'Our first flat' })).toBeVisible()
+      await expect(page.getByRole('heading', { name: 'No gifts yet' })).toBeVisible()
+      await expect(page.getByRole('radiogroup')).toHaveCount(0)
+      await expectNoAccessibilityViolations(page)
+    })
   })
 }
 

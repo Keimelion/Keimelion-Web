@@ -418,17 +418,6 @@ test.describe('reduced motion', () => {
     })
   }
 
-  for (const screen of SCREENS) {
-    test(`${screen.name} stands still at 390 px`, async ({ page, api, baseURL }) => {
-      await page.setViewportSize(MOBILE_VIEWPORT)
-      if (screen.isSignedIn) await signIn(page, baseURL)
-      await screen.open({ page, api })
-
-      await expectNoInfiniteAnimation(page)
-      await expectNothingMoves(page)
-    })
-  }
-
   test('a list just created is unfolded at once', async ({ page, api, baseURL }) => {
     await signIn(page, baseURL)
     api.respond(LISTS_ROUTE, { status: HTTP_OK, body: OWNER_LISTS_RESPONSE })

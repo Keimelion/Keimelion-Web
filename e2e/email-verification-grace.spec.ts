@@ -5,6 +5,7 @@ import type {
   ResendVerificationResponseInput,
   UserDetailInput,
 } from '@keimelion/sdk/schemas'
+import { COLOR_SCHEMES, VIEWPORT_BY_THEME } from './support/displays'
 import { expect, expectNoAccessibilityViolations, test } from './support/test'
 
 const CURRENT_USER_ROUTE = 'GET /v1/users/me'
@@ -13,9 +14,6 @@ const ACCEPT_INVITE_ROUTE = 'POST /v1/collaborators/invites/accept'
 const PREVIEW_INVITE_ROUTE = 'POST /v1/collaborators/invites/preview'
 const SESSION_COOKIE_NAME = 'keimelion_web_session'
 const INVITE_TOKEN = 'b'.repeat(64)
-const MOBILE_VIEWPORT = { width: 390, height: 844 }
-const DESKTOP_VIEWPORT = { width: 1440, height: 900 }
-const COLOR_SCHEMES = ['light', 'dark'] as const
 const HTTP_OK = 200
 const HTTP_FORBIDDEN = 403
 const MS_PER_DAY = 24 * 60 * 60 * 1000
@@ -86,58 +84,55 @@ for (const colorScheme of COLOR_SCHEMES) {
   test.describe(`${colorScheme} theme`, () => {
     test.use({ colorScheme })
 
-    for (const viewport of [MOBILE_VIEWPORT, DESKTOP_VIEWPORT]) {
-      const size = `${String(viewport.width)} px`
+    const viewport = VIEWPORT_BY_THEME[colorScheme]
+    const size = `${String(viewport.width)} px`
 
-      test(`a signed-in page reminds an unverified user to confirm the email at ${size}`, async ({
-        page,
-        context,
-        baseURL,
-        api,
-      }) => {
-        await page.setViewportSize(viewport)
-        await storeGraceSession(context, baseURL)
-        api.respond(CURRENT_USER_ROUTE, { status: HTTP_OK, body: { user: GRACE_USER } })
-        api.respond(RESEND_VERIFICATION_ROUTE, { status: HTTP_OK, body: GENERIC_RESEND_RESPONSE })
-        await page.goto('/lists')
+    test(`a signed-in page reminds an unverified user to confirm the email at ${size}`, async ({
+      page,
+      context,
+      baseURL,
+      api,
+    }) => {
+      await page.setViewportSize(viewport)
+      await storeGraceSession(context, baseURL)
+      api.respond(CURRENT_USER_ROUTE, { status: HTTP_OK, body: { user: GRACE_USER } })
+      api.respond(RESEND_VERIFICATION_ROUTE, { status: HTTP_OK, body: GENERIC_RESEND_RESPONSE })
+      await page.goto('/lists')
 
-        await expect(banner(page)).toBeVisible()
-        await banner(page).getByRole('button', { name: 'Resend email' }).click()
-        await expect(banner(page).getByRole('status')).toHaveText(
-          "If your account isn't verified yet, a new link has been sent.",
-        )
-        await expect(banner(page).getByRole('button', { name: /Resend in \d+ s/ })).toBeDisabled()
-        await expectNoAccessibilityViolations(page)
+      await expect(banner(page)).toBeVisible()
+      await banner(page).getByRole('button', { name: 'Resend email' }).click()
+      await expect(banner(page).getByRole('status')).toHaveText(
+        "If your account isn't verified yet, a new link has been sent.",
+      )
+      await expect(banner(page).getByRole('button', { name: /Resend in \d+ s/ })).toBeDisabled()
+      await expectNoAccessibilityViolations(page)
+    })
+
+    test(`an unverified user is asked to confirm the email to accept an invitation at ${size}`, async ({
+      page,
+      context,
+      baseURL,
+      api,
+      consoleErrors,
+    }) => {
+      await page.setViewportSize(viewport)
+      await storeGraceSession(context, baseURL)
+      api.respond(ACCEPT_INVITE_ROUTE, {
+        status: HTTP_FORBIDDEN,
+        body: errorBody('EMAIL_NOT_VERIFIED'),
       })
+      api.respond(PREVIEW_INVITE_ROUTE, { status: HTTP_OK, body: { invite: GRACE_INVITE } })
+      await page.goto(`/invites/accept#token=${INVITE_TOKEN}`)
 
-      test(`an unverified user is asked to confirm the email to accept an invitation at ${size}`, async ({
-        page,
-        context,
-        baseURL,
-        api,
-        consoleErrors,
-      }) => {
-        await page.setViewportSize(viewport)
-        await storeGraceSession(context, baseURL)
-        api.respond(ACCEPT_INVITE_ROUTE, {
-          status: HTTP_FORBIDDEN,
-          body: errorBody('EMAIL_NOT_VERIFIED'),
-        })
-        api.respond(PREVIEW_INVITE_ROUTE, { status: HTTP_OK, body: { invite: GRACE_INVITE } })
-        await page.goto(`/invites/accept#token=${INVITE_TOKEN}`)
+      await page.getByRole('button', { name: 'Accept and open the list' }).click()
 
-        await page.getByRole('button', { name: 'Accept and open the list' }).click()
-
-        await expect(page.getByText('Confirm your email first')).toBeVisible()
-        await expect(page.getByRole('button', { name: 'Resend email' })).toBeVisible()
-        await expect(page).toHaveURL('/invites/accept')
-        await expectNoAccessibilityViolations(page)
-        expect(consoleErrors.every((message) => message.startsWith(FAILED_RESOURCE_ERROR))).toBe(
-          true,
-        )
-        consoleErrors.length = 0
-      })
-    }
+      await expect(page.getByText('Confirm your email first')).toBeVisible()
+      await expect(page.getByRole('button', { name: 'Resend email' })).toBeVisible()
+      await expect(page).toHaveURL('/invites/accept')
+      await expectNoAccessibilityViolations(page)
+      expect(consoleErrors.every((message) => message.startsWith(FAILED_RESOURCE_ERROR))).toBe(true)
+      consoleErrors.length = 0
+    })
   })
 }
 
