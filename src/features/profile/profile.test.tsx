@@ -453,6 +453,18 @@ describe('Profile photo', () => {
     expect(notify.notifySuccess).toHaveBeenCalledWith({ title: 'Photo saved' })
   })
 
+  it('opens a frame to choose a photo when there is none yet', async () => {
+    const user = userEvent.setup()
+    renderWithQueryClient(<ProfileScreen />)
+
+    await user.click(await screen.findByRole('button', { name: 'Add a photo' }))
+
+    const dialog = await screen.findByRole('dialog', { name: 'Profile photo' })
+    expect(within(dialog).getByRole('button', { name: /Choose a photo/ })).toBeInTheDocument()
+    expect(within(dialog).getByText('JPG, PNG or WebP, 10 MB max.')).toBeInTheDocument()
+    expect(within(dialog).queryByRole('button', { name: 'Remove photo' })).not.toBeInTheDocument()
+  })
+
   it('opens the crop when a photo is dropped anywhere on the page', async () => {
     renderWithQueryClient(<ProfileScreen />)
 
@@ -520,7 +532,7 @@ describe('Profile photo', () => {
 
     const dialog = await screen.findByRole('dialog', { name: 'Profile photo' })
     expect(within(dialog).getByText(message)).toBeInTheDocument()
-    expect(within(dialog).getByRole('button', { name: 'Add a photo' })).toBeEnabled()
+    expect(within(dialog).getByRole('button', { name: /Choose a photo/ })).toBeEnabled()
     expect(usersApi.uploadCurrentUserPhoto).not.toHaveBeenCalled()
   })
 

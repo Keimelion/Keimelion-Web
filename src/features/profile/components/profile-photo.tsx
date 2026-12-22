@@ -62,13 +62,9 @@ export function ProfilePhoto({ user, className }: ProfilePhotoProps): React.JSX.
         type="button"
         aria-label={t(hasPhoto ? 'profile.photo.edit' : 'profile.photo.add')}
         data-dragging={isDraggingPhoto || undefined}
-        aria-haspopup={hasPhoto ? 'dialog' : undefined}
+        aria-haspopup="dialog"
         className="group/photo relative shrink-0 cursor-pointer rounded-pill outline-none transition-transform focus-ring data-dragging:scale-115"
         onClick={() => {
-          if (!hasPhoto) {
-            pickPhoto()
-            return
-          }
           setIsOpen(true)
         }}
       >
@@ -105,6 +101,7 @@ export function ProfilePhoto({ user, className }: ProfilePhotoProps): React.JSX.
         errorMessage={errorMessage}
         isSaving={update.isPending}
         onSave={savePhoto}
+        isDragging={isDraggingPhoto}
         onPick={pickPhoto}
         onUnreadable={() => {
           discardPicked()

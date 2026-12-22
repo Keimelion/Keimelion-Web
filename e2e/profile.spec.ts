@@ -181,8 +181,12 @@ for (const colorScheme of COLOR_SCHEMES) {
       api.respond(UPDATE_PROFILE_ROUTE, { status: HTTP_OK, body: WITH_PHOTO_RESPONSE })
       await page.goto('/profile')
 
-      const fileChooserOpened = page.waitForEvent('filechooser')
       await page.getByRole('button', { name: 'Add a photo' }).click()
+      const chooseButton = page.getByRole('button', { name: /Choose a photo/ })
+      await expect(chooseButton).toBeVisible()
+      await expectNoAccessibilityViolations(page)
+      const fileChooserOpened = page.waitForEvent('filechooser')
+      await chooseButton.click()
       const fileChooser = await fileChooserOpened
       await fileChooser.setFiles({ name: 'lea.png', mimeType: 'image/png', buffer: PHOTO_BYTES })
 

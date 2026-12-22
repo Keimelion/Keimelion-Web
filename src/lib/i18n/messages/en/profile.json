@@ -56,6 +56,8 @@
   "profile.photo.edit": "Edit profile photo",
   "profile.photo.title": "Profile photo",
   "profile.photo.add": "Add a photo",
+  "profile.photo.choose": "Choose a photo",
+  "profile.photo.drop_hint": "or drop it here",
   "profile.photo.change": "Change photo",
   "profile.photo.remove": "Remove photo",
   "profile.photo.hint": "JPG, PNG or WebP, 10 MB max.",

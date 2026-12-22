@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import type { PhotoCrop } from '@/features/profile/crop-photo'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { PhotoCropper } from './photo-cropper'
+import { PhotoDropFrame } from './photo-drop-frame'
 import { UserAvatar } from './user-avatar'
 
 interface PhotoDialogProps {
@@ -17,6 +18,7 @@ interface PhotoDialogProps {
   errorMessage: string | null
   isSaving: boolean
   onSave: (crop: PhotoCrop | null) => void
+  isDragging: boolean
   onPick: () => void
   onUnreadable: () => void
   onClose: () => void
@@ -29,6 +31,7 @@ export function PhotoDialog({
   errorMessage,
   isSaving,
   onSave,
+  isDragging,
   onPick,
   onUnreadable,
   onClose,
@@ -62,22 +65,20 @@ export function PhotoDialog({
               {t('profile.photo.crop_save')}
             </Button>
           </>
-        ) : (
+        ) : user.avatar === null ? null : (
           <>
-            {user.avatar === null ? null : (
-              <Button
-                variant="ghost"
-                isLoading={isSaving}
-                onClick={() => {
-                  onSave(null)
-                }}
-              >
-                {t('profile.photo.remove')}
-              </Button>
-            )}
+            <Button
+              variant="ghost"
+              isLoading={isSaving}
+              onClick={() => {
+                onSave(null)
+              }}
+            >
+              {t('profile.photo.remove')}
+            </Button>
             <Button disabled={isSaving} onClick={onPick}>
               <CameraIcon />
-              {t(user.avatar === null ? 'profile.photo.add' : 'profile.photo.change')}
+              {t('profile.photo.change')}
             </Button>
           </>
         )
@@ -91,6 +92,8 @@ export function PhotoDialog({
           onCropChange={setLatestCrop}
           onUnreadable={onUnreadable}
         />
+      ) : user.avatar === null ? (
+        <PhotoDropFrame isDragging={isDragging} onPick={onPick} />
       ) : (
         <UserAvatar user={user} className="mx-auto my-2 size-40 text-[72px]" />
       )}
