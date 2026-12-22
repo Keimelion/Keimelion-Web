@@ -18,6 +18,7 @@ import type { ListItemChanges } from '@/features/item-sheet/item-sheet'
 import type { PublicListItem } from '@/features/public-list/public-list'
 import { hasErrorCode } from '@/lib/api-errors'
 import { translate } from '@/lib/i18n/translate'
+import { resolvePhotoErrorId } from '@/lib/photo-upload'
 import type { MessageId } from '@/lib/i18n/messages'
 
 export type ItemDraft = ListsAddProductRequestParsed
@@ -209,15 +210,8 @@ export function resolveGiftFormError(error: unknown): AuthFormError<GiftFormFiel
   if (hasErrorCode(error, ErrorCode.CATEGORY_NOT_FOUND)) {
     return { field: 'categories', message: translate('add_gift.details.categories_invalid') }
   }
-  if (hasErrorCode(error, ErrorCode.INVALID_IMAGE)) {
-    return { field: 'photo', message: translate('add_gift.photo.invalid_type') }
-  }
-  if (hasErrorCode(error, ErrorCode.INVALID_IMAGE_TYPE)) {
-    return { field: 'photo', message: translate('add_gift.photo.invalid_type') }
-  }
-  if (hasErrorCode(error, ErrorCode.PAYLOAD_TOO_LARGE)) {
-    return { field: 'photo', message: translate('add_gift.photo.too_large') }
-  }
+  const photoErrorId = resolvePhotoErrorId(error)
+  if (photoErrorId !== null) return { field: 'photo', message: translate(photoErrorId) }
   if (hasErrorCode(error, ErrorCode.TAG_INVALID_NAME)) {
     return { field: 'tags', message: translate('add_gift.details.tags_invalid') }
   }

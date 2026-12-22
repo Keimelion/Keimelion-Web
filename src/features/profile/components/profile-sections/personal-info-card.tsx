@@ -4,6 +4,7 @@ import type { UserDetailParsed } from '@keimelion/sdk/schemas'
 import { LogOutButton } from '@/features/account/components/log-out-button'
 import { getUserDisplayName } from '@/features/account/user-identity'
 import { PersonalInfoForm } from '@/features/profile/components/personal-info-form'
+import { PhotoActions } from '@/features/profile/components/photo-actions'
 import { UserAvatar } from '@/features/profile/components/user-avatar'
 import { ProfileSectionIds } from '@/features/profile/profile-sections'
 import { hasPassword } from '@/features/profile/profile-user'
@@ -37,6 +38,7 @@ export function PersonalInfoCard({ user }: PersonalInfoCardProps): React.JSX.Ele
         </div>
         <LogOutButton size="sm" className="shrink-0" />
       </div>
+      <PhotoActions user={user} />
       <PersonalInfoForm user={user} />
       {hasPassword(user) ? <PasswordSection email={user.email} /> : null}
     </ProfileSectionCard>

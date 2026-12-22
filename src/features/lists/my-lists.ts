@@ -60,5 +60,6 @@ function toAvatarPerson(member: ListMember, cardPaper: OccasionPaper): AvatarPer
     id: member.id,
     name: member.username ?? member.email,
     paper: getPersonPaper(member.id, cardPaper),
+    photoUrl: member.avatar?.urls.sm ?? null,
   }
 }

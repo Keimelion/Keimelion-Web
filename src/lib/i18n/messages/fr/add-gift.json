@@ -27,8 +27,6 @@
   "add_gift.photo.change": "Changer la photo",
   "add_gift.photo.remove": "Retirer la photo",
   "add_gift.photo.alt": "Photo du cadeau",
-  "add_gift.photo.invalid_type": "Choisissez une photo JPG, PNG ou WebP.",
-  "add_gift.photo.too_large": "Cette photo dépasse 10 Mo. Choisissez-en une plus légère.",
   "add_gift.details.title": "Plus de détails",
   "add_gift.details.category_label": "Catégorie",
   "add_gift.details.category_hint": "{max} au maximum.",

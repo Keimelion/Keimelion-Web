@@ -65,6 +65,7 @@ function toStoredUser(user: UserDetailParsed): StoredUser {
     username: user.username,
     role: user.role,
     emailVerificationDeadlineAt: user.emailVerificationDeadlineAt,
+    avatar: user.avatar,
   }
 }
 

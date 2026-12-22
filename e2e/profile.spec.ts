@@ -30,6 +30,31 @@ const GIFT_RESERVED_ON_RESPONSE: UsersUpdateProfileResponseInput = {
   },
 }
 
+const PHOTO_ID = '7a1c2a4e-0b7d-4c35-9e21-3a8f5d6b7c91'
+const PHOTO_URL = 'https://cdn.example.com/lea.png'
+const PHOTO_BYTES = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+  'base64',
+)
+const VIEWPORT_WITH_PHOTO_BY_THEME = { light: MOBILE_VIEWPORT, dark: DESKTOP_VIEWPORT } as const
+
+const WITH_PHOTO_RESPONSE: UsersUpdateProfileResponseInput = {
+  user: {
+    ...CURRENT_USER_RESPONSE.user,
+    avatarImageId: PHOTO_ID,
+    avatar: {
+      id: PHOTO_ID,
+      hash: 'hash',
+      mime: 'image/png',
+      sizeBytes: PHOTO_BYTES.length,
+      width: 1,
+      height: 1,
+      createdAt: CURRENT_USER_RESPONSE.user.createdAt,
+      urls: { sm: PHOTO_URL, md: PHOTO_URL, lg: PHOTO_URL },
+    },
+  },
+}
+
 const FRENCH_ACCOUNT_RESPONSE: UsersUpdateProfileResponseInput = {
   user: { ...CURRENT_USER_RESPONSE.user, locale: 'fr' },
 }
@@ -140,6 +165,38 @@ for (const colorScheme of COLOR_SCHEMES) {
       await expect(page.getByRole('textbox', { name: 'Email' })).toHaveAttribute('readonly', '')
       await expect(page.getByRole('combobox', { name: 'Language' })).toHaveText('English')
       await expectNoAccessibilityViolations(page)
+    })
+  })
+}
+
+for (const colorScheme of COLOR_SCHEMES) {
+  test.describe(`profile photo in the ${colorScheme} theme`, () => {
+    test.use({ colorScheme, viewport: VIEWPORT_WITH_PHOTO_BY_THEME[colorScheme] })
+
+    test('a photo is added at once, then removed', async ({ page, api }) => {
+      await page.route(PHOTO_URL, (route) =>
+        route.fulfill({ contentType: 'image/png', body: PHOTO_BYTES }),
+      )
+      api.respond(UPDATE_PROFILE_ROUTE, { status: HTTP_OK, body: WITH_PHOTO_RESPONSE })
+      await page.goto('/profile')
+      if (colorScheme === 'light') {
+        await page.getByRole('button', { name: /Personal info/ }).click()
+      }
+
+      const fileChooserOpened = page.waitForEvent('filechooser')
+      await page.getByRole('button', { name: 'Add a photo' }).click()
+      const fileChooser = await fileChooserOpened
+      await fileChooser.setFiles({ name: 'lea.png', mimeType: 'image/png', buffer: PHOTO_BYTES })
+
+      const removeButton = page.getByRole('button', { name: 'Remove photo' })
+      await expect(removeButton).toBeVisible()
+      await expect(page.locator(`main img[src="${PHOTO_URL}"]`).first()).toBeAttached()
+      await expectNoAccessibilityViolations(page)
+
+      api.respond(UPDATE_PROFILE_ROUTE, { status: HTTP_OK, body: CURRENT_USER_RESPONSE })
+      await removeButton.click()
+      await expect(page.getByRole('button', { name: 'Add a photo' })).toBeFocused()
+      await expect(removeButton).toHaveCount(0)
     })
   })
 }

@@ -130,6 +130,7 @@ function InviterLine({ invite, paper }: InviterLineProps): React.JSX.Element {
       <PersonAvatar
         name={name}
         seed={invite.inviter?.id ?? name}
+        photoUrl={invite.inviter?.avatar?.urls.sm ?? null}
         backgroundPaper={paper}
         className="hidden size-[18px] lg:inline-flex"
       />

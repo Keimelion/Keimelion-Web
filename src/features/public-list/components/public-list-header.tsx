@@ -96,13 +96,20 @@ interface ListOwnerProps {
 function ListOwner({ owner, paper }: ListOwnerProps): React.JSX.Element | null {
   const t = useTranslate()
   if (owner === null) return null
-  const { id, username } = owner
+  const { id, username, avatar } = owner
   if (username === null) return null
   return (
     <div className="flex items-center gap-2 text-sm font-semibold">
       <div aria-hidden="true">
         <AvatarStack
-          people={[{ id, name: username, paper: getPersonPaper(id, paper) }]}
+          people={[
+            {
+              id,
+              name: username,
+              paper: getPersonPaper(id, paper),
+              photoUrl: avatar?.urls.sm ?? null,
+            },
+          ]}
           maxVisible={1}
           label={username}
         />

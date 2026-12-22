@@ -27,6 +27,7 @@ export function CreatorAvatar({
       <PersonAvatar
         name={name}
         seed={creator.id}
+        photoUrl={null}
         backgroundPaper={backgroundPaper}
         className={className}
         initialClassName={initialClassName}

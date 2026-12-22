@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { UserIcon } from '@/components/icons'
+import { AvatarPhoto } from '@/components/shared/avatar-photo'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { useStoredUser } from '@/features/account/hooks/use-stored-user'
 import { getUserDisplayName, getUserInitial } from '@/features/account/user-identity'
@@ -28,6 +29,7 @@ export function AccountLink(): React.JSX.Element {
       )}
     >
       <Avatar className="size-9">
+        <AvatarPhoto src={user?.avatar?.urls.sm ?? null} />
         <AvatarFallback className="bg-paper-rose text-base">
           {initial === null ? (
             <UserIcon className="size-5" />

@@ -12,12 +12,9 @@ import {
 } from '@keimelion/sdk/schemas'
 import { z } from 'zod'
 import { translate } from '@/lib/i18n/translate'
+import { photoFileSchema } from '@/lib/photo-upload'
 
 export const MIN_QUANTITY_DESIRED = 1
-
-export const MAX_PHOTO_BYTES = 10_000_000
-
-export const PHOTO_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const
 
 const HTTPS_PREFIX = 'https://'
 const INSECURE_PREFIX_PATTERN = /^http:\/\//i
@@ -63,12 +60,6 @@ export const optionalProductUrlSchema = z
     error: () => translate('add_gift.link.invalid'),
   })
 
-const photoSchema = z
-  .file()
-  .mime([...PHOTO_MIME_TYPES], { error: () => translate('add_gift.photo.invalid_type') })
-  .max(MAX_PHOTO_BYTES, { error: () => translate('add_gift.photo.too_large') })
-  .nullable()
-
 export const giftNameSchema = z
   .string()
   .trim()
@@ -90,7 +81,7 @@ export const giftFormInputSchema = z.object({
   currency: z.enum(SupportedCurrencies),
   sourceUrl: optionalProductUrlSchema,
   imageUrl: z.string().nullable(),
-  photo: photoSchema,
+  photo: photoFileSchema.nullable(),
   gtin: z.string().nullable(),
   quantityDesired: z.number().int().min(MIN_QUANTITY_DESIRED).max(MAX_QUANTITY_DESIRED),
   categories: z.array(z.guid()).max(MAX_CATEGORIES_PER_ITEM),

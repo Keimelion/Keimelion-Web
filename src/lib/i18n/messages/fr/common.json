@@ -67,5 +67,7 @@
   "common.mood_faces.meh": "Visage neutre",
   "common.mood_faces.happy": "Visage souriant",
   "common.date_picker.inline_value": "{date, date, ::yMMMMd}",
-  "common.account_link.label": "Mon profil"
+  "common.account_link.label": "Mon profil",
+  "common.photo.invalid_type": "Choisissez une photo JPG, PNG ou WebP.",
+  "common.photo.too_large": "Cette photo dépasse 10 Mo. Choisissez-en une plus légère."
 }

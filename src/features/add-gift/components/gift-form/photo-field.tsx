@@ -6,14 +6,13 @@ import { CameraIcon, CloseIcon } from '@/components/icons'
 import { Thumb, THUMB_PREVIEW_BOX_CLASS_NAME, ThumbSizes } from '@/components/shared/thumb'
 import { Button } from '@/components/ui/button'
 import { FormControl, FormField, FormItem, FormMessage } from '@/components/ui/form'
-import { giftFormInputSchema, PHOTO_MIME_TYPES } from '@/features/add-gift/add-gift.input-schemas'
+import { giftFormInputSchema } from '@/features/add-gift/add-gift.input-schemas'
 import type { GiftFormOutput, GiftFormValues } from '@/features/add-gift/add-gift.input-schemas'
 import { useTranslate } from '@/lib/i18n/use-translate'
+import { PHOTO_ACCEPT } from '@/lib/photo-upload'
 import { cn } from '@/lib/utils'
 import { FILLED_FIELD_CLASS_NAME } from './gift-form-fields'
 import type { GiftFormControl } from './gift-form-fields'
-
-const PHOTO_ACCEPT = PHOTO_MIME_TYPES.join(',')
 
 interface PhotoFieldProps {
   control: GiftFormControl

@@ -1,6 +1,7 @@
 'use client'
 
 import { InviteStatuses, ListUserRoles } from '@keimelion/sdk/enums'
+import { AvatarPhoto } from '@/components/shared/avatar-photo'
 import { Tag, TagTones } from '@/components/shared/tag'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import {
@@ -82,6 +83,7 @@ interface MemberAvatarProps {
 function MemberAvatar({ member, paper }: MemberAvatarProps): React.JSX.Element {
   return (
     <Avatar className="size-9 lg:size-[30px]">
+      <AvatarPhoto src={member.photoUrl} />
       <AvatarFallback
         className={cn(
           'text-[15px] lg:text-[13px]',

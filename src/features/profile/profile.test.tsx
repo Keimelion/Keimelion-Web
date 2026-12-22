@@ -16,7 +16,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AppPaths } from '@/lib/app-paths'
 import { I18nProvider } from '@/lib/i18n/i18n-provider'
 import { useLocaleStore } from '@/lib/i18n/locale-store'
+import { MAX_PHOTO_BYTES } from '@/lib/photo-upload'
 import { renderWithQueryClient } from '@/test/test-utils'
+import { mockImageLoading } from '@/test/image-mock'
 import { mockDesktopViewport } from '@/test/viewport-mock'
 import { ChangePasswordForm } from './components/change-password-form'
 import { PersonalInfoForm } from './components/personal-info-form'
@@ -28,6 +30,7 @@ const notify = vi.hoisted(() => ({ notifySuccess: vi.fn(), notifyError: vi.fn() 
 const usersApi = vi.hoisted(() => ({
   fetchCurrentUser: vi.fn<() => Promise<UserDetailParsed>>(),
   updateCurrentUser: vi.fn<(input: UsersUpdateProfileRequestInput) => Promise<UserDetailParsed>>(),
+  uploadCurrentUserPhoto: vi.fn<(photo: File) => Promise<UserDetailParsed>>(),
   changePassword: vi.fn<(input: UsersChangePasswordRequestInput) => Promise<void>>(),
   fetchMyReservations:
     vi.fn<
@@ -341,6 +344,109 @@ describe('ProfileScreen on desktop', () => {
         title: "The link wasn't sent. Try again in a moment.",
       })
     })
+  })
+})
+
+const PHOTO = new File(['photo'], 'lea.png', { type: 'image/png' })
+
+const LEA_WITH_PHOTO: UserDetailParsed = {
+  ...LEA,
+  avatarImageId: '7a1c2a4e-0b7d-4c35-9e21-3a8f5d6b7c91',
+  avatar: {
+    id: '7a1c2a4e-0b7d-4c35-9e21-3a8f5d6b7c91',
+    hash: 'hash',
+    mime: 'image/png',
+    sizeBytes: 5,
+    width: 300,
+    height: 300,
+    createdAt: CREATED_AT,
+    urls: {
+      sm: 'https://cdn.example.com/lea-sm.webp',
+      md: 'https://cdn.example.com/lea-md.webp',
+      lg: 'https://cdn.example.com/lea-lg.webp',
+    },
+  },
+}
+
+function getPhotoInput(): HTMLInputElement {
+  const input = document.querySelector<HTMLInputElement>('input[type="file"]')
+  if (input === null) throw new Error('No photo input')
+  return input
+}
+
+describe('Profile photo', () => {
+  beforeEach(() => {
+    mockDesktopViewport(true)
+    mockImageLoading({ isLoaded: true })
+  })
+
+  it('uploads the chosen photo at once and shows it', async () => {
+    usersApi.uploadCurrentUserPhoto.mockResolvedValue(LEA_WITH_PHOTO)
+    const user = userEvent.setup()
+    renderWithQueryClient(<ProfileScreen />)
+
+    await screen.findByRole('button', { name: 'Add a photo' })
+    expect(screen.queryByRole('button', { name: 'Remove photo' })).not.toBeInTheDocument()
+    await user.upload(getPhotoInput(), PHOTO)
+
+    expect(await screen.findByRole('button', { name: 'Change photo' })).toBeInTheDocument()
+    expect(usersApi.uploadCurrentUserPhoto).toHaveBeenCalledExactlyOnceWith(PHOTO)
+    expect(await screen.findByRole('presentation')).toHaveAttribute(
+      'src',
+      'https://cdn.example.com/lea-sm.webp',
+    )
+    expect(notify.notifySuccess).toHaveBeenCalledWith({ title: 'Photo saved' })
+  })
+
+  it('removes the photo and moves the focus to Add a photo', async () => {
+    usersApi.fetchCurrentUser.mockResolvedValue(LEA_WITH_PHOTO)
+    usersApi.updateCurrentUser.mockResolvedValue(LEA)
+    const user = userEvent.setup()
+    renderWithQueryClient(<ProfileScreen />)
+
+    await user.click(await screen.findByRole('button', { name: 'Remove photo' }))
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Add a photo' })).toHaveFocus()
+    })
+    expect(usersApi.updateCurrentUser).toHaveBeenCalledWith({ clearAvatar: true })
+    expect(screen.queryByRole('button', { name: 'Remove photo' })).not.toBeInTheDocument()
+    expect(notify.notifySuccess).toHaveBeenCalledWith({ title: 'Photo removed' })
+  })
+
+  it('refuses a file of another type or over the limit without calling the API', async () => {
+    const user = userEvent.setup({ applyAccept: false })
+    renderWithQueryClient(<ProfileScreen />)
+
+    await screen.findByRole('button', { name: 'Add a photo' })
+    await user.upload(getPhotoInput(), new File(['x'], 'lea.gif', { type: 'image/gif' }))
+    expect(await screen.findByText('Use a JPG, PNG or WebP photo.')).toBeInTheDocument()
+
+    const heavyPhoto = new File([new Uint8Array(MAX_PHOTO_BYTES + 1)], 'lea.png', {
+      type: 'image/png',
+    })
+    await user.upload(getPhotoInput(), heavyPhoto)
+    expect(
+      await screen.findByText('This photo is over 10 MB. Pick a lighter one.'),
+    ).toBeInTheDocument()
+    expect(usersApi.uploadCurrentUserPhoto).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    [apiError(415, ErrorCode.INVALID_IMAGE_TYPE), 'Use a JPG, PNG or WebP photo.'],
+    [apiError(500, 'INTERNAL_ERROR'), 'Something went wrong on our side. Please try again.'],
+  ])('keeps the current photo and says why when the upload fails', async (error, message) => {
+    usersApi.fetchCurrentUser.mockResolvedValue(LEA_WITH_PHOTO)
+    usersApi.uploadCurrentUserPhoto.mockRejectedValue(error)
+    const user = userEvent.setup()
+    renderWithQueryClient(<ProfileScreen />)
+
+    await screen.findByRole('button', { name: 'Change photo' })
+    await user.upload(getPhotoInput(), PHOTO)
+
+    expect(await screen.findByText(message)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Remove photo' })).toBeEnabled()
+    expect(notify.notifySuccess).not.toHaveBeenCalled()
   })
 })
 

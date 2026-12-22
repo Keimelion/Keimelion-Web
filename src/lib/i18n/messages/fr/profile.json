@@ -12,7 +12,7 @@
   "profile.sections.invitations": "Invitations",
   "profile.sections.emails": "E-mails",
   "profile.sections.privacy": "Confidentialité",
-  "profile.personal_info.summary": "Nom, e-mail, langue",
+  "profile.personal_info.summary": "Photo, nom, e-mail, langue",
   "profile.personal_info.member_since": "membre depuis {date, date, ::MMMMy}",
   "profile.personal_info.email_label": "E-mail",
   "profile.personal_info.email_read_only": "Vous ne pouvez pas encore modifier votre adresse e-mail ici.",
@@ -52,5 +52,11 @@
   "profile.password.reset": "Réinitialiser mon mot de passe",
   "profile.password.reset_sent": "Nous avons envoyé à {email} un lien pour choisir un nouveau mot de passe.",
   "profile.password.reset_failed": "Le lien n'est pas parti. Réessayez dans un instant.",
-  "profile.password.row_title": "Mot de passe"
+  "profile.password.row_title": "Mot de passe",
+  "profile.photo.add": "Ajouter une photo",
+  "profile.photo.change": "Changer de photo",
+  "profile.photo.remove": "Retirer la photo",
+  "profile.photo.hint": "JPG, PNG ou WebP, 10 Mo maximum.",
+  "profile.photo.saved": "Photo enregistrée",
+  "profile.photo.removed": "Photo retirée"
 }

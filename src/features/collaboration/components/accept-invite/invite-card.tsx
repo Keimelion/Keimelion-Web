@@ -3,6 +3,7 @@
 import { useId } from 'react'
 import { OccasionIcon } from '@/components/shared/occasion-icon'
 import { PaperEdge } from '@/components/shared/paper-edge'
+import { AvatarPhoto } from '@/components/shared/avatar-photo'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { getInitial } from '@/lib/initial'
 import { getInviterName } from '@/features/collaboration/collaboration'
@@ -70,6 +71,7 @@ function InviterLine({ invite, paper }: InviterLineProps): React.JSX.Element {
   return (
     <p className="flex items-center gap-2 text-[15px]">
       <Avatar className="size-[34px]">
+        <AvatarPhoto src={invite.inviter.avatar?.urls.sm ?? null} />
         <AvatarFallback
           className={OCCASION_PAPER_CLASS_NAMES[getPersonPaper(invite.inviter.id, paper)].paper}
         >

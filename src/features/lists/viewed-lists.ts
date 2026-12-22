@@ -24,5 +24,10 @@ export function getViewedListOwner(
 ): AvatarPerson | null {
   const name = owner?.username ?? null
   if (owner === null || name === null) return null
-  return { id: owner.id, name, paper: getPersonPaper(owner.id, cardPaper) }
+  return {
+    id: owner.id,
+    name,
+    paper: getPersonPaper(owner.id, cardPaper),
+    photoUrl: owner.avatar?.urls.sm ?? null,
+  }
 }
