@@ -48,7 +48,7 @@ export function PhotoCropper({
     <div className="flex flex-col gap-3" inert={isDisabled}>
       <div
         ref={frameRef}
-        className="relative mx-auto aspect-square w-full max-w-[340px] overflow-hidden rounded-card bg-sunken"
+        className="relative mx-auto aspect-square w-full max-w-[340px] lg:max-w-none overflow-hidden rounded-card bg-sunken"
       >
         {isSettled ? (
           <Cropper
@@ -74,7 +74,7 @@ export function PhotoCropper({
           />
         ) : null}
       </div>
-      <div className="mx-auto flex w-full max-w-[340px] items-center gap-3">
+      <div className="mx-auto flex w-full max-w-[340px] lg:max-w-none items-center gap-3">
         <Button
           variant="ghost"
           size="icon-sm"

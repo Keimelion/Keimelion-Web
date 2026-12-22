@@ -14,7 +14,7 @@ export function PhotoDropFrame({ isDragging, onPick }: PhotoDropFrameProps): Rea
     <button
       type="button"
       data-dragging={isDragging || undefined}
-      className="mx-auto flex aspect-square w-full max-w-[340px] cursor-pointer flex-col items-center justify-center gap-2 rounded-card border-2 border-dashed border-rule-strong bg-sunken p-6 text-center transition-colors outline-none focus-ring hover:border-brand data-dragging:border-brand data-dragging:bg-brand-soft"
+      className="mx-auto flex aspect-square w-full max-w-[340px] lg:max-w-none cursor-pointer flex-col items-center justify-center gap-2 rounded-card border-2 border-dashed border-rule-strong bg-sunken p-6 text-center transition-colors outline-none focus-ring hover:border-brand data-dragging:border-brand data-dragging:bg-brand-soft"
       onClick={onPick}
     >
       <span
