@@ -71,14 +71,6 @@
   "home.free.kicker": "and for everyone, it's",
   "home.free.title": "Free.",
   "home.free.text": "Keimêlion is funded by affiliate links: the store pays us a small commission, and the price stays exactly the same for your guests.",
-  "home.inspiration.start": "Start with this list",
-  "home.inspiration.list_label": "Inspiration",
-  "home.inspiration.gift_count": "{count, plural, =0 {No gifts yet} one {# gift} other {# gifts}}",
-  "home.inspiration.wedding_title": "A wedding to remember",
-  "home.inspiration.birth_title": "The first-year essentials",
-  "home.inspiration.first_home_title": "Our first home",
-  "home.inspiration.birthday_title": "Thirty, finally",
-  "home.inspiration.other_title": "Graduation day",
   "home.popular.title": "Popular gifts",
   "home.popular.see_all": "See all"
 }
