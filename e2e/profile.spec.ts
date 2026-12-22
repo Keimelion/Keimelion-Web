@@ -180,9 +180,6 @@ for (const colorScheme of COLOR_SCHEMES) {
       )
       api.respond(UPDATE_PROFILE_ROUTE, { status: HTTP_OK, body: WITH_PHOTO_RESPONSE })
       await page.goto('/profile')
-      if (colorScheme === 'light') {
-        await page.getByRole('button', { name: /Personal info/ }).click()
-      }
 
       const fileChooserOpened = page.waitForEvent('filechooser')
       await page.getByRole('button', { name: 'Add a photo' }).click()
@@ -191,6 +188,7 @@ for (const colorScheme of COLOR_SCHEMES) {
 
       const cropDialog = page.getByRole('dialog', { name: 'Crop your photo' })
       await expect(cropDialog.getByRole('slider', { name: 'Zoom' })).toBeVisible()
+      await expect(cropDialog.getByRole('button', { name: 'Save photo' })).toBeEnabled()
       await expectNoAccessibilityViolations(page)
       const cropCircle = page.getByTestId('cropper')
       await expect(cropCircle).toBeVisible()
@@ -205,15 +203,17 @@ for (const colorScheme of COLOR_SCHEMES) {
       expect(await upload.headerValue('content-type')).toContain('multipart/form-data')
       await expect(cropDialog).toHaveCount(0)
 
-      const removeButton = page.getByRole('button', { name: 'Remove photo' })
-      await expect(removeButton).toBeVisible()
       await expect(page.locator(`main img[src="${PHOTO_URL}"]`).first()).toBeAttached()
       await expectNoAccessibilityViolations(page)
 
       api.respond(UPDATE_PROFILE_ROUTE, { status: HTTP_OK, body: CURRENT_USER_RESPONSE })
-      await removeButton.click()
+      await page.getByRole('button', { name: 'Edit profile photo' }).click()
+      await expect(page.getByRole('dialog', { name: 'Profile photo' })).toBeVisible()
+      await expectNoAccessibilityViolations(page)
+      await page.getByRole('button', { name: 'Remove photo' }).click()
+      await expect(page.getByRole('dialog')).toHaveCount(0)
       await expect(page.getByRole('button', { name: 'Add a photo' })).toBeFocused()
-      await expect(removeButton).toHaveCount(0)
+      await expect(page.locator(`main img[src="${PHOTO_URL}"]`)).toHaveCount(0)
     })
   })
 }

@@ -7,9 +7,7 @@ import { DownloadDataButton } from '@/features/privacy/components/download-data'
 import { ChangePasswordForm } from '@/features/profile/components/change-password-form'
 import { EmailPreferences } from '@/features/profile/components/email-preferences'
 import { PersonalInfoForm } from '@/features/profile/components/personal-info-form'
-import { PhotoActions } from '@/features/profile/components/photo-actions'
 import { ResetPasswordButton } from '@/features/profile/components/reset-password-button'
-import { UserAvatar } from '@/features/profile/components/user-avatar'
 import { ProfileMobileSheets } from '@/features/profile/profile-mobile-sheets'
 import type { ProfileMobileSheet } from '@/features/profile/profile-mobile-sheets'
 import { useTranslate } from '@/lib/i18n/use-translate'
@@ -35,10 +33,6 @@ export function ProfileSheets({ user, openSheet, onClose }: ProfileSheetsProps):
         title={t('profile.sections.personal_info')}
         description={null}
       >
-        <div className="flex items-center gap-3.5">
-          <UserAvatar user={user} className="size-[60px] text-[28px]" />
-          <PhotoActions user={user} />
-        </div>
         <PersonalInfoForm user={user} />
       </ProfileSheet>
       <ProfileSheet

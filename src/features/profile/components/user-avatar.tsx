@@ -19,7 +19,12 @@ export function UserAvatar({ user, className }: UserAvatarProps): React.JSX.Elem
         {initial === null ? (
           <UserIcon className="size-1/2" />
         ) : (
-          <span aria-hidden="true">{initial}</span>
+          <span
+            aria-hidden="true"
+            className="group-hover/photo:opacity-0 group-focus-visible/photo:opacity-0 group-data-dragging/photo:opacity-0"
+          >
+            {initial}
+          </span>
         )}
       </AvatarFallback>
     </Avatar>

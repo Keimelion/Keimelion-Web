@@ -1,12 +1,21 @@
 import type { Area } from 'react-easy-crop'
 
+const HALF_TURN_DEGREES = 180
 const MAX_CROPPED_SIZE_PX = 800
 const CROPPED_MIME_TYPE = 'image/jpeg'
 const CROPPED_QUALITY = 0.9
 const CROPPED_FILE_NAME = 'photo.jpg'
 const TRANSPARENCY_FILL = 'white'
 
-export async function cropPhoto(photoUrl: string, area: Area): Promise<File> {
+export interface PhotoCrop {
+  photoUrl: string
+  area: Area
+  quarterTurns: number
+}
+
+export const QUARTER_TURN_DEGREES = 90
+
+export async function cropPhoto({ photoUrl, area, quarterTurns }: PhotoCrop): Promise<File> {
   const image = new Image()
   image.src = photoUrl
   await image.decode()
@@ -19,7 +28,14 @@ export async function cropPhoto(photoUrl: string, area: Area): Promise<File> {
   context.fillStyle = TRANSPARENCY_FILL
   context.fillRect(0, 0, size, size)
   context.imageSmoothingQuality = 'high'
-  context.drawImage(image, area.x, area.y, area.width, area.height, 0, 0, size, size)
+  const { naturalWidth, naturalHeight } = image
+  const isSideways = quarterTurns % 2 === 1
+  const turnedWidth = isSideways ? naturalHeight : naturalWidth
+  const turnedHeight = isSideways ? naturalWidth : naturalHeight
+  context.scale(size / area.width, size / area.height)
+  context.translate(turnedWidth / 2 - area.x, turnedHeight / 2 - area.y)
+  context.rotate((quarterTurns * QUARTER_TURN_DEGREES * Math.PI) / HALF_TURN_DEGREES)
+  context.drawImage(image, -naturalWidth / 2, -naturalHeight / 2)
   return new File([await toBlob(canvas)], CROPPED_FILE_NAME, { type: CROPPED_MIME_TYPE })
 }
 

@@ -12,7 +12,7 @@
   "profile.sections.invitations": "Invitations",
   "profile.sections.emails": "Emails",
   "profile.sections.privacy": "Privacy",
-  "profile.personal_info.summary": "Photo, name, email, language",
+  "profile.personal_info.summary": "Name, email, language",
   "profile.personal_info.member_since": "member since {date, date, ::MMMMy}",
   "profile.personal_info.email_label": "Email",
   "profile.personal_info.email_read_only": "You can't change your email address here yet.",
@@ -53,6 +53,8 @@
   "profile.password.reset_sent": "We sent a link to {email} to choose a new password.",
   "profile.password.reset_failed": "The link wasn't sent. Try again in a moment.",
   "profile.password.row_title": "Password",
+  "profile.photo.edit": "Edit profile photo",
+  "profile.photo.title": "Profile photo",
   "profile.photo.add": "Add a photo",
   "profile.photo.change": "Change photo",
   "profile.photo.remove": "Remove photo",
@@ -63,6 +65,8 @@
   "profile.photo.crop_description": "Drag the photo to place it, and zoom if you like.",
   "profile.photo.crop_area": "Photo position",
   "profile.photo.zoom": "Zoom",
+  "profile.photo.rotate_left": "Rotate left",
+  "profile.photo.rotate_right": "Rotate right",
   "profile.photo.crop_cancel": "Cancel",
   "profile.photo.crop_save": "Save photo"
 }
