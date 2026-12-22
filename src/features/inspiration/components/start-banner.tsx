@@ -41,15 +41,15 @@ export async function StartBanner({
           <p className="text-base leading-6">{t('inspiration.cta.text')}</p>
         </div>
         <div className="flex shrink-0 items-center gap-8">
-          <FlowerShape
-            aria-hidden="true"
-            className="size-14 text-paper-rose max-lg:absolute max-lg:-top-6 max-lg:right-0 lg:size-28 dark:text-brand-deep"
-          />
           <Button asChild variant="light" className="shrink-0 shadow-none">
             <Link href={buildStartListPath({ occasionTypeId, isSignedIn })}>
               {t('inspiration.cta.create')}
             </Link>
           </Button>
+          <FlowerShape
+            aria-hidden="true"
+            className="size-14 text-paper-rose max-lg:absolute max-lg:-top-6 max-lg:right-0 lg:size-28 dark:text-brand-deep"
+          />
         </div>
       </div>
     </section>
