@@ -65,20 +65,22 @@ export function PhotoDialog({
               {t('profile.photo.crop_save')}
             </Button>
           </>
-        ) : user.avatar === null ? null : (
+        ) : (
           <>
-            <Button
-              variant="ghost"
-              isLoading={isSaving}
-              onClick={() => {
-                onSave(null)
-              }}
-            >
-              {t('profile.photo.remove')}
-            </Button>
+            {user.avatar === null ? null : (
+              <Button
+                variant="ghost"
+                isLoading={isSaving}
+                onClick={() => {
+                  onSave(null)
+                }}
+              >
+                {t('profile.photo.remove')}
+              </Button>
+            )}
             <Button disabled={isSaving} onClick={onPick}>
               <CameraIcon />
-              {t('profile.photo.change')}
+              {t(user.avatar === null ? 'profile.photo.add' : 'profile.photo.change')}
             </Button>
           </>
         )
