@@ -100,7 +100,6 @@
   "lists.form.description_invalid": "This description can't be saved. Try shortening it.",
   "lists.form.personal_note_label": "A word about this list",
   "lists.form.personal_note_placeholder": "Everything I really used in the first year.",
-  "lists.form.personal_note_hint": "Shown with your name if the list is published in Inspiration.",
   "lists.form.personal_note_count": "{count}/{max}",
   "lists.form.personal_note_too_long": "Keep it to {max} characters at most.",
   "lists.form.personal_note_invalid": "This note isn't valid. Edit it, then try again.",

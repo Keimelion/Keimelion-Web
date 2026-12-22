@@ -5,6 +5,8 @@ import { motion } from 'motion/react'
 import { OccasionIcon } from '@/components/shared/occasion-icon'
 import { PaperEdge } from '@/components/shared/paper-edge'
 import { Tag, TagTones } from '@/components/shared/tag'
+import { CreatorBlock } from '@/features/inspiration/components/creator-block'
+import type { InspirationCreator } from '@/features/inspiration/inspiration'
 import { ListKicker } from '@/features/lists/components/list-kicker'
 import { fromCalendarDate } from '@/lib/calendar-date'
 import { useTranslate } from '@/lib/i18n/use-translate'
@@ -18,6 +20,8 @@ interface ListHeaderPreviewProps {
   occasion: OccasionTypeSummaryParsed | null
   eventDate: Date | null
   description: string
+  personalNote: string
+  owner: InspirationCreator
   isPrivate: boolean
 }
 
@@ -26,6 +30,8 @@ export function ListHeaderPreview({
   occasion,
   eventDate,
   description,
+  personalNote,
+  owner,
   isPrivate,
 }: ListHeaderPreviewProps): React.JSX.Element {
   const t = useTranslate()
@@ -33,6 +39,7 @@ export function ListHeaderPreview({
   const paper = getOccasionPaper(occasionSlug)
   const trimmedTitle = title.trim()
   const trimmedDescription = description.trim()
+  const trimmedNote = personalNote.trim()
   return (
     <div className="flex min-w-0 flex-col gap-2.5">
       <p className="hidden font-mono text-label text-muted-foreground uppercase lg:block">
@@ -62,6 +69,14 @@ export function ListHeaderPreview({
         </p>
         {trimmedDescription === '' ? null : (
           <p className="hidden text-sm leading-5 wrap-anywhere lg:block">{trimmedDescription}</p>
+        )}
+        {trimmedNote === '' ? null : (
+          <CreatorBlock
+            creator={owner}
+            personalNote={trimmedNote}
+            paper={paper}
+            className="hidden bg-raised lg:flex"
+          />
         )}
         {isPrivate ? (
           <Tag tone={TagTones.NEUTRAL} className="w-fit bg-raised text-ink">

@@ -187,14 +187,11 @@ function PersonalNoteField({ control, isDisabled }: FieldProps): React.JSX.Eleme
               {...field}
             />
           </FormControl>
-          <FormDescription className="flex justify-between gap-3">
-            <span>{t('lists.form.personal_note_hint')}</span>
-            <span className="shrink-0 font-mono">
-              {t('lists.form.personal_note_count', {
-                count: field.value.trim().length,
-                max: MAX_LIST_PERSONAL_NOTE_LENGTH,
-              })}
-            </span>
+          <FormDescription className="text-right font-mono">
+            {t('lists.form.personal_note_count', {
+              count: field.value.trim().length,
+              max: MAX_LIST_PERSONAL_NOTE_LENGTH,
+            })}
           </FormDescription>
           <FormMessage />
         </FormItem>

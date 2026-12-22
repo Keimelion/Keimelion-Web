@@ -3,6 +3,7 @@ import { AppLink } from '@/components/shared/app-link'
 import { ChevronRightIcon } from '@/components/icons'
 import { Button } from '@/components/ui/button'
 import { CardCreator } from '@/features/inspiration/components/card-creator'
+import { CreatorBlock } from '@/features/inspiration/components/creator-block'
 import { InspirationCover } from '@/features/inspiration/components/inspiration-cover'
 import { OccasionLabel } from '@/features/inspiration/components/occasion-label'
 import { getOccasionSlug } from '@/features/inspiration/inspiration'
@@ -26,6 +27,7 @@ export async function FeaturedList({
 }: FeaturedListProps): Promise<React.JSX.Element> {
   const t = await getServerTranslate()
   const occasionSlug = getOccasionSlug(list)
+  const paper = getOccasionPaper(occasionSlug)
   const startPath = localizePath(buildInspirationStartPath(list.slug, list.id), list.language)
   return (
     <article className="relative flex min-w-0 flex-col overflow-hidden rounded-[28px] bg-raised shadow-card lg:min-h-90 lg:flex-row">
@@ -46,7 +48,7 @@ export async function FeaturedList({
           <AppLink
             href={buildInspirationPath(list.slug)}
             prefetch={false}
-            className="rounded-sm outline-none focus-ring max-lg:after:absolute max-lg:after:inset-0"
+            className="outline-none after:absolute after:inset-0 after:z-10 after:rounded-[28px] focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-focus"
           >
             {list.title}
           </AppLink>
@@ -59,8 +61,17 @@ export async function FeaturedList({
         <p className="font-mono text-xs lg:text-sm">
           {t('inspiration.card.gift_count', { count: list.itemCount })}
         </p>
-        <CardCreator creator={list.creator} paper={getOccasionPaper(occasionSlug)} />
-        <div className="hidden flex-wrap items-center gap-x-5 gap-y-3 pt-1.5 lg:flex">
+        {list.personalNote === null ? (
+          <CardCreator creator={list.creator} paper={paper} />
+        ) : (
+          <CreatorBlock
+            creator={list.creator}
+            personalNote={list.personalNote}
+            paper={paper}
+            className="w-full"
+          />
+        )}
+        <div className="relative z-20 hidden flex-wrap items-center gap-x-5 gap-y-3 pt-1.5 lg:flex">
           <Button asChild>
             <AppLink href={buildInspirationPath(list.slug)} prefetch={false}>
               {t('inspiration.hero.view')}

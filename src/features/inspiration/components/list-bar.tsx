@@ -1,6 +1,6 @@
 'use client'
 
-import { CheckIcon, CopyIcon } from '@/components/icons'
+import { CopyIcon } from '@/components/icons'
 import { Button } from '@/components/ui/button'
 import type { ListActionsState } from '@/features/inspiration/components/list-actions'
 import { useTranslate } from '@/lib/i18n/use-translate'
@@ -17,7 +17,7 @@ export function ListBar({
   title,
   isSignedIn,
   isHiddenOnMobile,
-  actions: { hasGifts, isSelecting, isStarting, onStart, onToggleSelection },
+  actions: { isStarting, onStart },
 }: ListBarProps): React.JSX.Element {
   const t = useTranslate()
   return (
@@ -32,20 +32,6 @@ export function ListBar({
     >
       <div className="mx-auto flex items-center gap-2 px-4 py-3 md:max-w-tablet lg:max-w-desktop lg:gap-3 lg:px-12 xl:px-24">
         <p className="mr-auto hidden min-w-0 truncate font-display text-title lg:block">{title}</p>
-        {hasGifts ? (
-          <Button
-            variant="ghost"
-            aria-pressed={isSelecting}
-            onClick={onToggleSelection}
-            className="shrink-0 px-4 lg:text-on-inverse lg:shadow-[inset_0_0_0_1.5px_currentColor] lg:hover:bg-on-inverse/15 lg:aria-pressed:bg-raised lg:aria-pressed:text-ink"
-          >
-            <CheckIcon className="hidden lg:block" />
-            <span aria-hidden="true" className="lg:hidden">
-              {t('inspiration.list.choose_short')}
-            </span>
-            <span className="max-lg:sr-only">{t('inspiration.list.choose')}</span>
-          </Button>
-        ) : null}
         <Button
           isLoading={isStarting}
           onClick={onStart}

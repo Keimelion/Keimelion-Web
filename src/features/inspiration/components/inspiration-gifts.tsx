@@ -26,8 +26,7 @@ export function InspirationGifts({ items, paper, mode }: InspirationGiftsProps):
   const t = useTranslate()
   const { filter, visibleItems, selectFilter } = useGiftFilter(items)
   const [isExpanded, setIsExpanded] = useState(false)
-  const isCollapsed =
-    !isExpanded && mode.selectedIds === null && visibleItems.length > INITIAL_GIFT_COUNT
+  const isCollapsed = !isExpanded && visibleItems.length > INITIAL_GIFT_COUNT
   if (items.length === 0) {
     return (
       <EmptyState

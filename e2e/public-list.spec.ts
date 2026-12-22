@@ -114,7 +114,9 @@ for (const colorScheme of COLOR_SCHEMES) {
           page.getByRole('heading', { level: 1, name: "This page doesn't exist" }),
         ).toBeVisible()
         await expect(page.getByRole('banner')).toHaveCount(1)
-        await expect(page.getByRole('navigation', { name: /main/i })).toHaveCount(0)
+        await expect(
+          page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link'),
+        ).toHaveText(['Inspiration'])
         await expectNoAccessibilityViolations(page)
         expect(consoleErrors).toEqual([DOCUMENT_NOT_FOUND_ERROR])
         consoleErrors.length = 0
@@ -132,6 +134,12 @@ for (const colorScheme of COLOR_SCHEMES) {
     }
   })
 }
+
+test('the note of the owner follows the description', async ({ page }) => {
+  await page.goto(WEDDING_PATH)
+
+  await expect(page.getByText('“Thank you for being there with us.”')).toBeVisible()
+})
 
 test('the page is server-rendered, noindex, with an Open Graph image', async ({ page }) => {
   const response = await page.request.get(WEDDING_PATH)

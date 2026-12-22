@@ -53,7 +53,7 @@ Design boards are exported as HTML and dropped in `temp/design/` (git-ignored, n
 - **Tablet**: 768–1023 px (`md`) uses the **mobile layout in a centered 720 px column** (`md:max-w-tablet`) unless a ticket says otherwise
 - **Desktop**: from 1024 px (`lg`), designs at 1440 px (`lg:max-w-desktop`)
 
-`SiteShell` (`src/components/shared/site-shell/`) already applies this column rule to the header and `<main>`. Its layout reads the session cookie on the server (`hasServerSession()` from `src/data-access/_shared/auth-storage/server-session.ts`) so the navigation renders signed in or out without a flash: signed in, a brand header and the bottom bar (My lists, Browse, Profile; Browse is also active on the inspiration pages) below `lg` and the top nav (My lists, Browse, Inspiration) from `lg`; signed out, only the logo and a brand Log in button, no bottom bar. The bottom bar is reserved under signed-in pages, and a mobile FAB goes in the `fab-slot` utility (right 16, bottom 100). A guest opening a signed-in page lands on `/auth/login?next=<page>`; read the return path with `resolveLoginReturnPath()` (`src/lib/login-return-path.ts`), never trust the raw parameter.
+`SiteShell` (`src/components/shared/site-shell/`) already applies this column rule to the header and `<main>`. Its layout reads the session cookie on the server (`hasServerSession()` from `src/data-access/_shared/auth-storage/server-session.ts`) so the navigation renders signed in or out without a flash: signed in, a brand header and the bottom bar (My lists, Browse, Inspiration, Profile) below `lg` and the top nav (My lists, Browse, Inspiration) from `lg`; signed out, the logo, the Inspiration link and a brand Log in button, no bottom bar. The bottom bar is reserved under signed-in pages, and a mobile FAB goes in the `fab-slot` utility (right 16, bottom 100). A guest opening a signed-in page lands on `/auth/login?next=<page>`; read the return path with `resolveLoginReturnPath()` (`src/lib/login-return-path.ts`), never trust the raw parameter.
 
 ### Design tokens
 
@@ -127,7 +127,7 @@ Rules distilled from past BackOffice code reviews — follow unless there's an e
 src/
   app/                  # Next.js App Router — pages and layouts only, no business logic
     (public)/           # Pages open to everyone with the full app chrome (SiteShell): [locale] (home), [locale]/legal, feedback…
-    (guest)/            # Guest pages reached from a shared link (GuestShell for signed-out visitors: logo, Log in, footer, no bottom bar; SiteShell once signed in): shared lists (/l), guest reservations (/r), [locale]/inspiration…
+    (guest)/            # Guest pages reached from a shared link (GuestShell for signed-out visitors: logo, Inspiration, Log in, footer, no bottom bar; SiteShell once signed in): shared lists (/l), guest reservations (/r), [locale]/inspiration…
     (auth)/             # AuthShell pages: /auth/login, /auth/verify-email, /auth/reset-password… and /invites/accept
     (app)/              # Signed-in pages (owners, editors): /lists…, and [locale]/browse, open to guests — gated by src/middlewares/require-session.ts
     not-found.tsx       # 404 (the lost parcel) inside SiteShell; every route group has an error.tsx rendering RouteErrorState

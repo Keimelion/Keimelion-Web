@@ -1,5 +1,5 @@
 import { BottomBar } from '@/components/shared/bottom-bar'
-import { GuestLoginLink } from '@/components/shared/guest-login-link'
+import { GuestHeaderActions } from '@/components/shared/guest-header-actions'
 import { SiteFooter } from '@/components/shared/site-footer'
 import { TopNav } from '@/components/shared/top-nav'
 import { cn } from '@/lib/utils'
@@ -36,7 +36,7 @@ export function SiteShell({
     <div className={cn('flex min-h-screen flex-col', isSignedIn && 'pb-bottom-bar lg:pb-0')}>
       <BrandHeader
         isLogoCentered={isSignedIn}
-        action={isSignedIn ? null : <GuestLoginLink />}
+        action={isSignedIn ? null : <GuestHeaderActions />}
         className="lg:hidden"
       />
       <TopNav isSignedIn={isSignedIn} accountLink={accountLink} />

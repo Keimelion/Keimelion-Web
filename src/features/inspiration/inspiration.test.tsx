@@ -261,24 +261,21 @@ describe('ExpandableList', () => {
 })
 
 describe('CreatorBlock', () => {
-  it('shows the creator with their note', async () => {
-    renderWithIntl(
-      <>{await CreatorBlock({ creator: CREATOR, personalNote: 'All I used', paper: 'sky' })}</>,
-    )
+  it('shows the creator with their note', () => {
+    renderWithIntl(<CreatorBlock creator={CREATOR} personalNote="All I used" paper="sky" />)
 
     expect(screen.getByText('ines')).toBeInTheDocument()
     expect(screen.getByText('“All I used”')).toBeInTheDocument()
   })
 
-  it('leaves no trace of a missing note, and disappears without creator nor note', async () => {
+  it('leaves no trace of a missing note, and disappears without creator nor note', () => {
     const { container, unmount } = renderWithIntl(
-      <>{await CreatorBlock({ creator: CREATOR, personalNote: null, paper: 'sky' })}</>,
+      <CreatorBlock creator={CREATOR} personalNote={null} paper="sky" />,
     )
     expect(container.querySelectorAll('p')).toHaveLength(1)
     unmount()
 
-    await expect(
-      CreatorBlock({ creator: null, personalNote: null, paper: 'sky' }),
-    ).resolves.toBeNull()
+    const empty = renderWithIntl(<CreatorBlock creator={null} personalNote={null} paper="sky" />)
+    expect(empty.container).toBeEmptyDOMElement()
   })
 })

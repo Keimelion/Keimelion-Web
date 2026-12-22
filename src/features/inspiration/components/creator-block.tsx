@@ -1,24 +1,34 @@
+'use client'
+
 import { CreatorAvatar } from '@/features/inspiration/components/creator-avatar'
 import type { InspirationCreator } from '@/features/inspiration/inspiration'
-import { getServerTranslate } from '@/lib/i18n/server-translate'
+import { useTranslate } from '@/lib/i18n/use-translate'
 import type { OccasionPaper } from '@/lib/occasions/occasion-paper'
+import { cn } from '@/lib/utils'
 
 interface CreatorBlockProps {
   creator: InspirationCreator
   personalNote: string | null
   paper: OccasionPaper
+  className?: string | undefined
 }
 
-export async function CreatorBlock({
+export function CreatorBlock({
   creator,
   personalNote,
   paper,
-}: CreatorBlockProps): Promise<React.JSX.Element | null> {
-  const t = await getServerTranslate()
+  className,
+}: CreatorBlockProps): React.JSX.Element | null {
+  const t = useTranslate()
   const username = creator?.username ?? null
   if (username === null && personalNote === null) return null
   return (
-    <div className="flex min-w-0 items-center gap-3 rounded-card bg-sunken p-3 lg:gap-4 lg:p-4">
+    <div
+      className={cn(
+        'flex min-w-0 items-center gap-3 rounded-card bg-sunken p-3 lg:gap-4 lg:p-4',
+        className,
+      )}
+    >
       {creator === null || username === null ? null : (
         <CreatorAvatar
           creator={creator}

@@ -2,7 +2,7 @@
 
 import { usePathname } from 'next/navigation'
 import { AppLink } from '@/components/shared/app-link'
-import { ListIcon, SearchIcon, UserIcon } from '@/components/icons'
+import { GiftIcon, ListIcon, SearchIcon, UserIcon } from '@/components/icons'
 import type { LineIconProps } from '@/components/icons'
 import { AppPaths, isPathWithin } from '@/lib/app-paths'
 import { stripPathLocale } from '@/lib/i18n/localized-path'
@@ -28,7 +28,13 @@ const TABS: readonly BottomBarTab[] = [
     href: AppPaths.BROWSE,
     labelId: 'common.nav.browse',
     icon: SearchIcon,
-    pathPrefixes: [AppPaths.BROWSE, AppPaths.INSPIRATION],
+    pathPrefixes: [AppPaths.BROWSE],
+  },
+  {
+    href: AppPaths.INSPIRATION,
+    labelId: 'common.nav.inspiration',
+    icon: GiftIcon,
+    pathPrefixes: [AppPaths.INSPIRATION],
   },
   {
     href: AppPaths.PROFILE,

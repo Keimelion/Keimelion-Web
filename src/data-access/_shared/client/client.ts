@@ -12,6 +12,7 @@ import {
   markEmailNotVerified,
   rotateTokens,
 } from '@/data-access/_shared/auth-storage'
+import { isLeavingPage } from '@/lib/full-page-navigation'
 import { buildLoginPathFromCurrentPage } from '@/lib/login-return-path'
 import { getActiveLocale } from '@/lib/i18n/active-locale'
 
@@ -132,6 +133,6 @@ function buildForbiddenError(code: ErrorCode, message: string): ApiError {
 
 function endSession(code: string, message: string, cause?: unknown): never {
   clearSession()
-  window.location.assign(buildLoginPathFromCurrentPage())
+  if (!isLeavingPage()) window.location.assign(buildLoginPathFromCurrentPage())
   throw new ApiError({ status: HttpStatus.UNAUTHORIZED, code, message, metadata: {}, cause })
 }

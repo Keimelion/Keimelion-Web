@@ -2,6 +2,7 @@ import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query'
 import { ErrorCode, HttpStatus } from '@keimelion/sdk/enums'
 import { clearSession } from '@/data-access/_shared/auth-storage'
 import { AppPaths, isPathWithin } from '@/lib/app-paths'
+import { isLeavingPage } from '@/lib/full-page-navigation'
 import { translate } from '@/lib/i18n/translate'
 import { buildLoginPathFromCurrentPage } from '@/lib/login-return-path'
 import { notifyError } from '@/lib/notify'
@@ -57,7 +58,7 @@ function resetAccountBannedHandling(): void {
 }
 
 function handleUnauthorized(client: QueryClient): void {
-  if (redirectInFlight) return
+  if (redirectInFlight || isLeavingPage()) return
   redirectInFlight = true
   clearSession()
   client.clear()

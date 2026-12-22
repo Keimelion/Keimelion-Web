@@ -6,6 +6,7 @@ import { Countdown } from '@/components/shared/countdown'
 import { OccasionIcon } from '@/components/shared/occasion-icon'
 import { PaperEdge, PaperEdgeVariants } from '@/components/shared/paper-edge'
 import { Progress } from '@/components/shared/progress'
+import { CreatorBlock } from '@/features/inspiration/components/creator-block'
 import type { PublicList } from '@/features/public-list/public-list'
 import type { ReservedProgress } from '@/features/public-list/reserved-progress'
 import { fromCalendarDate } from '@/lib/calendar-date'
@@ -20,7 +21,7 @@ import { OCCASION_SHAPE_BY_PAPER } from '@/lib/occasions/occasion-shape'
 import { cn } from '@/lib/utils'
 
 interface PublicListHeaderProps {
-  list: Pick<PublicList, 'title' | 'description' | 'eventDate' | 'owner'>
+  list: Pick<PublicList, 'title' | 'description' | 'personalNote' | 'eventDate' | 'owner'>
   occasion: OccasionTypeSummaryParsed | null
   kicker: string
   progress: ReservedProgress | null
@@ -62,12 +63,20 @@ export function PublicListHeader({
         <h1 className="text-[30px] leading-8 wrap-anywhere lg:text-[38px] lg:leading-10">
           {list.title}
         </h1>
-        <ListOwner owner={list.owner} paper={paper} />
+        {list.personalNote === null ? <ListOwner owner={list.owner} paper={paper} /> : null}
       </Countdown>
       {list.description === null ? null : (
         <p className="text-sm leading-5 wrap-anywhere lg:text-[15px] lg:leading-[22px]">
           {list.description}
         </p>
+      )}
+      {list.personalNote === null ? null : (
+        <CreatorBlock
+          creator={list.owner}
+          personalNote={list.personalNote}
+          paper={paper}
+          className="bg-raised"
+        />
       )}
       {progress === null ? null : (
         <Progress

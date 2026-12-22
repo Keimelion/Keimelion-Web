@@ -8,6 +8,7 @@ import { FormDialog } from '@/components/shared/form-dialog'
 import { Button } from '@/components/ui/button'
 import { Form } from '@/components/ui/form'
 import { FormRootError } from '@/components/shared/form-root-error'
+import type { InspirationCreator } from '@/features/inspiration/inspiration'
 import { useListForm } from '@/features/lists/hooks/use-list-form'
 import { useOccasionTypes } from '@/features/lists/hooks/use-occasion-types'
 import { ListFormModes } from '@/features/lists/list-form'
@@ -43,7 +44,13 @@ export function ListForm({ mode, onClose }: ListFormProps): React.JSX.Element {
           label={isEdit ? t('lists.form.save') : t('lists.form.create_submit')}
         />
       }
-      aside={<LivePreview control={form.control} isPrivate={!isEdit} />}
+      aside={
+        <LivePreview
+          control={form.control}
+          owner={isEdit ? mode.list.owner : null}
+          isPrivate={!isEdit}
+        />
+      }
     >
       <Form {...form}>
         <form
@@ -146,14 +153,15 @@ function ListDangerZone({ mode }: ListDangerZoneProps): React.JSX.Element {
 
 interface LivePreviewProps {
   control: Control<ListFormInput>
+  owner: InspirationCreator
   isPrivate: boolean
 }
 
-function LivePreview({ control, isPrivate }: LivePreviewProps): React.JSX.Element {
+function LivePreview({ control, owner, isPrivate }: LivePreviewProps): React.JSX.Element {
   const occasionTypesQuery = useOccasionTypes()
-  const [title, occasionTypeId, eventDate, description] = useWatch({
+  const [title, occasionTypeId, eventDate, description, personalNote] = useWatch({
     control,
-    name: ['title', 'occasionTypeId', 'eventDate', 'description'],
+    name: ['title', 'occasionTypeId', 'eventDate', 'description', 'personalNote'],
   })
   const occasion = occasionTypesQuery.data?.find(({ id }) => id === occasionTypeId) ?? null
   return (
@@ -162,6 +170,8 @@ function LivePreview({ control, isPrivate }: LivePreviewProps): React.JSX.Elemen
       occasion={occasion}
       eventDate={eventDate}
       description={description}
+      personalNote={personalNote}
+      owner={owner}
       isPrivate={isPrivate}
     />
   )

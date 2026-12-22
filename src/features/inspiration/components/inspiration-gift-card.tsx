@@ -2,7 +2,6 @@
 
 import { BowIcon, CheckIcon, PlusIcon } from '@/components/icons'
 import { ThumbSizes } from '@/components/shared/thumb'
-import { Checkbox } from '@/components/ui/checkbox'
 import { InMyListTag } from '@/features/browse/components/in-my-list-tag'
 import { GiftMeta } from '@/features/public-list/components/gift-meta'
 import { ItemThumb } from '@/features/public-list/components/item-thumb'
@@ -10,15 +9,11 @@ import { getShopUrl } from '@/features/public-list/public-list'
 import type { PublicListItem } from '@/features/public-list/public-list'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { NEW_TAB_TARGET, SHOP_LINK_REL } from '@/lib/shop-link'
-import { useLongPress } from '@/lib/use-long-press'
 import { cn } from '@/lib/utils'
 
 export interface InspirationGiftMode {
-  selectedIds: ReadonlySet<string> | null
   isInMyLists: (listItem: PublicListItem) => boolean
   onAdd: (listItem: PublicListItem) => void
-  onToggle: (listItemId: string) => void
-  onStartSelection: (listItemId: string) => void
 }
 
 interface InspirationGiftCardProps {
@@ -30,56 +25,31 @@ export function InspirationGiftCard({
   listItem,
   mode,
 }: InspirationGiftCardProps): React.JSX.Element {
-  const isSelecting = mode.selectedIds !== null
-  const isSelected = mode.selectedIds?.has(listItem.id) ?? false
-  const longPress = useLongPress(
-    isSelecting
-      ? null
-      : () => {
-          mode.onStartSelection(listItem.id)
-        },
-  )
   return (
-    <li
-      {...longPress}
-      className={cn(
-        'relative flex min-w-0 flex-col gap-2 rounded-[18px] bg-raised p-1.5 pb-2.5 shadow-card lg:gap-2.5 lg:rounded-card lg:p-2',
-        isSelected && 'outline-2 outline-ink',
-      )}
-    >
+    <li className="relative flex min-w-0 flex-col gap-2 rounded-[18px] bg-raised p-1.5 pb-2.5 shadow-card lg:gap-2.5 lg:rounded-card lg:p-2">
       <ItemThumb listItem={listItem} size={ThumbSizes.CATALOG} />
       {mode.isInMyLists(listItem) ? (
         <InMyListTag className="absolute top-3 right-3 lg:top-4 lg:right-4" />
       ) : null}
       <div className="flex min-w-0 items-center gap-1.5 px-1 lg:px-1.5">
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <GiftName listItem={listItem} isLinked={!isSelecting} />
+          <GiftName listItem={listItem} />
           <GiftMeta listItem={listItem} hasQuantity className="lg:text-[13px]" />
         </div>
-        {isSelecting ? null : <AddButton listItem={listItem} mode={mode} />}
+        <AddButton listItem={listItem} mode={mode} />
       </div>
       {listItem.creatorNote === null ? null : <CreatorNote note={listItem.creatorNote} />}
-      {isSelecting ? (
-        <GiftCheckbox
-          listItem={listItem}
-          isSelected={isSelected}
-          onToggle={() => {
-            mode.onToggle(listItem.id)
-          }}
-        />
-      ) : null}
     </li>
   )
 }
 
 interface GiftNameProps {
   listItem: PublicListItem
-  isLinked: boolean
 }
 
-function GiftName({ listItem, isLinked }: GiftNameProps): React.JSX.Element {
+function GiftName({ listItem }: GiftNameProps): React.JSX.Element {
   const t = useTranslate()
-  const shopUrl = isLinked ? getShopUrl(listItem) : null
+  const shopUrl = getShopUrl(listItem)
   return (
     <h3 className="font-sans text-[13px] leading-[18px] font-bold tracking-normal wrap-anywhere lg:text-base lg:leading-6">
       {shopUrl === null ? (
@@ -144,25 +114,5 @@ function CreatorNote({ note }: CreatorNoteProps): React.JSX.Element {
         {note}
       </p>
     </div>
-  )
-}
-
-interface GiftCheckboxProps {
-  listItem: PublicListItem
-  isSelected: boolean
-  onToggle: () => void
-}
-
-function GiftCheckbox({ listItem, isSelected, onToggle }: GiftCheckboxProps): React.JSX.Element {
-  const t = useTranslate()
-  return (
-    <label className="absolute inset-0 cursor-pointer rounded-[inherit]">
-      <Checkbox
-        checked={isSelected}
-        onCheckedChange={onToggle}
-        className="absolute top-3.5 left-3.5 lg:top-4 lg:left-4"
-      />
-      <span className="sr-only">{t('inspiration.selection.choose', { name: listItem.name })}</span>
-    </label>
   )
 }

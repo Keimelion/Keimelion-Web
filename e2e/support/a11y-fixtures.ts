@@ -32,7 +32,7 @@ export const OWNER_LIST: ListsGetResponseInput['list'] = {
   owner: { id: CURRENT_USER_ID, email: 'lea@example.com', username: 'Léa', avatar: null },
   collaborators: [],
   tags: [],
-  personalNote: null,
+  personalNote: 'Everything we dream of for our home.',
   isInspiration: false,
   language: null,
   createdAt: FIXTURE_TIMESTAMP,

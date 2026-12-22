@@ -122,7 +122,7 @@ function publicList(
       id: '50000000-0000-4000-8000-000000000001',
       owner: { id: OWNER_ID, username: 'Léa', avatar: null },
       tags: [],
-      personalNote: null,
+      personalNote: 'Thank you for being there with us.',
       language: null,
       creator: null,
       createdAt: FIXTURE_TIMESTAMP,

@@ -7,10 +7,8 @@ import { ListActions } from '@/features/inspiration/components/list-actions'
 import type { ListActionsState } from '@/features/inspiration/components/list-actions'
 import { ListBar } from '@/features/inspiration/components/list-bar'
 import { ListSummaryCard } from '@/features/inspiration/components/list-summary-card'
-import { SelectionBar } from '@/features/inspiration/components/selection-bar'
 import { StartListSheet } from '@/features/inspiration/components/start-list-sheet'
 import { useGiftAdd } from '@/features/inspiration/hooks/use-gift-add'
-import { useGiftSelection } from '@/features/inspiration/hooks/use-gift-selection'
 import { useStartList } from '@/features/inspiration/hooks/use-start-list'
 import type { InspirationOccasion } from '@/features/inspiration/inspiration'
 import { useMyListsLibrary } from '@/features/lists/hooks/use-my-lists-library'
@@ -37,23 +35,11 @@ export function InspirationListView({
   const { listIdsByItemId } = useMyListsLibrary()
   const giftAdd = useGiftAdd(list.items)
   const startList = useStartList(list.id)
-  const selection = useGiftSelection(list.items.map(({ id }) => id))
   const actionsPosition = useIsScrolledPast<HTMLDivElement>()
   const giftsPosition = useIsScrolledPast<HTMLElement>()
-  const selectedItems = list.items.filter(({ id }) => selection.selectedIds.has(id))
   const actions: ListActionsState = {
-    hasGifts: list.items.length > 0,
-    isSelecting: selection.isSelecting,
     isStarting: startList.isStarting,
     onStart: startList.open,
-    onToggleSelection: () => {
-      if (selection.isSelecting) {
-        selection.stop()
-        return
-      }
-      selection.start(null)
-      giftsPosition.ref.current?.scrollIntoView({ block: 'start' })
-    },
   }
   return (
     <>
@@ -85,22 +71,10 @@ export function InspirationListView({
           items={list.items}
           paper={getOccasionPaper(occasion?.slug ?? null)}
           mode={{
-            selectedIds: selection.isSelecting ? selection.selectedIds : null,
             isInMyLists: ({ itemId }) => listIdsByItemId.has(itemId),
             onAdd: giftAdd.open,
-            onToggle: selection.toggle,
-            onStartSelection: selection.start,
           }}
         />
-        {selection.isSelecting ? (
-          <SelectionBar
-            slug={list.slug}
-            selectedItems={selectedItems}
-            isAllSelected={selectedItems.length === list.items.length}
-            onSelectAll={selection.selectAll}
-            onCancel={selection.stop}
-          />
-        ) : null}
       </section>
       <div className="lg:hidden">
         <ListSummaryCard items={list.items} />
@@ -109,7 +83,7 @@ export function InspirationListView({
         <ListBar
           title={list.title}
           isSignedIn={isSignedIn}
-          isHiddenOnMobile={selection.isSelecting || giftsPosition.isScrolledPast}
+          isHiddenOnMobile={giftsPosition.isScrolledPast}
           actions={actions}
         />
       ) : null}

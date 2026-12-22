@@ -100,7 +100,6 @@
   "lists.form.description_invalid": "Impossible d'enregistrer cette description. Essayez de la raccourcir.",
   "lists.form.personal_note_label": "Un mot sur cette liste",
   "lists.form.personal_note_placeholder": "Tout ce qui m'a vraiment servi la première année.",
-  "lists.form.personal_note_hint": "Affiché avec votre nom si la liste est publiée dans Inspiration.",
   "lists.form.personal_note_count": "{count}/{max}",
   "lists.form.personal_note_too_long": "Gardez {max} caractères au maximum.",
   "lists.form.personal_note_invalid": "Ce mot n'est pas valide. Modifiez-le, puis réessayez.",

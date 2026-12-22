@@ -1,7 +1,5 @@
 import type { Metadata } from 'next'
 import { BrowseCatalog } from '@/features/browse/components/browse-catalog'
-import { LatestInspirations } from '@/features/inspiration/components/latest-inspirations'
-import { loadLatestLists } from '@/features/inspiration/load-latest-lists'
 import { buildLocalizedAlternates } from '@/features/seo/alternates'
 import { AppPaths } from '@/lib/app-paths'
 import { requireLocale } from '@/lib/i18n/require-locale'
@@ -24,7 +22,7 @@ export async function generateMetadata({ params }: BrowsePageProps): Promise<Met
 
 export default async function BrowsePage({ params }: BrowsePageProps): Promise<React.JSX.Element> {
   requireLocale(await params)
-  const [t, latestLists] = await Promise.all([getServerTranslate(), loadLatestLists()])
+  const t = await getServerTranslate()
   return (
     <div className="pt-1.5 pb-8 lg:pt-8 xl:px-12">
       <BrowseCatalog
@@ -38,7 +36,6 @@ export default async function BrowsePage({ params }: BrowsePageProps): Promise<R
             </h1>
           </hgroup>
         }
-        inspirations={<LatestInspirations lists={latestLists} />}
       />
     </div>
   )

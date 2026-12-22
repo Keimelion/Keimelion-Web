@@ -42,8 +42,6 @@ export const ADD_LINK_PARAM = 'link'
 
 export const START_FROM_LIST_PARAM = 'start'
 
-export const SELECTED_GIFTS_PARAM = 'gifts'
-
 export const BROWSE_QUERY_PARAM = 'q'
 
 export const BROWSE_CATEGORY_PARAM = 'category'
@@ -102,15 +100,6 @@ export function buildInspirationAddItemPath(slug: string, listItemId: string): s
 export function buildInspirationStartPath(slug: string, listId: string): string {
   const query = new URLSearchParams()
   query.set(START_FROM_LIST_PARAM, listId)
-  return `${buildInspirationPath(slug)}?${query.toString()}`
-}
-
-export function buildInspirationSelectionPath(
-  slug: string,
-  listItemIds: readonly string[],
-): string {
-  const query = new URLSearchParams()
-  query.set(SELECTED_GIFTS_PARAM, listItemIds.join(','))
   return `${buildInspirationPath(slug)}?${query.toString()}`
 }
 

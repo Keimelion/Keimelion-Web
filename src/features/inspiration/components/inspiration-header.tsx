@@ -27,11 +27,13 @@ export async function InspirationHeader({
           {t('inspiration.list.updated', { date: list.updatedAt.getTime() })}
         </span>
       </p>
-      <CreatorBlock
-        creator={list.creator}
-        personalNote={list.personalNote}
-        paper={getOccasionPaper(occasion?.slug ?? null)}
-      />
+      {list.personalNote === null ? (
+        <CreatorBlock
+          creator={list.creator}
+          personalNote={null}
+          paper={getOccasionPaper(occasion?.slug ?? null)}
+        />
+      ) : null}
     </div>
   )
 }

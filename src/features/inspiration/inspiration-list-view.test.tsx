@@ -100,7 +100,6 @@ const LEA = {
   role: 'user',
   emailVerificationDeadlineAt: null,
 } as UserDetailParsed
-const CHOOSE = /^Choose gifts/
 const BABY_ID = '40000000-0000-4000-8000-000000000001'
 const KITCHEN_ID = '40000000-0000-4000-8000-000000000002'
 const ADD_STROLLER = /^Add ?Convertible stroller$/
@@ -201,11 +200,10 @@ describe('InspirationListView', () => {
     expect(showOthers).not.toBeInTheDocument()
   })
 
-  it('says so when the list has no gift, without the selection', () => {
+  it('says so when the list has no gift', () => {
     renderList([])
 
     expect(screen.getByText('No gifts yet')).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: CHOOSE })).not.toBeInTheDocument()
   })
 
   it('opens the sign-up gate for a visitor and brings them back to the gift', async () => {
@@ -267,74 +265,6 @@ describe('InspirationListView', () => {
     expect(screen.queryByText('In my list')).not.toBeInTheDocument()
     expect(listsApi.fetchLists).not.toHaveBeenCalled()
     expect(listsApi.fetchListItems).not.toHaveBeenCalled()
-  })
-
-  it('selects every gift and adds them to the chosen list in one go', async () => {
-    signIn()
-    listsApi.addCatalogItemToList.mockResolvedValue(STROLLER)
-    renderList()
-
-    await userEvent.click(screen.getByRole('button', { name: CHOOSE }))
-    expect(screen.getByText('Tick the gifts you like')).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: ADD_STROLLER })).not.toBeInTheDocument()
-    await userEvent.click(screen.getByRole('checkbox', { name: 'Choose Convertible stroller' }))
-    expect(screen.getByText('1 gift chosen')).toBeInTheDocument()
-    await userEvent.click(screen.getByRole('button', { name: 'Select all' }))
-    expect(screen.getByText('2 gifts chosen')).toBeInTheDocument()
-    await userEvent.click(await screen.findByRole('button', { name: 'Add the 2' }))
-
-    await waitFor(() => {
-      expect(notifications.notifySuccess).toHaveBeenCalledWith(
-        expect.objectContaining({ title: "2 gifts added to Léa & Axel's wedding" }),
-      )
-    })
-    expect(listsApi.addCatalogItemToList).toHaveBeenCalledTimes(2)
-    expect(screen.queryByText('2 gifts chosen')).not.toBeInTheDocument()
-  })
-
-  it('counts the gifts that were already in the list as not added', async () => {
-    signIn()
-    listsApi.addCatalogItemToList.mockResolvedValueOnce(STROLLER).mockRejectedValueOnce(
-      new ApiError({
-        status: 409,
-        code: 'LIST_ITEM_ALREADY_EXISTS',
-        message: 'exists',
-        metadata: { listItemId: TEA_SET_ID, quantityDesired: 1 },
-      }),
-    )
-    renderList()
-
-    await userEvent.click(screen.getByRole('button', { name: CHOOSE }))
-    await userEvent.click(screen.getByRole('button', { name: 'Select all' }))
-    await userEvent.click(await screen.findByRole('button', { name: 'Add the 2' }))
-
-    await waitFor(() => {
-      expect(notifications.notifySuccess).toHaveBeenCalledWith(
-        expect.objectContaining({ title: "1 gift added to Léa & Axel's wedding" }),
-      )
-    })
-  })
-
-  it('sends a visitor to sign up with the chosen gifts, then resumes the selection', async () => {
-    renderList()
-
-    await userEvent.click(screen.getByRole('button', { name: CHOOSE }))
-    await userEvent.click(screen.getByRole('checkbox', { name: 'Choose Convertible stroller' }))
-    await userEvent.click(screen.getByRole('button', { name: 'Add it' }))
-
-    const dialog = await screen.findByRole('dialog')
-    expect(within(dialog).getByRole('link', { name: 'Sign up with email' })).toHaveAttribute(
-      'href',
-      `/auth/signup?next=%2Fen%2Finspiration%2F${SLUG}%3Fgifts%3D${STROLLER_ID}`,
-    )
-  })
-
-  it('reopens the selection named in the URL after signing up', () => {
-    navigation.search = `gifts=${STROLLER_ID},unknown`
-    renderList()
-
-    expect(screen.getByText('1 gift chosen')).toBeInTheDocument()
-    expect(screen.getByRole('checkbox', { name: 'Choose Convertible stroller' })).toBeChecked()
   })
 
   it('opens the sign-up gate for a visitor who wants to start from the list', async () => {

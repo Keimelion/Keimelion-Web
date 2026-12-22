@@ -260,7 +260,7 @@ function renderBrowse(): void {
   renderWithQueryClient(
     <>
       <MyListsLibraryLoader />
-      <BrowseCatalog heading={<h1>Browse</h1>} inspirations={null} />
+      <BrowseCatalog heading={<h1>Browse</h1>} />
     </>,
   )
 }

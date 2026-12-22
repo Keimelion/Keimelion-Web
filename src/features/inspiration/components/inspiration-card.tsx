@@ -50,7 +50,7 @@ export async function InspirationCard({
           <AppLink
             href={buildInspirationPath(list.slug)}
             prefetch={false}
-            className="wrap-anywhere outline-none after:absolute after:inset-0 after:rounded-card focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-focus"
+            className="wrap-anywhere outline-none after:absolute after:inset-0 after:z-10 after:rounded-card focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-focus"
           >
             {list.title}
           </AppLink>

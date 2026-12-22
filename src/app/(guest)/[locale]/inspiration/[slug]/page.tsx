@@ -5,6 +5,7 @@ import { buildBreadcrumbLinks } from '@/features/inspiration/breadcrumb-links'
 import { ClampSizes } from '@/features/inspiration/clamp-sizes'
 import { Breadcrumb } from '@/features/inspiration/components/breadcrumb'
 import { ClampedText } from '@/features/inspiration/components/clamped-text'
+import { CreatorBlock } from '@/features/inspiration/components/creator-block'
 import { InspirationCover } from '@/features/inspiration/components/inspiration-cover'
 import { InspirationHeader } from '@/features/inspiration/components/inspiration-header'
 import { InspirationListView } from '@/features/inspiration/components/inspiration-list-view'
@@ -31,7 +32,7 @@ import { localizePath } from '@/lib/i18n/localized-path'
 import { requireLocale } from '@/lib/i18n/require-locale'
 import type { LocaleParams } from '@/lib/i18n/require-locale'
 import { getServerTranslate } from '@/lib/i18n/server-translate'
-import { OccasionSlugs } from '@/lib/occasions/occasion-paper'
+import { getOccasionPaper, OccasionSlugs } from '@/lib/occasions/occasion-paper'
 
 const WEB_APP_URL = process.env.NEXT_PUBLIC_WEB_APP_URL ?? ''
 const COVER_SIZES = '(min-width: 1024px) 560px, 100vw'
@@ -118,12 +119,23 @@ export default async function InspirationPage({
         }
         heading={<InspirationHeader list={list} occasion={occasion} />}
         description={
-          paragraphs.length === 0 ? null : (
-            <ClampedText
-              lines={ClampSizes.THREE_LINES}
-              paragraphs={paragraphs}
-              className="text-base leading-6 lg:text-lg lg:leading-[29px]"
-            />
+          paragraphs.length === 0 && list.personalNote === null ? null : (
+            <div className="flex min-w-0 flex-col gap-4 lg:gap-5">
+              {paragraphs.length === 0 ? null : (
+                <ClampedText
+                  lines={ClampSizes.THREE_LINES}
+                  paragraphs={paragraphs}
+                  className="text-base leading-6 lg:text-lg lg:leading-[29px]"
+                />
+              )}
+              {list.personalNote === null ? null : (
+                <CreatorBlock
+                  creator={list.creator}
+                  personalNote={list.personalNote}
+                  paper={getOccasionPaper(occasionSlug)}
+                />
+              )}
+            </div>
           )
         }
       />

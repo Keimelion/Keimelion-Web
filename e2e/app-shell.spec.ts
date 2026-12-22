@@ -23,10 +23,10 @@ async function mainNavigationLinks(page: Page): Promise<string[]> {
 test.describe('mobile', () => {
   test.use({ viewport: MOBILE_VIEWPORT })
 
-  test('a guest only gets the logo and Log in, without a bottom bar', async ({ page }) => {
+  test('a guest gets the logo, Inspiration and Log in, without a bottom bar', async ({ page }) => {
     await page.goto('/')
 
-    await expect(page.getByRole('navigation', { name: 'Main navigation' })).toHaveCount(0)
+    expect(await mainNavigationLinks(page)).toEqual(['Inspiration'])
     await expect(page.getByRole('banner').getByRole('link', { name: 'Log in' })).toBeVisible()
     await expect(
       page.getByRole('banner').getByRole('button', { name: 'Select language' }),
@@ -36,7 +36,7 @@ test.describe('mobile', () => {
     await expectNoAccessibilityViolations(page)
   })
 
-  test('a signed-in user gets My lists, Browse and Profile, My lists active', async ({
+  test('a signed-in user gets My lists, Browse, Inspiration and Profile, My lists active', async ({
     page,
     context,
     baseURL,
@@ -44,7 +44,12 @@ test.describe('mobile', () => {
     await signIn(context, baseURL)
     await page.goto('/lists')
 
-    expect(await mainNavigationLinks(page)).toEqual(['My lists', 'Browse', 'Profile'])
+    expect(await mainNavigationLinks(page)).toEqual([
+      'My lists',
+      'Browse',
+      'Inspiration',
+      'Profile',
+    ])
     await expect(page.getByRole('link', { name: 'My lists' })).toHaveAttribute(
       'aria-current',
       'page',
@@ -68,10 +73,10 @@ test.describe('mobile', () => {
 test.describe('desktop', () => {
   test.use({ viewport: DESKTOP_VIEWPORT })
 
-  test('a guest only gets the logo and Log in in the top nav', async ({ page }) => {
+  test('a guest gets the logo, Inspiration and Log in in the top nav', async ({ page }) => {
     await page.goto('/')
 
-    await expect(page.getByRole('navigation', { name: 'Main navigation' })).toHaveCount(0)
+    expect(await mainNavigationLinks(page)).toEqual(['Inspiration'])
     const header = page.getByRole('banner')
     await expect(header.getByRole('link', { name: 'Log in' })).toBeVisible()
     await expect(header.getByRole('link', { name: 'Create my list' })).toHaveCount(0)

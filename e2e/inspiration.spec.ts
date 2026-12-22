@@ -50,8 +50,6 @@ const ADD_ITEM_ROUTE = `POST /v1/lists/${OWNER_LIST_ID}/items`
 const INSPIRATION_LIST_ID = INSPIRATION_LIST_RESPONSE.list.id
 const DUPLICATE_ROUTE = `POST /v1/lists/${INSPIRATION_LIST_ID}/duplicate`
 const USE_AS_START = 'Start my list with these ideas'
-const CHOOSE_GIFTS = 'Choose gifts'
-const LONG_PRESS_MS = 800
 
 const STROLLER_ADDED: ListsAddItemResponseInput = {
   listItem: {
@@ -123,7 +121,7 @@ for (const colorScheme of COLOR_SCHEMES) {
         await expect(
           page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link'),
         ).toHaveText(['Inspiration', 'New baby'])
-        await expect(page.getByRole('button', { name: CHOOSE_GIFTS }).first()).toBeVisible()
+        await expect(page.getByRole('button', { name: /^Choose/ })).toHaveCount(0)
         await expect(page.getByRole('progressbar')).toHaveCount(0)
         await expect(page.getByRole('button', { name: /^Reserve/ })).toHaveCount(0)
         await expect(page.getByRole('button', { name: /^Add / })).toHaveCount(2)
@@ -280,43 +278,6 @@ test('the old shared link of an inspiration list opens its page', async ({ page 
   await expect(page).toHaveURL(INSPIRATION_PATH)
 })
 
-for (const viewport of [MOBILE_VIEWPORT, DESKTOP_VIEWPORT]) {
-  test(`a signed-in user adds every gift of the list in one go at ${String(viewport.width)} px`, async ({
-    page,
-    baseURL,
-    api,
-  }) => {
-    await page.setViewportSize(viewport)
-    await signIn(page, baseURL)
-    api.respond(LISTS_ROUTE, { status: HTTP_OK, body: OWNER_LISTS_RESPONSE })
-    api.respond(ADD_ITEM_ROUTE, { status: HTTP_CREATED, body: STROLLER_ADDED })
-    await page.goto(INSPIRATION_PATH)
-
-    await page.getByRole('button', { name: CHOOSE_GIFTS }).locator('visible=true').first().click()
-    const bar = page.getByRole('region', { name: 'Chosen gifts' })
-    await bar.getByRole('button', { name: 'Select all' }).click()
-    await expect(bar.getByText('2 gifts chosen')).toBeVisible()
-    await expectNoAccessibilityViolations(page)
-    await bar.getByRole('button', { name: 'Add the 2' }).click()
-
-    await expect(page.getByText(`2 gifts added to ${OWNER_LIST.title}`)).toBeVisible()
-    await expect(bar).toBeHidden()
-  })
-}
-
-test('a long press on a gift starts the selection on mobile', async ({ page }) => {
-  await page.setViewportSize(MOBILE_VIEWPORT)
-  await page.goto(INSPIRATION_PATH)
-
-  await page.getByText(STROLLER_NAME, { exact: true }).first().hover()
-  await page.mouse.down()
-  await page.waitForTimeout(LONG_PRESS_MS)
-  await page.mouse.up()
-
-  await expect(page.getByRole('checkbox', { name: `Choose ${STROLLER_NAME}` })).toBeChecked()
-  await expect(page.getByText('1 gift chosen')).toBeVisible()
-})
-
 for (const colorScheme of COLOR_SCHEMES) {
   for (const viewport of [MOBILE_VIEWPORT, TABLET_VIEWPORT, DESKTOP_VIEWPORT]) {
     test(`the inspiration pages are accessible and never wider than the screen, ${colorScheme} at ${String(viewport.width)} px`, async ({
@@ -355,6 +316,34 @@ test('the index leads to the newest list, the occasions and a blank page', async
   await pills.getByRole('link', { name: 'Toutes les occasions' }).click()
   await expect(page).toHaveURL('/fr/inspiration')
 })
+
+for (const viewport of [MOBILE_VIEWPORT, DESKTOP_VIEWPORT]) {
+  test(`the whole featured card opens the list at ${String(viewport.width)} px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport)
+    await page.goto('/fr/inspiration')
+
+    const card = page.getByRole('article').filter({ hasText: FRENCH_LIST_NOTE }).first()
+    await card.click({ position: { x: 20, y: 20 } })
+
+    await expect(page).toHaveURL(FRENCH_LIST_PATH)
+  })
+
+  test(`a visitor reaches Inspiration from the header at ${String(viewport.width)} px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport)
+    for (const path of ['/en', INSPIRATION_PATH]) {
+      await page.goto(path)
+      await page
+        .getByRole('navigation', { name: 'Main navigation' })
+        .getByRole('link', { name: 'Inspiration' })
+        .click()
+      await expect(page).toHaveURL('/en/inspiration')
+    }
+  })
+}
 
 test('an occasion page shows nine lists, then the others on demand', async ({ page }) => {
   await page.goto('/fr/inspiration/occasion/birth')
@@ -410,7 +399,6 @@ for (const viewport of [MOBILE_VIEWPORT, DESKTOP_VIEWPORT]) {
     await expect(
       bar.getByRole('button', { name: 'Démarrer ma liste avec ces idées' }),
     ).toBeVisible()
-    await expect(bar.getByRole('button', { name: /Choisir/ })).toBeVisible()
     await expectNoAccessibilityViolations(page)
   })
 }
