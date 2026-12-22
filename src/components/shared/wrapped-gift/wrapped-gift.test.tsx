@@ -78,6 +78,19 @@ describe('WrappedGift', () => {
     )
   })
 
+  it('starts the unwrap from fresh elements, so the end of an interrupted wrap cannot finish it', () => {
+    const renderMode = (mode: WrappedGiftMode): React.JSX.Element => (
+      <WrappedGift paper={OccasionPapers.SKY} mode={mode} onDone={vi.fn()} />
+    )
+    const { container, rerender } = render(renderMode(WrappedGiftModes.WRAP))
+    const wrapping = container.querySelector('svg')
+
+    rerender(renderMode(WrappedGiftModes.UNWRAP))
+
+    expect(wrapping).not.toBeNull()
+    expect(container.querySelector('svg')).not.toBe(wrapping)
+  })
+
   it('jumps to the wrapped end state when motion is reduced', () => {
     reducedMotionPreference.isReduced = true
     const onDone = vi.fn()

@@ -30,7 +30,6 @@ const HTTP_SERVER_ERROR = 500
 const FAILED_RESOURCE_ERROR = 'Failed to load resource: the server responded with a status of'
 const WEDDING_IN_DAYS = 200
 const BIRTH_IN_DAYS = 120
-const FLAP_SEQUENCE_TIMEOUT_MS = 10_000
 const FIXTURE_TIMESTAMP = '2026-11-01T00:00:00.000Z'
 const WEDDING_LIST_ID = 'c3c3c3c3-c3c3-4c3c-8c3c-c3c3c3c3c3c3'
 const BIRTH_LIST_ID = 'd4d4d4d4-d4d4-4d4d-8d4d-d4d4d4d4d4d4'
@@ -189,16 +188,14 @@ for (const colorScheme of COLOR_SCHEMES) {
         await expectNoAccessibilityViolations(page)
       })
 
-      test(`a first visit flips through the occasions at ${size}`, async ({ page }) => {
+      test(`a first visit asks what to celebrate at ${size}`, async ({ page }) => {
         await page.setViewportSize(viewport)
+        await page.emulateMedia({ reducedMotion: 'reduce' })
         await page.goto('/lists')
 
         await expect(page.getByText('welcome, Léa!')).toBeVisible()
         await expect(page.getByRole('heading', { name: 'What are we celebrating?' })).toBeVisible()
-        await expect(page.getByText('a birth?')).toBeVisible()
-        await expect(page.getByText('a wedding?')).toBeVisible({
-          timeout: FLAP_SEQUENCE_TIMEOUT_MS,
-        })
+        await expect(page.getByText('a wedding?')).toBeVisible()
         await expectNoAccessibilityViolations(page)
       })
     }

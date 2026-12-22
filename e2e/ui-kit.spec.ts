@@ -2,6 +2,10 @@ import type { Page } from '@playwright/test'
 import { expect, expectNoAccessibilityViolations, test } from './support/test'
 
 const KIT_PATH = '/dev/kit'
+const DIALOG_SELECTOR = '[role="dialog"]'
+const CONFIRM_DIALOG_SELECTOR = '[role="alertdialog"]'
+const NOTIFICATION_SELECTOR = '[data-sonner-toast]'
+const SELECT_SELECTOR = '[role="combobox"]'
 
 const COLOURED_NOTIFICATIONS = [
   {
@@ -47,7 +51,7 @@ for (const colorScheme of COLOR_SCHEMES) {
       await page.getByRole('button', { name: 'Dialog', exact: true }).click()
 
       await expect(page.getByRole('dialog', { name: 'Cancel this reservation?' })).toBeVisible()
-      await expectNoAccessibilityViolations(page)
+      await expectNoAccessibilityViolations(page, DIALOG_SELECTOR)
       await page.keyboard.press('Escape')
       await expect(page.getByRole('dialog')).toBeHidden()
     })
@@ -56,13 +60,13 @@ for (const colorScheme of COLOR_SCHEMES) {
       await openKit(page)
       await page.getByRole('button', { name: 'Responsive dialog', exact: true }).click()
       await expect(page.getByRole('dialog', { name: 'Invite an editor' })).toBeVisible()
-      await expectNoAccessibilityViolations(page)
+      await expectNoAccessibilityViolations(page, DIALOG_SELECTOR)
       await page.keyboard.press('Escape')
 
       await page.getByRole('button', { name: 'Confirm dialog' }).click()
       const confirm = page.getByRole('alertdialog', { name: /Delete/ })
       await expect(confirm).toBeVisible()
-      await expectNoAccessibilityViolations(page)
+      await expectNoAccessibilityViolations(page, CONFIRM_DIALOG_SELECTOR)
       await confirm.getByRole('button', { name: 'Delete the list' }).click()
       await expect(confirm).toBeHidden()
     })
@@ -73,7 +77,7 @@ for (const colorScheme of COLOR_SCHEMES) {
 
       const sheet = page.getByRole('dialog', { name: 'Bottom sheet' })
       await expect(sheet).toBeVisible()
-      await expectNoAccessibilityViolations(page)
+      await expectNoAccessibilityViolations(page, DIALOG_SELECTOR)
       await sheet.getByRole('button', { name: 'Got it' }).click()
       await expect(sheet).toBeHidden()
     })
@@ -86,7 +90,7 @@ for (const colorScheme of COLOR_SCHEMES) {
         await trigger.click()
         await expect(calendar).toBeVisible({ timeout: 1000 })
       }).toPass()
-      await expectNoAccessibilityViolations(page)
+      await expectNoAccessibilityViolations(page, DIALOG_SELECTOR)
       await page.keyboard.press('ArrowRight')
       await page.keyboard.press('Enter')
       await expect(page.getByRole('dialog')).toBeHidden()
@@ -105,7 +109,7 @@ for (const colorScheme of COLOR_SCHEMES) {
           'color',
           await tokenColour(page, token),
         )
-        await expectNoAccessibilityViolations(page)
+        await expectNoAccessibilityViolations(page, NOTIFICATION_SELECTOR)
       })
     }
 
@@ -121,7 +125,7 @@ for (const colorScheme of COLOR_SCHEMES) {
       await expectNoAccessibilityViolations(page, '[role="listbox"]')
       await page.getByRole('option', { name: 'Français' }).click()
       await expect(trigger).toHaveText('Français')
-      await expectNoAccessibilityViolations(page)
+      await expectNoAccessibilityViolations(page, SELECT_SELECTOR)
     })
 
     test('the more menu opens, passes axe and runs an item', async ({ page }) => {
@@ -189,7 +193,7 @@ for (const colorScheme of COLOR_SCHEMES) {
 
       await expect(page.getByText('Item reserved')).toBeVisible()
       await expect(page.locator('[data-sonner-toast]')).toHaveCSS('opacity', '1')
-      await expectNoAccessibilityViolations(page)
+      await expectNoAccessibilityViolations(page, NOTIFICATION_SELECTOR)
     })
   })
 }

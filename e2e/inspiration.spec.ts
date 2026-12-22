@@ -134,6 +134,7 @@ for (const colorScheme of COLOR_SCHEMES) {
           'href',
           `/auth/signup?next=${returnPath}`,
         )
+        await expectNoAccessibilityViolations(page)
       })
 
       test(`a visitor who wants to start from the list gets the sign-up gate at ${size}`, async ({

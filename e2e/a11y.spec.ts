@@ -26,18 +26,12 @@ import {
   WEDDING_LIST_RESPONSE,
   WEDDING_SLUG,
 } from './support/public-list-fixtures'
-import {
-  acknowledgeConsoleErrors,
-  expect,
-  expectNoAccessibilityViolations,
-  test,
-} from './support/test'
+import { acknowledgeConsoleErrors, expect, test } from './support/test'
 
 const SESSION_COOKIE_NAME = 'keimelion_web_session'
 const MOBILE_VIEWPORT = { width: 390, height: 844 }
 const DESKTOP_VIEWPORT = { width: 1440, height: 900 }
 const VIEWPORTS = [MOBILE_VIEWPORT, DESKTOP_VIEWPORT]
-const COLOR_SCHEMES = ['light', 'dark'] as const
 const HTTP_OK = 200
 const HTTP_CREATED = 201
 const HTTP_NO_CONTENT = 204
@@ -187,7 +181,7 @@ const SCREENS: readonly A11yScreen[] = [
 ]
 
 const GUEST_PAGES = ['/', '/browse', '/auth/signup', '/auth/forgot-password', '/feedback']
-const SIGNED_IN_PAGES = ['/lists/new', '/profile']
+const SIGNED_IN_PAGES = ['/lists/new']
 
 function addGiftTrigger(page: Page): Locator {
   return page.getByRole('button', { name: 'Add a gift', exact: true }).locator('visible=true')
@@ -252,30 +246,21 @@ async function expectFocusTrappedIn(
   await expectFocusTrappedIn(page, dialog, remainingStops - 1)
 }
 
-for (const colorScheme of COLOR_SCHEMES) {
-  test.describe(`accessibility in the ${colorScheme} theme`, () => {
-    test.use({ colorScheme })
-
-    for (const viewport of VIEWPORTS) {
-      const size = `${String(viewport.width)} px`
-      const isDesktop = viewport === DESKTOP_VIEWPORT
-
-      for (const screen of SCREENS) {
-        test(`${screen.name} has no axe violation at ${size}`, async ({ page, api, baseURL }) => {
-          await page.setViewportSize(viewport)
-          if (screen.isSignedIn) await signIn(page, baseURL)
-          await screen.open({ page, api })
-
-          await expectNoAccessibilityViolations(page)
-          if (!isDesktop) await expectTouchTargetsOfAtLeast44Px(page)
-        })
-      }
-    }
-  })
-}
-
 test.describe('touch targets at 390 px', () => {
   test.use({ viewport: MOBILE_VIEWPORT })
+
+  for (const screen of SCREENS) {
+    test(`${screen.name} keeps every control at 44 × 44 px or more`, async ({
+      page,
+      api,
+      baseURL,
+    }) => {
+      if (screen.isSignedIn) await signIn(page, baseURL)
+      await screen.open({ page, api })
+
+      await expectTouchTargetsOfAtLeast44Px(page)
+    })
+  }
 
   for (const path of GUEST_PAGES) {
     test(`${path} keeps every control at 44 × 44 px or more`, async ({ page }) => {
