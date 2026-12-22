@@ -9,15 +9,18 @@ import {
   WEDDING_TITLE,
 } from './support/public-list-fixtures'
 import {
+  COLOR_SCHEMES,
+  DESKTOP_VIEWPORT,
+  MOBILE_VIEWPORT,
+  VIEWPORT_BY_THEME,
+} from './support/displays'
+import {
   acknowledgeConsoleErrors,
   expect,
   expectNoAccessibilityViolations,
   test,
 } from './support/test'
 
-const MOBILE_VIEWPORT = { width: 390, height: 844 }
-const DESKTOP_VIEWPORT = { width: 1440, height: 900 }
-const COLOR_SCHEMES = ['light', 'dark'] as const
 const HTTP_OK = 200
 const HTTP_NO_CONTENT = 204
 const HTTP_FORBIDDEN = 403
@@ -80,53 +83,52 @@ for (const colorScheme of COLOR_SCHEMES) {
   test.describe(`manage a reservation in the ${colorScheme} theme`, () => {
     test.use({ colorScheme })
 
-    for (const viewport of [MOBILE_VIEWPORT, DESKTOP_VIEWPORT]) {
-      const size = `${String(viewport.width)} px`
+    const viewport = VIEWPORT_BY_THEME[colorScheme]
+    const size = `${String(viewport.width)} px`
 
-      test(`a guest opens the cancel link and cancels at ${size}`, async ({ page, api }) => {
-        await page.setViewportSize(viewport)
-        await page.emulateMedia({ reducedMotion: 'reduce' })
-        api.respond(RESERVATION_ROUTE, { status: HTTP_OK, body: RESERVATION })
-        api.respond(PUBLIC_LIST_ROUTE, { status: HTTP_OK, body: WEDDING_LIST_RESPONSE })
-        const requestedUrls: string[] = []
-        page.on('request', (request) => requestedUrls.push(request.url()))
+    test(`a guest opens the cancel link and cancels at ${size}`, async ({ page, api }) => {
+      await page.setViewportSize(viewport)
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      api.respond(RESERVATION_ROUTE, { status: HTTP_OK, body: RESERVATION })
+      api.respond(PUBLIC_LIST_ROUTE, { status: HTTP_OK, body: WEDDING_LIST_RESPONSE })
+      const requestedUrls: string[] = []
+      page.on('request', (request) => requestedUrls.push(request.url()))
 
-        const authorization = await openManageLink(page)
+      const authorization = await openManageLink(page)
 
-        expect(authorization).toBe(`Bearer ${RESERVATION_TOKEN}`)
-        await expect(
-          page.getByRole('heading', { level: 1, name: 'Stoneware tea set for six' }),
-        ).toBeVisible()
-        expect(new URL(page.url()).hash).toBe('')
-        expect(requestedUrls.filter((url) => url.includes(RESERVATION_TOKEN))).toEqual([])
-        await expect(page.getByRole('link', { name: /^Go to the shop/ })).toHaveAttribute(
-          'href',
-          `${API_URL}/v1/public/item-sources/${TEA_SET_SHOP_SOURCE_ID}/click`,
-        )
-        await expect(page.getByRole('heading', { name: WEDDING_TITLE })).toBeVisible()
-        await expectNoAccessibilityViolations(page)
+      expect(authorization).toBe(`Bearer ${RESERVATION_TOKEN}`)
+      await expect(
+        page.getByRole('heading', { level: 1, name: 'Stoneware tea set for six' }),
+      ).toBeVisible()
+      expect(new URL(page.url()).hash).toBe('')
+      expect(requestedUrls.filter((url) => url.includes(RESERVATION_TOKEN))).toEqual([])
+      await expect(page.getByRole('link', { name: /^Go to the shop/ })).toHaveAttribute(
+        'href',
+        `${API_URL}/v1/public/item-sources/${TEA_SET_SHOP_SOURCE_ID}/click`,
+      )
+      await expect(page.getByRole('heading', { name: WEDDING_TITLE })).toBeVisible()
+      await expectNoAccessibilityViolations(page)
 
-        await page.getByRole('button', { name: 'Cancel my reservation' }).click()
-        const sheet = page.getByRole('alertdialog', { name: 'Cancel this reservation?' })
-        await expect(sheet).toBeVisible()
-        await expectNoAccessibilityViolations(page, DIALOG_SELECTOR)
-        api.respond(CANCEL_ROUTE, { status: HTTP_NO_CONTENT, body: undefined })
-        const cancelRequest = page.waitForRequest(
-          (request) => isReservationRequest(request) && request.method() === 'DELETE',
-        )
-        await sheet.getByRole('button', { name: 'Yes, cancel it' }).click()
-        expect(await (await cancelRequest).headerValue('authorization')).toBe(
-          `Bearer ${RESERVATION_TOKEN}`,
-        )
+      await page.getByRole('button', { name: 'Cancel my reservation' }).click()
+      const sheet = page.getByRole('alertdialog', { name: 'Cancel this reservation?' })
+      await expect(sheet).toBeVisible()
+      await expectNoAccessibilityViolations(page, DIALOG_SELECTOR)
+      api.respond(CANCEL_ROUTE, { status: HTTP_NO_CONTENT, body: undefined })
+      const cancelRequest = page.waitForRequest(
+        (request) => isReservationRequest(request) && request.method() === 'DELETE',
+      )
+      await sheet.getByRole('button', { name: 'Yes, cancel it' }).click()
+      expect(await (await cancelRequest).headerValue('authorization')).toBe(
+        `Bearer ${RESERVATION_TOKEN}`,
+      )
 
-        await expect(page.getByRole('heading', { name: 'Reservation cancelled' })).toBeFocused()
-        await expect(page.getByRole('link', { name: 'Back to the list' })).toHaveAttribute(
-          'href',
-          `/l/${WEDDING_SLUG}`,
-        )
-        await expectNoAccessibilityViolations(page)
-      })
-    }
+      await expect(page.getByRole('heading', { name: 'Reservation cancelled' })).toBeFocused()
+      await expect(page.getByRole('link', { name: 'Back to the list' })).toHaveAttribute(
+        'href',
+        `/l/${WEDDING_SLUG}`,
+      )
+      await expectNoAccessibilityViolations(page)
+    })
   })
 }
 

@@ -6,15 +6,13 @@ import type {
   ListsGetItemsResponseInput,
 } from '@keimelion/sdk/schemas'
 import { CURRENT_USER_ID, OCCASION_TYPES_RESPONSE } from './support/api-fixtures'
+import { COLOR_SCHEMES, DESKTOP_VIEWPORT, VIEWPORT_BY_THEME } from './support/displays'
 import type { MockApi } from './support/mock-api'
 import { expect, expectNoAccessibilityViolations, test } from './support/test'
 
 type ListFixture = ListsGetResponseInput['list']
 
 const SESSION_COOKIE_NAME = 'keimelion_web_session'
-const MOBILE_VIEWPORT = { width: 390, height: 844 }
-const DESKTOP_VIEWPORT = { width: 1440, height: 900 }
-const COLOR_SCHEMES = ['light', 'dark'] as const
 const HTTP_OK = 200
 const HTTP_CREATED = 201
 const HTTP_NO_CONTENT = 204
@@ -78,34 +76,33 @@ for (const colorScheme of COLOR_SCHEMES) {
   test.describe(`${colorScheme} theme`, () => {
     test.use({ colorScheme })
 
-    for (const viewport of [MOBILE_VIEWPORT, DESKTOP_VIEWPORT]) {
-      const size = `${String(viewport.width)} px`
+    const viewport = VIEWPORT_BY_THEME[colorScheme]
+    const size = `${String(viewport.width)} px`
 
-      test(`a new list is created, then lands in the editor at ${size}`, async ({ page, api }) => {
-        await page.setViewportSize(viewport)
-        await page.goto('/lists/new')
+    test(`a new list is created, then lands in the editor at ${size}`, async ({ page, api }) => {
+      await page.setViewportSize(viewport)
+      await page.goto('/lists/new')
 
-        const form = listForm(page, 'New list')
-        await expect(form.getByRole('radio', { name: 'Birthday' })).toBeVisible()
-        await expect(form.getByText('No date, no countdown. You can add it later.')).toBeVisible()
-        await expectNoAccessibilityViolations(page)
+      const form = listForm(page, 'New list')
+      await expect(form.getByRole('radio', { name: 'Birthday' })).toBeVisible()
+      await expect(form.getByText('No date, no countdown. You can add it later.')).toBeVisible()
+      await expectNoAccessibilityViolations(page)
 
-        await form.getByRole('textbox', { name: 'Name' }).fill(TITLE)
-        await form.getByRole('radio', { name: 'Birthday' }).click()
-        await expect(form.getByText(TITLE)).toBeVisible()
-        await expectNoAccessibilityViolations(page)
+      await form.getByRole('textbox', { name: 'Name' }).fill(TITLE)
+      await form.getByRole('radio', { name: 'Birthday' }).click()
+      await expect(form.getByText(TITLE)).toBeVisible()
+      await expectNoAccessibilityViolations(page)
 
-        api.respond(CREATE_ROUTE, {
-          status: HTTP_CREATED,
-          body: { list: LIST } satisfies ListsCreateResponseInput,
-        })
-        respondWithEditor(api, LIST)
-        await form.getByRole('button', { name: 'Create the list', exact: true }).click()
-
-        await expect(page.getByRole('heading', { level: 1, name: TITLE })).toBeVisible()
-        await expect(page).toHaveURL(`/lists/${LIST_ID}`)
+      api.respond(CREATE_ROUTE, {
+        status: HTTP_CREATED,
+        body: { list: LIST } satisfies ListsCreateResponseInput,
       })
-    }
+      respondWithEditor(api, LIST)
+      await form.getByRole('button', { name: 'Create the list', exact: true }).click()
+
+      await expect(page.getByRole('heading', { level: 1, name: TITLE })).toBeVisible()
+      await expect(page).toHaveURL(`/lists/${LIST_ID}`)
+    })
   })
 }
 

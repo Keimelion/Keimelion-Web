@@ -18,11 +18,15 @@ jobs:
   ci:
     uses: Keimelion/Keimelion-Infra/.github/workflows/node-ci.yml@v0.6.4
 
-  # Playwright smoke specs against the standalone build, the API is mocked by route interception.
+  # Playwright smoke specs against the standalone build, split over three runners; the API is mocked by route interception.
   e2e:
-    name: e2e smoke
+    name: e2e smoke (${{ matrix.shard }}/3)
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -46,7 +50,7 @@ jobs:
         run: npm run build
 
       - name: Run smoke specs
-        run: npm run test:e2e
+        run: npm run test:e2e -- --shard=${{ matrix.shard }}/3
 
   pr-title:
     if: github.event_name == 'pull_request'

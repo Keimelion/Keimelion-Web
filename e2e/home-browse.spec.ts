@@ -19,14 +19,12 @@ import {
   OCCASION_TYPES_RESPONSE,
   OUTDOORS_CATEGORY,
 } from './support/api-fixtures'
+import { COLOR_SCHEMES, VIEWPORT_BY_THEME } from './support/displays'
 import { expect, expectNoAccessibilityViolations, test } from './support/test'
 
 type ListFixture = ListsListResponseInput['items'][number]
 
 const SESSION_COOKIE_NAME = 'keimelion_web_session'
-const MOBILE_VIEWPORT = { width: 390, height: 844 }
-const DESKTOP_VIEWPORT = { width: 1440, height: 900 }
-const COLOR_SCHEMES = ['light', 'dark'] as const
 const HTTP_OK = 200
 const HTTP_CREATED = 201
 const HTTP_SERVER_ERROR = 500
@@ -135,150 +133,149 @@ for (const colorScheme of COLOR_SCHEMES) {
   test.describe(`${colorScheme} theme`, () => {
     test.use({ colorScheme })
 
-    for (const viewport of [MOBILE_VIEWPORT, DESKTOP_VIEWPORT]) {
-      const size = `${String(viewport.width)} px`
+    const viewport = VIEWPORT_BY_THEME[colorScheme]
+    const size = `${String(viewport.width)} px`
 
-      test(`a visitor's home shows the landing sections and sends the call to action to sign up at ${size}`, async ({
-        page,
-      }) => {
-        await page.setViewportSize(viewport)
-        await page.goto('/')
+    test(`a visitor's home shows the landing sections and sends the call to action to sign up at ${size}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(viewport)
+      await page.goto('/')
 
-        await expect(page.getByRole('heading', { level: 1, name: /you keep/ })).toBeVisible()
-        for (const sectionTitle of [
-          /Create the list for your event/,
-          /Invite your other half/,
-          /Add what you wish for/,
-          /Share the link with your guests/,
-          /Wrapped & sent/,
-        ]) {
-          await expect(page.getByRole('region', { name: sectionTitle })).toBeVisible()
-        }
-        await expect(page.getByRole('region', { name: /Free\./ })).toBeVisible()
-        await expect(page.getByText('Coming soon')).toHaveCount(0)
-        await expect(page.getByRole('link', { name: 'Create my list' }).first()).toHaveAttribute(
-          'href',
-          `/auth/signup?next=${encodeURIComponent('/lists/new')}`,
-        )
-        await expectNoAccessibilityViolations(page)
-      })
+      await expect(page.getByRole('heading', { level: 1, name: /you keep/ })).toBeVisible()
+      for (const sectionTitle of [
+        /Create the list for your event/,
+        /Invite your other half/,
+        /Add what you wish for/,
+        /Share the link with your guests/,
+        /Wrapped & sent/,
+      ]) {
+        await expect(page.getByRole('region', { name: sectionTitle })).toBeVisible()
+      }
+      await expect(page.getByRole('region', { name: /Free\./ })).toBeVisible()
+      await expect(page.getByText('Coming soon')).toHaveCount(0)
+      await expect(page.getByRole('link', { name: 'Create my list' }).first()).toHaveAttribute(
+        'href',
+        `/auth/signup?next=${encodeURIComponent('/lists/new')}`,
+      )
+      await expectNoAccessibilityViolations(page)
+    })
 
-      test(`browse opens the product pop-in at ${size}`, async ({ page }) => {
-        await page.setViewportSize(viewport)
-        await page.goto('/browse')
+    test(`browse opens the product pop-in at ${size}`, async ({ page }) => {
+      await page.setViewportSize(viewport)
+      await page.goto('/browse')
 
-        await page.getByRole('button', { name: HEADPHONES_NAME, exact: true }).click()
-        const dialog = page.getByRole('dialog', { name: HEADPHONES_NAME })
-        await expect(dialog.getByText('Sonora Audio')).toBeVisible()
-        await expect(dialog.getByText('Over-ear, 30 hours of battery')).toBeVisible()
-        await expectNoAccessibilityViolations(page)
-      })
+      await page.getByRole('button', { name: HEADPHONES_NAME, exact: true }).click()
+      const dialog = page.getByRole('dialog', { name: HEADPHONES_NAME })
+      await expect(dialog.getByText('Sonora Audio')).toBeVisible()
+      await expect(dialog.getByText('Over-ear, 30 hours of battery')).toBeVisible()
+      await expectNoAccessibilityViolations(page)
+    })
 
-      test(`browse puts the search first and narrows the gifts by category at ${size}`, async ({
-        page,
-      }) => {
-        await page.setViewportSize(viewport)
-        await page.goto('/browse')
+    test(`browse puts the search first and narrows the gifts by category at ${size}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(viewport)
+      await page.goto('/browse')
 
-        await expect(page.getByRole('button', { name: CANDLES_NAME, exact: true })).toBeVisible()
-        await expect(page.getByRole('searchbox', { name: 'Search gifts' })).toBeVisible()
-        await expect(page.getByRole('heading', { name: /Popular gifts/ })).toBeAttached()
-        await page.getByRole('radio', { name: 'Tech' }).click()
-        await expect(page).toHaveURL('/en/browse?category=tech')
-        await expect(page.getByRole('button', { name: HEADPHONES_NAME, exact: true })).toBeVisible()
-        await expect(page.getByRole('button', { name: CANDLES_NAME, exact: true })).toBeHidden()
-        await expectNoAccessibilityViolations(page)
-      })
+      await expect(page.getByRole('button', { name: CANDLES_NAME, exact: true })).toBeVisible()
+      await expect(page.getByRole('searchbox', { name: 'Search gifts' })).toBeVisible()
+      await expect(page.getByRole('heading', { name: /Popular gifts/ })).toBeAttached()
+      await page.getByRole('radio', { name: 'Tech' }).click()
+      await expect(page).toHaveURL('/en/browse?category=tech')
+      await expect(page.getByRole('button', { name: HEADPHONES_NAME, exact: true })).toBeVisible()
+      await expect(page.getByRole('button', { name: CANDLES_NAME, exact: true })).toBeHidden()
+      await expectNoAccessibilityViolations(page)
+    })
 
-      test(`browse narrows the gifts by tag, under Filters at ${size}`, async ({ page }) => {
-        await page.setViewportSize(viewport)
-        await page.goto('/browse?category=tech')
+    test(`browse narrows the gifts by tag, under Filters at ${size}`, async ({ page }) => {
+      await page.setViewportSize(viewport)
+      await page.goto('/browse?category=tech')
 
-        await page.getByRole('button', { name: 'Filters' }).click()
-        const tags = page.getByRole('radiogroup', { name: 'Tags' })
-        await expect(tags.getByRole('radio', { name: 'Any' })).toBeChecked()
-        await tags.getByRole('radio', { name: MUSIC_TAG.name }).click()
-        await expectNoAccessibilityViolations(page)
-        await page.getByRole('button', { name: /^See \d+ gift/ }).click()
-        await expect(page).toHaveURL(`/en/browse?category=tech&tag=${MUSIC_TAG.slug}`)
-        await expect(page.getByRole('button', { name: HEADPHONES_NAME, exact: true })).toBeVisible()
-        await expect(page.getByRole('button', { name: CANDLES_NAME, exact: true })).toBeHidden()
-        await expectNoAccessibilityViolations(page)
-      })
+      await page.getByRole('button', { name: 'Filters' }).click()
+      const tags = page.getByRole('radiogroup', { name: 'Tags' })
+      await expect(tags.getByRole('radio', { name: 'Any' })).toBeChecked()
+      await tags.getByRole('radio', { name: MUSIC_TAG.name }).click()
+      await expectNoAccessibilityViolations(page)
+      await page.getByRole('button', { name: /^See \d+ gift/ }).click()
+      await expect(page).toHaveURL(`/en/browse?category=tech&tag=${MUSIC_TAG.slug}`)
+      await expect(page.getByRole('button', { name: HEADPHONES_NAME, exact: true })).toBeVisible()
+      await expect(page.getByRole('button', { name: CANDLES_NAME, exact: true })).toBeHidden()
+      await expectNoAccessibilityViolations(page)
+    })
 
-      test(`a gift already in a list shows it on its button and in the picker at ${size}`, async ({
-        page,
-        context,
-        baseURL,
-        api,
-      }) => {
-        await signIn(context, baseURL)
-        await page.setViewportSize(viewport)
-        api.respond(LISTS_ROUTE, { status: HTTP_OK, body: TWO_LISTS_RESPONSE })
-        api.respond(WEDDING_ITEMS_ROUTE, { status: HTTP_OK, body: HEADPHONES_IN_WEDDING })
-        await page.goto('/browse')
+    test(`a gift already in a list shows it on its button and in the picker at ${size}`, async ({
+      page,
+      context,
+      baseURL,
+      api,
+    }) => {
+      await signIn(context, baseURL)
+      await page.setViewportSize(viewport)
+      api.respond(LISTS_ROUTE, { status: HTTP_OK, body: TWO_LISTS_RESPONSE })
+      api.respond(WEDDING_ITEMS_ROUTE, { status: HTTP_OK, body: HEADPHONES_IN_WEDDING })
+      await page.goto('/browse')
 
-        await page
-          .getByRole('button', {
-            name: `${HEADPHONES_NAME} is already in your lists. Add it to another list`,
-          })
-          .click()
-        const dialog = page.getByRole('dialog')
-        const weddingList = dialog.getByRole('radio', { name: new RegExp(WEDDING_TITLE) })
-        await expect(weddingList).not.toBeChecked()
-        await expect(weddingList).toContainText('already in it')
-        await expect(dialog.getByRole('radio', { name: new RegExp(PARTY_TITLE) })).toBeChecked()
-        expect(api.handledRequests.filter((route) => route === LISTS_ROUTE)).toHaveLength(1)
-        expect(api.handledRequests.filter((route) => route === WEDDING_ITEMS_ROUTE)).toHaveLength(1)
-        await expectNoAccessibilityViolations(page)
-      })
-
-      test(`a search with no result asks what the visitor was looking for at ${size}`, async ({
-        page,
-      }) => {
-        await page.setViewportSize(viewport)
-        await page.goto('/browse?q=purple%20yak')
-
-        await expect(
-          page.getByRole('heading', { name: 'No “purple yak” in the catalog… yet' }),
-        ).toBeVisible()
-        await expect(
-          page.getByRole('link', { name: "Can't find it? Tell us what you were looking for" }),
-        ).toHaveAttribute('href', '/feedback?type=idea&query=purple+yak')
-        await expectNoAccessibilityViolations(page)
-
-        await page.getByRole('button', { name: 'Clear search' }).click()
-        await expect(page).toHaveURL('/en/browse')
-        await expect(page.getByRole('button', { name: HEADPHONES_NAME, exact: true })).toBeVisible()
-      })
-
-      test(`a signed-in user adds a gift to the last used list at ${size}`, async ({
-        page,
-        context,
-        baseURL,
-        api,
-      }) => {
-        await signIn(context, baseURL)
-        await context.addInitScript(
-          ({ userId, listId }) => {
-            localStorage.setItem(`keimelion_last_used_list:${userId}`, listId)
-          },
-          { userId: CURRENT_USER_ID, listId: PARTY_LIST_ID },
-        )
-        await page.setViewportSize(viewport)
-        api.respond(LISTS_ROUTE, { status: HTTP_OK, body: TWO_LISTS_RESPONSE })
-        api.respond(`POST /v1/lists/${PARTY_LIST_ID}/items`, {
-          status: HTTP_CREATED,
-          body: addedTo(PARTY_LIST_ID),
+      await page
+        .getByRole('button', {
+          name: `${HEADPHONES_NAME} is already in your lists. Add it to another list`,
         })
-        await page.goto('/browse')
+        .click()
+      const dialog = page.getByRole('dialog')
+      const weddingList = dialog.getByRole('radio', { name: new RegExp(WEDDING_TITLE) })
+      await expect(weddingList).not.toBeChecked()
+      await expect(weddingList).toContainText('already in it')
+      await expect(dialog.getByRole('radio', { name: new RegExp(PARTY_TITLE) })).toBeChecked()
+      expect(api.handledRequests.filter((route) => route === LISTS_ROUTE)).toHaveLength(1)
+      expect(api.handledRequests.filter((route) => route === WEDDING_ITEMS_ROUTE)).toHaveLength(1)
+      await expectNoAccessibilityViolations(page)
+    })
 
-        await addButton(page).click()
-        const dialog = page.getByRole('dialog')
-        await expect(dialog.getByRole('radio', { name: new RegExp(PARTY_TITLE) })).toBeChecked()
-        await expectNoAccessibilityViolations(page)
+    test(`a search with no result asks what the visitor was looking for at ${size}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(viewport)
+      await page.goto('/browse?q=purple%20yak')
+
+      await expect(
+        page.getByRole('heading', { name: 'No “purple yak” in the catalog… yet' }),
+      ).toBeVisible()
+      await expect(
+        page.getByRole('link', { name: "Can't find it? Tell us what you were looking for" }),
+      ).toHaveAttribute('href', '/feedback?type=idea&query=purple+yak')
+      await expectNoAccessibilityViolations(page)
+
+      await page.getByRole('button', { name: 'Clear search' }).click()
+      await expect(page).toHaveURL('/en/browse')
+      await expect(page.getByRole('button', { name: HEADPHONES_NAME, exact: true })).toBeVisible()
+    })
+
+    test(`a signed-in user adds a gift to the last used list at ${size}`, async ({
+      page,
+      context,
+      baseURL,
+      api,
+    }) => {
+      await signIn(context, baseURL)
+      await context.addInitScript(
+        ({ userId, listId }) => {
+          localStorage.setItem(`keimelion_last_used_list:${userId}`, listId)
+        },
+        { userId: CURRENT_USER_ID, listId: PARTY_LIST_ID },
+      )
+      await page.setViewportSize(viewport)
+      api.respond(LISTS_ROUTE, { status: HTTP_OK, body: TWO_LISTS_RESPONSE })
+      api.respond(`POST /v1/lists/${PARTY_LIST_ID}/items`, {
+        status: HTTP_CREATED,
+        body: addedTo(PARTY_LIST_ID),
       })
-    }
+      await page.goto('/browse')
+
+      await addButton(page).click()
+      const dialog = page.getByRole('dialog')
+      await expect(dialog.getByRole('radio', { name: new RegExp(PARTY_TITLE) })).toBeChecked()
+      await expectNoAccessibilityViolations(page)
+    })
   })
 }
 

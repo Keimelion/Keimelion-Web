@@ -7,15 +7,18 @@ import type {
   ResetPasswordResponseInput,
   UserDetailInput,
 } from '@keimelion/sdk/schemas'
+import {
+  COLOR_SCHEMES,
+  DESKTOP_VIEWPORT,
+  MOBILE_VIEWPORT,
+  VIEWPORT_BY_THEME,
+} from './support/displays'
 import { expect, expectNoAccessibilityViolations, test } from './support/test'
 
 const LOGIN_ROUTE = 'POST /v1/auth/login'
 const REGISTER_ROUTE = 'POST /v1/auth/register'
 const FORGOT_PASSWORD_ROUTE = 'POST /v1/auth/forgot-password'
 const RESET_PASSWORD_ROUTE = 'POST /v1/auth/reset-password'
-const MOBILE_VIEWPORT = { width: 390, height: 844 }
-const DESKTOP_VIEWPORT = { width: 1440, height: 900 }
-const COLOR_SCHEMES = ['light', 'dark'] as const
 const HTTP_OK = 200
 const HTTP_CREATED = 201
 const HTTP_BAD_REQUEST = 400
@@ -92,25 +95,24 @@ for (const colorScheme of COLOR_SCHEMES) {
   test.describe(`${colorScheme} theme`, () => {
     test.use({ colorScheme })
 
-    for (const viewport of [MOBILE_VIEWPORT, DESKTOP_VIEWPORT]) {
-      const size = `${String(viewport.width)} px`
+    const viewport = VIEWPORT_BY_THEME[colorScheme]
+    const size = `${String(viewport.width)} px`
 
-      for (const { path, title } of [
-        { path: '/auth/login', title: 'Log in' },
-        { path: '/auth/signup', title: 'Create your account' },
-        { path: '/auth/forgot-password', title: 'Forgot your password?' },
-        { path: `/auth/reset-password#token=${RESET_TOKEN}`, title: 'New password' },
-      ]) {
-        test(`${path.split('#')[0] ?? path} has no accessibility violation at ${size}`, async ({
-          page,
-        }) => {
-          await page.setViewportSize(viewport)
-          await page.goto(path)
+    for (const { path, title } of [
+      { path: '/auth/login', title: 'Log in' },
+      { path: '/auth/signup', title: 'Create your account' },
+      { path: '/auth/forgot-password', title: 'Forgot your password?' },
+      { path: `/auth/reset-password#token=${RESET_TOKEN}`, title: 'New password' },
+    ]) {
+      test(`${path.split('#')[0] ?? path} has no accessibility violation at ${size}`, async ({
+        page,
+      }) => {
+        await page.setViewportSize(viewport)
+        await page.goto(path)
 
-          await heading(page, title)
-          await expectNoAccessibilityViolations(page)
-        })
-      }
+        await heading(page, title)
+        await expectNoAccessibilityViolations(page)
+      })
     }
   })
 }

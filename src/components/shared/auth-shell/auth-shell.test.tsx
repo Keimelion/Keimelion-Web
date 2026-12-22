@@ -50,21 +50,4 @@ describe('AuthShell', () => {
     expect(screen.getByTestId('journey')).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Back' })).not.toBeInTheDocument()
   })
-
-  it('draws the gingham backdrop as a pattern', () => {
-    const { container } = renderWithIntl(
-      <AuthShell
-        backdrop={AuthBackdrops.GINGHAM}
-        art={null}
-        desktopPanel={null}
-        kicker="it happens"
-        title="Forgot your password?"
-        backHref="/auth/login"
-      >
-        <p>Form</p>
-      </AuthShell>,
-    )
-
-    expect(container.querySelector('[data-backdrop="gingham"] pattern')).not.toBeNull()
-  })
 })

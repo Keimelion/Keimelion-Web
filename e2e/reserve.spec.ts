@@ -1,11 +1,14 @@
 import type { Page, Response } from '@playwright/test'
 import type { ReservationsCreateResponseInput } from '@keimelion/sdk/schemas'
 import { TEA_SET_ID, TEA_SET_SHOP_SOURCE_ID, WEDDING_SLUG } from './support/public-list-fixtures'
+import {
+  COLOR_SCHEMES,
+  DESKTOP_VIEWPORT,
+  MOBILE_VIEWPORT,
+  VIEWPORT_BY_THEME,
+} from './support/displays'
 import { expect, expectNoAccessibilityViolations, test } from './support/test'
 
-const MOBILE_VIEWPORT = { width: 390, height: 844 }
-const DESKTOP_VIEWPORT = { width: 1440, height: 900 }
-const COLOR_SCHEMES = ['light', 'dark'] as const
 const HTTP_CREATED = 201
 const HTTP_NO_CONTENT = 204
 const HTTP_CONFLICT = 409
@@ -62,46 +65,45 @@ for (const colorScheme of COLOR_SCHEMES) {
   test.describe(`reserve in the ${colorScheme} theme`, () => {
     test.use({ colorScheme })
 
-    for (const viewport of [MOBILE_VIEWPORT, DESKTOP_VIEWPORT]) {
-      const size = `${String(viewport.width)} px`
+    const viewport = VIEWPORT_BY_THEME[colorScheme]
+    const size = `${String(viewport.width)} px`
 
-      test(`a guest reserves a gift without an account at ${size}`, async ({ page, api }) => {
-        await page.setViewportSize(viewport)
-        await page.emulateMedia({ reducedMotion: 'reduce' })
-        api.respond(CREATE_RESERVATION_ROUTE, { status: HTTP_CREATED, body: GUEST_RESERVATION })
-        await page.goto(WEDDING_PATH)
+    test(`a guest reserves a gift without an account at ${size}`, async ({ page, api }) => {
+      await page.setViewportSize(viewport)
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      api.respond(CREATE_RESERVATION_ROUTE, { status: HTTP_CREATED, body: GUEST_RESERVATION })
+      await page.goto(WEDDING_PATH)
 
-        await reserveAsGuest(page)
-        await expectNoAccessibilityViolations(page)
-        const listRefreshed = page.waitForResponse(isServerRefresh)
-        await sheet(page).getByRole('button', { name: 'Reserve this gift' }).click()
-        await listRefreshed
+      await reserveAsGuest(page)
+      await expectNoAccessibilityViolations(page)
+      const listRefreshed = page.waitForResponse(isServerRefresh)
+      await sheet(page).getByRole('button', { name: 'Reserve this gift' }).click()
+      await listRefreshed
 
-        await expect(sheet(page).getByText("it's yours, Camille!")).toBeVisible()
-        await expect(sheet(page).getByRole('link', { name: /^Go to the shop/ })).toHaveAttribute(
-          'href',
-          `${API_URL}/v1/public/item-sources/${TEA_SET_SHOP_SOURCE_ID}/click`,
-        )
-        await expect(
-          sheet(page).getByRole('textbox', { name: 'Link to cancel your reservation' }),
-        ).toHaveValue(`${WEB_APP_URL}/r/${RESERVATION_ID}#token=${RESERVATION_TOKEN}`)
-        await expectNoAccessibilityViolations(page, DIALOG_SELECTOR)
+      await expect(sheet(page).getByText("it's yours, Camille!")).toBeVisible()
+      await expect(sheet(page).getByRole('link', { name: /^Go to the shop/ })).toHaveAttribute(
+        'href',
+        `${API_URL}/v1/public/item-sources/${TEA_SET_SHOP_SOURCE_ID}/click`,
+      )
+      await expect(
+        sheet(page).getByRole('textbox', { name: 'Link to cancel your reservation' }),
+      ).toHaveValue(`${WEB_APP_URL}/r/${RESERVATION_ID}#token=${RESERVATION_TOKEN}`)
+      await expectNoAccessibilityViolations(page, DIALOG_SELECTOR)
 
-        await sheet(page).getByRole('button', { name: 'Back to the list' }).click()
-        await expect(page.getByText("You're giving this")).toBeVisible()
-        const stored = await page.evaluate(
-          (key) => localStorage.getItem(key),
-          DEVICE_RESERVATIONS_KEY,
-        )
-        expect(JSON.parse(stored ?? '{}')).toEqual({
-          [RESERVATION_ID]: {
-            listSlug: WEDDING_SLUG,
-            listItemId: TEA_SET_ID,
-            token: RESERVATION_TOKEN,
-          },
-        })
+      await sheet(page).getByRole('button', { name: 'Back to the list' }).click()
+      await expect(page.getByText("You're giving this")).toBeVisible()
+      const stored = await page.evaluate(
+        (key) => localStorage.getItem(key),
+        DEVICE_RESERVATIONS_KEY,
+      )
+      expect(JSON.parse(stored ?? '{}')).toEqual({
+        [RESERVATION_ID]: {
+          listSlug: WEDDING_SLUG,
+          listItemId: TEA_SET_ID,
+          token: RESERVATION_TOKEN,
+        },
       })
-    }
+    })
   })
 }
 

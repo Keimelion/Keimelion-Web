@@ -67,7 +67,7 @@ export function WrappedGift({
       {isUnwrapped ? null : (
         <PresenceContext value={null}>
           <GiftWrapping
-            key={String(isAnimated)}
+            key={`${mode}:${String(isAnimated)}`}
             paper={paper}
             pattern={pattern}
             timeline={isAnimated ? paceTimeline(resolveTimeline(mode), pace) : NO_MOTION}
