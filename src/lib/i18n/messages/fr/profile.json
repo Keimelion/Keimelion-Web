@@ -58,5 +58,11 @@
   "profile.photo.remove": "Retirer la photo",
   "profile.photo.hint": "JPG, PNG ou WebP, 10 Mo maximum.",
   "profile.photo.saved": "Photo enregistrée",
-  "profile.photo.removed": "Photo retirée"
+  "profile.photo.removed": "Photo retirée",
+  "profile.photo.crop_title": "Recadrer la photo",
+  "profile.photo.crop_description": "Faites glisser la photo pour la placer, et zoomez si besoin.",
+  "profile.photo.crop_area": "Position de la photo",
+  "profile.photo.zoom": "Zoom",
+  "profile.photo.crop_cancel": "Annuler",
+  "profile.photo.crop_save": "Enregistrer la photo"
 }

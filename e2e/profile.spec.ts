@@ -30,6 +30,7 @@ const GIFT_RESERVED_ON_RESPONSE: UsersUpdateProfileResponseInput = {
   },
 }
 
+const MAX_CROP_GAP_PX = 3
 const PHOTO_ID = '7a1c2a4e-0b7d-4c35-9e21-3a8f5d6b7c91'
 const PHOTO_URL = 'https://cdn.example.com/lea.png'
 const PHOTO_BYTES = Buffer.from(
@@ -173,7 +174,7 @@ for (const colorScheme of COLOR_SCHEMES) {
   test.describe(`profile photo in the ${colorScheme} theme`, () => {
     test.use({ colorScheme, viewport: VIEWPORT_WITH_PHOTO_BY_THEME[colorScheme] })
 
-    test('a photo is added at once, then removed', async ({ page, api }) => {
+    test('a photo is cropped and added, then removed', async ({ page, api }) => {
       await page.route(PHOTO_URL, (route) =>
         route.fulfill({ contentType: 'image/png', body: PHOTO_BYTES }),
       )
@@ -187,6 +188,22 @@ for (const colorScheme of COLOR_SCHEMES) {
       await page.getByRole('button', { name: 'Add a photo' }).click()
       const fileChooser = await fileChooserOpened
       await fileChooser.setFiles({ name: 'lea.png', mimeType: 'image/png', buffer: PHOTO_BYTES })
+
+      const cropDialog = page.getByRole('dialog', { name: 'Crop your photo' })
+      await expect(cropDialog.getByRole('slider', { name: 'Zoom' })).toBeVisible()
+      await expectNoAccessibilityViolations(page)
+      const cropCircle = page.getByTestId('cropper')
+      await expect(cropCircle).toBeVisible()
+      const frameWidth = (await page.getByTestId('container').boundingBox())?.width ?? 0
+      const circleWidth = (await cropCircle.boundingBox())?.width ?? 0
+      expect(Math.abs(frameWidth - circleWidth)).toBeLessThan(MAX_CROP_GAP_PX)
+      const uploadRequested = page.waitForRequest(
+        (request) => request.method() === 'PATCH' && request.url().endsWith('/v1/users/me'),
+      )
+      await cropDialog.getByRole('button', { name: 'Save photo' }).click()
+      const upload = await uploadRequested
+      expect(await upload.headerValue('content-type')).toContain('multipart/form-data')
+      await expect(cropDialog).toHaveCount(0)
 
       const removeButton = page.getByRole('button', { name: 'Remove photo' })
       await expect(removeButton).toBeVisible()

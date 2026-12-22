@@ -6,9 +6,11 @@ import { CameraIcon } from '@/components/icons'
 import { Button } from '@/components/ui/button'
 import { resolveRequestErrorId } from '@/features/auth/auth-form-errors'
 import { useUpdatePhoto } from '@/features/profile/hooks/use-update-photo'
+import type { PhotoCrop } from '@/features/profile/hooks/use-update-photo'
 import { translate } from '@/lib/i18n/translate'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { PHOTO_ACCEPT, photoFileSchema, resolvePhotoErrorId } from '@/lib/photo-upload'
+import { PhotoCropDialog } from './photo-crop-dialog'
 
 interface PhotoActionsProps {
   user: UserDetailParsed
@@ -20,19 +22,15 @@ export function PhotoActions({ user }: PhotoActionsProps): React.JSX.Element {
   const inputRef = useRef<HTMLInputElement>(null)
   const pickButtonRef = useRef<HTMLButtonElement>(null)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  const [photoUrl, setPhotoUrl] = useState<string | null>(null)
   const update = useUpdatePhoto()
-  const isRemoving = update.isPending && update.variables === null
-  const isUploading = update.isPending && !isRemoving
-  const savePhoto = (photo: File | null): void => {
+  const closeCrop = (): void => {
+    if (photoUrl !== null) URL.revokeObjectURL(photoUrl)
+    setPhotoUrl(null)
     setErrorMessage(null)
-    update.mutate(photo, {
-      onSuccess: () => {
-        if (photo === null) pickButtonRef.current?.focus()
-      },
-      onError: (error) => {
-        setErrorMessage(translate(resolvePhotoErrorId(error) ?? resolveRequestErrorId(error)))
-      },
-    })
+  }
+  const showError = (error: unknown): void => {
+    setErrorMessage(translate(resolvePhotoErrorId(error) ?? resolveRequestErrorId(error)))
   }
   const choosePhoto = (photo: File): void => {
     const result = photoFileSchema.safeParse(photo)
@@ -40,7 +38,21 @@ export function PhotoActions({ user }: PhotoActionsProps): React.JSX.Element {
       setErrorMessage(result.error.issues[0]?.message ?? null)
       return
     }
-    savePhoto(photo)
+    setErrorMessage(null)
+    setPhotoUrl(URL.createObjectURL(photo))
+  }
+  const saveCrop = (chosen: PhotoCrop): void => {
+    setErrorMessage(null)
+    update.mutate(chosen, { onSuccess: closeCrop, onError: showError })
+  }
+  const removePhoto = (): void => {
+    setErrorMessage(null)
+    update.mutate(null, {
+      onSuccess: () => {
+        pickButtonRef.current?.focus()
+      },
+      onError: showError,
+    })
   }
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-1.5">
@@ -50,24 +62,20 @@ export function PhotoActions({ user }: PhotoActionsProps): React.JSX.Element {
           variant="ghost"
           size="sm"
           aria-describedby={hintId}
-          aria-disabled={isRemoving || undefined}
-          isLoading={isUploading}
+          aria-disabled={update.isPending || undefined}
           onClick={() => {
             if (!update.isPending) inputRef.current?.click()
           }}
         >
-          {isUploading ? null : <CameraIcon />}
+          <CameraIcon />
           {t(user.avatar === null ? 'profile.photo.add' : 'profile.photo.change')}
         </Button>
         {user.avatar === null ? null : (
           <Button
             variant="ghost"
             size="sm"
-            disabled={isUploading}
-            isLoading={isRemoving}
-            onClick={() => {
-              savePhoto(null)
-            }}
+            isLoading={update.isPending && photoUrl === null}
+            onClick={removePhoto}
           >
             {t('profile.photo.remove')}
           </Button>
@@ -89,8 +97,21 @@ export function PhotoActions({ user }: PhotoActionsProps): React.JSX.Element {
         {t('profile.photo.hint')}
       </p>
       <p role="alert" className="text-small font-semibold text-danger empty:hidden">
-        {errorMessage}
+        {photoUrl === null ? errorMessage : null}
       </p>
+      <PhotoCropDialog
+        photoUrl={photoUrl}
+        errorMessage={errorMessage}
+        isSaving={update.isPending}
+        onSave={(url, area) => {
+          saveCrop({ photoUrl: url, area })
+        }}
+        onClose={closeCrop}
+        onUnreadable={() => {
+          closeCrop()
+          setErrorMessage(t('common.photo.invalid_type'))
+        }}
+      />
     </div>
   )
 }
