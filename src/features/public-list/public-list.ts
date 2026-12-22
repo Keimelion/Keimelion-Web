@@ -41,10 +41,6 @@ export function getSourcesShopUrl(sources: readonly ItemSource[]): string | null
   return shopSource === null ? null : buildItemSourceClickUrl(shopSource.id)
 }
 
-export function hasShopLinks(items: readonly PublicListItem[]): boolean {
-  return items.some((listItem) => findShopSource(listItem.item.sources) !== null)
-}
-
 export function countShops(listItem: PublicListItem): number {
   return listItem.item.sources.length
 }

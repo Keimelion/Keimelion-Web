@@ -68,10 +68,10 @@ describe('TopNav', () => {
     expect(screen.queryByRole('button', { name: /theme/i })).not.toBeInTheDocument()
   })
 
-  it('offers Inspiration and Log in to a guest', async () => {
+  it('offers Browse, Inspiration and Log in to a guest', async () => {
     await renderTopNav(false)
 
-    expect(navLinkNames()).toEqual(['Inspiration'])
+    expect(navLinkNames()).toEqual(['Browse', 'Inspiration'])
     expect(screen.getByRole('link', { name: 'Log in' })).toHaveAttribute(
       'href',
       '/auth/login?next=%2F',

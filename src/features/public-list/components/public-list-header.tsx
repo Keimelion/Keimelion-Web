@@ -6,7 +6,7 @@ import { Countdown } from '@/components/shared/countdown'
 import { OccasionIcon } from '@/components/shared/occasion-icon'
 import { PaperEdge, PaperEdgeVariants } from '@/components/shared/paper-edge'
 import { Progress } from '@/components/shared/progress'
-import { CreatorBlock } from '@/features/inspiration/components/creator-block'
+import { PersonalNote } from '@/features/lists/components/personal-note'
 import type { PublicList } from '@/features/public-list/public-list'
 import type { ReservedProgress } from '@/features/public-list/reserved-progress'
 import { fromCalendarDate } from '@/lib/calendar-date'
@@ -63,21 +63,14 @@ export function PublicListHeader({
         <h1 className="text-[30px] leading-8 wrap-anywhere lg:text-[38px] lg:leading-10">
           {list.title}
         </h1>
-        {list.personalNote === null ? <ListOwner owner={list.owner} paper={paper} /> : null}
+        <ListOwner owner={list.owner} paper={paper} />
       </Countdown>
       {list.description === null ? null : (
         <p className="text-sm leading-5 wrap-anywhere lg:text-[15px] lg:leading-[22px]">
           {list.description}
         </p>
       )}
-      {list.personalNote === null ? null : (
-        <CreatorBlock
-          creator={list.owner}
-          personalNote={list.personalNote}
-          paper={paper}
-          className="bg-raised"
-        />
-      )}
+      {list.personalNote === null ? null : <PersonalNote note={list.personalNote} />}
       {progress === null ? null : (
         <Progress
           isStacked

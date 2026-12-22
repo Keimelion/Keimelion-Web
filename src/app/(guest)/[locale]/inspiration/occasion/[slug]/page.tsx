@@ -83,7 +83,7 @@ export default async function OccasionPage({
       <OccasionHeader
         occasion={occasion}
         lists={lists}
-        breadcrumbLinks={buildBreadcrumbLinks({ occasion: null, isSignedIn, t })}
+        breadcrumbLinks={buildBreadcrumbLinks({ occasion: null, t })}
       />
       <OccasionPills occasionTypes={occasionTypes} currentSlug={slug} />
       <div className="flex min-w-0 flex-col gap-9 pb-10 lg:gap-12 lg:pb-14">

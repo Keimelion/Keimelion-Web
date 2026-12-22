@@ -18,7 +18,7 @@ import { translate } from '@/lib/i18n/translate'
 import { notifyError, notifySuccess } from '@/lib/notify'
 import { useConsumedSearchParam } from '@/lib/use-consumed-search-param'
 
-export interface ListStart {
+interface ListStart {
   values: ListFormInput
   isTakingGifts: boolean
 }

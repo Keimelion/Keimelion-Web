@@ -1,6 +1,6 @@
 import { ClampSizes } from '@/features/inspiration/clamp-sizes'
-import { Breadcrumb } from '@/features/inspiration/components/breadcrumb'
-import type { BreadcrumbLink } from '@/features/inspiration/components/breadcrumb'
+import { Breadcrumb } from '@/components/shared/breadcrumb'
+import type { BreadcrumbLink } from '@/components/shared/breadcrumb'
 import { ClampedText } from '@/features/inspiration/components/clamped-text'
 import { InspirationCover } from '@/features/inspiration/components/inspiration-cover'
 import { findLatestUpdate, toOccasionCopyValues } from '@/features/inspiration/inspiration'
@@ -49,6 +49,7 @@ export async function OccasionHeader({
     >
       <div className="flex max-w-[690px] min-w-0 flex-col gap-2.5 lg:gap-3">
         <Breadcrumb
+          label={t('inspiration.breadcrumb.label')}
           links={breadcrumbLinks}
           currentLabel={t('inspiration.occasion.name', copyValues)}
         />

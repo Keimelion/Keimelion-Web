@@ -26,7 +26,7 @@ interface GiftViewBase {
   shopUrl: string | null
 }
 
-export type GiftStatus = (typeof GiftStatuses)[keyof typeof GiftStatuses]
+type GiftStatus = (typeof GiftStatuses)[keyof typeof GiftStatuses]
 
 export interface GiftView extends GiftViewBase {
   status: GiftStatus

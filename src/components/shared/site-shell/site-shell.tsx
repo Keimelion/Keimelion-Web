@@ -21,7 +21,6 @@ interface SiteShellProps {
   isSignedIn: boolean
   accountLink: React.ReactNode
   footer: FooterPlacement
-  hasAffiliateNote?: boolean
   children: React.ReactNode
 }
 
@@ -29,11 +28,15 @@ export function SiteShell({
   isSignedIn,
   accountLink,
   footer,
-  hasAffiliateNote = false,
   children,
 }: SiteShellProps): React.JSX.Element {
   return (
-    <div className={cn('flex min-h-screen flex-col', isSignedIn && 'pb-bottom-bar lg:pb-0')}>
+    <div
+      className={cn(
+        'flex min-h-screen flex-col overflow-x-clip',
+        isSignedIn && 'pb-bottom-bar lg:pb-0',
+      )}
+    >
       <BrandHeader
         isLogoCentered={isSignedIn}
         action={isSignedIn ? null : <GuestHeaderActions />}
@@ -48,11 +51,7 @@ export function SiteShell({
       >
         {children}
       </main>
-      <SiteFooter
-        className={FOOTER_CLASS_NAMES[footer]}
-        hasAffiliateNote={hasAffiliateNote}
-        hasFeedbackTab={isSignedIn}
-      />
+      <SiteFooter className={FOOTER_CLASS_NAMES[footer]} hasFeedbackTab={isSignedIn} />
       {isSignedIn ? <BottomBar /> : null}
     </div>
   )

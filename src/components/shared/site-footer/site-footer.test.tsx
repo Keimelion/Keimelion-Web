@@ -21,7 +21,7 @@ describe('SiteFooter', () => {
     const nav = screen.getByRole('navigation', { name: 'Footer links' })
     const links = within(nav).getAllByRole('link')
     expect(links.map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
-      ['Inspiration', '/en/inspiration'],
+      ['Browse', '/en/browse'],
       ['Legal information', '/en/legal'],
     ])
   })

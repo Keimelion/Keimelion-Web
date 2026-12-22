@@ -17,6 +17,7 @@
   "dev.kit.brand.primary": "Framboise sur crème",
   "dev.kit.brand.inverse": "Crème sur framboise",
   "dev.kit.brand.on_paper": "Encre sur papier d'occasion",
+  "dev.kit.brand.turning_flower": "Fleur qui tourne",
   "dev.kit.brand.app_icons": "Icône d'app, extension, favicon et pastille sombre",
   "dev.kit.occasions.title": "Teintes d'occasion",
   "dev.kit.occasions.kicker": "un papier par moment",
@@ -315,6 +316,7 @@
   "dev.kit.feedback.detailed_toast_title": "Tasse à thé ajoutée",
   "dev.kit.feedback.detailed_toast_description": "Désormais dans « Les 30 ans de Léa »",
   "dev.kit.feedback.detailed_toast_show": "Afficher la notification",
+  "dev.kit.navigation.breadcrumb": "Fil d'Ariane",
   "dev.kit.navigation.guest_login": "Connexion invité",
   "dev.kit.invitations.title": "Invitations",
   "dev.kit.invitations.kicker": "tout juste sorties de leur enveloppe"

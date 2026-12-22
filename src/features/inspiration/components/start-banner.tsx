@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { FlowerShape } from '@/components/icons'
+import { TurningFlower } from '@/components/shared/turning-flower'
 import { Button } from '@/components/ui/button'
 import { buildStartListPath } from '@/features/lists/start-list-path'
 import { getServerTranslate } from '@/lib/i18n/server-translate'
@@ -27,6 +27,12 @@ export async function StartBanner({
         isSignedIn ? '-mb-8' : '-mb-12',
       )}
     >
+      <span
+        aria-hidden="true"
+        className="absolute inset-y-0 left-1/2 w-screen -translate-x-1/2 overflow-clip"
+      >
+        <TurningFlower className="absolute -top-8 -right-7 size-28 lg:-top-15 lg:-right-12.5 lg:size-50" />
+      </span>
       <div className="relative flex flex-col items-start gap-5 lg:flex-row lg:items-center lg:justify-between lg:gap-10">
         <div className="flex min-w-0 flex-col gap-1.5">
           <p className="font-hand text-2xl leading-7 font-semibold text-paper-rose dark:text-on-brand">
@@ -40,17 +46,11 @@ export async function StartBanner({
           </h2>
           <p className="text-base leading-6">{t('inspiration.cta.text')}</p>
         </div>
-        <div className="flex shrink-0 items-center gap-8">
-          <Button asChild variant="light" className="shrink-0 shadow-none">
-            <Link href={buildStartListPath({ occasionTypeId, isSignedIn })}>
-              {t('inspiration.cta.create')}
-            </Link>
-          </Button>
-          <FlowerShape
-            aria-hidden="true"
-            className="size-14 text-paper-rose max-lg:absolute max-lg:-top-6 max-lg:right-0 lg:size-28 dark:text-brand-deep"
-          />
-        </div>
+        <Button asChild variant="light" className="shrink-0 shadow-none">
+          <Link href={buildStartListPath({ occasionTypeId, isSignedIn })}>
+            {t('inspiration.cta.create')}
+          </Link>
+        </Button>
       </div>
     </section>
   )

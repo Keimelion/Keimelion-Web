@@ -3,7 +3,7 @@ interface CacheEntry<Value> {
   expiresAt: number
 }
 
-export interface ExpiringCache<Value> {
+interface ExpiringCache<Value> {
   resolve: (key: string, load: () => Promise<Value>) => Promise<Value>
 }
 

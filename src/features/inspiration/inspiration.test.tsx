@@ -179,13 +179,12 @@ describe('loadLatestLists', () => {
 describe('buildBreadcrumbLinks', () => {
   const t = createEnglishServerTranslate()
 
-  it('starts at Inspiration for a visitor and at Browse once signed in', () => {
-    expect(buildBreadcrumbLinks({ occasion: BIRTH, isSignedIn: false, t })).toEqual([
+  it('starts at Inspiration, then the occasion of the list', () => {
+    expect(buildBreadcrumbLinks({ occasion: BIRTH, t })).toEqual([
       { href: '/inspiration', label: 'Inspiration' },
       { href: '/inspiration/occasion/birth', label: 'New baby' },
     ])
-    expect(buildBreadcrumbLinks({ occasion: null, isSignedIn: true, t })).toEqual([
-      { href: '/browse', label: 'Browse' },
+    expect(buildBreadcrumbLinks({ occasion: null, t })).toEqual([
       { href: '/inspiration', label: 'Inspiration' },
     ])
   })

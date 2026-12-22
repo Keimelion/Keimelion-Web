@@ -45,7 +45,6 @@
   "inspiration.list.updated": "updated on {date, date, ::yMMMMd}",
   "inspiration.list.start": "Start my list with these ideas",
   "inspiration.list.actions_label": "Use this list",
-  "inspiration.list.note": "“{note}”",
   "inspiration.list.read_more": "Read more",
   "inspiration.list.read_less": "Show less",
   "inspiration.list.gifts_title": "{count, plural, =0 {The gifts} one {The gift} other {The # gifts}}",

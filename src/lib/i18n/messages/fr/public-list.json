@@ -28,8 +28,6 @@
   "public_list.item.given": "{given, plural, one {# offert} other {# offerts}} sur {wanted}",
   "public_list.inspiration.kicker": "inspiration · {occasion}",
   "public_list.inspiration.kicker_no_occasion": "une liste pour s'inspirer",
-  "public_list.affiliate.note": "Certains liens vers les boutiques sont affiliés : la boutique nous reverse une petite commission, sans changer le prix.",
-  "public_list.affiliate.learn_more": "En savoir plus",
   "public_list.item.given_short": "{given} sur {wanted}",
   "public_list.header.owner": "une liste de {name}",
   "public_list.header.date_long": "{date, date, ::EEEEdMMMM}",

@@ -18,15 +18,15 @@ export default async function SignedInLayout({
       accountLink={<AccountLink />}
       footer={isSignedIn ? FooterPlacements.DESKTOP_ONLY : FooterPlacements.EVERYWHERE}
     >
-      <EmailVerificationGraceBanner />
+      {isSignedIn ? <EmailVerificationGraceBanner /> : null}
       {children}
       {isSignedIn ? (
         <>
           <MyListsLibraryLoader />
           <FeedbackTab />
+          <FeedbackMomentCard />
         </>
       ) : null}
-      <FeedbackMomentCard />
     </SiteShell>
   )
 }

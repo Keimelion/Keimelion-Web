@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useAddItemIdParam } from '@/features/browse/hooks/use-add-item-id-param'
 import type { PublicListItem } from '@/features/public-list/public-list'
 
-export interface GiftAddState {
+interface GiftAddState {
   listItem: PublicListItem | null
   open: (listItem: PublicListItem) => void
   close: () => void

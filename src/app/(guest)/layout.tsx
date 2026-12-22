@@ -12,12 +12,7 @@ export default async function GuestLayout({
 }): Promise<React.JSX.Element> {
   if (!(await hasServerSession())) return <GuestShell>{children}</GuestShell>
   return (
-    <SiteShell
-      isSignedIn
-      accountLink={<AccountLink />}
-      footer={FooterPlacements.DESKTOP_ONLY}
-      hasAffiliateNote
-    >
+    <SiteShell isSignedIn accountLink={<AccountLink />} footer={FooterPlacements.DESKTOP_ONLY}>
       {children}
       <MyListsLibraryLoader />
       <FeedbackTab />

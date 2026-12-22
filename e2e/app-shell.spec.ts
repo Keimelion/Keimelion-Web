@@ -32,7 +32,7 @@ test.describe('mobile', () => {
       page.getByRole('banner').getByRole('button', { name: 'Select language' }),
     ).toHaveCount(0)
     await expect(page.getByRole('button', { name: 'Choose theme' })).toHaveCount(0)
-    await expect(page.getByRole('contentinfo')).toBeVisible()
+    await expect(page.getByRole('contentinfo').getByRole('link', { name: 'Browse' })).toBeVisible()
     await expectNoAccessibilityViolations(page)
   })
 
@@ -73,14 +73,13 @@ test.describe('mobile', () => {
 test.describe('desktop', () => {
   test.use({ viewport: DESKTOP_VIEWPORT })
 
-  test('a guest gets the logo, Inspiration and Log in in the top nav', async ({ page }) => {
+  test('a guest gets the logo, Browse, Inspiration and Log in in the top nav', async ({ page }) => {
     await page.goto('/')
 
-    expect(await mainNavigationLinks(page)).toEqual(['Inspiration'])
+    expect(await mainNavigationLinks(page)).toEqual(['Browse', 'Inspiration'])
     const header = page.getByRole('banner')
     await expect(header.getByRole('link', { name: 'Log in' })).toBeVisible()
     await expect(header.getByRole('link', { name: 'Create my list' })).toHaveCount(0)
-    await expect(header.getByRole('link', { name: 'Browse' })).toHaveCount(0)
   })
 
   test('a signed-in user gets My lists underlined, no New list and the account link opening the profile', async ({
@@ -119,7 +118,6 @@ test.describe('desktop', () => {
     const footer = page.getByRole('contentinfo')
     await expect(footer).toContainText(/© \d{4} Keimêlion · v\d+\.\d+\.\d+/)
     expect(await footer.getByRole('navigation').getByRole('link').allInnerTexts()).toEqual([
-      'Inspiration',
       'Legal information',
     ])
     await expect(footer.getByRole('link', { name: 'Feedback' })).toHaveCount(0)
@@ -132,7 +130,6 @@ test.describe('desktop', () => {
 
     const footer = page.getByRole('contentinfo')
     expect(await footer.getByRole('navigation').getByRole('link').allInnerTexts()).toEqual([
-      'Inspiration',
       'Legal information',
     ])
     await expect(footer).toContainText(/© \d{4} Keimêlion · v\d+\.\d+\.\d+/)

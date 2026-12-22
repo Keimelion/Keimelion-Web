@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { cn } from '@/lib/utils'
 
-export const INITIAL_LIST_COUNT = 9
+const INITIAL_LIST_COUNT = 9
 
 interface ExpandableListProps {
   count: number

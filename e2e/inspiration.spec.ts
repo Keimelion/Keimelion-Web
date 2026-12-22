@@ -324,7 +324,7 @@ for (const viewport of [MOBILE_VIEWPORT, DESKTOP_VIEWPORT]) {
     await page.setViewportSize(viewport)
     await page.goto('/fr/inspiration')
 
-    const card = page.getByRole('article').filter({ hasText: FRENCH_LIST_NOTE }).first()
+    const card = page.getByRole('article').first()
     await card.click({ position: { x: 20, y: 20 } })
 
     await expect(page).toHaveURL(FRENCH_LIST_PATH)
@@ -415,7 +415,7 @@ test('the creator, their note and the category filter are on the list page', asy
   await expect(page.getByRole('button', { name: /^Ajouter / })).toHaveCount(5)
 })
 
-test('a signed-in user finds Inspiration in the navigation and the breadcrumb of Browse', async ({
+test('a signed-in user finds Inspiration in the navigation and at the start of the breadcrumb', async ({
   page,
   baseURL,
 }) => {
@@ -431,7 +431,6 @@ test('a signed-in user finds Inspiration in the navigation and the breadcrumb of
   }
   await page.goto(INSPIRATION_PATH)
   await expect(page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link')).toHaveText([
-    'Browse',
     'Inspiration',
     'New baby',
   ])

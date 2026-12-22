@@ -22,11 +22,9 @@ export async function TopNav({ isSignedIn, accountLink }: TopNavProps): Promise<
           </AppLink>
           <nav aria-label={t('common.nav.label')} className="flex gap-7">
             {isSignedIn ? (
-              <>
-                <TopNavLink href={AppPaths.LISTS}>{t('common.nav.my_lists')}</TopNavLink>
-                <TopNavLink href={AppPaths.BROWSE}>{t('common.nav.browse')}</TopNavLink>
-              </>
+              <TopNavLink href={AppPaths.LISTS}>{t('common.nav.my_lists')}</TopNavLink>
             ) : null}
+            <TopNavLink href={AppPaths.BROWSE}>{t('common.nav.browse')}</TopNavLink>
             <TopNavLink href={AppPaths.INSPIRATION}>{t('common.nav.inspiration')}</TopNavLink>
           </nav>
         </div>

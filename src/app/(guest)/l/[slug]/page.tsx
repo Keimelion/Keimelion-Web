@@ -1,12 +1,10 @@
 import type { Metadata } from 'next'
 import { notFound, redirect } from 'next/navigation'
 import { hasServerSession } from '@/data-access/_shared/auth-storage/server-session'
-import { MobileAffiliateNote } from '@/features/public-list/components/mobile-affiliate-note'
 import { RecordListVisit } from '@/features/public-list/components/record-list-visit'
 import { PublicListView } from '@/features/public-list/components/public-list-view'
 import { loadPublicListPage } from '@/features/public-list/load-public-list-page'
 import type { LoadedPublicList } from '@/features/public-list/load-public-list-page'
-import { hasShopLinks } from '@/features/public-list/public-list'
 import { appendSearch, toSearch } from '@/lib/append-search'
 import type { PageSearchParams } from '@/lib/append-search'
 import { buildInspirationPath, buildPublicListPath } from '@/lib/app-paths'
@@ -60,7 +58,6 @@ export default async function PublicListPage({
     <>
       <PublicListView list={page.list} occasion={page.occasion} isSignedIn={isSignedIn} />
       {isSignedIn ? <RecordListVisit slug={slug} /> : null}
-      {hasShopLinks(page.list.items) ? <MobileAffiliateNote /> : null}
     </>
   )
 }

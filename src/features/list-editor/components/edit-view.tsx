@@ -25,6 +25,7 @@ import { ShowGivenToggle } from '@/features/list-editor/components/show-given-to
 import { useArrivedItemIds } from '@/features/list-editor/hooks/use-arrived-item-ids'
 import { useExtensionTip } from '@/features/list-editor/hooks/use-extension-tip'
 import { useReorderItems } from '@/features/list-editor/hooks/use-reorder-items'
+import { countEditors } from '@/features/collaboration/list-members'
 import type { EditorItems, EditorList, EditorRole } from '@/features/list-editor/list-editor'
 import { isAddedByHand } from '@/features/public-list/public-list'
 import type { EditorItem } from '@/features/list-editor/list-editor'
@@ -210,6 +211,7 @@ function EditableItems({
         items={items}
         paper={paper}
         isGivenShown={isGivenShown}
+        hasAuthorColumn={countEditors(list) > 1}
         arrivedItemIds={arrivedItemIds}
         onReorder={reorderItems}
         onOpenItem={edit}

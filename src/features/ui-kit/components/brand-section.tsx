@@ -1,5 +1,6 @@
 import { BowIcon } from '@/components/icons'
 import { BowLogo, BowLogoTones } from '@/components/shared/bow-logo'
+import { TurningFlower } from '@/components/shared/turning-flower'
 import { getServerTranslate } from '@/lib/i18n/server-translate'
 import { KitSection } from './kit-section'
 import { KitSpecimen } from './kit-specimen'
@@ -28,6 +29,11 @@ export async function BrandSection(): Promise<React.JSX.Element> {
           <BowLogo tone={BowLogoTones.INK} hasWordmark />
         </KitSpecimen>
       </div>
+      <KitSpecimen label={t('dev.kit.brand.turning_flower')}>
+        <span className="flex rounded-card bg-brand p-4">
+          <TurningFlower className="size-20" />
+        </span>
+      </KitSpecimen>
       <KitSpecimen label={t('dev.kit.brand.app_icons')}>
         <span className="flex size-24 items-center justify-center rounded-[26px] bg-brand text-on-brand">
           <BowIcon className="size-[70px]" />

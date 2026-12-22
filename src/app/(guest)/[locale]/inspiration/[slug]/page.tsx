@@ -3,9 +3,8 @@ import { notFound, permanentRedirect } from 'next/navigation'
 import { hasServerSession } from '@/data-access/_shared/auth-storage/server-session'
 import { buildBreadcrumbLinks } from '@/features/inspiration/breadcrumb-links'
 import { ClampSizes } from '@/features/inspiration/clamp-sizes'
-import { Breadcrumb } from '@/features/inspiration/components/breadcrumb'
+import { Breadcrumb } from '@/components/shared/breadcrumb'
 import { ClampedText } from '@/features/inspiration/components/clamped-text'
-import { CreatorBlock } from '@/features/inspiration/components/creator-block'
 import { InspirationCover } from '@/features/inspiration/components/inspiration-cover'
 import { InspirationHeader } from '@/features/inspiration/components/inspiration-header'
 import { InspirationListView } from '@/features/inspiration/components/inspiration-list-view'
@@ -19,9 +18,7 @@ import {
   toOccasionCopyValues,
 } from '@/features/inspiration/inspiration'
 import { loadInspirationListsOrNone } from '@/features/inspiration/load-inspiration'
-import { MobileAffiliateNote } from '@/features/public-list/components/mobile-affiliate-note'
 import { loadPublicListPage } from '@/features/public-list/load-public-list-page'
-import { hasShopLinks } from '@/features/public-list/public-list'
 import { buildSingleLanguageAlternates } from '@/features/seo/alternates'
 import { JsonLd } from '@/features/seo/components/json-ld'
 import { buildInspirationStructuredData } from '@/features/seo/structured-data'
@@ -32,7 +29,7 @@ import { localizePath } from '@/lib/i18n/localized-path'
 import { requireLocale } from '@/lib/i18n/require-locale'
 import type { LocaleParams } from '@/lib/i18n/require-locale'
 import { getServerTranslate } from '@/lib/i18n/server-translate'
-import { getOccasionPaper, OccasionSlugs } from '@/lib/occasions/occasion-paper'
+import { OccasionSlugs } from '@/lib/occasions/occasion-paper'
 
 const WEB_APP_URL = process.env.NEXT_PUBLIC_WEB_APP_URL ?? ''
 const COVER_SIZES = '(min-width: 1024px) 560px, 100vw'
@@ -90,18 +87,20 @@ export default async function InspirationPage({
   const occasionSlug = occasion?.slug ?? OccasionSlugs.OTHER
   const relatedLists = pickRelatedLists({ lists, slug, occasionSlug })
   const paragraphs = splitParagraphs(list.description)
+  const breadcrumbLinks = buildBreadcrumbLinks({ occasion, t })
   return (
     <div className="flex min-w-0 flex-col gap-4 pt-1 lg:gap-7 lg:pt-6 xl:px-12">
       <JsonLd
         data={buildInspirationStructuredData({
           origin: WEB_APP_URL,
           locale,
-          breadcrumbLinks: buildBreadcrumbLinks({ occasion, isSignedIn: false, t }),
+          breadcrumbLinks,
           list,
         })}
       />
       <Breadcrumb
-        links={buildBreadcrumbLinks({ occasion, isSignedIn, t })}
+        label={t('inspiration.breadcrumb.label')}
+        links={breadcrumbLinks}
         currentLabel={list.title}
       />
       <InspirationListView
@@ -119,27 +118,15 @@ export default async function InspirationPage({
         }
         heading={<InspirationHeader list={list} occasion={occasion} />}
         description={
-          paragraphs.length === 0 && list.personalNote === null ? null : (
-            <div className="flex min-w-0 flex-col gap-4 lg:gap-5">
-              {paragraphs.length === 0 ? null : (
-                <ClampedText
-                  lines={ClampSizes.THREE_LINES}
-                  paragraphs={paragraphs}
-                  className="text-base leading-6 lg:text-lg lg:leading-[29px]"
-                />
-              )}
-              {list.personalNote === null ? null : (
-                <CreatorBlock
-                  creator={list.creator}
-                  personalNote={list.personalNote}
-                  paper={getOccasionPaper(occasionSlug)}
-                />
-              )}
-            </div>
+          paragraphs.length === 0 ? null : (
+            <ClampedText
+              lines={ClampSizes.THREE_LINES}
+              paragraphs={paragraphs}
+              className="text-base leading-6 lg:text-lg lg:leading-[29px]"
+            />
           )
         }
       />
-      {hasShopLinks(list.items) ? <MobileAffiliateNote /> : null}
       <div className="flex min-w-0 flex-col pt-3 lg:pt-5">
         <RelatedLists
           title={t('inspiration.related.title')}

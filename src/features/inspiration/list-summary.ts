@@ -5,7 +5,7 @@ import { getBudget } from '@/features/public-list/public-list-filters'
 export const LOW_BUDGET_LIMIT = 30
 export const HIGH_BUDGET_LIMIT = 80
 
-export interface BudgetCounts {
+interface BudgetCounts {
   currency: string
   low: number
   medium: number

@@ -11,7 +11,7 @@ import { ThumbSizes } from '@/components/shared/thumb'
 import { WrappedGift, WrappedGiftModes } from '@/components/shared/wrapped-gift'
 import { Button } from '@/components/ui/button'
 import { findShopUrl } from '@/features/item-sheet/item-sheet'
-import { ITEM_GRID_CLASS_NAME } from '@/features/list-editor/components/item-grid'
+import { getItemGridClassName } from '@/features/list-editor/components/item-grid'
 import { getGivenProgress, isFullyGiven } from '@/features/list-editor/given-progress'
 import type { GivenProgress } from '@/features/list-editor/given-progress'
 import { ItemThumb } from '@/features/public-list/components/item-thumb'
@@ -30,6 +30,7 @@ interface ItemRowProps {
   listItem: EditorItem
   paper: OccasionPaper
   isGivenShown: boolean
+  hasAuthorColumn: boolean
   hasJustArrived: boolean
   onOpen: () => void
   onRemove: () => void
@@ -42,6 +43,7 @@ export function ItemRow({
   listItem,
   paper,
   isGivenShown,
+  hasAuthorColumn,
   hasJustArrived,
   onOpen,
   onRemove,
@@ -59,7 +61,11 @@ export function ItemRow({
       }}
       className={cn('relative min-w-0', sortable.isDragging && 'z-10')}
     >
-      <ArrivingCard hasJustArrived={hasJustArrived} isDragging={sortable.isDragging}>
+      <ArrivingCard
+        hasJustArrived={hasJustArrived}
+        isDragging={sortable.isDragging}
+        hasAuthorColumn={hasAuthorColumn}
+      >
         <ItemRowThumb listItem={listItem} paper={paper} isWrapped={isGiven} />
         <ItemDetails
           listItem={listItem}
@@ -67,7 +73,7 @@ export function ItemRow({
           isGiven={isGiven}
           onOpen={onOpen}
         />
-        <ItemColumns listItem={listItem} paper={paper} />
+        <ItemColumns listItem={listItem} paper={paper} hasAuthorColumn={hasAuthorColumn} />
         <ItemActions listItem={listItem} onEdit={onOpen} onRemove={onRemove} />
         <button
           ref={sortable.setActivatorNodeRef}
@@ -117,12 +123,14 @@ function ItemRowThumb({ listItem, paper, isWrapped }: ItemRowThumbProps): React.
 interface ArrivingCardProps {
   hasJustArrived: boolean
   isDragging: boolean
+  hasAuthorColumn: boolean
   children: React.ReactNode
 }
 
 function ArrivingCard({
   hasJustArrived,
   isDragging,
+  hasAuthorColumn,
   children,
 }: ArrivingCardProps): React.JSX.Element {
   const shouldReduceMotion = useShouldReduceMotion()
@@ -132,7 +140,7 @@ function ArrivingCard({
       {...(isLanding ? land : {})}
       className={cn(
         'group relative flex min-w-0 items-center gap-3 rounded-[20px] bg-raised py-2.5 pr-2.5 pl-3 transition-[box-shadow,rotate] duration-200 ease-standard lg:grid lg:rounded-[18px] lg:px-4 lg:py-3 lg:hover:shadow-[0_0_0_2px_var(--ink)] lg:has-focus-visible:shadow-[0_0_0_2px_var(--ink)]',
-        ITEM_GRID_CLASS_NAME,
+        getItemGridClassName(hasAuthorColumn),
         isDragging && 'rotate-1 shadow-float lg:hover:shadow-float',
       )}
     >
@@ -220,9 +228,10 @@ function ItemMeta({ listItem }: ItemMetaProps): React.JSX.Element {
 interface ItemColumnsProps {
   listItem: EditorItem
   paper: OccasionPaper
+  hasAuthorColumn: boolean
 }
 
-function ItemColumns({ listItem, paper }: ItemColumnsProps): React.JSX.Element {
+function ItemColumns({ listItem, paper, hasAuthorColumn }: ItemColumnsProps): React.JSX.Element {
   const t = useTranslate()
   const formatPrice = useFormatPrice()
   const price = getCheapestPrice(listItem)
@@ -250,23 +259,35 @@ function ItemColumns({ listItem, paper }: ItemColumnsProps): React.JSX.Element {
           {t('public_list.item.quantity_label', { count: listItem.quantityDesired })}
         </span>
       </p>
-      <span className="hidden justify-center lg:order-6 lg:flex">
-        {listItem.addedBy === null ? null : (
-          <AvatarStack
-            people={[
-              {
-                id: listItem.addedBy.id,
-                name: listItem.addedBy.username ?? t('lists.editor.added_by_unknown'),
-                paper: getPersonPaper(listItem.addedBy.id, paper),
-              },
-            ]}
-            maxVisible={1}
-            label={t('lists.editor.added_by')}
-            size={AvatarStackSizes.SM}
-          />
-        )}
-      </span>
+      {hasAuthorColumn ? <ItemAuthor listItem={listItem} paper={paper} /> : null}
     </>
+  )
+}
+
+interface ItemAuthorProps {
+  listItem: EditorItem
+  paper: OccasionPaper
+}
+
+function ItemAuthor({ listItem, paper }: ItemAuthorProps): React.JSX.Element {
+  const t = useTranslate()
+  return (
+    <span className="hidden justify-center lg:order-6 lg:flex">
+      {listItem.addedBy === null ? null : (
+        <AvatarStack
+          people={[
+            {
+              id: listItem.addedBy.id,
+              name: listItem.addedBy.username ?? t('lists.editor.added_by_unknown'),
+              paper: getPersonPaper(listItem.addedBy.id, paper),
+            },
+          ]}
+          maxVisible={1}
+          label={t('lists.editor.added_by')}
+          size={AvatarStackSizes.SM}
+        />
+      )}
+    </span>
   )
 }
 

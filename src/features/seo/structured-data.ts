@@ -1,4 +1,4 @@
-import type { BreadcrumbLink } from '@/features/inspiration/components/breadcrumb'
+import type { BreadcrumbLink } from '@/components/shared/breadcrumb'
 import type { FrequentQuestion } from '@/features/inspiration/frequent-questions'
 import type { PublicList } from '@/features/public-list/public-list'
 import { AppPaths, buildInspirationPath } from '@/lib/app-paths'

@@ -1,4 +1,5 @@
 {
+  "lists.personal_note.quote": "« {note} »",
   "lists.overview.title": "Mes listes",
   "lists.overview.loading": "Chargement de vos listes",
   "lists.overview.mine_empty": "Vous n'avez pas encore de liste à vous.",
