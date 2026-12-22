@@ -4,7 +4,7 @@ import type { UserDetailParsed } from '@keimelion/sdk/schemas'
 import { LogOutButton } from '@/features/account/components/log-out-button'
 import { getUserDisplayName } from '@/features/account/user-identity'
 import { PersonalInfoForm } from '@/features/profile/components/personal-info-form'
-import { UserAvatar } from '@/features/profile/components/user-avatar'
+import { ProfilePhoto } from '@/features/profile/components/profile-photo'
 import { ProfileSectionIds } from '@/features/profile/profile-sections'
 import { hasPassword } from '@/features/profile/profile-user'
 import { useId } from 'react'
@@ -26,7 +26,7 @@ export function PersonalInfoCard({ user }: PersonalInfoCardProps): React.JSX.Ele
       kicker={null}
     >
       <div className="flex items-center gap-4">
-        <UserAvatar user={user} className="size-14 text-[26px] lg:size-16 lg:text-[30px]" />
+        <ProfilePhoto user={user} className="size-14 text-[26px] lg:size-16 lg:text-[30px]" />
         <div className="flex min-w-0 flex-1 flex-col">
           <p className="font-display text-2xl font-extrabold tracking-[-0.035em] wrap-anywhere">
             {getUserDisplayName(user)}

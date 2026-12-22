@@ -280,6 +280,7 @@ function ItemAuthor({ listItem, paper }: ItemAuthorProps): React.JSX.Element {
               id: listItem.addedBy.id,
               name: listItem.addedBy.username ?? t('lists.editor.added_by_unknown'),
               paper: getPersonPaper(listItem.addedBy.id, paper),
+              photoUrl: listItem.addedBy.avatar?.urls.sm ?? null,
             },
           ]}
           maxVisible={1}

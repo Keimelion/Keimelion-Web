@@ -1,5 +1,6 @@
 'use client'
 
+import { AvatarPhoto } from '@/components/shared/avatar-photo'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { getInitial } from '@/lib/initial'
@@ -31,6 +32,7 @@ export interface AvatarPerson {
   id: string
   name: string
   paper: OccasionPaper
+  photoUrl: string | null
 }
 
 interface AvatarStackProps {
@@ -55,12 +57,13 @@ export function AvatarStack({
       {visiblePeople.map((person) => (
         <li key={person.id} className="-ml-2 first:ml-0">
           <Avatar className={sizeStyle.avatar}>
+            <AvatarPhoto src={person.photoUrl} />
             <AvatarFallback
               className={cn(sizeStyle.initial, OCCASION_PAPER_CLASS_NAMES[person.paper].paper)}
             >
               <span aria-hidden="true">{getInitial(person.name)}</span>
-              <span className="sr-only">{person.name}</span>
             </AvatarFallback>
+            <span className="sr-only">{person.name}</span>
           </Avatar>
         </li>
       ))}

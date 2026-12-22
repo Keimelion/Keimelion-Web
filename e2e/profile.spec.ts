@@ -30,6 +30,32 @@ const GIFT_RESERVED_ON_RESPONSE: UsersUpdateProfileResponseInput = {
   },
 }
 
+const MAX_CROP_GAP_PX = 3
+const PHOTO_ID = '7a1c2a4e-0b7d-4c35-9e21-3a8f5d6b7c91'
+const PHOTO_URL = 'https://cdn.example.com/lea.png'
+const PHOTO_BYTES = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+  'base64',
+)
+const VIEWPORT_WITH_PHOTO_BY_THEME = { light: MOBILE_VIEWPORT, dark: DESKTOP_VIEWPORT } as const
+
+const WITH_PHOTO_RESPONSE: UsersUpdateProfileResponseInput = {
+  user: {
+    ...CURRENT_USER_RESPONSE.user,
+    avatarImageId: PHOTO_ID,
+    avatar: {
+      id: PHOTO_ID,
+      hash: 'hash',
+      mime: 'image/png',
+      sizeBytes: PHOTO_BYTES.length,
+      width: 1,
+      height: 1,
+      createdAt: CURRENT_USER_RESPONSE.user.createdAt,
+      urls: { sm: PHOTO_URL, md: PHOTO_URL, lg: PHOTO_URL },
+    },
+  },
+}
+
 const FRENCH_ACCOUNT_RESPONSE: UsersUpdateProfileResponseInput = {
   user: { ...CURRENT_USER_RESPONSE.user, locale: 'fr' },
 }
@@ -140,6 +166,58 @@ for (const colorScheme of COLOR_SCHEMES) {
       await expect(page.getByRole('textbox', { name: 'Email' })).toHaveAttribute('readonly', '')
       await expect(page.getByRole('combobox', { name: 'Language' })).toHaveText('English')
       await expectNoAccessibilityViolations(page)
+    })
+  })
+}
+
+for (const colorScheme of COLOR_SCHEMES) {
+  test.describe(`profile photo in the ${colorScheme} theme`, () => {
+    test.use({ colorScheme, viewport: VIEWPORT_WITH_PHOTO_BY_THEME[colorScheme] })
+
+    test('a photo is cropped and added, then removed', async ({ page, api }) => {
+      await page.route(PHOTO_URL, (route) =>
+        route.fulfill({ contentType: 'image/png', body: PHOTO_BYTES }),
+      )
+      api.respond(UPDATE_PROFILE_ROUTE, { status: HTTP_OK, body: WITH_PHOTO_RESPONSE })
+      await page.goto('/profile')
+
+      await page.getByRole('button', { name: 'Add a photo' }).click()
+      const chooseButton = page.getByRole('button', { name: /Choose a photo/ })
+      await expect(chooseButton).toBeVisible()
+      await expectNoAccessibilityViolations(page)
+      const fileChooserOpened = page.waitForEvent('filechooser')
+      await chooseButton.click()
+      const fileChooser = await fileChooserOpened
+      await fileChooser.setFiles({ name: 'lea.png', mimeType: 'image/png', buffer: PHOTO_BYTES })
+
+      const cropDialog = page.getByRole('dialog', { name: 'Crop your photo' })
+      await expect(cropDialog.getByRole('slider', { name: 'Zoom' })).toBeVisible()
+      await expect(cropDialog.getByRole('button', { name: 'Save photo' })).toBeEnabled()
+      await expectNoAccessibilityViolations(page)
+      const cropCircle = page.getByTestId('cropper')
+      await expect(cropCircle).toBeVisible()
+      const frameWidth = (await page.getByTestId('container').boundingBox())?.width ?? 0
+      const circleWidth = (await cropCircle.boundingBox())?.width ?? 0
+      expect(Math.abs(frameWidth - circleWidth)).toBeLessThan(MAX_CROP_GAP_PX)
+      const uploadRequested = page.waitForRequest(
+        (request) => request.method() === 'PATCH' && request.url().endsWith('/v1/users/me'),
+      )
+      await cropDialog.getByRole('button', { name: 'Save photo' }).click()
+      const upload = await uploadRequested
+      expect(await upload.headerValue('content-type')).toContain('multipart/form-data')
+      await expect(cropDialog).toHaveCount(0)
+
+      await expect(page.locator(`main img[src="${PHOTO_URL}"]`).first()).toBeAttached()
+      await expectNoAccessibilityViolations(page)
+
+      api.respond(UPDATE_PROFILE_ROUTE, { status: HTTP_OK, body: CURRENT_USER_RESPONSE })
+      await page.getByRole('button', { name: 'Edit profile photo' }).click()
+      await expect(page.getByRole('dialog', { name: 'Profile photo' })).toBeVisible()
+      await expectNoAccessibilityViolations(page)
+      await page.getByRole('button', { name: 'Remove photo' }).click()
+      await expect(page.getByRole('dialog')).toHaveCount(0)
+      await expect(page.getByRole('button', { name: 'Add a photo' })).toBeFocused()
+      await expect(page.locator(`main img[src="${PHOTO_URL}"]`)).toHaveCount(0)
     })
   })
 }

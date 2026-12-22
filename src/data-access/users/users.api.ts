@@ -10,6 +10,8 @@ import type {
 } from '@keimelion/sdk/schemas'
 import { apiClient } from '@/data-access/_shared/client'
 
+const IMAGE_FIELD = 'image'
+
 const ZIP_EXPORT_QUERY: UsersExportQueryInput = { format: 'csv' }
 
 export async function fetchCurrentUser(): Promise<UserDetailParsed> {
@@ -21,6 +23,13 @@ export async function updateCurrentUser(
   input: UsersUpdateProfileRequestInput,
 ): Promise<UserDetailParsed> {
   const { user } = await apiClient.users.updateProfile(input)
+  return user
+}
+
+export async function uploadCurrentUserPhoto(photo: File): Promise<UserDetailParsed> {
+  const formData = new FormData()
+  formData.set(IMAGE_FIELD, photo)
+  const { user } = await apiClient.users.updateProfile(formData)
   return user
 }
 

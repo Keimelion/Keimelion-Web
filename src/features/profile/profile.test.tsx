@@ -1,5 +1,6 @@
-import { act, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import type { UserEvent } from '@testing-library/user-event'
 import { ApiError } from '@keimelion/sdk/client'
 import { ErrorCode } from '@keimelion/sdk/enums'
 import type {
@@ -12,11 +13,16 @@ import type {
   UsersListReservationsResponseParsed,
   UsersUpdateProfileRequestInput,
 } from '@keimelion/sdk/schemas'
+import { createElement, useEffect, useEffectEvent } from 'react'
+import type { Area } from 'react-easy-crop'
+import type { PhotoCrop } from './crop-photo'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AppPaths } from '@/lib/app-paths'
 import { I18nProvider } from '@/lib/i18n/i18n-provider'
 import { useLocaleStore } from '@/lib/i18n/locale-store'
+import { MAX_PHOTO_BYTES } from '@/lib/photo-upload'
 import { renderWithQueryClient } from '@/test/test-utils'
+import { mockImageLoading } from '@/test/image-mock'
 import { mockDesktopViewport } from '@/test/viewport-mock'
 import { ChangePasswordForm } from './components/change-password-form'
 import { PersonalInfoForm } from './components/personal-info-form'
@@ -28,6 +34,7 @@ const notify = vi.hoisted(() => ({ notifySuccess: vi.fn(), notifyError: vi.fn() 
 const usersApi = vi.hoisted(() => ({
   fetchCurrentUser: vi.fn<() => Promise<UserDetailParsed>>(),
   updateCurrentUser: vi.fn<(input: UsersUpdateProfileRequestInput) => Promise<UserDetailParsed>>(),
+  uploadCurrentUserPhoto: vi.fn<(photo: File) => Promise<UserDetailParsed>>(),
   changePassword: vi.fn<(input: UsersChangePasswordRequestInput) => Promise<void>>(),
   fetchMyReservations:
     vi.fn<
@@ -35,6 +42,9 @@ const usersApi = vi.hoisted(() => ({
     >(),
   deleteMyAccount: vi.fn<() => Promise<void>>(),
   exportMyDataArchive: vi.fn<() => Promise<Blob>>(),
+}))
+const cropping = vi.hoisted(() => ({
+  cropPhoto: vi.fn<(crop: PhotoCrop) => Promise<File>>(),
 }))
 const authApi = vi.hoisted(() => ({
   login: vi.fn<(input: LoginRequestInput) => Promise<LoginResponseParsed>>(),
@@ -49,6 +59,8 @@ vi.mock('next/navigation', () => ({
 vi.mock('next-themes', () => ({
   useTheme: () => ({ theme: themeState.theme, setTheme: themeState.setTheme }),
 }))
+vi.mock('./crop-photo', () => ({ ...cropping, QUARTER_TURN_DEGREES: 90 }))
+vi.mock('react-easy-crop', () => ({ default: CropperStub }))
 vi.mock('@/lib/notify', () => notify)
 vi.mock('@/data-access/users/users.api', () => usersApi)
 vi.mock('@/data-access/auth/auth.api', () => authApi)
@@ -58,6 +70,29 @@ vi.mock('@/data-access/lists/lists.api', () => ({
 vi.mock('@/data-access/occasion-types/occasion-types.api', () => ({
   fetchOccasionTypes: vi.fn(() => new Promise(() => undefined)),
 }))
+
+const PHOTO_URL = 'blob:lea'
+const CROP_AREA: Area = { x: 10, y: 20, width: 300, height: 300 }
+
+function CropperStub({
+  rotation,
+  onCropComplete,
+  mediaProps,
+}: CropperStubProps): React.JSX.Element {
+  const emitCrop = useEffectEvent(() => {
+    onCropComplete(CROP_AREA, CROP_AREA)
+  })
+  useEffect(() => {
+    emitCrop()
+  }, [rotation])
+  return createElement('img', { 'data-testid': 'cropped-photo', ...mediaProps })
+}
+
+interface CropperStubProps {
+  rotation: number
+  onCropComplete: (area: Area, areaPixels: Area) => void
+  mediaProps: React.ImgHTMLAttributes<HTMLImageElement>
+}
 
 const CREATED_AT = new Date('2026-06-01T00:00:00.000Z')
 const NEW_PASSWORD = 'a-much-longer-password'
@@ -341,6 +376,184 @@ describe('ProfileScreen on desktop', () => {
         title: "The link wasn't sent. Try again in a moment.",
       })
     })
+  })
+})
+
+const PHOTO = new File(['photo'], 'lea.png', { type: 'image/png' })
+
+const revokeObjectURL = vi.fn<(url: string) => void>()
+
+const CROPPED_PHOTO = new File(['cropped'], 'photo.jpg', { type: 'image/jpeg' })
+
+const LEA_WITH_PHOTO: UserDetailParsed = {
+  ...LEA,
+  avatarImageId: '7a1c2a4e-0b7d-4c35-9e21-3a8f5d6b7c91',
+  avatar: {
+    id: '7a1c2a4e-0b7d-4c35-9e21-3a8f5d6b7c91',
+    hash: 'hash',
+    mime: 'image/png',
+    sizeBytes: 5,
+    width: 300,
+    height: 300,
+    createdAt: CREATED_AT,
+    urls: {
+      sm: 'https://cdn.example.com/lea-sm.webp',
+      md: 'https://cdn.example.com/lea-md.webp',
+      lg: 'https://cdn.example.com/lea-lg.webp',
+    },
+  },
+}
+
+function getPhotoInput(): HTMLInputElement {
+  const input = document.querySelector<HTMLInputElement>('input[type="file"]')
+  if (input === null) throw new Error('No photo input')
+  return input
+}
+
+describe('Profile photo', () => {
+  beforeEach(() => {
+    mockDesktopViewport(true)
+    mockImageLoading({ isLoaded: true })
+    URL.createObjectURL = vi.fn(() => PHOTO_URL)
+    URL.revokeObjectURL = revokeObjectURL
+    cropping.cropPhoto.mockResolvedValue(CROPPED_PHOTO)
+  })
+
+  async function openPhotoDialog(user: UserEvent): Promise<void> {
+    await user.click(await screen.findByRole('button', { name: 'Edit profile photo' }))
+    await screen.findByRole('dialog', { name: 'Profile photo' })
+  }
+
+  it('crops the chosen photo, uploads the result and shows it', async () => {
+    usersApi.uploadCurrentUserPhoto.mockResolvedValue(LEA_WITH_PHOTO)
+    const user = userEvent.setup()
+    renderWithQueryClient(<ProfileScreen />)
+
+    await screen.findByRole('button', { name: 'Add a photo' })
+    await user.upload(getPhotoInput(), PHOTO)
+    await screen.findByTestId('cropped-photo')
+    expect(usersApi.uploadCurrentUserPhoto).not.toHaveBeenCalled()
+    await user.click(screen.getByRole('button', { name: 'Rotate left' }))
+    await user.click(screen.getByRole('button', { name: 'Save photo' }))
+
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    })
+    expect(cropping.cropPhoto).toHaveBeenCalledWith({
+      photoUrl: PHOTO_URL,
+      area: CROP_AREA,
+      quarterTurns: 3,
+    })
+    expect(usersApi.uploadCurrentUserPhoto).toHaveBeenCalledExactlyOnceWith(CROPPED_PHOTO)
+    expect(revokeObjectURL).toHaveBeenCalledWith(PHOTO_URL)
+    expect(await screen.findByRole('presentation')).toHaveAttribute(
+      'src',
+      'https://cdn.example.com/lea-sm.webp',
+    )
+    expect(notify.notifySuccess).toHaveBeenCalledWith({ title: 'Photo saved' })
+  })
+
+  it('opens a frame to choose a photo when there is none yet', async () => {
+    const user = userEvent.setup()
+    renderWithQueryClient(<ProfileScreen />)
+
+    await user.click(await screen.findByRole('button', { name: 'Add a photo' }))
+
+    const dialog = await screen.findByRole('dialog', { name: 'Profile photo' })
+    expect(within(dialog).getByRole('button', { name: /Choose a photo/ })).toBeInTheDocument()
+    expect(within(dialog).getByText('JPG, PNG or WebP, 10 MB max.')).toBeInTheDocument()
+    expect(within(dialog).queryByRole('button', { name: 'Remove photo' })).not.toBeInTheDocument()
+  })
+
+  it('opens the crop when a photo is dropped anywhere on the page', async () => {
+    renderWithQueryClient(<ProfileScreen />)
+
+    await screen.findByRole('button', { name: 'Add a photo' })
+    fireEvent.drop(document.body, { dataTransfer: { types: ['Files'], files: [PHOTO] } })
+
+    expect(await screen.findByRole('dialog', { name: 'Crop your photo' })).toBeInTheDocument()
+  })
+
+  it('uploads nothing when the crop is cancelled', async () => {
+    const user = userEvent.setup()
+    renderWithQueryClient(<ProfileScreen />)
+
+    await screen.findByRole('button', { name: 'Add a photo' })
+    await user.upload(getPhotoInput(), PHOTO)
+    await user.click(await screen.findByRole('button', { name: 'Cancel' }))
+
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    })
+    expect(usersApi.uploadCurrentUserPhoto).not.toHaveBeenCalled()
+  })
+
+  it('leaves the crop and says so when the file is not a readable photo', async () => {
+    const user = userEvent.setup()
+    renderWithQueryClient(<ProfileScreen />)
+
+    await screen.findByRole('button', { name: 'Add a photo' })
+    await user.upload(getPhotoInput(), PHOTO)
+    fireEvent.error(await screen.findByTestId('cropped-photo'))
+
+    expect(await screen.findByText('Use a JPG, PNG or WebP photo.')).toBeInTheDocument()
+    expect(screen.getByRole('dialog', { name: 'Profile photo' })).toBeInTheDocument()
+  })
+
+  it('removes the photo, closes the dialog and gives the focus back', async () => {
+    usersApi.fetchCurrentUser.mockResolvedValue(LEA_WITH_PHOTO)
+    usersApi.updateCurrentUser.mockResolvedValue(LEA)
+    const user = userEvent.setup()
+    renderWithQueryClient(<ProfileScreen />)
+
+    await openPhotoDialog(user)
+    await user.click(screen.getByRole('button', { name: 'Remove photo' }))
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Add a photo' })).toHaveFocus()
+    })
+    expect(usersApi.updateCurrentUser).toHaveBeenCalledWith({ clearAvatar: true })
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(notify.notifySuccess).toHaveBeenCalledWith({ title: 'Photo removed' })
+  })
+
+  it.each([
+    [new File(['x'], 'lea.gif', { type: 'image/gif' }), 'Use a JPG, PNG or WebP photo.'],
+    [
+      new File([new Uint8Array(MAX_PHOTO_BYTES + 1)], 'lea.png', { type: 'image/png' }),
+      'This photo is over 10 MB. Pick a lighter one.',
+    ],
+  ])('refuses a wrong file, says why and offers to pick another', async (photo, message) => {
+    const user = userEvent.setup({ applyAccept: false })
+    renderWithQueryClient(<ProfileScreen />)
+
+    await screen.findByRole('button', { name: 'Add a photo' })
+    await user.upload(getPhotoInput(), photo)
+
+    const dialog = await screen.findByRole('dialog', { name: 'Profile photo' })
+    expect(within(dialog).getByText(message)).toBeInTheDocument()
+    expect(within(dialog).getByRole('button', { name: /Choose a photo/ })).toBeEnabled()
+    expect(usersApi.uploadCurrentUserPhoto).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    [apiError(415, ErrorCode.INVALID_IMAGE_TYPE), 'Use a JPG, PNG or WebP photo.'],
+    [apiError(500, 'INTERNAL_ERROR'), 'Something went wrong on our side. Please try again.'],
+  ])('keeps the crop open and says why when the upload fails', async (error, message) => {
+    usersApi.fetchCurrentUser.mockResolvedValue(LEA_WITH_PHOTO)
+    usersApi.uploadCurrentUserPhoto.mockRejectedValue(error)
+    const user = userEvent.setup()
+    renderWithQueryClient(<ProfileScreen />)
+
+    await screen.findByRole('button', { name: 'Edit profile photo' })
+    await user.upload(getPhotoInput(), PHOTO)
+    await screen.findByTestId('cropped-photo')
+    await user.click(screen.getByRole('button', { name: 'Save photo' }))
+
+    const dialog = await screen.findByRole('dialog', { name: 'Crop your photo' })
+    expect(await within(dialog).findByText(message)).toBeInTheDocument()
+    expect(within(dialog).getByRole('button', { name: 'Save photo' })).toBeEnabled()
+    expect(notify.notifySuccess).not.toHaveBeenCalled()
   })
 })
 

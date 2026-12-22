@@ -67,5 +67,7 @@
   "common.mood_faces.meh": "Neutral face",
   "common.mood_faces.happy": "Happy face",
   "common.date_picker.inline_value": "{date, date, ::yMMMMd}",
-  "common.account_link.label": "My profile"
+  "common.account_link.label": "My profile",
+  "common.photo.invalid_type": "Use a JPG, PNG or WebP photo.",
+  "common.photo.too_large": "This photo is over 10 MB. Pick a lighter one."
 }

@@ -1,17 +1,53 @@
 import { screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { mockImageLoading } from '@/test/image-mock'
 import { OccasionPapers } from '@/lib/occasions/occasion-paper'
 import { renderWithIntl } from '@/test/test-utils'
 import { AvatarStack, AvatarStackSizes } from './avatar-stack'
 
 const PEOPLE = [
-  { id: 'lea', name: 'léa', paper: OccasionPapers.ROSE },
-  { id: 'axel', name: 'Axel', paper: OccasionPapers.MINT },
-  { id: 'karim', name: 'Karim', paper: OccasionPapers.MUSTARD },
-  { id: 'ines', name: 'Inès', paper: OccasionPapers.SKY },
+  { id: 'lea', name: 'léa', paper: OccasionPapers.ROSE, photoUrl: null },
+  { id: 'axel', name: 'Axel', paper: OccasionPapers.MINT, photoUrl: null },
+  { id: 'karim', name: 'Karim', paper: OccasionPapers.MUSTARD, photoUrl: null },
+  { id: 'ines', name: 'Inès', paper: OccasionPapers.SKY, photoUrl: null },
 ]
 
 describe('AvatarStack', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('shows the photo of a person in place of the initial, and keeps the name', async () => {
+    mockImageLoading({ isLoaded: true })
+    const photoUrl = 'https://cdn.example.com/lea.webp'
+    renderWithIntl(
+      <AvatarStack
+        people={[{ id: 'lea', name: 'Léa', paper: OccasionPapers.ROSE, photoUrl }]}
+        maxVisible={1}
+        label="List team"
+      />,
+    )
+
+    expect(await screen.findByRole('presentation')).toHaveAttribute('src', photoUrl)
+    expect(screen.queryByText('L')).not.toBeInTheDocument()
+    expect(screen.getByText('Léa')).toBeInTheDocument()
+  })
+
+  it('falls back to the initial when the photo cannot be loaded', () => {
+    mockImageLoading({ isLoaded: false })
+    const photoUrl = 'https://cdn.example.com/missing.webp'
+    renderWithIntl(
+      <AvatarStack
+        people={[{ id: 'lea', name: 'Léa', paper: OccasionPapers.ROSE, photoUrl }]}
+        maxVisible={1}
+        label="List team"
+      />,
+    )
+
+    expect(screen.queryByRole('presentation')).not.toBeInTheDocument()
+    expect(screen.getByText('L')).toBeInTheDocument()
+  })
+
   it('lists every visible person by name with a capital initial', () => {
     renderWithIntl(<AvatarStack people={PEOPLE.slice(0, 2)} maxVisible={3} label="List team" />)
 
