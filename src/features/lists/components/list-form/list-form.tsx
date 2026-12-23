@@ -117,9 +117,11 @@ function ListFormFooter({ mode, onCancel, submitButton }: ListFormFooterProps): 
     <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
       <ListDangerZone mode={mode} />
       <div className="hidden gap-2.5 lg:flex">
-        <Button variant="ghost" onClick={onCancel}>
-          {t('lists.form.cancel')}
-        </Button>
+        {mode.type === ListFormModes.EDIT ? null : (
+          <Button variant="ghost" onClick={onCancel}>
+            {t('lists.form.cancel')}
+          </Button>
+        )}
         {submitButton}
       </div>
     </div>
