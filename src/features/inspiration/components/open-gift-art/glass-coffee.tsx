@@ -31,7 +31,7 @@ export function GlassCoffee({ shouldReduceMotion }: GlassCoffeeProps): React.JSX
 
 function Steam({ shouldReduceMotion }: GlassCoffeeProps): React.JSX.Element {
   return (
-    <g fill="none" strokeWidth="3" strokeLinecap="round" className="stroke-muted-foreground/60">
+    <g fill="none" strokeWidth="2" strokeLinecap="round" className="stroke-muted-foreground/30">
       {STEAM_SPIRALS.map(({ position, delay }) => (
         <g key={position} transform={position}>
           {shouldReduceMotion ? (
