@@ -31,7 +31,7 @@ export async function IndexHeader({ isSignedIn }: IndexHeaderProps): Promise<Rea
           </Link>
         </p>
       </div>
-      <OpenGiftArt className="hidden h-auto w-[430px] shrink-0 overflow-visible xl:block" />
+      <OpenGiftArt className="hidden h-auto w-[450px] shrink-0 overflow-visible xl:block" />
     </header>
   )
 }
