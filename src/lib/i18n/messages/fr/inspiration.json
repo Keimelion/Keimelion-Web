@@ -62,8 +62,6 @@
   "inspiration.cta.title": "Et si vous faisiez la vôtre ?",
   "inspiration.cta.text": "Partez d'une de ces listes ou d'une page blanche. Gratuit, et vos invités n'ont pas besoin de compte.",
   "inspiration.cta.create": "Créer ma liste",
-  "inspiration.latest.title": "Les dernières inspirations",
-  "inspiration.latest.see_all": "Toutes les inspirations",
   "inspiration.gift.add": "Ajouter",
   "inspiration.gift.why": "Pourquoi on l'aime",
   "inspiration.start.take_gifts": "Reprendre {count, plural, one {le cadeau} other {les # cadeaux}}",

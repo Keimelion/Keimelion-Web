@@ -137,7 +137,7 @@ describe('list cover field', () => {
 
     await user.upload(getPhotoInput(), PHOTO)
     expect(await screen.findByTestId('cropped-photo')).toHaveAttribute('data-aspect', '1.5')
-    expect(screen.queryByRole('button', { name: 'Rotate left' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Rotate left' })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Use this photo' }))
 
     expect(await screen.findByRole('img', { name: 'Cover of the list' })).toHaveAttribute(

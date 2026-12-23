@@ -115,9 +115,6 @@ test.describe('desktop', () => {
 
     await expect(page).toHaveURL('/lists')
     await expect(page.getByRole('heading', { level: 1, name: 'My lists' })).toBeVisible()
-    await expect(
-      page.getByRole('heading', { level: 2, name: 'The latest inspiration' }),
-    ).toBeVisible()
     const footer = page.getByRole('contentinfo')
     await expect(footer).toContainText(/© \d{4} Keimêlion · v\d+\.\d+\.\d+/)
     expect(await footer.getByRole('navigation').getByRole('link').allInnerTexts()).toEqual([
