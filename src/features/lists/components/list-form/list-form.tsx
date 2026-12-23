@@ -58,7 +58,6 @@ export function ListForm({ mode, onClose }: ListFormProps): React.JSX.Element {
             control={form.control}
             isOwner={!isEdit || mode.isOwner}
             hasPersonalNote={isEdit && mode.isOwner}
-            coverList={isEdit && mode.isOwner && mode.list.isInspiration ? mode.list : null}
             isDisabled={isPending}
           />
           {isEdit ? null : <PrivacyNote />}

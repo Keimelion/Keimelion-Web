@@ -141,7 +141,6 @@ function buildList(overrides: Partial<MyList>): MyList {
     tags: [],
     personalNote: null,
     isInspiration: false,
-    coverImage: null,
     language: null,
     createdAt: CREATED_AT,
     updatedAt: CREATED_AT,

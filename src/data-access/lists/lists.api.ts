@@ -13,9 +13,6 @@ import type {
 } from '@keimelion/sdk/schemas'
 import { apiClient } from '@/data-access/_shared/client'
 
-const IMAGE_FIELD = 'image'
-const CLEARED_FIELD_VALUE = ''
-
 export async function fetchLists(query: ListsListQueryInput): Promise<ListsListResponseParsed> {
   return apiClient.lists.list(query)
 }
@@ -50,16 +47,10 @@ export async function createList(input: ListsCreateRequestInput): Promise<ListDe
 export interface UpdateListInput {
   listId: string
   changes: ListsUpdateRequestInput
-  coverImage: File | null
 }
 
-export async function updateList({
-  listId,
-  changes,
-  coverImage,
-}: UpdateListInput): Promise<ListDetailParsed> {
-  const body = coverImage === null ? changes : buildUpdateListFormData(changes, coverImage)
-  const { list } = await apiClient.lists.update(listId, body)
+export async function updateList({ listId, changes }: UpdateListInput): Promise<ListDetailParsed> {
+  const { list } = await apiClient.lists.update(listId, changes)
   return list
 }
 
@@ -79,6 +70,8 @@ export async function duplicateList({
 export async function deleteList(listId: string): Promise<void> {
   await apiClient.lists.delete(listId)
 }
+
+const IMAGE_FIELD = 'image'
 
 export type AddedListItem = ListsAddItemResponseParsed['listItem']
 
@@ -119,19 +112,4 @@ function buildAddProductFormData(product: ListsAddProductRequestInput, image: Fi
   })
   formData.set(IMAGE_FIELD, image)
   return formData
-}
-
-function buildUpdateListFormData(changes: ListsUpdateRequestInput, coverImage: File): FormData {
-  const formData = new FormData()
-  Object.entries(changes).forEach(([field, value]) => {
-    if (value === undefined) return
-    formData.set(field, toFormDataValue(value))
-  })
-  formData.set(IMAGE_FIELD, coverImage)
-  return formData
-}
-
-function toFormDataValue(value: unknown): string {
-  if (value === null) return CLEARED_FIELD_VALUE
-  return typeof value === 'string' ? value : JSON.stringify(value)
 }

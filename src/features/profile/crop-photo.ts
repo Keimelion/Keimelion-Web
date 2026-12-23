@@ -1,6 +1,7 @@
 import type { Area } from 'react-easy-crop'
 
 const HALF_TURN_DEGREES = 180
+const MAX_CROPPED_SIZE_PX = 800
 const CROPPED_MIME_TYPE = 'image/jpeg'
 const CROPPED_QUALITY = 0.9
 const CROPPED_FILE_NAME = 'photo.jpg'
@@ -14,28 +15,24 @@ export interface PhotoCrop {
 
 export const QUARTER_TURN_DEGREES = 90
 
-export async function cropPhoto(
-  { photoUrl, area, quarterTurns }: PhotoCrop,
-  maxWidthPx: number,
-): Promise<File> {
+export async function cropPhoto({ photoUrl, area, quarterTurns }: PhotoCrop): Promise<File> {
   const image = new Image()
   image.src = photoUrl
   await image.decode()
-  const width = Math.min(Math.round(area.width), maxWidthPx)
-  const height = Math.round((width * area.height) / area.width)
+  const size = Math.min(Math.round(area.width), MAX_CROPPED_SIZE_PX)
   const canvas = document.createElement('canvas')
-  canvas.width = width
-  canvas.height = height
+  canvas.width = size
+  canvas.height = size
   const context = canvas.getContext('2d')
   if (context === null) throw new Error('Canvas is not available')
   context.fillStyle = TRANSPARENCY_FILL
-  context.fillRect(0, 0, width, height)
+  context.fillRect(0, 0, size, size)
   context.imageSmoothingQuality = 'high'
   const { naturalWidth, naturalHeight } = image
   const isSideways = quarterTurns % 2 === 1
   const turnedWidth = isSideways ? naturalHeight : naturalWidth
   const turnedHeight = isSideways ? naturalWidth : naturalHeight
-  context.scale(width / area.width, height / area.height)
+  context.scale(size / area.width, size / area.height)
   context.translate(turnedWidth / 2 - area.x, turnedHeight / 2 - area.y)
   context.rotate((quarterTurns * QUARTER_TURN_DEGREES * Math.PI) / HALF_TURN_DEGREES)
   context.drawImage(image, -naturalWidth / 2, -naturalHeight / 2)

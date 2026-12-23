@@ -15,7 +15,7 @@ import type {
 } from '@keimelion/sdk/schemas'
 import { createElement, useEffect, useEffectEvent } from 'react'
 import type { Area } from 'react-easy-crop'
-import type { PhotoCrop } from '@/lib/crop-photo'
+import type { PhotoCrop } from './crop-photo'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AppPaths } from '@/lib/app-paths'
 import { I18nProvider } from '@/lib/i18n/i18n-provider'
@@ -44,7 +44,7 @@ const usersApi = vi.hoisted(() => ({
   exportMyDataArchive: vi.fn<() => Promise<Blob>>(),
 }))
 const cropping = vi.hoisted(() => ({
-  cropPhoto: vi.fn<(crop: PhotoCrop, maxWidthPx: number) => Promise<File>>(),
+  cropPhoto: vi.fn<(crop: PhotoCrop) => Promise<File>>(),
 }))
 const authApi = vi.hoisted(() => ({
   login: vi.fn<(input: LoginRequestInput) => Promise<LoginResponseParsed>>(),
@@ -59,7 +59,7 @@ vi.mock('next/navigation', () => ({
 vi.mock('next-themes', () => ({
   useTheme: () => ({ theme: themeState.theme, setTheme: themeState.setTheme }),
 }))
-vi.mock('@/lib/crop-photo', () => ({ ...cropping, QUARTER_TURN_DEGREES: 90 }))
+vi.mock('./crop-photo', () => ({ ...cropping, QUARTER_TURN_DEGREES: 90 }))
 vi.mock('react-easy-crop', () => ({ default: CropperStub }))
 vi.mock('@/lib/notify', () => notify)
 vi.mock('@/data-access/users/users.api', () => usersApi)
@@ -439,14 +439,11 @@ describe('Profile photo', () => {
     await waitFor(() => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     })
-    expect(cropping.cropPhoto).toHaveBeenCalledWith(
-      {
-        photoUrl: PHOTO_URL,
-        area: CROP_AREA,
-        quarterTurns: 3,
-      },
-      800,
-    )
+    expect(cropping.cropPhoto).toHaveBeenCalledWith({
+      photoUrl: PHOTO_URL,
+      area: CROP_AREA,
+      quarterTurns: 3,
+    })
     expect(usersApi.uploadCurrentUserPhoto).toHaveBeenCalledExactlyOnceWith(CROPPED_PHOTO)
     expect(revokeObjectURL).toHaveBeenCalledWith(PHOTO_URL)
     expect(await screen.findByRole('presentation')).toHaveAttribute(

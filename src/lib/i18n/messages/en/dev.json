@@ -319,6 +319,5 @@
   "dev.kit.navigation.breadcrumb": "Breadcrumb",
   "dev.kit.navigation.guest_login": "Guest log in",
   "dev.kit.invitations.title": "Invitations",
-  "dev.kit.invitations.kicker": "out of their envelope",
-  "dev.kit.form_controls.photo_cropper": "Photo cropper"
+  "dev.kit.invitations.kicker": "out of their envelope"
 }

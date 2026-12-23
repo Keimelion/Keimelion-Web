@@ -8,7 +8,6 @@ import { useUpdateList } from '@/features/lists/hooks/use-update-list'
 import {
   buildListFormDefaults,
   ListFormModes,
-  pickNewCoverImage,
   resolveListFormError,
   toCreateListRequest,
   toUpdateListRequest,
@@ -46,11 +45,7 @@ export function useListForm(mode: ListFormMode): ListFormState {
       return
     }
     updateList.mutate(
-      {
-        listId: mode.list.id,
-        changes: toUpdateListRequest(values, mode.isOwner),
-        coverImage: pickNewCoverImage(values),
-      },
+      { listId: mode.list.id, changes: toUpdateListRequest(values, mode.isOwner) },
       {
         onSuccess: () => {
           mode.onSaved()

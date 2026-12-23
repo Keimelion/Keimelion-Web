@@ -10,12 +10,11 @@ import {
   resolveRequestErrorId,
 } from '@/features/auth/auth-form-errors'
 import type { AuthFormError } from '@/features/auth/auth-form-errors'
-import { REMOVED_COVER, toListEventDate } from '@/features/lists/lists.input-schemas'
+import { toListEventDate } from '@/features/lists/lists.input-schemas'
 import type { ListFormInput } from '@/features/lists/lists.input-schemas'
 import { hasErrorCode } from '@/lib/api-errors'
 import { translate } from '@/lib/i18n/translate'
 import type { MessageId } from '@/lib/i18n/messages'
-import { resolvePhotoErrorId } from '@/lib/photo-upload'
 
 export const ListFormModes = {
   CREATE: 'create',
@@ -65,7 +64,6 @@ const EMPTY_LIST_FORM: ListFormInput = {
   tags: [],
   description: '',
   personalNote: '',
-  coverChange: null,
 }
 
 export function buildListFormDefaults(mode: ListFormMode): ListFormInput {
@@ -80,7 +78,6 @@ export function buildListFormDefaults(mode: ListFormMode): ListFormInput {
     tags: list.tags.map(({ name }) => name),
     description: list.description ?? '',
     personalNote: list.personalNote ?? '',
-    coverChange: null,
   }
 }
 
@@ -101,18 +98,10 @@ export function toUpdateListRequest(
   const { occasionTypeId, eventDate, ...editorChanges } = toCreateListRequest(values)
   if (!isOwner) return editorChanges
   const personalNote = values.personalNote === '' ? null : values.personalNote
-  const ownerChanges = { ...editorChanges, occasionTypeId, eventDate, personalNote }
-  if (values.coverChange !== REMOVED_COVER) return ownerChanges
-  return { ...ownerChanges, clearCoverImage: true }
+  return { ...editorChanges, occasionTypeId, eventDate, personalNote }
 }
 
-export function pickNewCoverImage({ coverChange }: ListFormInput): File | null {
-  return coverChange === REMOVED_COVER ? null : coverChange
-}
-
-export function resolveListFormError(error: unknown): AuthFormError<ListFormField | 'coverChange'> {
-  const photoErrorId = resolvePhotoErrorId(error)
-  if (photoErrorId !== null) return { field: 'coverChange', message: translate(photoErrorId) }
+export function resolveListFormError(error: unknown): AuthFormError<ListFormField> {
   const rejectedField = findRejectedField(error, LIST_FORM_FIELDS)
   if (rejectedField !== null) {
     return { field: rejectedField, message: translate(REJECTED_FIELD_MESSAGE_IDS[rejectedField]) }

@@ -86,7 +86,6 @@ export function buildSampleList(sample: ListCardSample, title: string): MyList {
     tags: [],
     personalNote: null,
     isInspiration: false,
-    coverImage: null,
     language: null,
     createdAt: SAMPLE_DATE,
     updatedAt: SAMPLE_DATE,

@@ -319,6 +319,5 @@
   "dev.kit.navigation.breadcrumb": "Fil d'Ariane",
   "dev.kit.navigation.guest_login": "Connexion invité",
   "dev.kit.invitations.title": "Invitations",
-  "dev.kit.invitations.kicker": "tout juste sorties de leur enveloppe",
-  "dev.kit.form_controls.photo_cropper": "Recadrage de photo"
+  "dev.kit.invitations.kicker": "tout juste sorties de leur enveloppe"
 }

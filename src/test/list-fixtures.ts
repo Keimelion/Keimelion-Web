@@ -51,7 +51,6 @@ export function buildEditorList(overrides: Partial<ListDetailParsed> = {}): List
     tags: [],
     personalNote: null,
     isInspiration: false,
-    coverImage: null,
     language: null,
     createdAt: FIXTURE_DATE,
     updatedAt: FIXTURE_DATE,
