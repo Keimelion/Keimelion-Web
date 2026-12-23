@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { ChipGroup, ChipGroupLayouts } from '@/components/shared/chip-group'
 import type { ChipOption } from '@/components/shared/chip-group'
+import { PhotoCropFrames, PhotoCropper } from '@/components/shared/photo-cropper'
 import { TagInput } from '@/components/shared/tag-input'
 import {
   Form,
@@ -32,6 +33,7 @@ interface ControlFormValues {
   categories: string[]
 }
 
+const SAMPLE_PHOTO_URL = '/icon-512.png'
 const MAX_CATEGORIES = 5
 const MAX_CATEGORY_LENGTH = 24
 
@@ -96,9 +98,34 @@ export function FormControlSection(): React.JSX.Element {
           />
         </form>
       </Form>
+      <PhotoCropperDemo />
       <ChipGroupDemos />
     </KitSection>
   )
+}
+
+function PhotoCropperDemo(): React.JSX.Element {
+  const t = useTranslate()
+  const [isDisabled, setIsDisabled] = useState(false)
+  return (
+    <KitSpecimen label={t('dev.kit.form_controls.photo_cropper')}>
+      <div className="w-full max-w-[340px]">
+        <PhotoCropper
+          frame={PhotoCropFrames.COVER}
+          photoUrl={SAMPLE_PHOTO_URL}
+          isDisabled={isDisabled}
+          onCropChange={ignoreCrop}
+          onUnreadable={() => {
+            setIsDisabled(true)
+          }}
+        />
+      </div>
+    </KitSpecimen>
+  )
+}
+
+function ignoreCrop(): void {
+  return undefined
 }
 
 function ChipGroupDemos(): React.JSX.Element {

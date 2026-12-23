@@ -23,7 +23,7 @@ export function useEditListInline(
   const queryClient = useQueryClient()
   const queryKey = buildListDetailQueryKey(listId)
   return useMutation({
-    mutationFn: (changes: InlineListChanges) => updateList({ listId, changes }),
+    mutationFn: (changes: InlineListChanges) => updateList({ listId, changes, coverImage: null }),
     meta: { silent: true },
     onMutate: async (changes) => {
       await queryClient.cancelQueries({ queryKey })

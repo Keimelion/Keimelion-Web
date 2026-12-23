@@ -5,6 +5,7 @@ import {
   MAX_TAG_NAME_LENGTH,
   MAX_TAGS_PER_RESOURCE,
 } from '@keimelion/sdk/schemas'
+import type { ListDetailParsed } from '@keimelion/sdk/schemas'
 import type { Control } from 'react-hook-form'
 import { DatePicker, DatePickerAppearances } from '@/components/shared/date-picker'
 import { TagInput } from '@/components/shared/tag-input'
@@ -20,14 +21,16 @@ import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import type { ListFormInput } from '@/features/lists/lists.input-schemas'
 import { useTranslate } from '@/lib/i18n/use-translate'
-import type { MessageId } from '@/lib/i18n/messages'
 import { cn } from '@/lib/utils'
+import { CoverField } from './cover-field'
 import { OccasionField } from './occasion-field'
+import { OptionalLabel } from './optional-label'
 
 interface ListFormFieldsProps {
   control: Control<ListFormInput>
   isOwner: boolean
   hasPersonalNote: boolean
+  coverList: ListDetailParsed | null
   isDisabled: boolean
 }
 
@@ -35,6 +38,7 @@ export function ListFormFields({
   control,
   isOwner,
   hasPersonalNote,
+  coverList,
   isDisabled,
 }: ListFormFieldsProps): React.JSX.Element {
   return (
@@ -47,6 +51,13 @@ export function ListFormFields({
       </div>
       <DescriptionField control={control} isDisabled={isDisabled} />
       {hasPersonalNote ? <PersonalNoteField control={control} isDisabled={isDisabled} /> : null}
+      {coverList === null ? null : (
+        <CoverField
+          control={control}
+          currentCoverUrl={coverList.coverImage?.urls.md ?? null}
+          isDisabled={isDisabled}
+        />
+      )}
     </div>
   )
 }
@@ -197,22 +208,5 @@ function PersonalNoteField({ control, isDisabled }: FieldProps): React.JSX.Eleme
         </FormItem>
       )}
     />
-  )
-}
-
-interface OptionalLabelProps {
-  labelId: MessageId
-}
-
-function OptionalLabel({ labelId }: OptionalLabelProps): React.JSX.Element {
-  const t = useTranslate()
-  return (
-    <>
-      {t(labelId)}
-      <span className="font-medium text-muted-foreground">
-        {t('common.separator')}
-        {t('lists.form.optional')}
-      </span>
-    </>
   )
 }

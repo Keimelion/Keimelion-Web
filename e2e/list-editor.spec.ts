@@ -63,6 +63,7 @@ const LIST: ListFixture = {
   tags: [{ id: '20000000-0000-4000-8000-000000000001', name: 'kitchen', slug: 'kitchen' }],
   personalNote: null,
   isInspiration: false,
+  coverImage: null,
   language: null,
   createdAt: FIXTURE_TIMESTAMP,
   updatedAt: FIXTURE_TIMESTAMP,

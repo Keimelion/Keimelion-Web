@@ -240,6 +240,7 @@ describe('ListForm in edit mode', () => {
         description: 'Thank you for being part of it.',
         personalNote: null,
       },
+      coverImage: null,
     })
   })
 
@@ -290,6 +291,7 @@ describe('ListForm in edit mode', () => {
           tags: ['kitchen'],
           description: 'Thank you for being part of it. See you!',
         },
+        coverImage: null,
       })
     })
   })

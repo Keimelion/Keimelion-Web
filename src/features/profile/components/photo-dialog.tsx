@@ -3,11 +3,11 @@
 import type { UserDetailParsed } from '@keimelion/sdk/schemas'
 import { useState } from 'react'
 import { CameraIcon } from '@/components/icons'
+import { PhotoCropFrames, PhotoCropper } from '@/components/shared/photo-cropper'
 import { ResponsiveDialog, ResponsiveDialogSizes } from '@/components/shared/responsive-dialog'
 import { Button } from '@/components/ui/button'
-import type { PhotoCrop } from '@/features/profile/crop-photo'
+import type { PhotoCrop } from '@/lib/crop-photo'
 import { useTranslate } from '@/lib/i18n/use-translate'
-import { PhotoCropper } from './photo-cropper'
 import { PhotoDropFrame } from './photo-drop-frame'
 import { UserAvatar } from './user-avatar'
 
@@ -89,6 +89,7 @@ export function PhotoDialog({
       {isCropping ? (
         <PhotoCropper
           key={pickedUrl}
+          frame={PhotoCropFrames.CIRCLE}
           photoUrl={pickedUrl}
           isDisabled={isSaving}
           onCropChange={setLatestCrop}

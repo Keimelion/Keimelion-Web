@@ -81,6 +81,7 @@ function StartForm({ list, occasion, startList }: StartListSheetProps): React.JS
       tags: [],
       description: '',
       personalNote: '',
+      coverChange: null,
     },
   })
   const isBusy = startList.isStarting

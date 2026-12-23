@@ -35,6 +35,8 @@ function isWithinEventDateRange(calendarDate: Date): boolean {
   return eventDate >= MIN_LIST_EVENT_DATE && eventDate <= MAX_LIST_EVENT_DATE
 }
 
+export const REMOVED_COVER = 'removed'
+
 export const listFormInputSchema = z.object({
   title: z
     .string()
@@ -59,6 +61,9 @@ export const listFormInputSchema = z.object({
       error: () =>
         translate('lists.form.personal_note_too_long', { max: MAX_LIST_PERSONAL_NOTE_LENGTH }),
     }),
+  coverChange: z.union([z.file(), z.literal(REMOVED_COVER)]).nullable(),
 })
 
 export type ListFormInput = z.infer<typeof listFormInputSchema>
+
+export type ListCoverChange = ListFormInput['coverChange']

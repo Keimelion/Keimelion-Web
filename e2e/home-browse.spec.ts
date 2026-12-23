@@ -58,6 +58,7 @@ const WEDDING_LIST: ListFixture = {
   tags: [],
   personalNote: null,
   isInspiration: false,
+  coverImage: null,
   language: null,
   createdAt: FIXTURE_TIMESTAMP,
   updatedAt: FIXTURE_TIMESTAMP,

@@ -58,6 +58,7 @@ export function useStartList(listId: string): StartListState {
       return await updateList.mutateAsync({
         listId: copy.id,
         changes: { eventDate: toListEventDate(values.eventDate) },
+        coverImage: null,
       })
     } catch {
       return copy

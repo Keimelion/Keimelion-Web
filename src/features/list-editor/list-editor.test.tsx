@@ -538,6 +538,7 @@ describe('ListEditor', () => {
     expect(listsApi.updateList).toHaveBeenCalledWith({
       listId: WEDDING_LIST_ID,
       changes: { title: 'Our wedding' },
+      coverImage: null,
     })
     expect(screen.getByRole('heading', { level: 1, name: 'Our wedding' })).toBeInTheDocument()
     resolveUpdate({ ...buildEditorList(), title: 'Our wedding' })

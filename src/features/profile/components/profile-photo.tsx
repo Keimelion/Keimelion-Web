@@ -3,7 +3,7 @@
 import type { UserDetailParsed } from '@keimelion/sdk/schemas'
 import { useRef, useState } from 'react'
 import { EditIcon } from '@/components/icons'
-import type { PhotoCrop } from '@/features/profile/crop-photo'
+import type { PhotoCrop } from '@/lib/crop-photo'
 import { resolveRequestErrorId } from '@/features/auth/auth-form-errors'
 import { usePageFileDrop } from '@/features/profile/hooks/use-page-file-drop'
 import { useUpdatePhoto } from '@/features/profile/hooks/use-update-photo'

@@ -69,5 +69,9 @@
   "common.date_picker.inline_value": "{date, date, ::yMMMMd}",
   "common.account_link.label": "My profile",
   "common.photo.invalid_type": "Use a JPG, PNG or WebP photo.",
-  "common.photo.too_large": "This photo is over 10 MB. Pick a lighter one."
+  "common.photo.too_large": "This photo is over 10 MB. Pick a lighter one.",
+  "common.photo.crop_area": "Photo position",
+  "common.photo.zoom": "Zoom",
+  "common.photo.rotate_left": "Rotate left",
+  "common.photo.rotate_right": "Rotate right"
 }

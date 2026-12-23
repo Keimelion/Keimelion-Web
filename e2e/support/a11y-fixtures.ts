@@ -34,6 +34,7 @@ export const OWNER_LIST: ListsGetResponseInput['list'] = {
   tags: [],
   personalNote: 'Everything we dream of for our home.',
   isInspiration: false,
+  coverImage: null,
   language: null,
   createdAt: FIXTURE_TIMESTAMP,
   updatedAt: FIXTURE_TIMESTAMP,
