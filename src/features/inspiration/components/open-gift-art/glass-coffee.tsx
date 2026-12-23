@@ -3,7 +3,7 @@ import { motion } from 'motion/react'
 const GLASS_PATH = 'M41 222C39 254 46 281 58 286H86C98 281 105 254 103 222z'
 const COFFEE_PATH = 'M48 232C49 258 56 275 72 276 88 275 95 258 96 232z'
 const FOAM_PATH = 'M48 230h48c0 5 0 8-1 12H49c-1-4-1-7-1-12z'
-const STEAM_PERIOD_S = 3.6
+const STEAM_PERIOD_S = 5.5
 const STEAM_SPIRAL_PATH = 'M0 0C-7-8 8-14 3-26C-1-36-15-33-14-24C-13-16-2-17-3-24C-4-28-9-28-9-24'
 const STEAM_SPIRALS = [
   { position: 'translate(66 216)', delay: 0 },
