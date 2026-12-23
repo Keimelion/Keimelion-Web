@@ -11,7 +11,7 @@ import type { GiftPattern } from '@/lib/occasions/gift-pattern'
 import { OccasionPapers } from '@/lib/occasions/occasion-paper'
 import type { OccasionPaper } from '@/lib/occasions/occasion-paper'
 import { cn, doNothing } from '@/lib/utils'
-import { pickRandomGiftWrap } from '@/features/home/random-gift-wrap'
+import { pickRandomGiftWrap } from '@/lib/occasions/random-gift-wrap'
 import { HomeArtSides, HomeFeatureSection } from './home-feature-section'
 
 const RESERVED_BEFORE = 4

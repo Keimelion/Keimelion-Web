@@ -1,17 +1,7 @@
 import Link from 'next/link'
-import { InspirationCover } from '@/features/inspiration/components/inspiration-cover'
+import { OpenGiftArt } from '@/features/inspiration/components/open-gift-art'
 import { buildStartListPath } from '@/features/lists/start-list-path'
 import { getServerTranslate } from '@/lib/i18n/server-translate'
-import { OccasionSlugs } from '@/lib/occasions/occasion-paper'
-import { cn } from '@/lib/utils'
-
-const COVER_SIZES = '200px'
-
-const DECORATIVE_COVERS = [
-  { occasionSlug: OccasionSlugs.BIRTH, className: 'left-0 top-7 -rotate-5' },
-  { occasionSlug: OccasionSlugs.WEDDING, className: 'right-0 top-8 rotate-6' },
-  { occasionSlug: OccasionSlugs.FIRST_HOME, className: 'left-1/2 top-0 -translate-x-1/2 rotate-2' },
-] as const
 
 interface IndexHeaderProps {
   isSignedIn: boolean
@@ -41,19 +31,7 @@ export async function IndexHeader({ isSignedIn }: IndexHeaderProps): Promise<Rea
           </Link>
         </p>
       </div>
-      <div aria-hidden="true" className="relative hidden h-60 w-[430px] shrink-0 xl:block">
-        {DECORATIVE_COVERS.map(({ occasionSlug, className }) => (
-          <span key={occasionSlug} className={cn('absolute w-[200px]', className)}>
-            <InspirationCover
-              cover={null}
-              seed={occasionSlug}
-              occasionSlug={occasionSlug}
-              sizes={COVER_SIZES}
-              className="h-[180px] w-full rounded-card shadow-float"
-            />
-          </span>
-        ))}
-      </div>
+      <OpenGiftArt className="hidden h-auto w-[450px] shrink-0 overflow-visible xl:block" />
     </header>
   )
 }

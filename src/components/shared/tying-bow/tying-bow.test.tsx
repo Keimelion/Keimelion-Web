@@ -2,6 +2,7 @@ import { render, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { reducedMotionPreference } from '@/test/reduced-motion-mock'
 import { TyingBow } from './tying-bow'
+import { UntyingBowGlyph } from './untying-bow-glyph'
 
 vi.mock('motion/react', async (importOriginal) => {
   const { mockMotionWithReducedMotionPreference } = await import('@/test/reduced-motion-mock')
@@ -34,5 +35,24 @@ describe('TyingBow', () => {
 
     expect(onDone).toHaveBeenCalledTimes(1)
     expect(container.querySelector('svg circle')).not.toBeNull()
+  })
+})
+
+describe('UntyingBowGlyph', () => {
+  it('starts from the tied bow and ends with nothing left of the loops', async () => {
+    const { container } = render(
+      <svg>
+        <UntyingBowGlyph delay={0} />
+      </svg>,
+    )
+    const loops = container.querySelector('path[stroke]')
+
+    expect(loops).toHaveStyle({ opacity: '1' })
+    await waitFor(
+      () => {
+        expect(loops).toHaveStyle({ opacity: '0' })
+      },
+      { timeout: ANIMATION_TIMEOUT_MS },
+    )
   })
 })

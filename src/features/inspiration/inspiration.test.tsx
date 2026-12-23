@@ -24,7 +24,7 @@ import {
 } from './inspiration'
 import type { InspirationList } from './inspiration'
 import { countBudgets } from './list-summary'
-import { loadLatestLists } from './load-latest-lists'
+import { loadInspirationListsOrNone } from './load-inspiration'
 
 const server = vi.hoisted(() => ({
   fetchInspirationListsOnServer: vi.fn<() => Promise<InspirationList[]>>(),
@@ -34,7 +34,6 @@ vi.mock('@/data-access/public-lists/public-lists.server-api', () => server)
 vi.mock('next/navigation', () => ({ unstable_rethrow: vi.fn() }))
 vi.mock('@/lib/i18n/server-translate', () => ({
   getServerTranslate: () => Promise.resolve(createEnglishServerTranslate()),
-  getRequestLocale: () => Promise.resolve('fr'),
 }))
 
 const BIRTH = { id: 'birth-id', slug: 'birth', label: 'Birth', emoji: null }
@@ -154,25 +153,16 @@ describe('inspiration lists', () => {
   })
 })
 
-describe('loadLatestLists', () => {
+describe('loadInspirationListsOrNone', () => {
   beforeEach(() => {
     server.fetchInspirationListsOnServer.mockReset()
-  })
-
-  it('returns the four newest lists of the page language', async () => {
-    server.fetchInspirationListsOnServer.mockResolvedValue([
-      buildList('en', { language: 'en' }),
-      ...['1', '2', '3', '4', '5'].map((slug) => buildList(slug)),
-    ])
-
-    expect(toSlugs(await loadLatestLists())).toEqual(['1', '2', '3', '4'])
   })
 
   it('returns nothing when the API is unavailable', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined)
     server.fetchInspirationListsOnServer.mockRejectedValue(new Error('429'))
 
-    await expect(loadLatestLists()).resolves.toEqual([])
+    await expect(loadInspirationListsOrNone()).resolves.toEqual([])
   })
 })
 

@@ -1,5 +1,3 @@
-import { LatestInspirations } from '@/features/inspiration/components/latest-inspirations'
-import { loadLatestLists } from '@/features/inspiration/load-latest-lists'
 import { ListsOverviewHeader } from '@/features/lists/components/lists-overview-header'
 import {
   FriendsListsSection,
@@ -11,8 +9,7 @@ interface ListsOverviewProps {
   dialog: React.ReactNode
 }
 
-export async function ListsOverview({ dialog }: ListsOverviewProps): Promise<React.JSX.Element> {
-  const latestLists = await loadLatestLists()
+export function ListsOverview({ dialog }: ListsOverviewProps): React.JSX.Element {
   return (
     <section className="flex flex-col gap-5 py-6 lg:gap-10 lg:px-12 lg:pt-8">
       <ListsOverviewHeader />
@@ -20,7 +17,6 @@ export async function ListsOverview({ dialog }: ListsOverviewProps): Promise<Rea
         <MyLists />
         <FriendsListsSection />
         <ReservationsSection />
-        <LatestInspirations lists={latestLists} />
       </div>
       {dialog}
     </section>

@@ -62,8 +62,6 @@
   "inspiration.cta.title": "How about making your own?",
   "inspiration.cta.text": "Start from one of these lists or from a blank page. It's free, and your guests don't need an account.",
   "inspiration.cta.create": "Create my list",
-  "inspiration.latest.title": "The latest inspiration",
-  "inspiration.latest.see_all": "All inspiration",
   "inspiration.gift.add": "Add",
   "inspiration.gift.why": "Why we love it",
   "inspiration.start.take_gifts": "Take the {count, plural, one {gift} other {# gifts}}",
