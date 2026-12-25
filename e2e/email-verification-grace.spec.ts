@@ -25,8 +25,6 @@ const GRACE_USER: UserDetailInput = {
   id: 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',
   email: 'lea@example.com',
   username: 'Léa',
-  firstName: null,
-  lastName: null,
   authProvider: 'email',
   role: 'user',
   avatarImageId: null,
