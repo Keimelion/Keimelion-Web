@@ -1,7 +1,6 @@
 'use client'
 
 import type { UserDetailParsed } from '@keimelion/sdk/schemas'
-import { useId } from 'react'
 import type { Control } from 'react-hook-form'
 import { CheckIcon } from '@/components/icons'
 import { Button } from '@/components/ui/button'
@@ -13,8 +12,6 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import {
   Select,
   SelectContent,
@@ -31,9 +28,10 @@ import { useTranslate } from '@/lib/i18n/use-translate'
 
 interface PersonalInfoFormProps {
   user: UserDetailParsed
+  emailField: React.ReactNode
 }
 
-export function PersonalInfoForm({ user }: PersonalInfoFormProps): React.JSX.Element {
+export function PersonalInfoForm({ user, emailField }: PersonalInfoFormProps): React.JSX.Element {
   const t = useTranslate()
   const { form, submit, isPending, isDirty, isSaved } = usePersonalInfoForm(user)
   return (
@@ -54,7 +52,7 @@ export function PersonalInfoForm({ user }: PersonalInfoFormProps): React.JSX.Ele
             description={null}
             inputProps={{ autoComplete: 'username', disabled: isPending }}
           />
-          <ReadOnlyEmailField email={user.email} />
+          {emailField}
           <LanguageField control={form.control} isDisabled={isPending} />
         </div>
         <FormRootError message={form.formState.errors.root?.server?.message} />
@@ -66,25 +64,6 @@ export function PersonalInfoForm({ user }: PersonalInfoFormProps): React.JSX.Ele
         </div>
       </form>
     </Form>
-  )
-}
-
-interface ReadOnlyEmailFieldProps {
-  email: string
-}
-
-function ReadOnlyEmailField({ email }: ReadOnlyEmailFieldProps): React.JSX.Element {
-  const t = useTranslate()
-  const inputId = useId()
-  const noteId = useId()
-  return (
-    <div className="flex min-w-0 flex-col gap-1.5">
-      <Label htmlFor={inputId}>{t('profile.personal_info.email_label')}</Label>
-      <Input id={inputId} type="email" value={email} readOnly aria-describedby={noteId} />
-      <p id={noteId} className="text-small text-muted-foreground">
-        {t('profile.personal_info.email_read_only')}
-      </p>
-    </div>
   )
 }
 

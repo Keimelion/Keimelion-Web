@@ -162,12 +162,13 @@ temp/                   # Git-ignored. temp/design/*.html = design exports (visu
 
 The API builds the account email links from `WebAppPaths` in `Keimelion-API/src/shared/mail/mail.links.ts`. These routes must keep existing here, with the token read from the URL **fragment** (`#token=…`, never sent to the server):
 
-| Path                   | Purpose                                                                                                 |
-| ---------------------- | ------------------------------------------------------------------------------------------------------- |
-| `/auth/verify-email`   | Email verification link                                                                                 |
-| `/auth/reset-password` | Password reset link                                                                                     |
-| `/invites/accept`      | List invitation link                                                                                    |
-| `/r/<reservationId>`   | Manage (view, cancel) a guest reservation: reservation emails and the confirmation of the reserve sheet |
+| Path                         | Purpose                                                                                                 |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `/auth/verify-email`         | Email verification link                                                                                 |
+| `/auth/reset-password`       | Password reset link                                                                                     |
+| `/auth/confirm-email-change` | Confirmation of a new account email                                                                     |
+| `/invites/accept`            | List invitation link                                                                                    |
+| `/r/<reservationId>`         | Manage (view, cancel) a guest reservation: reservation emails and the confirmation of the reserve sheet |
 
 They are declared in `AppPaths` (`src/lib/app-paths.ts`). Renaming one is a cross-repo change: API first, then here.
 

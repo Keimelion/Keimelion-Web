@@ -9,6 +9,7 @@ export const AppPaths = {
   VERIFY_EMAIL: '/auth/verify-email',
   CHECK_INBOX: '/auth/check-inbox',
   RESET_PASSWORD: '/auth/reset-password',
+  CONFIRM_EMAIL_CHANGE: '/auth/confirm-email-change',
   LISTS: '/lists',
   NEW_LIST: '/lists/new',
   PROFILE: '/profile',

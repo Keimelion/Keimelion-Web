@@ -13,6 +13,8 @@ const HTTP_UNAUTHORIZED = 401
 const HTTP_SERVER_ERROR = 500
 const FAILED_RESOURCE_ERROR = 'Failed to load resource: the server responded with a status of'
 const UPDATE_PROFILE_ROUTE = 'PATCH /v1/users/me'
+const REQUEST_EMAIL_CHANGE_ROUTE = 'POST /v1/users/me/request-email-change'
+const FORGOT_PASSWORD_ROUTE = 'POST /v1/auth/forgot-password'
 const LOG_OUT_ROUTE = 'POST /v1/auth/logout'
 
 const NEWS_ON_RESPONSE: UsersUpdateProfileResponseInput = {
@@ -113,8 +115,8 @@ for (const colorScheme of COLOR_SCHEMES) {
       await page.keyboard.press('Escape')
       await expect(passwordSheet).toBeHidden()
 
-      await account.getByRole('button', { name: /Emails/ }).click()
-      const emailsSheet = page.getByRole('dialog', { name: 'Emails' })
+      await account.getByRole('button', { name: /Email notifications/ }).click()
+      const emailsSheet = page.getByRole('dialog', { name: 'Email notifications' })
       await expect(emailsSheet.getByRole('switch', { name: 'News & ideas by email' })).toBeVisible()
       await expectNoAccessibilityViolations(page)
     })
@@ -154,18 +156,73 @@ for (const colorScheme of COLOR_SCHEMES) {
       await expectNoAccessibilityViolations(page)
     })
 
-    test('the personal info section shows the username, the language and a read-only email', async ({
-      page,
-    }) => {
+    test('the personal info section shows the username and the language', async ({ page }) => {
       await page.setViewportSize(MOBILE_VIEWPORT)
       await page.goto('/profile')
       await page.getByRole('button', { name: /Personal info/ }).click()
 
       await expect(page.getByRole('button', { name: 'Save changes' })).toBeDisabled()
       await expect(page.getByRole('textbox', { name: 'Username' })).toHaveValue('Léa')
-      await expect(page.getByRole('textbox', { name: 'Email' })).toHaveAttribute('readonly', '')
       await expect(page.getByRole('combobox', { name: 'Language' })).toHaveText('English')
       await expectNoAccessibilityViolations(page)
+    })
+  })
+}
+
+for (const colorScheme of COLOR_SCHEMES) {
+  test.describe(`account email and password reset in the ${colorScheme} theme`, () => {
+    const isMobile = VIEWPORT_WITH_PHOTO_BY_THEME[colorScheme] === MOBILE_VIEWPORT
+    test.use({ colorScheme, viewport: VIEWPORT_WITH_PHOTO_BY_THEME[colorScheme] })
+
+    test('a new email address is requested, corrected and sent again', async ({ page, api }) => {
+      api.respond(REQUEST_EMAIL_CHANGE_ROUTE, { status: HTTP_OK, body: { message: 'sent' } })
+      await page.goto('/profile')
+      const opener = page.getByRole('button', {
+        name: isMobile ? /^Email address/ : 'Change your email address',
+      })
+      await opener.click()
+      const dialog = page.getByRole('dialog', { name: 'Change your email address' })
+      await dialog.getByLabel('New email address').fill('lea.martin@example.com')
+      await dialog.getByLabel('Current password').fill('my-password')
+      await expectNoAccessibilityViolations(page)
+      await dialog.getByRole('button', { name: 'Send the link' }).click()
+
+      await expect(dialog.getByRole('status')).toContainText('lea.martin@example.com')
+      await expectNoAccessibilityViolations(page)
+      await dialog.getByRole('button', { name: 'Correct the address' }).click()
+      await expect(dialog.getByLabel('New email address')).toHaveValue('lea.martin@example.com')
+      await dialog.getByLabel('Current password').fill('my-password')
+      await dialog.getByRole('button', { name: 'Send the link' }).click()
+      await dialog.getByRole('button', { name: 'Got it' }).click()
+
+      await expect(dialog).toBeHidden()
+      await expect(opener).toBeFocused()
+      expect(
+        api.handledRequests.filter((route) => route === REQUEST_EMAIL_CHANGE_ROUTE),
+      ).toHaveLength(2)
+    })
+
+    test('the password reset link is only sent once confirmed', async ({ page, api }) => {
+      api.respond(FORGOT_PASSWORD_ROUTE, { status: HTTP_OK, body: { message: 'sent' } })
+      await page.goto('/profile')
+      if (isMobile) await page.getByRole('button', { name: 'Password', exact: true }).click()
+      const opener = page.getByRole('button', { name: 'Reset my password' })
+      const confirmation = page.getByRole('alertdialog', { name: 'Reset your password?' })
+
+      await opener.click()
+      await expect(confirmation).toBeVisible()
+      await expectNoAccessibilityViolations(page)
+      await page.keyboard.press('Escape')
+      await expect(confirmation).toBeHidden()
+      await expect(opener).toBeFocused()
+      expect(api.handledRequests).not.toContain(FORGOT_PASSWORD_ROUTE)
+
+      await opener.click()
+      await confirmation.getByRole('button', { name: 'Send the link' }).click()
+      await expect(confirmation).toBeHidden()
+      await expect(page.getByText(/We sent a link to .* to choose a new password/)).toBeVisible()
+      await expect(opener).toBeVisible()
+      expect(api.handledRequests.filter((route) => route === FORGOT_PASSWORD_ROUTE)).toHaveLength(1)
     })
   })
 }

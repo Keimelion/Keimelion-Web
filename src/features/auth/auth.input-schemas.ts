@@ -5,12 +5,13 @@ import {
   USERNAME_MAX_LENGTH,
   USERNAME_REGEX,
   resetPasswordRequestSchema,
+  usersConfirmEmailChangeRequestSchema,
   verifyEmailRequestSchema,
 } from '@keimelion/sdk/schemas'
 import { translate } from '@/lib/i18n/translate'
 import { readLinkToken } from '@/lib/url-fragment'
 
-const emailInputSchema = z
+export const emailInputSchema = z
   .string()
   .trim()
   .toLowerCase()
@@ -67,6 +68,13 @@ export type ResetPasswordInput = z.infer<typeof resetPasswordInputSchema>
 
 export function parseVerificationToken(urlFragment: string): string | null {
   const parsed = verifyEmailRequestSchema.shape.token.safeParse(readLinkToken(urlFragment))
+  return parsed.success ? parsed.data : null
+}
+
+export function parseEmailChangeToken(urlFragment: string): string | null {
+  const parsed = usersConfirmEmailChangeRequestSchema.shape.token.safeParse(
+    readLinkToken(urlFragment),
+  )
   return parsed.success ? parsed.data : null
 }
 

@@ -1,5 +1,6 @@
 export const ProfileMobileSheets = {
   PERSONAL_INFO: 'personal-info',
+  EMAIL_ADDRESS: 'email-address',
   PASSWORD: 'password',
   APPEARANCE: 'appearance',
   EMAILS: 'emails',

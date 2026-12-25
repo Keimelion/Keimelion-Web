@@ -90,10 +90,26 @@ function AccountGroup({ user, onOpenSheet }: AccountGroupProps): React.JSX.Eleme
         }}
         icon={UserIcon}
         label={t('profile.sections.personal_info')}
-        detail={t('profile.personal_info.summary')}
+        detail={t(
+          hasPassword(user)
+            ? 'profile.personal_info.summary'
+            : 'profile.personal_info.summary_with_email',
+        )}
         trailing={null}
         isDanger={false}
       />
+      {hasPassword(user) ? (
+        <ButtonRow
+          onClick={() => {
+            onOpenSheet(ProfileMobileSheets.EMAIL_ADDRESS)
+          }}
+          icon={MailIcon}
+          label={t('profile.email.row_title')}
+          detail={user.email}
+          trailing={null}
+          isDanger={false}
+        />
+      ) : null}
       {hasPassword(user) ? (
         <ButtonRow
           onClick={() => {

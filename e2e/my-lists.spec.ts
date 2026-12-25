@@ -56,6 +56,7 @@ const WEDDING_LIST: ListFixture = {
   visibility: 'private',
   occasionTypeId: occasionTypeId('wedding'),
   eventDate: calendarDateIn(WEDDING_IN_DAYS),
+  coverImage: null,
   owner: member(CURRENT_USER_ID, 'Léa'),
   collaborators: [],
   tags: [],

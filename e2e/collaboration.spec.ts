@@ -61,6 +61,7 @@ const OWNER_LIST: ListFixture = {
   visibility: 'public',
   occasionTypeId: OCCASION_TYPES_RESPONSE.find(({ slug }) => slug === 'wedding')?.id ?? null,
   eventDate: null,
+  coverImage: null,
   owner: LEA,
   collaborators: [],
   tags: [],
