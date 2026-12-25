@@ -44,11 +44,13 @@ export function acknowledgeConsoleErrors(
   consoleErrors.splice(0)
 }
 
+const LONGEST_ENTRANCE_MS = 1000
+
 export async function expectNoAccessibilityViolations(
   page: Page,
   includedSelector: string | null = null,
 ): Promise<void> {
-  await waitForCssTransitionsToSettle(page)
+  await waitForCssAnimationsToSettle(page)
   const builder = new AxeBuilder({ page }).withTags(WCAG_TAGS)
   const results = await (
     includedSelector === null ? builder : builder.include(includedSelector)
@@ -56,12 +58,15 @@ export async function expectNoAccessibilityViolations(
   expect(results.violations).toEqual([])
 }
 
-export async function waitForCssTransitionsToSettle(page: Page): Promise<void> {
-  await page.waitForFunction(() =>
-    document
-      .getAnimations()
-      .every(
-        (animation) => !(animation instanceof CSSTransition) || animation.playState !== 'running',
-      ),
+export async function waitForCssAnimationsToSettle(page: Page): Promise<void> {
+  await page.waitForFunction(
+    (longestEntranceMs) =>
+      document.getAnimations().every((animation) => {
+        if (animation.playState !== 'running') return true
+        if (animation instanceof CSSTransition) return false
+        if (!(animation instanceof CSSAnimation)) return true
+        return Number(animation.effect?.getComputedTiming().endTime) > longestEntranceMs
+      }),
+    LONGEST_ENTRANCE_MS,
   )
 }
