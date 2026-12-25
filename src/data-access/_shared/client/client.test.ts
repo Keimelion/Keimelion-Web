@@ -19,8 +19,6 @@ const USER_RESPONSE = {
     id: '11111111-1111-4111-8111-111111111111',
     email: 'admin@keimelion.app',
     username: 'admin',
-    firstName: null,
-    lastName: null,
     authProvider: 'email',
     role: 'admin',
     avatarImageId: null,

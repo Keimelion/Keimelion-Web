@@ -104,8 +104,6 @@ const LEA: UserDetailParsed = {
   id: '6f1c2a4e-0b7d-4c35-9e21-3a8f5d6b7c90',
   email: 'lea@example.com',
   username: 'Léa',
-  firstName: null,
-  lastName: null,
   authProvider: 'email',
   role: 'user',
   avatarImageId: null,
