@@ -6,13 +6,17 @@ import { ROW_CLASS_NAME } from './row-styles'
 
 interface LinkRowProps extends RowContentProps {
   href: string
+  isSubPage?: boolean
 }
 
-export function LinkRow({ href, ...content }: LinkRowProps): React.JSX.Element {
+export function LinkRow({ href, isSubPage = false, ...content }: LinkRowProps): React.JSX.Element {
   return (
     <RowItem>
       <AppLink href={href} className={ROW_CLASS_NAME}>
-        <RowContent {...content} indicator={RowIndicators.GO_TO_PAGE} />
+        <RowContent
+          {...content}
+          indicator={isSubPage ? RowIndicators.OPEN_HERE : RowIndicators.GO_TO_PAGE}
+        />
       </AppLink>
     </RowItem>
   )

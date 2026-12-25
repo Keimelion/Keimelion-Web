@@ -25,8 +25,9 @@ import { MAX_PHOTO_BYTES } from '@/lib/photo-upload'
 import { renderWithQueryClient } from '@/test/test-utils'
 import { mockImageLoading } from '@/test/image-mock'
 import { mockDesktopViewport } from '@/test/viewport-mock'
-import { ChangePasswordForm } from './components/change-password-form'
+import { ChangePasswordForm } from './components/change-password'
 import { PersonalInfoForm } from './components/personal-info-form'
+import { PersonalInfoScreen } from './components/personal-info-screen'
 import { ProfileScreen } from './components/profile-screen'
 
 const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }))
@@ -51,7 +52,6 @@ const cropping = vi.hoisted(() => ({
 const authApi = vi.hoisted(() => ({
   login: vi.fn<(input: LoginRequestInput) => Promise<LoginResponseParsed>>(),
   logout: vi.fn<() => Promise<void>>(),
-  requestPasswordReset: vi.fn<(email: string) => Promise<{ message: string }>>(),
 }))
 
 vi.mock('next/navigation', () => ({
@@ -190,11 +190,11 @@ describe('ProfileScreen on mobile', () => {
     expect(screen.queryByRole('link', { name: /My reservations/ })).not.toBeInTheDocument()
     expect(screen.queryByLabelText(/Current password/)).not.toBeInTheDocument()
     const account = screen.getByRole('region', { name: 'Account' })
-    expect(within(account).getByRole('button', { name: /Personal info/ })).toBeInTheDocument()
     expect(
-      within(account).getByRole('button', { name: /Email address\s*lea@example.com/ }),
-    ).toBeInTheDocument()
-    expect(within(account).getByRole('button', { name: /Password/ })).toBeInTheDocument()
+      within(account).getByRole('link', {
+        name: /Personal info\s*Name, language, email, password/,
+      }),
+    ).toHaveAttribute('href', AppPaths.PROFILE_PERSONAL_INFO)
     expect(within(account).getByRole('button', { name: /Appearance\s*System/ })).toBeInTheDocument()
     expect(
       within(account).getByRole('button', {
@@ -221,42 +221,6 @@ describe('ProfileScreen on mobile', () => {
         name: /Email notifications\s*News on · Gift reserved off/,
       }),
     ).toBeInTheDocument()
-  })
-
-  it('hides the password and email address rows for an account without a password, and says why the email is fixed', async () => {
-    const user = userEvent.setup()
-    usersApi.fetchCurrentUser.mockResolvedValue({ ...LEA, authProvider: 'google' })
-    renderWithQueryClient(<ProfileScreen />)
-
-    await screen.findByRole('heading', { level: 1, name: 'Léa' })
-    expect(screen.queryByRole('button', { name: /Password/ })).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: /Email address/ })).not.toBeInTheDocument()
-
-    await user.click(screen.getByRole('button', { name: /Personal info/ }))
-    const sheet = await screen.findByRole('dialog', { name: 'Personal info' })
-    expect(within(sheet).getByRole('textbox', { name: 'Email' })).toHaveAccessibleDescription(
-      "You log in with Google, so your email address can't be changed here.",
-    )
-  })
-
-  it('opens the personal info form in a sheet, with Save disabled until something changes', async () => {
-    const user = userEvent.setup()
-    renderWithQueryClient(<ProfileScreen />)
-
-    await user.click(await screen.findByRole('button', { name: /Personal info/ }))
-    const sheet = await screen.findByRole('dialog', { name: 'Personal info' })
-    expect(within(sheet).getByLabelText(/Username/)).toHaveValue('Léa')
-    expect(within(sheet).getByRole('button', { name: 'Save changes' })).toBeDisabled()
-  })
-
-  it('opens the password form in a sheet with Reset my password', async () => {
-    const user = userEvent.setup()
-    renderWithQueryClient(<ProfileScreen />)
-
-    await user.click(await screen.findByRole('button', { name: /Password/ }))
-    const sheet = await screen.findByRole('dialog', { name: 'Password' })
-    expect(within(sheet).getByLabelText(/Current password/)).toBeInTheDocument()
-    expect(within(sheet).getByRole('button', { name: 'Reset my password' })).toBeInTheDocument()
   })
 
   it('opens the email preferences in a sheet', async () => {
@@ -321,6 +285,52 @@ describe('ProfileScreen on mobile', () => {
   })
 })
 
+describe('PersonalInfoScreen on mobile', () => {
+  it('shows the identity, the login details and a way back to the profile', async () => {
+    renderWithQueryClient(<PersonalInfoScreen />)
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Personal info' }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Back to your profile' })).toHaveAttribute(
+      'href',
+      AppPaths.PROFILE,
+    )
+    expect(screen.getByRole('textbox', { name: 'Display name' })).toHaveValue('Léa')
+    expect(screen.getByText(LEA.email)).toBeVisible()
+    expect(screen.queryByRole('textbox', { name: /Email/ })).not.toBeInTheDocument()
+  })
+
+  it('offers neither change for an account without a password, and says why', async () => {
+    usersApi.fetchCurrentUser.mockResolvedValue({ ...LEA, authProvider: 'google' })
+    renderWithQueryClient(<PersonalInfoScreen />)
+
+    expect(await screen.findByText(LEA.email)).toBeVisible()
+    expect(
+      screen.getByText("You log in with Google, so your email address can't be changed here."),
+    ).toBeVisible()
+    expect(screen.queryByRole('button', { name: /^Change/ })).not.toBeInTheDocument()
+  })
+
+  it('opens the password form in a sheet, and closes it once saved', async () => {
+    usersApi.changePassword.mockResolvedValue(undefined)
+    authApi.login.mockResolvedValue({ accessToken: 'access', refreshToken: 'refresh', user: LEA })
+    const user = userEvent.setup()
+    renderWithQueryClient(<PersonalInfoScreen />)
+
+    await user.click(await screen.findByRole('button', { name: 'Change your password' }))
+    const sheet = await screen.findByRole('dialog', { name: 'Change password' })
+    await user.type(within(sheet).getByLabelText('Current password'), 'my-password')
+    await user.type(within(sheet).getByLabelText('New password'), NEW_PASSWORD)
+    await user.type(within(sheet).getByLabelText('Confirm the new password'), NEW_PASSWORD)
+    await user.click(within(sheet).getByRole('button', { name: 'Save' }))
+
+    await waitFor(() => {
+      expect(sheet).not.toBeInTheDocument()
+    })
+  })
+})
+
 describe('ProfileScreen on desktop', () => {
   beforeEach(() => {
     mockDesktopViewport(true)
@@ -336,6 +346,7 @@ describe('ProfileScreen on desktop', () => {
       .map((link) => link.textContent)
     expect(menuLabels).toEqual([
       'Personal info',
+      'Login and security',
       'Email notifications',
       'Appearance',
       'Privacy',
@@ -350,77 +361,32 @@ describe('ProfileScreen on desktop', () => {
     expect(screen.queryByRole('region', { name: 'My reservations' })).not.toBeInTheDocument()
     expect(screen.queryByRole('region', { name: 'Invitations' })).not.toBeInTheDocument()
     expect(within(menu).queryByRole('button', { name: 'Log out' })).not.toBeInTheDocument()
-    const personalInfo = screen.getByRole('region', { name: 'Personal info' })
-    expect(within(personalInfo).getByRole('button', { name: 'Log out' })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { level: 3, name: 'Password' })).toBeInTheDocument()
-    expect(screen.getByLabelText(/Current password/)).toBeInTheDocument()
+    const identity = screen.getByRole('region', { name: 'Identity' })
+    expect(within(identity).getByRole('button', { name: 'Log out' })).toBeInTheDocument()
+    expect(within(identity).queryByText(LEA.email)).not.toBeInTheDocument()
+    const security = screen.getByRole('region', { name: 'Login and security' })
+    expect(within(security).getByText(LEA.email)).toBeVisible()
+    expect(screen.queryByLabelText(/Current password/)).not.toBeInTheDocument()
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
-  it('keeps Save visible, enabled only while something differs from the saved profile', async () => {
+  it('keeps Save visible, and enables it with Cancel only while something differs from the saved profile', async () => {
     const user = userEvent.setup()
     renderWithQueryClient(<ProfileScreen />)
 
-    const personalInfo = await screen.findByRole('region', { name: 'Personal info' })
-    const save = within(personalInfo).getByRole('button', { name: 'Save changes' })
+    const username = await screen.findByRole('textbox', { name: 'Display name' })
+    const save = screen.getByRole('button', { name: 'Save changes' })
     expect(save).toBeDisabled()
-    const username = within(personalInfo).getByLabelText(/Username/)
+    expect(screen.queryByRole('button', { name: 'Cancel' })).not.toBeInTheDocument()
     await user.type(username, 'x')
     expect(save).toBeEnabled()
-    await user.type(username, '{Backspace}')
+
+    await user.click(screen.getByRole('button', { name: 'Cancel' }))
+
+    expect(username).toHaveValue('Léa')
+    expect(username).toHaveFocus()
     expect(save).toBeDisabled()
-  })
-
-  async function openResetConfirmation(user: UserEvent): Promise<HTMLElement> {
-    renderWithQueryClient(<ProfileScreen />)
-    await user.click(await screen.findByRole('button', { name: 'Reset my password' }))
-    return screen.findByRole('alertdialog', { name: 'Reset your password?' })
-  }
-
-  it('asks before sending a reset link, and sends nothing when cancelled', async () => {
-    const user = userEvent.setup()
-    const dialog = await openResetConfirmation(user)
-    expect(dialog).toHaveAccessibleDescription(new RegExp(LEA.email))
-
-    await user.click(within(dialog).getByRole('button', { name: 'Cancel' }))
-
-    await waitFor(() => {
-      expect(dialog).not.toBeInTheDocument()
-    })
-    expect(authApi.requestPasswordReset).not.toHaveBeenCalled()
-  })
-
-  it('sends one reset link to the account email once confirmed, then closes', async () => {
-    authApi.requestPasswordReset.mockResolvedValue({ message: 'sent' })
-    const user = userEvent.setup()
-    const dialog = await openResetConfirmation(user)
-
-    await user.click(within(dialog).getByRole('button', { name: 'Send the link' }))
-
-    await waitFor(() => {
-      expect(notify.notifySuccess).toHaveBeenCalledWith({
-        title: `We sent a link to ${LEA.email} to choose a new password.`,
-      })
-    })
-    expect(authApi.requestPasswordReset).toHaveBeenCalledExactlyOnceWith(LEA.email)
-    await waitFor(() => {
-      expect(dialog).not.toBeInTheDocument()
-    })
-  })
-
-  it('says so when the reset link cannot be sent and stays open to try again', async () => {
-    authApi.requestPasswordReset.mockRejectedValue(new Error('boom'))
-    const user = userEvent.setup()
-    const dialog = await openResetConfirmation(user)
-
-    await user.click(within(dialog).getByRole('button', { name: 'Send the link' }))
-
-    await waitFor(() => {
-      expect(notify.notifyError).toHaveBeenCalledWith({
-        title: "The link wasn't sent. Try again in a moment.",
-      })
-    })
-    expect(within(dialog).getByRole('button', { name: 'Send the link' })).toBeEnabled()
+    expect(usersApi.updateCurrentUser).not.toHaveBeenCalled()
   })
 })
 
@@ -432,8 +398,8 @@ describe('Change of the account email', () => {
   })
 
   async function openEmailDialog(user: UserEvent): Promise<HTMLElement> {
-    renderWithQueryClient(<ProfileScreen />)
-    await user.click(await screen.findByRole('button', { name: /Email address/ }))
+    renderWithQueryClient(<PersonalInfoScreen />)
+    await user.click(await screen.findByRole('button', { name: 'Change your email address' }))
     return screen.findByRole('dialog', { name: 'Change your email address' })
   }
 
@@ -453,7 +419,7 @@ describe('Change of the account email', () => {
     await submitNewEmail(user, dialog, NEW_EMAIL)
 
     expect(await within(dialog).findByRole('status')).toHaveTextContent(
-      `We sent a link to ${NEW_EMAIL}. It is valid for 1 hour.`,
+      new RegExp(`We just sent a link to ${NEW_EMAIL}.*It is valid for 1 hour`),
     )
     expect(usersApi.requestEmailChange.mock.calls[0]?.[0]).toEqual({
       newEmail: NEW_EMAIL,
@@ -464,21 +430,45 @@ describe('Change of the account email', () => {
     await waitFor(() => {
       expect(dialog).not.toBeInTheDocument()
     })
-    expect(
-      screen.getByRole('button', { name: new RegExp(`Email address\\s*${LEA.email}`) }),
-    ).toBeInTheDocument()
+    expect(screen.getByText(LEA.email)).toBeVisible()
   })
 
-  it('goes back to the form with the address kept and the password cleared', async () => {
+  it('sends the same request again from the sent message, and warns when it fails', async () => {
     const user = userEvent.setup()
     const dialog = await openEmailDialog(user)
     await submitNewEmail(user, dialog, NEW_EMAIL)
+    const resend = await within(dialog).findByRole('button', { name: 'Send the link again' })
 
-    await user.click(await within(dialog).findByRole('button', { name: 'Correct the address' }))
+    await user.click(resend)
+    await waitFor(() => {
+      expect(notify.notifySuccess).toHaveBeenCalledOnce()
+    })
+    expect(usersApi.requestEmailChange).toHaveBeenCalledTimes(2)
+    expect(usersApi.requestEmailChange.mock.calls[1]?.[0]).toEqual({
+      newEmail: NEW_EMAIL,
+      currentPassword: 'my-password',
+    })
 
-    expect(within(dialog).getByLabelText('New email address')).toHaveValue(NEW_EMAIL)
-    expect(within(dialog).getByLabelText('New email address')).toHaveFocus()
-    expect(within(dialog).getByLabelText('Current password')).toHaveValue('')
+    usersApi.requestEmailChange.mockRejectedValue(apiError(429, ErrorCode.RATE_LIMIT_EXCEEDED))
+    await user.click(resend)
+    await waitFor(() => {
+      expect(notify.notifyError).toHaveBeenCalledOnce()
+    })
+  })
+
+  it('starts from an empty form when opened again after sending', async () => {
+    const user = userEvent.setup()
+    const dialog = await openEmailDialog(user)
+    await submitNewEmail(user, dialog, NEW_EMAIL)
+    await user.click(await within(dialog).findByRole('button', { name: 'Got it' }))
+    await waitFor(() => {
+      expect(dialog).not.toBeInTheDocument()
+    })
+
+    await user.click(screen.getByRole('button', { name: 'Change your email address' }))
+    const reopened = await screen.findByRole('dialog', { name: 'Change your email address' })
+    expect(within(reopened).getByLabelText('New email address')).toHaveValue('')
+    expect(within(reopened).getByLabelText('Current password')).toHaveValue('')
   })
 
   it.each([
@@ -522,18 +512,16 @@ describe('Change of the account email', () => {
     expect(within(dialog).queryByLabelText('New email address')).not.toBeInTheDocument()
   })
 
-  it('opens from the Change button of the email field on desktop, without submitting the profile', async () => {
+  it('closes from Cancel on desktop without calling the API', async () => {
     mockDesktopViewport(true)
     const user = userEvent.setup()
-    renderWithQueryClient(<ProfileScreen />)
+    const dialog = await openEmailDialog(user)
+    await user.click(within(dialog).getByRole('button', { name: 'Cancel' }))
 
-    expect(await screen.findByRole('textbox', { name: 'Email' })).toHaveAttribute('readonly')
-    await user.click(screen.getByRole('button', { name: 'Change your email address' }))
-    const dialog = await screen.findByRole('dialog', { name: 'Change your email address' })
-    await submitNewEmail(user, dialog, NEW_EMAIL)
-
-    expect(await within(dialog).findByRole('status')).toBeVisible()
-    expect(usersApi.updateCurrentUser).not.toHaveBeenCalled()
+    await waitFor(() => {
+      expect(dialog).not.toBeInTheDocument()
+    })
+    expect(usersApi.requestEmailChange).not.toHaveBeenCalled()
   })
 })
 
@@ -868,14 +856,14 @@ describe('Gift reserved email preference', () => {
 
 describe('PersonalInfoForm', () => {
   function renderForm(): void {
-    renderWithQueryClient(<PersonalInfoForm user={LEA} emailField={null} />)
+    renderWithQueryClient(<PersonalInfoForm user={LEA} />)
   }
 
   it('rejects a username with a space inline, without calling the API', async () => {
     const user = userEvent.setup()
     renderForm()
 
-    const firstName = screen.getByRole('textbox', { name: 'Username' })
+    const firstName = screen.getByRole('textbox', { name: 'Display name' })
     await user.clear(firstName)
     await user.type(firstName, 'Léa Martin')
     await user.click(screen.getByRole('button', { name: 'Save changes' }))
@@ -890,7 +878,7 @@ describe('PersonalInfoForm', () => {
     const user = userEvent.setup()
     renderForm()
 
-    const firstName = screen.getByRole('textbox', { name: 'Username' })
+    const firstName = screen.getByRole('textbox', { name: 'Display name' })
     await user.clear(firstName)
     await user.type(firstName, 'Lea_M')
     await user.click(screen.getByRole('button', { name: 'Save changes' }))
@@ -906,7 +894,7 @@ describe('PersonalInfoForm', () => {
     const user = userEvent.setup()
     renderForm()
 
-    const username = screen.getByRole('textbox', { name: 'Username' })
+    const username = screen.getByRole('textbox', { name: 'Display name' })
     await user.clear(username)
     await user.type(username, 'Lea_M')
     await user.click(screen.getByRole('button', { name: 'Save changes' }))
@@ -953,7 +941,7 @@ describe('PersonalInfoForm', () => {
     const user = userEvent.setup()
     renderWithQueryClient(
       <I18nProvider requestLocale="en">
-        <PersonalInfoForm user={LEA} emailField={null} />
+        <PersonalInfoForm user={LEA} />
       </I18nProvider>,
     )
 
@@ -961,7 +949,7 @@ describe('PersonalInfoForm', () => {
       useLocaleStore.getState().setLocale('fr')
     })
     expect(await screen.findByRole('combobox', { name: 'Langue' })).toHaveTextContent('Français')
-    const firstName = screen.getByRole('textbox', { name: "Nom d'utilisateur" })
+    const firstName = screen.getByRole('textbox', { name: 'Nom affiché' })
     await user.clear(firstName)
     await user.type(firstName, 'Lea_M')
     await user.click(screen.getByRole('button', { name: 'Enregistrer' }))
@@ -976,7 +964,7 @@ describe('PersonalInfoForm', () => {
     const user = userEvent.setup()
     renderForm()
 
-    await user.type(screen.getByRole('textbox', { name: 'Username' }), '2')
+    await user.type(screen.getByRole('textbox', { name: 'Display name' }), '2')
     await user.click(screen.getByRole('button', { name: 'Save changes' }))
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
@@ -987,14 +975,17 @@ describe('PersonalInfoForm', () => {
 
 describe('ChangePasswordForm', () => {
   const onChanged = vi.fn()
+  const onCancel = vi.fn()
 
   async function fillAndSubmit(currentPassword: string): Promise<void> {
     const user = userEvent.setup()
-    renderWithQueryClient(<ChangePasswordForm email={LEA.email} onChanged={onChanged} />)
+    renderWithQueryClient(
+      <ChangePasswordForm email={LEA.email} onChanged={onChanged} onCancel={onCancel} />,
+    )
     await user.type(screen.getByLabelText('Current password'), currentPassword)
     await user.type(screen.getByLabelText('New password'), NEW_PASSWORD)
     await user.type(screen.getByLabelText('Confirm the new password'), NEW_PASSWORD)
-    await user.click(screen.getByRole('button', { name: 'Change password' }))
+    await user.click(screen.getByRole('button', { name: 'Save' }))
   }
 
   it('flags a wrong current password on its field', async () => {
@@ -1008,13 +999,15 @@ describe('ChangePasswordForm', () => {
 
   it('leaves empty fields alone until the form is submitted', async () => {
     const user = userEvent.setup()
-    renderWithQueryClient(<ChangePasswordForm email={LEA.email} onChanged={null} />)
+    renderWithQueryClient(
+      <ChangePasswordForm email={LEA.email} onChanged={onChanged} onCancel={onCancel} />,
+    )
     const currentPassword = screen.getByLabelText('Current password')
     await user.click(currentPassword)
     await user.click(screen.getByLabelText('New password'))
 
     expect(currentPassword).not.toHaveAttribute('aria-invalid', 'true')
-    await user.click(screen.getByRole('button', { name: 'Change password' }))
+    await user.click(screen.getByRole('button', { name: 'Save' }))
     await waitFor(() => {
       expect(currentPassword).toHaveAttribute('aria-invalid', 'true')
     })
@@ -1022,11 +1015,13 @@ describe('ChangePasswordForm', () => {
 
   it('flags a confirmation that does not match before calling the API', async () => {
     const user = userEvent.setup()
-    renderWithQueryClient(<ChangePasswordForm email={LEA.email} onChanged={onChanged} />)
+    renderWithQueryClient(
+      <ChangePasswordForm email={LEA.email} onChanged={onChanged} onCancel={onCancel} />,
+    )
     await user.type(screen.getByLabelText('Current password'), 'my-password')
     await user.type(screen.getByLabelText('New password'), NEW_PASSWORD)
     await user.type(screen.getByLabelText('Confirm the new password'), 'something-else')
-    await user.click(screen.getByRole('button', { name: 'Change password' }))
+    await user.click(screen.getByRole('button', { name: 'Save' }))
 
     expect(await screen.findByLabelText('Confirm the new password')).toHaveAttribute(
       'aria-invalid',

@@ -1,10 +1,11 @@
 'use client'
 
 import type { UseFormReturn } from 'react-hook-form'
+import { MailIcon } from '@/components/icons'
 import { FormRootError } from '@/components/shared/form-root-error'
-import { Button } from '@/components/ui/button'
 import { Form } from '@/components/ui/form'
 import { AuthPasswordField, AuthTextField } from '@/features/auth/components/auth-fields'
+import { DialogFormActions } from '@/features/profile/components/dialog-form-actions'
 import type { ChangeEmailInput } from '@/features/profile/profile.input-schemas'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { useTranslateRich } from '@/lib/i18n/use-translate-rich'
@@ -14,7 +15,7 @@ interface ChangeEmailFormProps {
   submit: (values: ChangeEmailInput) => void
   isPending: boolean
   currentEmail: string
-  isAddressFocused: boolean
+  onCancel: () => void
 }
 
 export function ChangeEmailForm({
@@ -22,7 +23,7 @@ export function ChangeEmailForm({
   submit,
   isPending,
   currentEmail,
-  isAddressFocused,
+  onCancel,
 }: ChangeEmailFormProps): React.JSX.Element {
   const t = useTranslate()
   const translateRich = useTranslateRich()
@@ -35,7 +36,7 @@ export function ChangeEmailForm({
           void form.handleSubmit(submit)(event)
         }}
       >
-        <p className="text-sm wrap-anywhere text-muted-foreground">
+        <p className="text-sm wrap-anywhere text-muted-foreground max-lg:hidden">
           {translateRich('profile.email.current', {
             email: currentEmail,
             strong: (chunks) => <strong className="text-ink">{chunks}</strong>,
@@ -47,19 +48,31 @@ export function ChangeEmailForm({
           type="email"
           label={t('profile.email.new_label')}
           description={null}
-          inputProps={{ autoComplete: 'email', disabled: isPending, autoFocus: isAddressFocused }}
+          inputProps={{ autoComplete: 'email', disabled: isPending }}
         />
         <AuthPasswordField
           control={form.control}
           name="currentPassword"
           label={t('profile.email.password_label')}
-          description={t('profile.email.password_help')}
+          description={null}
           inputProps={{ autoComplete: 'current-password', disabled: isPending }}
         />
+        <div className="flex gap-2.5 text-small max-lg:text-muted-foreground lg:rounded-field lg:bg-surface lg:px-3.5 lg:py-3">
+          <MailIcon className="mt-0.5 size-4 shrink-0 max-lg:hidden" />
+          <p>
+            {translateRich('profile.email.link_note', {
+              strong: (chunks) => (
+                <strong className="lg:font-bold max-lg:font-normal">{chunks}</strong>
+              ),
+            })}
+          </p>
+        </div>
         <FormRootError message={form.formState.errors.root?.server?.message} />
-        <Button type="submit" className="w-full" isLoading={isPending}>
-          {t('profile.email.submit')}
-        </Button>
+        <DialogFormActions
+          submitLabel={t('profile.email.submit')}
+          isPending={isPending}
+          onCancel={onCancel}
+        />
       </form>
     </Form>
   )

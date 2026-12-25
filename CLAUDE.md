@@ -129,7 +129,7 @@ src/
     (public)/           # Pages open to everyone with the full app chrome (SiteShell): [locale] (home), [locale]/legal, feedback…
     (guest)/            # Guest pages reached from a shared link (GuestShell for signed-out visitors: logo, Inspiration, Log in, footer, no bottom bar; SiteShell once signed in): shared lists (/l), guest reservations (/r), [locale]/inspiration…
     (auth)/             # AuthShell pages: /auth/login, /auth/verify-email, /auth/reset-password… and /invites/accept
-    (app)/              # Signed-in pages (owners, editors): /lists…, and [locale]/browse, open to guests — gated by src/middlewares/require-session.ts
+    (app)/              # Signed-in pages (owners, editors): /lists…, /profile (and /profile/personal-info, its mobile sub-page), and [locale]/browse, open to guests — gated by src/middlewares/require-session.ts
     not-found.tsx       # 404 (the lost parcel) inside SiteShell; every route group has an error.tsx rendering RouteErrorState
   components/
     ui/                 # Our restyled primitives (shadcn + Radix) — owned code, see .claude/ui-kit.md

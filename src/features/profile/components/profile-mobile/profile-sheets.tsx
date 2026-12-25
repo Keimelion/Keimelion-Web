@@ -4,14 +4,8 @@ import type { UserDetailParsed } from '@keimelion/sdk/schemas'
 import { AppearancePicker } from '@/components/shared/appearance-picker'
 import { BottomSheet } from '@/components/shared/bottom-sheet'
 import { DownloadDataButton } from '@/features/privacy/components/download-data'
-import { AccountEmailField } from '@/features/profile/components/account-email-field'
-import { ChangeEmailDialog } from '@/features/profile/components/change-email'
-import { ChangePasswordForm } from '@/features/profile/components/change-password-form'
 import { EmailPreferences } from '@/features/profile/components/email-preferences'
-import { PersonalInfoForm } from '@/features/profile/components/personal-info-form'
-import { ResetPasswordButton } from '@/features/profile/components/reset-password-button'
 import { ProfileMobileSheets } from '@/features/profile/profile-mobile-sheets'
-import { hasPassword } from '@/features/profile/profile-user'
 import type { ProfileMobileSheet } from '@/features/profile/profile-mobile-sheets'
 import { useTranslate } from '@/lib/i18n/use-translate'
 
@@ -31,29 +25,6 @@ export function ProfileSheets({ user, openSheet, onClose }: ProfileSheetsProps):
   })
   return (
     <>
-      <ProfileSheet
-        {...sheetProps(ProfileMobileSheets.PERSONAL_INFO)}
-        title={t('profile.sections.personal_info')}
-        description={null}
-      >
-        <PersonalInfoForm
-          user={user}
-          emailField={
-            hasPassword(user) ? null : (
-              <AccountEmailField email={user.email} onChangeRequest={null} />
-            )
-          }
-        />
-      </ProfileSheet>
-      <ChangeEmailDialog user={user} {...sheetProps(ProfileMobileSheets.EMAIL_ADDRESS)} />
-      <ProfileSheet
-        {...sheetProps(ProfileMobileSheets.PASSWORD)}
-        title={t('profile.sections.password')}
-        description={null}
-      >
-        <ChangePasswordForm email={user.email} onChanged={onClose} />
-        <ResetPasswordButton email={user.email} />
-      </ProfileSheet>
       <ProfileSheet
         {...sheetProps(ProfileMobileSheets.APPEARANCE)}
         title={t('profile.appearance.title')}

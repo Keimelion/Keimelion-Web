@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -28,12 +29,11 @@ import { useTranslate } from '@/lib/i18n/use-translate'
 
 interface PersonalInfoFormProps {
   user: UserDetailParsed
-  emailField: React.ReactNode
 }
 
-export function PersonalInfoForm({ user, emailField }: PersonalInfoFormProps): React.JSX.Element {
+export function PersonalInfoForm({ user }: PersonalInfoFormProps): React.JSX.Element {
   const t = useTranslate()
-  const { form, submit, isPending, isDirty, isSaved } = usePersonalInfoForm(user)
+  const { form, submit, cancel, isPending, isDirty, isSaved } = usePersonalInfoForm(user)
   return (
     <Form {...form}>
       <form
@@ -43,24 +43,32 @@ export function PersonalInfoForm({ user, emailField }: PersonalInfoFormProps): R
           void form.handleSubmit(submit)(event)
         }}
       >
-        <div className="grid gap-3.5 lg:grid-cols-2">
+        <div className="grid gap-3.5 lg:grid-cols-2 lg:gap-4">
           <AuthTextField
             control={form.control}
             name="username"
             type="text"
-            label={t('auth.fields.username_label')}
-            description={null}
+            label={t('profile.personal_info.name_label')}
+            description={
+              <span className="hidden lg:inline">{t('profile.personal_info.name_hint')}</span>
+            }
             inputProps={{ autoComplete: 'username', disabled: isPending }}
           />
-          {emailField}
           <LanguageField control={form.control} isDisabled={isPending} />
         </div>
         <FormRootError message={form.formState.errors.root?.server?.message} />
-        <div className="flex flex-col items-stretch gap-2.5 lg:flex-row lg:flex-wrap lg:items-center">
-          <Button type="submit" disabled={!isDirty} isLoading={isPending}>
+        <div className="flex flex-wrap items-center justify-end gap-3">
+          {isDirty ? <UnsavedChanges isPending={isPending} onCancel={cancel} /> : null}
+          <SavedStatus isSaved={isSaved} />
+          <Button
+            type="submit"
+            size="sm"
+            className="max-lg:flex-1"
+            disabled={!isDirty}
+            isLoading={isPending}
+          >
             {t('profile.personal_info.save')}
           </Button>
-          <SavedStatus isSaved={isSaved} />
         </div>
       </form>
     </Form>
@@ -95,10 +103,38 @@ function LanguageField({ control, isDisabled }: LanguageFieldProps): React.JSX.E
               ))}
             </SelectContent>
           </Select>
+          <FormDescription className="hidden lg:block">
+            {t('profile.personal_info.language_hint')}
+          </FormDescription>
           <FormMessage />
         </FormItem>
       )}
     />
+  )
+}
+
+interface UnsavedChangesProps {
+  isPending: boolean
+  onCancel: () => void
+}
+
+function UnsavedChanges({ isPending, onCancel }: UnsavedChangesProps): React.JSX.Element {
+  const t = useTranslate()
+  return (
+    <>
+      <p className="text-small text-muted-foreground max-lg:w-full">
+        {t('profile.personal_info.unsaved')}
+      </p>
+      <Button
+        variant="ghost"
+        size="sm"
+        className="max-lg:flex-1"
+        disabled={isPending}
+        onClick={onCancel}
+      >
+        {t('profile.actions.cancel')}
+      </Button>
+    </>
   )
 }
 
@@ -111,7 +147,7 @@ function SavedStatus({ isSaved }: SavedStatusProps): React.JSX.Element {
   return (
     <p
       role="status"
-      className="flex items-center justify-center gap-1.5 text-sm font-bold text-success"
+      className="flex items-center gap-1.5 text-sm font-bold text-success empty:hidden max-lg:w-full"
     >
       {isSaved ? (
         <>

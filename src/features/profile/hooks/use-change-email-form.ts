@@ -2,7 +2,6 @@
 
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation } from '@tanstack/react-query'
-import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import type { UseFormReturn } from 'react-hook-form'
 import { ErrorCode } from '@keimelion/sdk/enums'
@@ -17,21 +16,28 @@ import { buildChangeEmailInputSchema } from '@/features/profile/profile.input-sc
 import type { ChangeEmailInput } from '@/features/profile/profile.input-schemas'
 import { hasErrorCode } from '@/lib/api-errors'
 import { translate } from '@/lib/i18n/translate'
+import { notifyError, notifySuccess } from '@/lib/notify'
 
 const CHANGE_EMAIL_FIELDS = ['newEmail', 'currentPassword'] as const
 
 type ChangeEmailField = (typeof CHANGE_EMAIL_FIELDS)[number]
 
+interface ChangeEmailFormInput {
+  currentEmail: string
+  onSent: (email: string) => void
+}
+
 interface ChangeEmailForm {
   form: UseFormReturn<ChangeEmailInput>
   submit: (values: ChangeEmailInput) => void
+  resend: () => void
   isPending: boolean
-  sentTo: string | null
-  correctAddress: () => void
 }
 
-export function useChangeEmailForm(currentEmail: string): ChangeEmailForm {
-  const [sentTo, setSentTo] = useState<string | null>(null)
+export function useChangeEmailForm({
+  currentEmail,
+  onSent,
+}: ChangeEmailFormInput): ChangeEmailForm {
   const request = useMutation({
     mutationFn: requestEmailChange,
     meta: { silent: true, skipEmailNotVerifiedRedirect: true },
@@ -44,8 +50,7 @@ export function useChangeEmailForm(currentEmail: string): ChangeEmailForm {
   const submit = (values: ChangeEmailInput): void => {
     request.mutate(values, {
       onSuccess: () => {
-        form.reset({ newEmail: values.newEmail, currentPassword: '' })
-        setSentTo(values.newEmail)
+        onSent(values.newEmail)
       },
       onError: (error) => {
         const { field, message } = resolveChangeEmailError(error)
@@ -53,15 +58,17 @@ export function useChangeEmailForm(currentEmail: string): ChangeEmailForm {
       },
     })
   }
-  return {
-    form,
-    submit,
-    isPending: request.isPending,
-    sentTo,
-    correctAddress: () => {
-      setSentTo(null)
-    },
+  const resend = (): void => {
+    request.mutate(form.getValues(), {
+      onSuccess: () => {
+        notifySuccess({ title: translate('profile.email.resent') })
+      },
+      onError: (error) => {
+        notifyError({ title: resolveChangeEmailError(error).message })
+      },
+    })
   }
+  return { form, submit, resend, isPending: request.isPending }
 }
 
 function resolveChangeEmailError(error: Error): AuthFormError<ChangeEmailField> {

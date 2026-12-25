@@ -8,7 +8,6 @@ import {
   DownloadIcon,
   EyeIcon,
   FeedbackIcon,
-  LockIcon,
   MailIcon,
   TrashIcon,
   UserIcon,
@@ -84,44 +83,19 @@ function AccountGroup({ user, onOpenSheet }: AccountGroupProps): React.JSX.Eleme
   const { theme } = useTheme()
   return (
     <RowGroup title={t('profile.groups.account')}>
-      <ButtonRow
-        onClick={() => {
-          onOpenSheet(ProfileMobileSheets.PERSONAL_INFO)
-        }}
+      <LinkRow
+        href={AppPaths.PROFILE_PERSONAL_INFO}
+        isSubPage
         icon={UserIcon}
         label={t('profile.sections.personal_info')}
         detail={t(
           hasPassword(user)
             ? 'profile.personal_info.summary'
-            : 'profile.personal_info.summary_with_email',
+            : 'profile.personal_info.summary_without_password',
         )}
         trailing={null}
         isDanger={false}
       />
-      {hasPassword(user) ? (
-        <ButtonRow
-          onClick={() => {
-            onOpenSheet(ProfileMobileSheets.EMAIL_ADDRESS)
-          }}
-          icon={MailIcon}
-          label={t('profile.email.row_title')}
-          detail={user.email}
-          trailing={null}
-          isDanger={false}
-        />
-      ) : null}
-      {hasPassword(user) ? (
-        <ButtonRow
-          onClick={() => {
-            onOpenSheet(ProfileMobileSheets.PASSWORD)
-          }}
-          icon={LockIcon}
-          label={t('profile.sections.password')}
-          detail={null}
-          trailing={null}
-          isDanger={false}
-        />
-      ) : null}
       <ButtonRow
         onClick={() => {
           onOpenSheet(ProfileMobileSheets.APPEARANCE)
