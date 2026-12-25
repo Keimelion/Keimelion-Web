@@ -16,7 +16,7 @@ import { ButtonRow, LinkRow, RowGroup } from '@/components/shared/row-group'
 import {
   THEME_LABEL_IDS,
   resolveThemeSetting,
-} from '@/components/shared/theme-picker/theme-settings'
+} from '@/components/shared/appearance-picker/theme-settings'
 import { LogOutButton } from '@/features/account/components/log-out-button'
 import { DeleteAccountDialog } from '@/features/privacy/components/delete-account'
 import { ProfileMobileSheets } from '@/features/profile/profile-mobile-sheets'

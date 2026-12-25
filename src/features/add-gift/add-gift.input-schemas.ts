@@ -39,12 +39,6 @@ export function parsePastedProductUrl(text: string): string | null {
   return parseProductUrl(trimmed)
 }
 
-export const productUrlInputSchema = z.object({
-  url: z.string().refine((value) => parseProductUrl(value) !== null, {
-    error: () => translate('add_gift.link.invalid'),
-  }),
-})
-
 const priceSchema = z
   .string()
   .trim()

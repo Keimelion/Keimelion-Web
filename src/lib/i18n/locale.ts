@@ -3,7 +3,6 @@ import type { Locale as ApiLocale } from '@keimelion/sdk/enums'
 
 export const LOCALES = API_LOCALES
 export type Locale = ApiLocale
-export const Locales = { FR: 'fr', EN: 'en' } as const satisfies Record<string, Locale>
 export const DEFAULT_LOCALE = API_DEFAULT_LOCALE
 
 export const LOCALE_STORAGE_KEY = 'keimelion.locale'
