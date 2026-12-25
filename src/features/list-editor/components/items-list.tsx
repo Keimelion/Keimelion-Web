@@ -32,7 +32,7 @@ interface ItemsListProps {
   isGivenShown: boolean
   hasAuthorColumn: boolean
   arrivedItemIds: ReadonlySet<string>
-  onReorder: (orderedItems: readonly EditorItem[], movedItemId: string) => void
+  onReorder: (orderedItems: readonly EditorItem[]) => void
   onOpenItem: (listItemId: string) => void
   onRemoveItem: (listItem: EditorItem) => void
 }
@@ -62,7 +62,7 @@ export function ItemsList({
     const fromIndex = itemIds.indexOf(String(active.id))
     const toIndex = itemIds.indexOf(String(over.id))
     if (fromIndex === -1 || toIndex === -1) return
-    onReorder(arrayMove([...items], fromIndex, toIndex), String(active.id))
+    onReorder(arrayMove([...items], fromIndex, toIndex))
   }
 
   return (

@@ -81,13 +81,17 @@ const NO_LISTS_RESPONSE: ListsListResponseInput = {
   pagination: { page: 1, limit: 20, total: 0, totalPages: 0 },
 }
 
+const REORDER_LIST_ITEMS_ROUTE_PATTERN = /^PUT \/v1\/lists\/[^/]+\/items\/order$/
 const RECORD_VIEWED_LIST_ROUTE_PATTERN = /^PUT \/v1\/users\/me\/viewed-lists\/[^/]+$/
 const LIST_ITEMS_ROUTE_PATTERN = /^GET \/v1\/lists\/[^/]+\/items$/
 
 const NO_LIST_ITEMS_RESPONSE: ListsGetItemsResponseInput = { items: [] }
 
 export function hasNoContentResponse(routeKey: string): boolean {
-  return RECORD_VIEWED_LIST_ROUTE_PATTERN.test(routeKey)
+  return (
+    RECORD_VIEWED_LIST_ROUTE_PATTERN.test(routeKey) ||
+    REORDER_LIST_ITEMS_ROUTE_PATTERN.test(routeKey)
+  )
 }
 
 export function findDefaultApiResponse(routeKey: string, url: URL): unknown {
