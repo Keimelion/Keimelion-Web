@@ -8,7 +8,6 @@ import {
   DownloadIcon,
   EyeIcon,
   FeedbackIcon,
-  LockIcon,
   MailIcon,
   TrashIcon,
   UserIcon,
@@ -17,7 +16,7 @@ import { ButtonRow, LinkRow, RowGroup } from '@/components/shared/row-group'
 import {
   THEME_LABEL_IDS,
   resolveThemeSetting,
-} from '@/components/shared/theme-picker/theme-settings'
+} from '@/components/shared/appearance-picker/theme-settings'
 import { LogOutButton } from '@/features/account/components/log-out-button'
 import { DeleteAccountDialog } from '@/features/privacy/components/delete-account'
 import { ProfileMobileSheets } from '@/features/profile/profile-mobile-sheets'
@@ -84,28 +83,19 @@ function AccountGroup({ user, onOpenSheet }: AccountGroupProps): React.JSX.Eleme
   const { theme } = useTheme()
   return (
     <RowGroup title={t('profile.groups.account')}>
-      <ButtonRow
-        onClick={() => {
-          onOpenSheet(ProfileMobileSheets.PERSONAL_INFO)
-        }}
+      <LinkRow
+        href={AppPaths.PROFILE_PERSONAL_INFO}
+        isSubPage
         icon={UserIcon}
         label={t('profile.sections.personal_info')}
-        detail={t('profile.personal_info.summary')}
+        detail={t(
+          hasPassword(user)
+            ? 'profile.personal_info.summary'
+            : 'profile.personal_info.summary_without_password',
+        )}
         trailing={null}
         isDanger={false}
       />
-      {hasPassword(user) ? (
-        <ButtonRow
-          onClick={() => {
-            onOpenSheet(ProfileMobileSheets.PASSWORD)
-          }}
-          icon={LockIcon}
-          label={t('profile.sections.password')}
-          detail={null}
-          trailing={null}
-          isDanger={false}
-        />
-      ) : null}
       <ButtonRow
         onClick={() => {
           onOpenSheet(ProfileMobileSheets.APPEARANCE)

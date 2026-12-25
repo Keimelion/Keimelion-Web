@@ -81,6 +81,7 @@ export function buildSampleList(sample: ListCardSample, title: string): MyList {
     visibility: sample.visibility,
     occasionTypeId: sample.occasionSlug,
     eventDate: sample.eventDate,
+    coverImage: null,
     owner: SAMPLE_OWNER,
     collaborators: [],
     tags: [],

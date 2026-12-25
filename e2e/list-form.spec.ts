@@ -37,6 +37,7 @@ const LIST: ListFixture = {
   visibility: 'private',
   occasionTypeId: BIRTHDAY_TYPE_ID,
   eventDate: null,
+  coverImage: null,
   owner: { id: CURRENT_USER_ID, email: 'lea@example.com', username: 'Léa', avatar: null },
   collaborators: [],
   tags: [],

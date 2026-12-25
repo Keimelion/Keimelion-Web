@@ -13,6 +13,8 @@ const VERIFY_EMAIL_ROUTE = 'POST /v1/auth/verify-email'
 const RESEND_VERIFICATION_ROUTE = 'POST /v1/auth/resend-verification'
 const REFRESH_ROUTE = 'POST /v1/auth/refresh'
 const CURRENT_USER_ROUTE = 'GET /v1/users/me'
+const CONFIRM_EMAIL_CHANGE_ROUTE = 'POST /v1/users/me/confirm-email-change'
+const EMAIL_CHANGE_TOKEN = 'a'.repeat(64)
 const VALID_TOKEN = '3f2b8c1e-5d4a-4e6f-9a7b-1c2d3e4f5a6b'
 const HTTP_OK = 200
 const HTTP_BAD_REQUEST = 400
@@ -138,6 +140,40 @@ for (const colorScheme of COLOR_SCHEMES) {
       expect(new URL(page.url()).hash).toBe('')
       expect(api.handledRequests).toEqual([VERIFY_EMAIL_ROUTE])
       await expectNoAccessibilityViolations(page)
+    })
+
+    test(`a new account email is confirmed with a button at ${size}`, async ({ page, api }) => {
+      await page.setViewportSize(viewport)
+      api.respond(CONFIRM_EMAIL_CHANGE_ROUTE, { status: HTTP_OK, body: { message: 'changed' } })
+      await page.goto(`/auth/confirm-email-change#token=${EMAIL_CHANGE_TOKEN}`)
+
+      await heading(page, 'Confirm your new address')
+      await expectNoAccessibilityViolations(page)
+      expect(new URL(page.url()).hash).toBe('')
+      expect(api.handledRequests).toEqual([])
+
+      await page.getByRole('button', { name: 'Confirm the change' }).click()
+      await heading(page, 'Address changed')
+      await expectNoAccessibilityViolations(page)
+    })
+
+    test(`an expired email change link says nothing changed at ${size}`, async ({
+      page,
+      api,
+      consoleErrors,
+    }) => {
+      await page.setViewportSize(viewport)
+      api.respond(CONFIRM_EMAIL_CHANGE_ROUTE, {
+        status: HTTP_BAD_REQUEST,
+        body: errorBody('INVALID_EMAIL_CHANGE_TOKEN'),
+      })
+      await page.goto(`/auth/confirm-email-change#token=${EMAIL_CHANGE_TOKEN}`)
+      await page.getByRole('button', { name: 'Confirm the change' }).click()
+
+      await heading(page, 'This link is no longer valid')
+      await expect(page.getByText(/Your address has not changed/)).toBeVisible()
+      await expectNoAccessibilityViolations(page)
+      expectOnlyFailedResourceErrors(consoleErrors)
     })
   })
 }

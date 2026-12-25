@@ -9,8 +9,8 @@ import {
   crossFadeThemeChange,
   isThemeSetting,
   resolveThemeSetting,
-} from '@/components/shared/theme-picker/theme-settings'
-import type { ThemeSetting } from '@/components/shared/theme-picker/theme-settings'
+} from './theme-settings'
+import type { ThemeSetting } from './theme-settings'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { cn } from '@/lib/utils'

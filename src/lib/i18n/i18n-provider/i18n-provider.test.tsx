@@ -13,9 +13,9 @@ vi.mock('next/navigation', () => ({
   useRouter: () => navigation,
 }))
 
-function ThemePickerLabel(): React.JSX.Element {
+function ThemeLabel(): React.JSX.Element {
   const t = useTranslate()
-  return <p>{t('common.theme_picker.select_theme')}</p>
+  return <p>{t('common.theme_picker.light')}</p>
 }
 
 beforeEach(() => {
@@ -29,35 +29,35 @@ describe('I18nProvider', () => {
     useLocaleStore.setState({ locale: 'fr' })
     const html = renderToString(
       <I18nProvider requestLocale="en">
-        <ThemePickerLabel />
+        <ThemeLabel />
       </I18nProvider>,
     )
-    expect(html).toContain('Choose theme')
+    expect(html).toContain('Light')
   })
 
   it('renders the catalog of the store locale', () => {
     useLocaleStore.setState({ locale: 'fr' })
     render(
       <I18nProvider requestLocale="en">
-        <ThemePickerLabel />
+        <ThemeLabel />
       </I18nProvider>,
     )
-    expect(screen.getByText('Choisir le thème')).toBeInTheDocument()
+    expect(screen.getByText('Clair')).toBeInTheDocument()
   })
 
   it('switches catalog and document language when the locale changes', () => {
     render(
       <I18nProvider requestLocale="en">
-        <ThemePickerLabel />
+        <ThemeLabel />
       </I18nProvider>,
     )
-    expect(screen.getByText('Choose theme')).toBeInTheDocument()
+    expect(screen.getByText('Light')).toBeInTheDocument()
 
     act(() => {
       useLocaleStore.getState().setLocale('fr')
     })
 
-    expect(screen.getByText('Choisir le thème')).toBeInTheDocument()
+    expect(screen.getByText('Clair')).toBeInTheDocument()
     expect(document.documentElement.lang).toBe('fr')
   })
 
@@ -65,11 +65,11 @@ describe('I18nProvider', () => {
     navigation.pathname = '/fr/browse'
     render(
       <I18nProvider requestLocale="fr">
-        <ThemePickerLabel />
+        <ThemeLabel />
       </I18nProvider>,
     )
 
-    expect(screen.getByText('Choisir le thème')).toBeInTheDocument()
+    expect(screen.getByText('Clair')).toBeInTheDocument()
     expect(document.documentElement.lang).toBe('fr')
     expect(navigation.refresh).not.toHaveBeenCalled()
   })
@@ -79,7 +79,7 @@ describe('I18nProvider', () => {
     const { rerender } = render(
       <I18nProvider requestLocale="fr">
         <PathLocaleRefresher />
-        <ThemePickerLabel />
+        <ThemeLabel />
       </I18nProvider>,
     )
 
@@ -87,11 +87,11 @@ describe('I18nProvider', () => {
     rerender(
       <I18nProvider requestLocale="fr">
         <PathLocaleRefresher />
-        <ThemePickerLabel />
+        <ThemeLabel />
       </I18nProvider>,
     )
 
-    expect(screen.getByText('Choose theme')).toBeInTheDocument()
+    expect(screen.getByText('Light')).toBeInTheDocument()
     expect(navigation.refresh).toHaveBeenCalledTimes(1)
   })
 })

@@ -37,6 +37,7 @@ export function buildEditorList(overrides: Partial<ListDetailParsed> = {}): List
     visibility: 'private',
     occasionTypeId: WEDDING_TYPE_ID,
     eventDate: '2027-06-14',
+    coverImage: null,
     owner: buildPerson(LEA_ID, 'Léa'),
     collaborators: [
       {

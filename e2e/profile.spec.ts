@@ -13,6 +13,7 @@ const HTTP_UNAUTHORIZED = 401
 const HTTP_SERVER_ERROR = 500
 const FAILED_RESOURCE_ERROR = 'Failed to load resource: the server responded with a status of'
 const UPDATE_PROFILE_ROUTE = 'PATCH /v1/users/me'
+const REQUEST_EMAIL_CHANGE_ROUTE = 'POST /v1/users/me/request-email-change'
 const LOG_OUT_ROUTE = 'POST /v1/auth/logout'
 
 const NEWS_ON_RESPONSE: UsersUpdateProfileResponseInput = {
@@ -105,16 +106,8 @@ for (const colorScheme of COLOR_SCHEMES) {
       await expect(page.getByRole('button', { name: 'Log out' })).toHaveCount(1)
       await expectNoAccessibilityViolations(page)
 
-      await account.getByRole('button', { name: /Password/ }).click()
-      const passwordSheet = page.getByRole('dialog', { name: 'Password' })
-      await expect(passwordSheet.getByLabel('Current password')).toBeVisible()
-      await expect(passwordSheet.getByRole('button', { name: 'Reset my password' })).toBeVisible()
-      await expectNoAccessibilityViolations(page)
-      await page.keyboard.press('Escape')
-      await expect(passwordSheet).toBeHidden()
-
-      await account.getByRole('button', { name: /Emails/ }).click()
-      const emailsSheet = page.getByRole('dialog', { name: 'Emails' })
+      await account.getByRole('button', { name: /Email notifications/ }).click()
+      const emailsSheet = page.getByRole('dialog', { name: 'Email notifications' })
       await expect(emailsSheet.getByRole('switch', { name: 'News & ideas by email' })).toBeVisible()
       await expectNoAccessibilityViolations(page)
     })
@@ -132,6 +125,13 @@ for (const colorScheme of COLOR_SCHEMES) {
       await expect(menu.getByRole('link', { name: 'Invitations' })).toHaveCount(0)
       await expectNoAccessibilityViolations(page)
 
+      await menu.getByRole('link', { name: 'Login and security' }).click()
+      await expect(page).toHaveURL(/#security$/)
+      await expect(menu.getByRole('link', { name: 'Login and security' })).toHaveAttribute(
+        'aria-current',
+        'location',
+      )
+
       await menu.getByRole('link', { name: 'Privacy' }).click()
       await expect(page).toHaveURL(/#privacy$/)
       await expect(menu.getByRole('link', { name: 'Privacy' })).toHaveAttribute(
@@ -143,29 +143,69 @@ for (const colorScheme of COLOR_SCHEMES) {
       await expect(menu.getByRole('link', { name: 'Legal' })).toHaveAttribute('href', '/en/legal')
       await expect(menu.getByRole('button', { name: 'Log out' })).toHaveCount(0)
       await expect(
-        page
-          .getByRole('region', { name: 'Personal info' })
-          .getByRole('button', { name: 'Log out' }),
+        page.getByRole('region', { name: 'Identity' }).getByRole('button', { name: 'Log out' }),
       ).toBeVisible()
-      await expect(page.getByRole('heading', { level: 3, name: 'Password' })).toBeVisible()
-      await expect(page.getByLabel('Current password')).toBeVisible()
+      const security = page.getByRole('region', { name: 'Login and security' })
+      await expect(security.getByText('lea@example.com')).toBeVisible()
       await expect(page.getByRole('button', { name: 'Save changes' })).toBeDisabled()
-      await expect(page.getByRole('button', { name: 'Reset my password' })).toBeVisible()
+      await page.getByRole('textbox', { name: 'Display name' }).fill('Lea_M')
+      await expect(page.getByRole('button', { name: 'Save changes' })).toBeEnabled()
       await expectNoAccessibilityViolations(page)
     })
 
-    test('the personal info section shows the username, the language and a read-only email', async ({
+    test('the personal info page opens from the mobile profile and goes back to it', async ({
       page,
     }) => {
       await page.setViewportSize(MOBILE_VIEWPORT)
       await page.goto('/profile')
-      await page.getByRole('button', { name: /Personal info/ }).click()
+      await page.getByRole('link', { name: /Personal info/ }).click()
 
-      await expect(page.getByRole('button', { name: 'Save changes' })).toBeDisabled()
-      await expect(page.getByRole('textbox', { name: 'Username' })).toHaveValue('Léa')
-      await expect(page.getByRole('textbox', { name: 'Email' })).toHaveAttribute('readonly', '')
+      await expect(page.getByRole('heading', { level: 1, name: 'Personal info' })).toBeVisible()
+      await expect(page.getByRole('textbox', { name: 'Display name' })).toHaveValue('Léa')
       await expect(page.getByRole('combobox', { name: 'Language' })).toHaveText('English')
+      await expect(page.getByText('lea@example.com')).toBeVisible()
       await expectNoAccessibilityViolations(page)
+
+      await page.getByRole('button', { name: 'Change your password' }).click()
+      const passwordSheet = page.getByRole('dialog', { name: 'Change password' })
+      await expect(passwordSheet.getByLabel('Current password')).toBeVisible()
+      await expectNoAccessibilityViolations(page)
+      await page.keyboard.press('Escape')
+      await expect(passwordSheet).toBeHidden()
+
+      await page.getByRole('link', { name: 'Back to your profile' }).click()
+      await expect(page.getByRole('heading', { level: 1, name: 'Léa' })).toBeVisible()
+    })
+  })
+}
+
+for (const colorScheme of COLOR_SCHEMES) {
+  test.describe(`account email in the ${colorScheme} theme`, () => {
+    test.use({ colorScheme, viewport: VIEWPORT_WITH_PHOTO_BY_THEME[colorScheme] })
+
+    test('a new email address is requested and the link sent again', async ({ page, api }) => {
+      api.respond(REQUEST_EMAIL_CHANGE_ROUTE, { status: HTTP_OK, body: { message: 'sent' } })
+      await page.goto('/profile/personal-info')
+      const opener = page.getByRole('button', { name: 'Change your email address' })
+      await opener.click()
+      const dialog = page.getByRole('dialog')
+      await expect(dialog).toHaveAccessibleName('Change your email address')
+      await dialog.getByLabel('New email address').fill('lea.martin@example.com')
+      await dialog.getByLabel('Current password').fill('my-password')
+      await expectNoAccessibilityViolations(page)
+      await dialog.getByRole('button', { name: 'Send the link' }).click()
+
+      await expect(dialog.getByRole('status')).toContainText('lea.martin@example.com')
+      await expectNoAccessibilityViolations(page)
+      await dialog.getByRole('button', { name: 'Send the link again' }).click()
+      await expect(page.getByText(/The link is on its way again/)).toBeVisible()
+      await dialog.getByRole('button', { name: 'Got it' }).click()
+
+      await expect(dialog).toBeHidden()
+      await expect(opener).toBeFocused()
+      expect(
+        api.handledRequests.filter((route) => route === REQUEST_EMAIL_CHANGE_ROUTE),
+      ).toHaveLength(2)
     })
   })
 }
@@ -294,7 +334,7 @@ test('saving another language stores it on the account and switches the app', as
   await page.setViewportSize(MOBILE_VIEWPORT)
   api.respond(UPDATE_PROFILE_ROUTE, { status: HTTP_OK, body: FRENCH_ACCOUNT_RESPONSE })
   await page.goto('/profile')
-  await page.getByRole('button', { name: /Personal info/ }).click()
+  await page.getByRole('link', { name: /Personal info/ }).click()
 
   await page.getByRole('combobox', { name: 'Language' }).click()
   await page.getByRole('option', { name: 'Français' }).click()

@@ -67,6 +67,7 @@ function buildList(overrides: Partial<MyList>): MyList {
     visibility: 'private',
     occasionTypeId: null,
     eventDate: null,
+    coverImage: null,
     owner: member(LEA_ID, 'Léa'),
     collaborators: [],
     tags: [],

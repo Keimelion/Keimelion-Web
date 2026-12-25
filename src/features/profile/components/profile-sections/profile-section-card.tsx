@@ -19,7 +19,7 @@ export function ProfileSectionCard({
     <section id={id} aria-labelledby={titleId} className="scroll-mt-20 lg:scroll-mt-6">
       <Card className="flex flex-col gap-4 px-5 py-[22px] lg:px-7 lg:py-[26px]">
         <div className="flex flex-wrap items-baseline gap-x-2.5">
-          <h2 id={titleId} className="text-[24px] leading-7 lg:text-[26px] lg:leading-[30px]">
+          <h2 id={titleId} className="text-[22px] leading-7">
             {title}
           </h2>
           {kicker === null ? null : (

@@ -1,6 +1,6 @@
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { renderWithIntl } from '@/test/test-utils'
 import { AppearancePicker } from './appearance-picker'
 
@@ -14,6 +14,10 @@ vi.mock('next-themes', () => ({
 beforeEach(() => {
   setThemeMock.mockClear()
   themeState.theme = undefined
+})
+
+afterEach(() => {
+  Reflect.deleteProperty(document, 'startViewTransition')
 })
 
 describe('AppearancePicker', () => {
@@ -55,6 +59,23 @@ describe('AppearancePicker', () => {
     if (lightPreview === null) throw new Error('Light preview not rendered')
     await user.click(lightPreview)
 
+    expect(setThemeMock).toHaveBeenCalledWith('light')
+  })
+
+  it('cross-fades the change through a view transition when supported', async () => {
+    const startViewTransition = vi.fn((update: () => void) => {
+      update()
+    })
+    Object.defineProperty(document, 'startViewTransition', {
+      value: startViewTransition,
+      configurable: true,
+    })
+    const user = userEvent.setup()
+    renderWithIntl(<AppearancePicker label="Appearance" />)
+
+    await user.click(screen.getByRole('radio', { name: 'Light' }))
+
+    expect(startViewTransition).toHaveBeenCalledTimes(1)
     expect(setThemeMock).toHaveBeenCalledWith('light')
   })
 })

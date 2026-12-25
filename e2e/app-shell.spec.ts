@@ -31,10 +31,6 @@ test.describe('mobile', () => {
 
     expect(await mainNavigationLinks(page)).toEqual(['Inspiration'])
     await expect(page.getByRole('banner').getByRole('link', { name: 'Log in' })).toBeVisible()
-    await expect(
-      page.getByRole('banner').getByRole('button', { name: 'Select language' }),
-    ).toHaveCount(0)
-    await expect(page.getByRole('button', { name: 'Choose theme' })).toHaveCount(0)
     await expect(page.getByRole('contentinfo').getByRole('link', { name: 'Browse' })).toBeVisible()
     await expectNoAccessibilityViolations(page)
   })
@@ -58,18 +54,13 @@ test.describe('mobile', () => {
       'page',
     )
     await expect(page.getByRole('contentinfo')).toBeHidden()
-    await expect(page.getByRole('button', { name: 'Select language' })).toHaveCount(0)
-    await expect(page.getByRole('button', { name: 'Choose theme' })).toHaveCount(0)
     await expectNoAccessibilityViolations(page)
   })
 
-  test('the invitation page uses the account layout, without the bottom bar nor the pickers', async ({
-    page,
-  }) => {
+  test('the invitation page uses the account layout, without the bottom bar', async ({ page }) => {
     await page.goto('/invites/accept')
 
     await expect(page.getByRole('navigation', { name: 'Main navigation' })).toHaveCount(0)
-    await expect(page.getByRole('button', { name: 'Select language' })).toHaveCount(0)
   })
 })
 
@@ -99,8 +90,6 @@ test.describe('desktop', () => {
       'page',
     )
     await expect(page.getByRole('banner').getByRole('link', { name: 'New list' })).toHaveCount(0)
-    await expect(page.getByRole('button', { name: 'Select language' })).toHaveCount(0)
-    await expect(page.getByRole('button', { name: 'Choose theme' })).toHaveCount(0)
     await page.getByRole('link', { name: 'My profile' }).click()
     await expect(page).toHaveURL('/profile')
   })

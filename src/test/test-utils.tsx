@@ -1,8 +1,7 @@
 import { render, type RenderOptions, type RenderResult } from '@testing-library/react'
-import { QueryClient, QueryClientProvider, type UseQueryResult } from '@tanstack/react-query'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { ComponentType, ReactElement, ReactNode } from 'react'
 import { IntlProvider } from 'react-intl'
-import { vi } from 'vitest'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { enMessages } from '@/lib/i18n/messages/en'
 
@@ -54,33 +53,4 @@ export function renderWithQueryClient(
   options?: Omit<RenderOptions, 'wrapper'>,
 ): RenderResult {
   return render(ui, { wrapper: createQueryClientWrapper(), ...options })
-}
-
-interface MockUseQueryResultInput<TData> {
-  data?: TData
-  isLoading?: boolean
-  error?: Error | null
-}
-
-export function mockUseQueryResult<TData>({
-  data,
-  isLoading = false,
-  error = null,
-}: MockUseQueryResultInput<TData>): UseQueryResult<TData> {
-  const isError = error !== null
-  const isSuccess = !isLoading && !isError && data !== undefined
-  const status = isError ? 'error' : isLoading ? 'pending' : 'success'
-  return {
-    data: isSuccess ? data : undefined,
-    error,
-    isError,
-    isLoading,
-    isPending: isLoading,
-    isSuccess,
-    isFetching: isLoading,
-    isRefetching: false,
-    fetchStatus: isLoading ? 'fetching' : 'idle',
-    status,
-    refetch: vi.fn(),
-  } as unknown as UseQueryResult<TData>
 }
