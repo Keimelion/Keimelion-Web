@@ -98,6 +98,7 @@
   "lists.form.tags_invalid": "One of the tags can't be used. Try another word.",
   "lists.form.description_label": "Description",
   "lists.form.description_placeholder": "A word for your guests",
+  "lists.form.description_too_long": "Keep it to {max} characters at most.",
   "lists.form.description_invalid": "This description can't be saved. Try shortening it.",
   "lists.form.personal_note_label": "A word about this list",
   "lists.form.personal_note_placeholder": "Everything I really used in the first year.",

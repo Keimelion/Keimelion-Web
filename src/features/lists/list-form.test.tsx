@@ -1,6 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { ApiError, ClientErrorCode } from '@keimelion/sdk/client'
+import { MAX_LIST_DESCRIPTION_LENGTH } from '@keimelion/sdk/schemas'
 import type {
   ListDetailParsed,
   ListsCreateRequestInput,
@@ -240,6 +241,30 @@ describe('ListForm in edit mode', () => {
         description: 'Thank you for being part of it.',
         personalNote: null,
       },
+    })
+  })
+
+  it('refuses a description over the maximum of the API, then saves it once shortened', async () => {
+    const user = userEvent.setup()
+    const { onSaved } = renderEditForm(true)
+    const description = screen.getByRole('textbox', { name: /^Description/ })
+
+    await user.clear(description)
+    await user.click(description)
+    await user.paste('a'.repeat(MAX_LIST_DESCRIPTION_LENGTH + 1))
+    await user.click(screen.getByRole('button', { name: 'Save' }))
+    expect(
+      await screen.findByText(
+        `Keep it to ${String(MAX_LIST_DESCRIPTION_LENGTH)} characters at most.`,
+      ),
+    ).toBeInTheDocument()
+    expect(listsApi.updateList).not.toHaveBeenCalled()
+
+    await user.clear(description)
+    await user.paste('Thank you all')
+    await user.click(screen.getByRole('button', { name: 'Save' }))
+    await waitFor(() => {
+      expect(onSaved).toHaveBeenCalled()
     })
   })
 

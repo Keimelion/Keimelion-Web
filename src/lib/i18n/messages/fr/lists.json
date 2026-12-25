@@ -98,6 +98,7 @@
   "lists.form.tags_invalid": "Une des étiquettes n'est pas acceptée. Essayez un autre mot.",
   "lists.form.description_label": "Description",
   "lists.form.description_placeholder": "Un petit mot pour vos invités",
+  "lists.form.description_too_long": "Gardez {max} caractères au maximum.",
   "lists.form.description_invalid": "Impossible d'enregistrer cette description. Essayez de la raccourcir.",
   "lists.form.personal_note_label": "Un mot sur cette liste",
   "lists.form.personal_note_placeholder": "Tout ce qui m'a vraiment servi la première année.",
