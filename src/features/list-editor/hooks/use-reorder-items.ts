@@ -1,48 +1,37 @@
 'use client'
 
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { updateListItemSortOrder } from '@/data-access/list-items/list-items.api'
-import { applySortOrderUpdates, computeSortOrderUpdates } from '@/features/list-editor/item-order'
-import type { SortOrderUpdate } from '@/features/list-editor/item-order'
-import type { EditorItems } from '@/features/list-editor/list-editor'
+import { reorderListItems } from '@/data-access/lists/lists.api'
+import type { EditorItem, EditorItems } from '@/features/list-editor/list-editor'
 import { buildListItemsQueryKey } from '@/features/lists/lists-query-keys'
-import type { EditorItem } from '@/features/list-editor/list-editor'
 import { translate } from '@/lib/i18n/translate'
 import { notifyError } from '@/lib/notify'
 
 const REORDER_MUTATION_KEY = 'reorder-list-items'
-
-const MAX_CONCURRENT_SAVES = 4
-
-interface ReorderVariables {
-  orderedItems: readonly EditorItem[]
-  updates: readonly SortOrderUpdate[]
-}
 
 interface ReorderContext {
   previousList: EditorItems | undefined
 }
 
 interface ItemsReordering {
-  reorderItems: (orderedItems: readonly EditorItem[], movedItemId: string) => void
+  reorderItems: (orderedItems: readonly EditorItem[]) => void
 }
 
 export function useReorderItems(listId: string): ItemsReordering {
   const queryClient = useQueryClient()
   const queryKey = buildListItemsQueryKey(listId)
   const mutationKey = [REORDER_MUTATION_KEY, listId]
-  const mutation = useMutation<unknown, Error, ReorderVariables, ReorderContext>({
+  const mutation = useMutation<unknown, Error, readonly EditorItem[], ReorderContext>({
     mutationKey,
     scope: { id: `${REORDER_MUTATION_KEY}:${listId}` },
-    mutationFn: ({ updates }) => saveSortOrders(updates),
+    mutationFn: (orderedItems) =>
+      reorderListItems({ listId, listItemIds: orderedItems.map(({ id }) => id) }),
     meta: { silent: true },
-    onMutate: async ({ orderedItems, updates }) => {
+    onMutate: async (orderedItems) => {
       await queryClient.cancelQueries({ queryKey })
       const previousList = queryClient.getQueryData<EditorItems>(queryKey)
       queryClient.setQueryData<EditorItems>(queryKey, (currentList) =>
-        currentList === undefined
-          ? currentList
-          : { ...currentList, items: applySortOrderUpdates(orderedItems, updates) },
+        currentList === undefined ? currentList : { ...currentList, items: [...orderedItems] },
       )
       return { previousList }
     },
@@ -60,21 +49,8 @@ export function useReorderItems(listId: string): ItemsReordering {
     },
   })
   return {
-    reorderItems: (orderedItems, movedItemId) => {
-      const updates = computeSortOrderUpdates(orderedItems, movedItemId)
-      if (updates.length === 0) return
-      mutation.mutate({ orderedItems, updates })
+    reorderItems: (orderedItems) => {
+      mutation.mutate(orderedItems)
     },
-  }
-}
-
-async function saveSortOrders(updates: readonly SortOrderUpdate[]): Promise<void> {
-  const batches = Array.from(
-    { length: Math.ceil(updates.length / MAX_CONCURRENT_SAVES) },
-    (_batch, position) =>
-      updates.slice(position * MAX_CONCURRENT_SAVES, (position + 1) * MAX_CONCURRENT_SAVES),
-  )
-  for (const batch of batches) {
-    await Promise.all(batch.map(({ id, sortOrder }) => updateListItemSortOrder(id, sortOrder)))
   }
 }

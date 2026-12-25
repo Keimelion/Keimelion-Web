@@ -62,8 +62,6 @@ const listItemsApi = vi.hoisted(() => ({
     vi.fn<
       (listItemId: string, input: ListItemsUpdateRequestInput) => Promise<ListItemDetailParsed>
     >(),
-  updateListItemSortOrder:
-    vi.fn<(listItemId: string, sortOrder: number) => Promise<ListItemDetailParsed>>(),
   deleteListItem: vi.fn<(listItemId: string) => Promise<void>>(),
 }))
 const usersApi = vi.hoisted(() => ({ fetchCurrentUser: vi.fn<() => Promise<UserDetailParsed>>() }))

@@ -296,27 +296,10 @@ for (const colorScheme of COLOR_SCHEMES) {
 test('a gift moves with the keyboard and its new place is saved', async ({ page, api }) => {
   await page.setViewportSize(DESKTOP_VIEWPORT)
   respondWithList(api, ITEMS)
-  const movedSortOrder = SORT_ORDER_STEP * 1.5
-  const reorderedItems = ITEMS.map((listItem) =>
-    listItem.id === MONSTERA_ID ? { ...listItem, sortOrder: movedSortOrder } : listItem,
-  ).sort((first, second) => (first.sortOrder ?? 0) - (second.sortOrder ?? 0))
-  const updated: ListItemsUpdateResponseInput = {
-    listItem: {
-      id: MONSTERA_ID,
-      listId: LIST_ID,
-      itemId: MONSTERA_ID,
-      quantityDesired: 1,
-      quantityReservedTotal: 0,
-      itemStatus: 'available',
-      sortOrder: movedSortOrder,
-      creatorNote: null,
-      customName: null,
-      customUrl: null,
-      createdAt: FIXTURE_TIMESTAMP,
-      updatedAt: FIXTURE_TIMESTAMP,
-    },
-  }
-  api.respond(`PATCH /v1/list-items/${MONSTERA_ID}`, { status: HTTP_OK, body: updated })
+  const reorderedIds = [CASSEROLE_ID, MONSTERA_ID, PLATES_ID]
+  const reorderedItems = reorderedIds.flatMap((listItemId, sortOrder) =>
+    ITEMS.filter(({ id }) => id === listItemId).map((listItem) => ({ ...listItem, sortOrder })),
+  )
   await page.goto(`/lists/${LIST_ID}`)
 
   const handle = page.getByRole('button', { name: 'Move Monstera deliciosa', exact: true })
@@ -327,11 +310,13 @@ test('a gift moves with the keyboard and its new place is saved', async ({ page,
   await page.keyboard.press('ArrowUp')
   await expect(page.getByText('Monstera deliciosa is at position 2 of 3.')).toBeAttached()
   respondWithList(api, reorderedItems)
+  const saved = page.waitForRequest(
+    (request) =>
+      request.method() === 'PUT' && request.url().endsWith(`/v1/lists/${LIST_ID}/items/order`),
+  )
   await page.keyboard.press('Space')
 
-  await expect
-    .poll(() => api.handledRequests.includes(`PATCH /v1/list-items/${MONSTERA_ID}`))
-    .toBe(true)
+  expect((await saved).postDataJSON()).toEqual({ listItemIds: reorderedIds })
   await expect(itemsList(page).getByRole('listitem').nth(1)).toContainText('Monstera deliciosa')
 })
 
