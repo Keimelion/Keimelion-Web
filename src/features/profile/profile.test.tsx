@@ -1,5 +1,6 @@
-import { act, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import type { UserEvent } from '@testing-library/user-event'
 import { ApiError } from '@keimelion/sdk/client'
 import { ErrorCode } from '@keimelion/sdk/enums'
 import type {
@@ -10,16 +11,23 @@ import type {
   UsersChangePasswordRequestInput,
   UsersListReservationsQueryInput,
   UsersListReservationsResponseParsed,
+  UsersRequestEmailChangeRequestInput,
   UsersUpdateProfileRequestInput,
 } from '@keimelion/sdk/schemas'
+import { createElement, useEffect, useEffectEvent } from 'react'
+import type { Area } from 'react-easy-crop'
+import type { PhotoCrop } from './crop-photo'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AppPaths } from '@/lib/app-paths'
 import { I18nProvider } from '@/lib/i18n/i18n-provider'
 import { useLocaleStore } from '@/lib/i18n/locale-store'
+import { MAX_PHOTO_BYTES } from '@/lib/photo-upload'
 import { renderWithQueryClient } from '@/test/test-utils'
+import { mockImageLoading } from '@/test/image-mock'
 import { mockDesktopViewport } from '@/test/viewport-mock'
-import { ChangePasswordForm } from './components/change-password-form'
+import { ChangePasswordForm } from './components/change-password'
 import { PersonalInfoForm } from './components/personal-info-form'
+import { PersonalInfoScreen } from './components/personal-info-screen'
 import { ProfileScreen } from './components/profile-screen'
 
 const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }))
@@ -28,7 +36,9 @@ const notify = vi.hoisted(() => ({ notifySuccess: vi.fn(), notifyError: vi.fn() 
 const usersApi = vi.hoisted(() => ({
   fetchCurrentUser: vi.fn<() => Promise<UserDetailParsed>>(),
   updateCurrentUser: vi.fn<(input: UsersUpdateProfileRequestInput) => Promise<UserDetailParsed>>(),
+  uploadCurrentUserPhoto: vi.fn<(photo: File) => Promise<UserDetailParsed>>(),
   changePassword: vi.fn<(input: UsersChangePasswordRequestInput) => Promise<void>>(),
+  requestEmailChange: vi.fn<(input: UsersRequestEmailChangeRequestInput) => Promise<void>>(),
   fetchMyReservations:
     vi.fn<
       (query: UsersListReservationsQueryInput) => Promise<UsersListReservationsResponseParsed>
@@ -36,16 +46,23 @@ const usersApi = vi.hoisted(() => ({
   deleteMyAccount: vi.fn<() => Promise<void>>(),
   exportMyDataArchive: vi.fn<() => Promise<Blob>>(),
 }))
+const cropping = vi.hoisted(() => ({
+  cropPhoto: vi.fn<(crop: PhotoCrop) => Promise<File>>(),
+}))
 const authApi = vi.hoisted(() => ({
   login: vi.fn<(input: LoginRequestInput) => Promise<LoginResponseParsed>>(),
   logout: vi.fn<() => Promise<void>>(),
-  requestPasswordReset: vi.fn<(email: string) => Promise<{ message: string }>>(),
 }))
 
-vi.mock('next/navigation', () => ({ useRouter: () => router }))
+vi.mock('next/navigation', () => ({
+  usePathname: () => '/profile',
+  useRouter: () => router,
+}))
 vi.mock('next-themes', () => ({
   useTheme: () => ({ theme: themeState.theme, setTheme: themeState.setTheme }),
 }))
+vi.mock('./crop-photo', () => ({ ...cropping, QUARTER_TURN_DEGREES: 90 }))
+vi.mock('react-easy-crop', () => ({ default: CropperStub }))
 vi.mock('@/lib/notify', () => notify)
 vi.mock('@/data-access/users/users.api', () => usersApi)
 vi.mock('@/data-access/auth/auth.api', () => authApi)
@@ -56,6 +73,29 @@ vi.mock('@/data-access/occasion-types/occasion-types.api', () => ({
   fetchOccasionTypes: vi.fn(() => new Promise(() => undefined)),
 }))
 
+const PHOTO_URL = 'blob:lea'
+const CROP_AREA: Area = { x: 10, y: 20, width: 300, height: 300 }
+
+function CropperStub({
+  rotation,
+  onCropComplete,
+  mediaProps,
+}: CropperStubProps): React.JSX.Element {
+  const emitCrop = useEffectEvent(() => {
+    onCropComplete(CROP_AREA, CROP_AREA)
+  })
+  useEffect(() => {
+    emitCrop()
+  }, [rotation])
+  return createElement('img', { 'data-testid': 'cropped-photo', ...mediaProps })
+}
+
+interface CropperStubProps {
+  rotation: number
+  onCropComplete: (area: Area, areaPixels: Area) => void
+  mediaProps: React.ImgHTMLAttributes<HTMLImageElement>
+}
+
 const CREATED_AT = new Date('2026-06-01T00:00:00.000Z')
 const NEW_PASSWORD = 'a-much-longer-password'
 const SETTLE_DELAY_MS = 20
@@ -64,8 +104,6 @@ const LEA: UserDetailParsed = {
   id: '6f1c2a4e-0b7d-4c35-9e21-3a8f5d6b7c90',
   email: 'lea@example.com',
   username: 'Léa',
-  firstName: null,
-  lastName: null,
   authProvider: 'email',
   role: 'user',
   avatarImageId: null,
@@ -147,70 +185,48 @@ describe('ProfileScreen on mobile', () => {
     renderWithQueryClient(<ProfileScreen />)
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Léa' })).toBeInTheDocument()
-    expect(screen.getByText('lea@example.com')).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: /My reservations/ })).not.toBeInTheDocument()
     expect(screen.queryByLabelText(/Current password/)).not.toBeInTheDocument()
     const account = screen.getByRole('region', { name: 'Account' })
-    expect(within(account).getByRole('button', { name: /Personal info/ })).toBeInTheDocument()
-    expect(within(account).getByRole('button', { name: /Password/ })).toBeInTheDocument()
+    expect(
+      within(account).getByRole('link', {
+        name: /Personal info\s*Name, language, email, password/,
+      }),
+    ).toHaveAttribute('href', AppPaths.PROFILE_PERSONAL_INFO)
     expect(within(account).getByRole('button', { name: /Appearance\s*System/ })).toBeInTheDocument()
     expect(
-      within(account).getByRole('button', { name: /Emails\s*News off · Gift reserved off/ }),
+      within(account).getByRole('button', {
+        name: /Email notifications\s*News off · Gift reserved off/,
+      }),
     ).toBeInTheDocument()
     const privacy = screen.getByRole('region', { name: 'Privacy' })
     expect(within(privacy).getByRole('button', { name: 'Download my data' })).toBeInTheDocument()
     expect(within(privacy).getByRole('link', { name: /Legal/ })).toHaveAttribute(
       'href',
-      AppPaths.LEGAL,
+      '/en/legal',
     )
     expect(within(privacy).getByRole('button', { name: /Send feedback/ })).toBeInTheDocument()
     expect(within(privacy).getByRole('button', { name: 'Delete my account' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Log out' })).toBeInTheDocument()
   })
 
-  it('sums up both email preferences on the Emails row', async () => {
+  it('sums up both email preferences on the Email notifications row', async () => {
     usersApi.fetchCurrentUser.mockResolvedValue(withEmailPreferences({ news: true }))
     renderWithQueryClient(<ProfileScreen />)
 
     expect(
-      await screen.findByRole('button', { name: /Emails\s*News on · Gift reserved off/ }),
+      await screen.findByRole('button', {
+        name: /Email notifications\s*News on · Gift reserved off/,
+      }),
     ).toBeInTheDocument()
-  })
-
-  it('hides the password row for an account without a password', async () => {
-    usersApi.fetchCurrentUser.mockResolvedValue({ ...LEA, authProvider: 'google' })
-    renderWithQueryClient(<ProfileScreen />)
-
-    await screen.findByRole('heading', { level: 1, name: 'Léa' })
-    expect(screen.queryByRole('button', { name: /Password/ })).not.toBeInTheDocument()
-  })
-
-  it('opens the personal info form in a sheet, with Save disabled until something changes', async () => {
-    const user = userEvent.setup()
-    renderWithQueryClient(<ProfileScreen />)
-
-    await user.click(await screen.findByRole('button', { name: /Personal info/ }))
-    const sheet = await screen.findByRole('dialog', { name: 'Personal info' })
-    expect(within(sheet).getByLabelText(/Username/)).toHaveValue('Léa')
-    expect(within(sheet).getByRole('button', { name: 'Save changes' })).toBeDisabled()
-  })
-
-  it('opens the password form in a sheet with Reset my password', async () => {
-    const user = userEvent.setup()
-    renderWithQueryClient(<ProfileScreen />)
-
-    await user.click(await screen.findByRole('button', { name: /Password/ }))
-    const sheet = await screen.findByRole('dialog', { name: 'Password' })
-    expect(within(sheet).getByLabelText(/Current password/)).toBeInTheDocument()
-    expect(within(sheet).getByRole('button', { name: 'Reset my password' })).toBeInTheDocument()
   })
 
   it('opens the email preferences in a sheet', async () => {
     const user = userEvent.setup()
     renderWithQueryClient(<ProfileScreen />)
 
-    await user.click(await screen.findByRole('button', { name: /Emails/ }))
-    const sheet = await screen.findByRole('dialog', { name: 'Emails' })
+    await user.click(await screen.findByRole('button', { name: /Email notifications/ }))
+    const sheet = await screen.findByRole('dialog', { name: 'Email notifications' })
     expect(within(sheet).getByRole('switch', { name: 'News & ideas by email' })).not.toBeChecked()
   })
 
@@ -267,6 +283,52 @@ describe('ProfileScreen on mobile', () => {
   })
 })
 
+describe('PersonalInfoScreen on mobile', () => {
+  it('shows the identity, the login details and a way back to the profile', async () => {
+    renderWithQueryClient(<PersonalInfoScreen />)
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Personal info' }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Back to your profile' })).toHaveAttribute(
+      'href',
+      AppPaths.PROFILE,
+    )
+    expect(screen.getByRole('textbox', { name: 'Display name' })).toHaveValue('Léa')
+    expect(screen.getByText(LEA.email)).toBeVisible()
+    expect(screen.queryByRole('textbox', { name: /Email/ })).not.toBeInTheDocument()
+  })
+
+  it('offers neither change for an account without a password, and says why', async () => {
+    usersApi.fetchCurrentUser.mockResolvedValue({ ...LEA, authProvider: 'google' })
+    renderWithQueryClient(<PersonalInfoScreen />)
+
+    expect(await screen.findByText(LEA.email)).toBeVisible()
+    expect(
+      screen.getByText("You log in with Google, so your email address can't be changed here."),
+    ).toBeVisible()
+    expect(screen.queryByRole('button', { name: /^Change/ })).not.toBeInTheDocument()
+  })
+
+  it('opens the password form in a sheet, and closes it once saved', async () => {
+    usersApi.changePassword.mockResolvedValue(undefined)
+    authApi.login.mockResolvedValue({ accessToken: 'access', refreshToken: 'refresh', user: LEA })
+    const user = userEvent.setup()
+    renderWithQueryClient(<PersonalInfoScreen />)
+
+    await user.click(await screen.findByRole('button', { name: 'Change your password' }))
+    const sheet = await screen.findByRole('dialog', { name: 'Change password' })
+    await user.type(within(sheet).getByLabelText('Current password'), 'my-password')
+    await user.type(within(sheet).getByLabelText('New password'), NEW_PASSWORD)
+    await user.type(within(sheet).getByLabelText('Confirm the new password'), NEW_PASSWORD)
+    await user.click(within(sheet).getByRole('button', { name: 'Save' }))
+
+    await waitFor(() => {
+      expect(sheet).not.toBeInTheDocument()
+    })
+  })
+})
+
 describe('ProfileScreen on desktop', () => {
   beforeEach(() => {
     mockDesktopViewport(true)
@@ -280,8 +342,15 @@ describe('ProfileScreen on desktop', () => {
     const menuLabels = within(menu)
       .getAllByRole('link')
       .map((link) => link.textContent)
-    expect(menuLabels).toEqual(['Personal info', 'Emails', 'Appearance', 'Privacy', 'Legal'])
-    expect(within(menu).getByRole('link', { name: 'Legal' })).toHaveAttribute('href', '/legal')
+    expect(menuLabels).toEqual([
+      'Personal info',
+      'Login and security',
+      'Email notifications',
+      'Appearance',
+      'Privacy',
+      'Legal',
+    ])
+    expect(within(menu).getByRole('link', { name: 'Legal' })).toHaveAttribute('href', '/en/legal')
     expect(within(menu).getByRole('link', { name: 'Appearance' })).toHaveAttribute(
       'href',
       '#appearance',
@@ -290,54 +359,345 @@ describe('ProfileScreen on desktop', () => {
     expect(screen.queryByRole('region', { name: 'My reservations' })).not.toBeInTheDocument()
     expect(screen.queryByRole('region', { name: 'Invitations' })).not.toBeInTheDocument()
     expect(within(menu).queryByRole('button', { name: 'Log out' })).not.toBeInTheDocument()
-    const personalInfo = screen.getByRole('region', { name: 'Personal info' })
-    expect(within(personalInfo).getByRole('button', { name: 'Log out' })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { level: 3, name: 'Password' })).toBeInTheDocument()
-    expect(screen.getByLabelText(/Current password/)).toBeInTheDocument()
+    const identity = screen.getByRole('region', { name: 'Identity' })
+    expect(within(identity).getByRole('button', { name: 'Log out' })).toBeInTheDocument()
+    expect(within(identity).queryByText(LEA.email)).not.toBeInTheDocument()
+    const security = screen.getByRole('region', { name: 'Login and security' })
+    expect(within(security).getByText(LEA.email)).toBeVisible()
+    expect(screen.queryByLabelText(/Current password/)).not.toBeInTheDocument()
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
-  it('keeps Save visible, enabled only while something differs from the saved profile', async () => {
+  it('keeps Save visible, and enables it with Cancel only while something differs from the saved profile', async () => {
     const user = userEvent.setup()
     renderWithQueryClient(<ProfileScreen />)
 
-    const personalInfo = await screen.findByRole('region', { name: 'Personal info' })
-    const save = within(personalInfo).getByRole('button', { name: 'Save changes' })
+    const username = await screen.findByRole('textbox', { name: 'Display name' })
+    const save = screen.getByRole('button', { name: 'Save changes' })
     expect(save).toBeDisabled()
-    const username = within(personalInfo).getByLabelText(/Username/)
+    expect(screen.queryByRole('button', { name: 'Cancel' })).not.toBeInTheDocument()
     await user.type(username, 'x')
     expect(save).toBeEnabled()
-    await user.type(username, '{Backspace}')
+
+    await user.click(screen.getByRole('button', { name: 'Cancel' }))
+
+    expect(username).toHaveValue('Léa')
+    expect(username).toHaveFocus()
     expect(save).toBeDisabled()
+    expect(usersApi.updateCurrentUser).not.toHaveBeenCalled()
+  })
+})
+
+const NEW_EMAIL = 'lea.martin@example.com'
+
+describe('Change of the account email', () => {
+  beforeEach(() => {
+    usersApi.requestEmailChange.mockResolvedValue(undefined)
   })
 
-  it('sends a reset link to the account email from Reset my password', async () => {
-    authApi.requestPasswordReset.mockResolvedValue({ message: 'sent' })
+  async function openEmailDialog(user: UserEvent): Promise<HTMLElement> {
+    renderWithQueryClient(<PersonalInfoScreen />)
+    await user.click(await screen.findByRole('button', { name: 'Change your email address' }))
+    return screen.findByRole('dialog', { name: 'Change your email address' })
+  }
+
+  async function submitNewEmail(
+    user: UserEvent,
+    dialog: HTMLElement,
+    email: string,
+  ): Promise<void> {
+    await user.type(within(dialog).getByLabelText('New email address'), email)
+    await user.type(within(dialog).getByLabelText('Current password'), 'my-password')
+    await user.click(within(dialog).getByRole('button', { name: 'Send the link' }))
+  }
+
+  it('sends the link, then says where and keeps the current address in the profile', async () => {
+    const user = userEvent.setup()
+    const dialog = await openEmailDialog(user)
+    await submitNewEmail(user, dialog, NEW_EMAIL)
+
+    expect(await within(dialog).findByRole('status')).toHaveTextContent(
+      new RegExp(`We just sent a link to ${NEW_EMAIL}.*It is valid for 1 hour`),
+    )
+    expect(usersApi.requestEmailChange.mock.calls[0]?.[0]).toEqual({
+      newEmail: NEW_EMAIL,
+      currentPassword: 'my-password',
+    })
+
+    await user.click(within(dialog).getByRole('button', { name: 'Got it' }))
+    await waitFor(() => {
+      expect(dialog).not.toBeInTheDocument()
+    })
+    expect(screen.getByText(LEA.email)).toBeVisible()
+  })
+
+  it('sends the same request again from the sent message, and warns when it fails', async () => {
+    const user = userEvent.setup()
+    const dialog = await openEmailDialog(user)
+    await submitNewEmail(user, dialog, NEW_EMAIL)
+    const resend = await within(dialog).findByRole('button', { name: 'Send the link again' })
+
+    await user.click(resend)
+    await waitFor(() => {
+      expect(notify.notifySuccess).toHaveBeenCalledOnce()
+    })
+    expect(usersApi.requestEmailChange).toHaveBeenCalledTimes(2)
+    expect(usersApi.requestEmailChange.mock.calls[1]?.[0]).toEqual({
+      newEmail: NEW_EMAIL,
+      currentPassword: 'my-password',
+    })
+
+    usersApi.requestEmailChange.mockRejectedValue(apiError(429, ErrorCode.RATE_LIMIT_EXCEEDED))
+    await user.click(resend)
+    await waitFor(() => {
+      expect(notify.notifyError).toHaveBeenCalledOnce()
+    })
+  })
+
+  it('starts from an empty form when opened again after sending', async () => {
+    const user = userEvent.setup()
+    const dialog = await openEmailDialog(user)
+    await submitNewEmail(user, dialog, NEW_EMAIL)
+    await user.click(await within(dialog).findByRole('button', { name: 'Got it' }))
+    await waitFor(() => {
+      expect(dialog).not.toBeInTheDocument()
+    })
+
+    await user.click(screen.getByRole('button', { name: 'Change your email address' }))
+    const reopened = await screen.findByRole('dialog', { name: 'Change your email address' })
+    expect(within(reopened).getByLabelText('New email address')).toHaveValue('')
+    expect(within(reopened).getByLabelText('Current password')).toHaveValue('')
+  })
+
+  it.each([
+    [400, ErrorCode.INVALID_CREDENTIALS, 'Current password', "That's not your current password."],
+    [409, ErrorCode.CONFLICT, 'New email address', "This address can't be used. Try another one."],
+  ])('shows a %i %s under its field', async (status, code, label, message) => {
+    usersApi.requestEmailChange.mockRejectedValue(apiError(status, code))
+    const user = userEvent.setup()
+    const dialog = await openEmailDialog(user)
+    await submitNewEmail(user, dialog, NEW_EMAIL)
+
+    expect(await within(dialog).findByText(message)).toBeVisible()
+    expect(within(dialog).getByLabelText(label)).toHaveAttribute('aria-invalid', 'true')
+    expect(within(dialog).getByLabelText('New email address')).toHaveValue(NEW_EMAIL)
+  })
+
+  it('shows a rate limit under the form', async () => {
+    usersApi.requestEmailChange.mockRejectedValue(apiError(429, ErrorCode.RATE_LIMIT_EXCEEDED))
+    const user = userEvent.setup()
+    const dialog = await openEmailDialog(user)
+    await submitNewEmail(user, dialog, NEW_EMAIL)
+
+    expect(await within(dialog).findByRole('alert')).toBeVisible()
+  })
+
+  it('refuses the current address without calling the API', async () => {
+    const user = userEvent.setup()
+    const dialog = await openEmailDialog(user)
+    await submitNewEmail(user, dialog, LEA.email.toUpperCase())
+
+    expect(await within(dialog).findByText('This is already your address.')).toBeVisible()
+    expect(usersApi.requestEmailChange).not.toHaveBeenCalled()
+  })
+
+  it('asks an unverified account to confirm its current address first', async () => {
+    usersApi.fetchCurrentUser.mockResolvedValue({ ...LEA, emailVerifiedAt: null })
+    const user = userEvent.setup()
+    const dialog = await openEmailDialog(user)
+
+    expect(within(dialog).getByText(/Confirm your current address first/)).toBeVisible()
+    expect(within(dialog).queryByLabelText('New email address')).not.toBeInTheDocument()
+  })
+
+  it('closes from Cancel on desktop without calling the API', async () => {
+    mockDesktopViewport(true)
+    const user = userEvent.setup()
+    const dialog = await openEmailDialog(user)
+    await user.click(within(dialog).getByRole('button', { name: 'Cancel' }))
+
+    await waitFor(() => {
+      expect(dialog).not.toBeInTheDocument()
+    })
+    expect(usersApi.requestEmailChange).not.toHaveBeenCalled()
+  })
+})
+
+const PHOTO = new File(['photo'], 'lea.png', { type: 'image/png' })
+
+const revokeObjectURL = vi.fn<(url: string) => void>()
+
+const CROPPED_PHOTO = new File(['cropped'], 'photo.jpg', { type: 'image/jpeg' })
+
+const LEA_WITH_PHOTO: UserDetailParsed = {
+  ...LEA,
+  avatarImageId: '7a1c2a4e-0b7d-4c35-9e21-3a8f5d6b7c91',
+  avatar: {
+    id: '7a1c2a4e-0b7d-4c35-9e21-3a8f5d6b7c91',
+    hash: 'hash',
+    mime: 'image/png',
+    sizeBytes: 5,
+    width: 300,
+    height: 300,
+    createdAt: CREATED_AT,
+    urls: {
+      sm: 'https://cdn.example.com/lea-sm.webp',
+      md: 'https://cdn.example.com/lea-md.webp',
+      lg: 'https://cdn.example.com/lea-lg.webp',
+    },
+  },
+}
+
+function getPhotoInput(): HTMLInputElement {
+  const input = document.querySelector<HTMLInputElement>('input[type="file"]')
+  if (input === null) throw new Error('No photo input')
+  return input
+}
+
+describe('Profile photo', () => {
+  beforeEach(() => {
+    mockDesktopViewport(true)
+    mockImageLoading({ isLoaded: true })
+    URL.createObjectURL = vi.fn(() => PHOTO_URL)
+    URL.revokeObjectURL = revokeObjectURL
+    cropping.cropPhoto.mockResolvedValue(CROPPED_PHOTO)
+  })
+
+  async function openPhotoDialog(user: UserEvent): Promise<void> {
+    await user.click(await screen.findByRole('button', { name: 'Edit profile photo' }))
+    await screen.findByRole('dialog', { name: 'Profile photo' })
+  }
+
+  it('crops the chosen photo, uploads the result and shows it', async () => {
+    usersApi.uploadCurrentUserPhoto.mockResolvedValue(LEA_WITH_PHOTO)
     const user = userEvent.setup()
     renderWithQueryClient(<ProfileScreen />)
 
-    await user.click(await screen.findByRole('button', { name: 'Reset my password' }))
+    await screen.findByRole('button', { name: 'Add a photo' })
+    await user.upload(getPhotoInput(), PHOTO)
+    await screen.findByTestId('cropped-photo')
+    expect(usersApi.uploadCurrentUserPhoto).not.toHaveBeenCalled()
+    await user.click(screen.getByRole('button', { name: 'Rotate left' }))
+    await user.click(screen.getByRole('button', { name: 'Save photo' }))
 
     await waitFor(() => {
-      expect(notify.notifySuccess).toHaveBeenCalledWith({
-        title: `We sent a link to ${LEA.email} to choose a new password.`,
-      })
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     })
-    expect(authApi.requestPasswordReset).toHaveBeenCalledWith(LEA.email)
+    expect(cropping.cropPhoto).toHaveBeenCalledWith({
+      photoUrl: PHOTO_URL,
+      area: CROP_AREA,
+      quarterTurns: 3,
+    })
+    expect(usersApi.uploadCurrentUserPhoto).toHaveBeenCalledExactlyOnceWith(CROPPED_PHOTO)
+    expect(revokeObjectURL).toHaveBeenCalledWith(PHOTO_URL)
+    expect(await screen.findByRole('presentation')).toHaveAttribute(
+      'src',
+      'https://cdn.example.com/lea-sm.webp',
+    )
+    expect(notify.notifySuccess).toHaveBeenCalledWith({ title: 'Photo saved' })
   })
 
-  it('says so when the reset link cannot be sent', async () => {
-    authApi.requestPasswordReset.mockRejectedValue(new Error('boom'))
+  it('opens a frame to choose a photo when there is none yet', async () => {
     const user = userEvent.setup()
     renderWithQueryClient(<ProfileScreen />)
 
-    await user.click(await screen.findByRole('button', { name: 'Reset my password' }))
+    await user.click(await screen.findByRole('button', { name: 'Add a photo' }))
+
+    const dialog = await screen.findByRole('dialog', { name: 'Profile photo' })
+    expect(within(dialog).getByRole('button', { name: /Choose a photo/ })).toBeInTheDocument()
+    expect(within(dialog).getByText('JPG, PNG or WebP, 10 MB max.')).toBeInTheDocument()
+    expect(within(dialog).queryByRole('button', { name: 'Remove photo' })).not.toBeInTheDocument()
+  })
+
+  it('opens the crop when a photo is dropped anywhere on the page', async () => {
+    renderWithQueryClient(<ProfileScreen />)
+
+    await screen.findByRole('button', { name: 'Add a photo' })
+    fireEvent.drop(document.body, { dataTransfer: { types: ['Files'], files: [PHOTO] } })
+
+    expect(await screen.findByRole('dialog', { name: 'Crop your photo' })).toBeInTheDocument()
+  })
+
+  it('uploads nothing when the crop is cancelled', async () => {
+    const user = userEvent.setup()
+    renderWithQueryClient(<ProfileScreen />)
+
+    await screen.findByRole('button', { name: 'Add a photo' })
+    await user.upload(getPhotoInput(), PHOTO)
+    await user.click(await screen.findByRole('button', { name: 'Cancel' }))
 
     await waitFor(() => {
-      expect(notify.notifyError).toHaveBeenCalledWith({
-        title: "The link wasn't sent. Try again in a moment.",
-      })
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     })
+    expect(usersApi.uploadCurrentUserPhoto).not.toHaveBeenCalled()
+  })
+
+  it('leaves the crop and says so when the file is not a readable photo', async () => {
+    const user = userEvent.setup()
+    renderWithQueryClient(<ProfileScreen />)
+
+    await screen.findByRole('button', { name: 'Add a photo' })
+    await user.upload(getPhotoInput(), PHOTO)
+    fireEvent.error(await screen.findByTestId('cropped-photo'))
+
+    expect(await screen.findByText('Use a JPG, PNG or WebP photo.')).toBeInTheDocument()
+    expect(screen.getByRole('dialog', { name: 'Profile photo' })).toBeInTheDocument()
+  })
+
+  it('removes the photo, closes the dialog and gives the focus back', async () => {
+    usersApi.fetchCurrentUser.mockResolvedValue(LEA_WITH_PHOTO)
+    usersApi.updateCurrentUser.mockResolvedValue(LEA)
+    const user = userEvent.setup()
+    renderWithQueryClient(<ProfileScreen />)
+
+    await openPhotoDialog(user)
+    await user.click(screen.getByRole('button', { name: 'Remove photo' }))
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Add a photo' })).toHaveFocus()
+    })
+    expect(usersApi.updateCurrentUser).toHaveBeenCalledWith({ clearAvatar: true })
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(notify.notifySuccess).toHaveBeenCalledWith({ title: 'Photo removed' })
+  })
+
+  it.each([
+    [new File(['x'], 'lea.gif', { type: 'image/gif' }), 'Use a JPG, PNG or WebP photo.'],
+    [
+      new File([new Uint8Array(MAX_PHOTO_BYTES + 1)], 'lea.png', { type: 'image/png' }),
+      'This photo is over 10 MB. Pick a lighter one.',
+    ],
+  ])('refuses a wrong file, says why and offers to pick another', async (photo, message) => {
+    const user = userEvent.setup({ applyAccept: false })
+    renderWithQueryClient(<ProfileScreen />)
+
+    await screen.findByRole('button', { name: 'Add a photo' })
+    await user.upload(getPhotoInput(), photo)
+
+    const dialog = await screen.findByRole('dialog', { name: 'Profile photo' })
+    expect(within(dialog).getByText(message)).toBeInTheDocument()
+    expect(within(dialog).getByRole('button', { name: /Choose a photo/ })).toBeEnabled()
+    expect(usersApi.uploadCurrentUserPhoto).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    [apiError(415, ErrorCode.INVALID_IMAGE_TYPE), 'Use a JPG, PNG or WebP photo.'],
+    [apiError(500, 'INTERNAL_ERROR'), 'Something went wrong on our side. Please try again.'],
+  ])('keeps the crop open and says why when the upload fails', async (error, message) => {
+    usersApi.fetchCurrentUser.mockResolvedValue(LEA_WITH_PHOTO)
+    usersApi.uploadCurrentUserPhoto.mockRejectedValue(error)
+    const user = userEvent.setup()
+    renderWithQueryClient(<ProfileScreen />)
+
+    await screen.findByRole('button', { name: 'Edit profile photo' })
+    await user.upload(getPhotoInput(), PHOTO)
+    await screen.findByTestId('cropped-photo')
+    await user.click(screen.getByRole('button', { name: 'Save photo' }))
+
+    const dialog = await screen.findByRole('dialog', { name: 'Crop your photo' })
+    expect(await within(dialog).findByText(message)).toBeInTheDocument()
+    expect(within(dialog).getByRole('button', { name: 'Save photo' })).toBeEnabled()
+    expect(notify.notifySuccess).not.toHaveBeenCalled()
   })
 })
 
@@ -497,17 +857,11 @@ describe('PersonalInfoForm', () => {
     renderWithQueryClient(<PersonalInfoForm user={LEA} />)
   }
 
-  it('keeps the email read-only', () => {
-    renderForm()
-
-    expect(screen.getByRole('textbox', { name: 'Email' })).toHaveAttribute('readonly')
-  })
-
   it('rejects a username with a space inline, without calling the API', async () => {
     const user = userEvent.setup()
     renderForm()
 
-    const firstName = screen.getByRole('textbox', { name: 'Username' })
+    const firstName = screen.getByRole('textbox', { name: 'Display name' })
     await user.clear(firstName)
     await user.type(firstName, 'Léa Martin')
     await user.click(screen.getByRole('button', { name: 'Save changes' }))
@@ -522,7 +876,7 @@ describe('PersonalInfoForm', () => {
     const user = userEvent.setup()
     renderForm()
 
-    const firstName = screen.getByRole('textbox', { name: 'Username' })
+    const firstName = screen.getByRole('textbox', { name: 'Display name' })
     await user.clear(firstName)
     await user.type(firstName, 'Lea_M')
     await user.click(screen.getByRole('button', { name: 'Save changes' }))
@@ -538,7 +892,7 @@ describe('PersonalInfoForm', () => {
     const user = userEvent.setup()
     renderForm()
 
-    const username = screen.getByRole('textbox', { name: 'Username' })
+    const username = screen.getByRole('textbox', { name: 'Display name' })
     await user.clear(username)
     await user.type(username, 'Lea_M')
     await user.click(screen.getByRole('button', { name: 'Save changes' }))
@@ -593,7 +947,7 @@ describe('PersonalInfoForm', () => {
       useLocaleStore.getState().setLocale('fr')
     })
     expect(await screen.findByRole('combobox', { name: 'Langue' })).toHaveTextContent('Français')
-    const firstName = screen.getByRole('textbox', { name: "Nom d'utilisateur" })
+    const firstName = screen.getByRole('textbox', { name: 'Nom affiché' })
     await user.clear(firstName)
     await user.type(firstName, 'Lea_M')
     await user.click(screen.getByRole('button', { name: 'Enregistrer' }))
@@ -608,7 +962,7 @@ describe('PersonalInfoForm', () => {
     const user = userEvent.setup()
     renderForm()
 
-    await user.type(screen.getByRole('textbox', { name: 'Username' }), '2')
+    await user.type(screen.getByRole('textbox', { name: 'Display name' }), '2')
     await user.click(screen.getByRole('button', { name: 'Save changes' }))
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
@@ -619,14 +973,17 @@ describe('PersonalInfoForm', () => {
 
 describe('ChangePasswordForm', () => {
   const onChanged = vi.fn()
+  const onCancel = vi.fn()
 
   async function fillAndSubmit(currentPassword: string): Promise<void> {
     const user = userEvent.setup()
-    renderWithQueryClient(<ChangePasswordForm email={LEA.email} onChanged={onChanged} />)
+    renderWithQueryClient(
+      <ChangePasswordForm email={LEA.email} onChanged={onChanged} onCancel={onCancel} />,
+    )
     await user.type(screen.getByLabelText('Current password'), currentPassword)
     await user.type(screen.getByLabelText('New password'), NEW_PASSWORD)
     await user.type(screen.getByLabelText('Confirm the new password'), NEW_PASSWORD)
-    await user.click(screen.getByRole('button', { name: 'Change password' }))
+    await user.click(screen.getByRole('button', { name: 'Save' }))
   }
 
   it('flags a wrong current password on its field', async () => {
@@ -640,13 +997,15 @@ describe('ChangePasswordForm', () => {
 
   it('leaves empty fields alone until the form is submitted', async () => {
     const user = userEvent.setup()
-    renderWithQueryClient(<ChangePasswordForm email={LEA.email} onChanged={null} />)
+    renderWithQueryClient(
+      <ChangePasswordForm email={LEA.email} onChanged={onChanged} onCancel={onCancel} />,
+    )
     const currentPassword = screen.getByLabelText('Current password')
     await user.click(currentPassword)
     await user.click(screen.getByLabelText('New password'))
 
     expect(currentPassword).not.toHaveAttribute('aria-invalid', 'true')
-    await user.click(screen.getByRole('button', { name: 'Change password' }))
+    await user.click(screen.getByRole('button', { name: 'Save' }))
     await waitFor(() => {
       expect(currentPassword).toHaveAttribute('aria-invalid', 'true')
     })
@@ -654,11 +1013,13 @@ describe('ChangePasswordForm', () => {
 
   it('flags a confirmation that does not match before calling the API', async () => {
     const user = userEvent.setup()
-    renderWithQueryClient(<ChangePasswordForm email={LEA.email} onChanged={onChanged} />)
+    renderWithQueryClient(
+      <ChangePasswordForm email={LEA.email} onChanged={onChanged} onCancel={onCancel} />,
+    )
     await user.type(screen.getByLabelText('Current password'), 'my-password')
     await user.type(screen.getByLabelText('New password'), NEW_PASSWORD)
     await user.type(screen.getByLabelText('Confirm the new password'), 'something-else')
-    await user.click(screen.getByRole('button', { name: 'Change password' }))
+    await user.click(screen.getByRole('button', { name: 'Save' }))
 
     expect(await screen.findByLabelText('Confirm the new password')).toHaveAttribute(
       'aria-invalid',

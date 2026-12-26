@@ -1,4 +1,6 @@
 {
+  "home.metadata.title": "Keimelion: free gift lists to share with your loved ones",
+  "home.metadata.description": "Create a free gift list for a wedding, a new baby, a birthday or a first home, and share it with a single link. Your loved ones reserve a gift in one click, no account needed.",
   "home.hero.kicker": "for a wedding, a new baby, a first home…",
   "home.hero.title": "The list you keep.",
   "home.hero.lead": "Wish lists to share with your loved ones, who reserve a gift in one click, no account needed. Free, for everyone.",
@@ -68,17 +70,5 @@
   "home.shelf.plus_one": "+1!",
   "home.free.kicker": "and for everyone, it's",
   "home.free.title": "Free.",
-  "home.free.text": "Keimêlion is funded by affiliate links: the store pays us a small commission, and the price stays exactly the same for your guests.",
-  "home.inspiration.title": "Need ideas?",
-  "home.inspiration.kicker": "lists to start from",
-  "home.inspiration.start": "Start with this list",
-  "home.inspiration.list_label": "Inspiration",
-  "home.inspiration.gift_count": "{count, plural, =0 {No gifts yet} one {# gift} other {# gifts}}",
-  "home.inspiration.wedding_title": "A wedding to remember",
-  "home.inspiration.birth_title": "The first-year essentials",
-  "home.inspiration.first_home_title": "Our first home",
-  "home.inspiration.birthday_title": "Thirty, finally",
-  "home.inspiration.other_title": "Graduation day",
-  "home.popular.title": "Popular gifts",
-  "home.popular.see_all": "See all"
+  "home.free.text": "Keimêlion is funded by affiliate links: the store pays us a small commission, and the price stays exactly the same for your guests."
 }

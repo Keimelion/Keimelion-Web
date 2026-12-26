@@ -12,6 +12,7 @@ import { renderWithQueryClient } from '@/test/test-utils'
 import { mockDesktopViewport } from '@/test/viewport-mock'
 import { parseResetToken, parseVerificationToken } from './auth.input-schemas'
 import { CheckInboxScreen } from './components/check-inbox-screen'
+import { ConfirmEmailChangeScreen } from './components/confirm-email-change-screen'
 import { EmailVerificationGraceBanner } from './components/email-verification-grace-banner'
 import { ForgotPasswordScreen } from './components/forgot-password-screen'
 import { LoginScreen } from './components/login-screen'
@@ -47,6 +48,7 @@ const authApi = vi.hoisted(() => ({
 const fullPageNavigation = vi.hoisted(() => ({ navigateWithFullReload: vi.fn() }))
 const usersApi = vi.hoisted(() => ({
   fetchCurrentUser: vi.fn<() => Promise<Partial<UserDetailParsed>>>(),
+  confirmEmailChange: vi.fn<(input: { token: string }) => Promise<void>>(),
 }))
 
 vi.mock('next/navigation', () => ({ useRouter: () => router }))
@@ -929,7 +931,7 @@ describe('SignupScreen', () => {
     expect(screen.getByLabelText('Username')).toHaveValue('Léa')
     expect(screen.getByRole('link', { name: 'Privacy policy' })).toHaveAttribute(
       'href',
-      '/legal#privacy',
+      '/en/legal#privacy',
     )
   })
 })
@@ -1027,6 +1029,85 @@ describe('ResetPasswordScreen', () => {
 
     expect(
       await screen.findByRole('heading', { level: 1, name: 'This link has expired' }),
+    ).toBeInTheDocument()
+  })
+})
+
+describe('ConfirmEmailChangeScreen', () => {
+  beforeEach(() => {
+    usersApi.confirmEmailChange.mockResolvedValue(undefined)
+  })
+
+  function openEmailChangeLink(hash: string): void {
+    window.history.replaceState(null, '', `/auth/confirm-email-change${hash}`)
+    renderWithQueryClient(
+      <StrictMode>
+        <ConfirmEmailChangeScreen />
+      </StrictMode>,
+    )
+  }
+
+  async function confirmChange(): Promise<void> {
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Confirm the change' }))
+  }
+
+  it('sends nothing until the user confirms, then ends the local session', async () => {
+    openEmailChangeLink(`#token=${RESET_TOKEN}`)
+    expect(window.location.hash).toBe('')
+    expect(usersApi.confirmEmailChange).not.toHaveBeenCalled()
+
+    await confirmChange()
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Address changed' }),
+    ).toBeInTheDocument()
+    expect(usersApi.confirmEmailChange).toHaveBeenCalledOnce()
+    expect(usersApi.confirmEmailChange.mock.calls[0]?.[0]).toEqual({ token: RESET_TOKEN })
+    expect(authStorage.clearSession).toHaveBeenCalledOnce()
+    expect(screen.getByRole('link', { name: 'Log in' })).toHaveAttribute('href', '/auth/login')
+  })
+
+  it.each(['', '#token=not-a-token'])(
+    'says the link is invalid for the fragment "%s"',
+    async (hash) => {
+      openEmailChangeLink(hash)
+
+      expect(
+        await screen.findByRole('heading', { level: 1, name: 'This link is no longer valid' }),
+      ).toBeInTheDocument()
+      expect(screen.getByRole('link', { name: 'Go to my profile' })).toHaveAttribute(
+        'href',
+        '/profile',
+      )
+    },
+  )
+
+  it.each([
+    [400, ErrorCode.INVALID_EMAIL_CHANGE_TOKEN, 'This link is no longer valid'],
+    [409, ErrorCode.CONFLICT, 'This address is already taken'],
+  ])(
+    'keeps the session and says the address has not changed on a %i %s',
+    async (status, code, title) => {
+      usersApi.confirmEmailChange.mockRejectedValue(apiError(status, code))
+      openEmailChangeLink(`#token=${RESET_TOKEN}`)
+      await confirmChange()
+
+      expect(await screen.findByRole('heading', { level: 1, name: title })).toBeInTheDocument()
+      expect(screen.getByRole('alert')).toHaveTextContent('Your address has not changed')
+      expect(authStorage.clearSession).not.toHaveBeenCalled()
+    },
+  )
+
+  it('stays on the confirmation to try again when the API cannot be reached', async () => {
+    usersApi.confirmEmailChange.mockRejectedValueOnce(apiError(0, 'NETWORK_ERROR'))
+    openEmailChangeLink(`#token=${RESET_TOKEN}`)
+    await confirmChange()
+    expect(await screen.findByRole('alert')).toBeVisible()
+
+    await confirmChange()
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Address changed' }),
     ).toBeInTheDocument()
   })
 })

@@ -41,10 +41,6 @@ export function getSourcesShopUrl(sources: readonly ItemSource[]): string | null
   return shopSource === null ? null : buildItemSourceClickUrl(shopSource.id)
 }
 
-export function hasShopLinks(items: readonly PublicListItem[]): boolean {
-  return items.some((listItem) => findShopSource(listItem.item.sources) !== null)
-}
-
 export function countShops(listItem: PublicListItem): number {
   return listItem.item.sources.length
 }
@@ -83,8 +79,8 @@ export function translateListKicker(
   t: TranslateFn,
 ): string {
   if (!isInspiration) return t(getOccasionKickerId(occasion?.slug ?? null))
-  if (occasion === null) return t('public_list.example.kicker_no_occasion')
-  return t('public_list.example.kicker', { occasion: occasion.label })
+  if (occasion === null) return t('public_list.inspiration.kicker_no_occasion')
+  return t('public_list.inspiration.kicker', { occasion: occasion.label })
 }
 
 function findShopSource(sources: readonly ItemSource[]): ItemSource | null {

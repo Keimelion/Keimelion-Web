@@ -179,8 +179,6 @@ const LEA: UserDetailParsed = {
   id: LEA_ID,
   email: 'lea@example.com',
   username: 'Léa',
-  firstName: null,
-  lastName: null,
   authProvider: 'email',
   role: 'user',
   avatarImageId: null,
@@ -260,7 +258,7 @@ function renderBrowse(): void {
   renderWithQueryClient(
     <>
       <MyListsLibraryLoader />
-      <BrowseCatalog heading={<h1>Browse</h1>} examples={null} />
+      <BrowseCatalog heading={<h1>Browse</h1>} />
     </>,
   )
 }
@@ -421,7 +419,7 @@ describe('BrowseCatalog', () => {
       await screen.findByRole('button', { name: `Add ${HEADPHONES_NAME} to a list` }),
     )
     const dialog = await screen.findByRole('dialog')
-    const returnPath = encodeURIComponent(`/browse?add=${HEADPHONES_ID}`)
+    const returnPath = encodeURIComponent(`/en/browse?add=${HEADPHONES_ID}`)
     expect(within(dialog).getByRole('link', { name: 'Sign up with email' })).toHaveAttribute(
       'href',
       `/auth/signup?next=${returnPath}`,

@@ -78,6 +78,7 @@ export function ReservedListGroup({
                 <PersonAvatar
                   name={group.list.ownerDisplayName}
                   seed={group.list.ownerDisplayName}
+                  photoUrl={null}
                   backgroundPaper={paper}
                   className="size-5"
                 />

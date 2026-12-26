@@ -12,8 +12,9 @@ import {
   markEmailNotVerified,
   rotateTokens,
 } from '@/data-access/_shared/auth-storage'
+import { isLeavingPage } from '@/lib/full-page-navigation'
 import { buildLoginPathFromCurrentPage } from '@/lib/login-return-path'
-import { useLocaleStore } from '@/lib/i18n/locale-store'
+import { getActiveLocale } from '@/lib/i18n/active-locale'
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? ''
 const REQUEST_TIMEOUT_MS = 2 * 60 * 1000
@@ -44,7 +45,7 @@ export function refreshAccessToken(): Promise<string> {
 
 function fetchWithAppLocale(url: string, init: RequestInit): Promise<Response> {
   const headers = new Headers(init.headers)
-  headers.set(ACCEPT_LANGUAGE_HEADER, useLocaleStore.getState().locale)
+  headers.set(ACCEPT_LANGUAGE_HEADER, getActiveLocale())
   return globalThis.fetch(url, { ...init, headers, keepalive: isBodylessDelete(init) })
 }
 
@@ -132,6 +133,6 @@ function buildForbiddenError(code: ErrorCode, message: string): ApiError {
 
 function endSession(code: string, message: string, cause?: unknown): never {
   clearSession()
-  window.location.assign(buildLoginPathFromCurrentPage())
+  if (!isLeavingPage()) window.location.assign(buildLoginPathFromCurrentPage())
   throw new ApiError({ status: HttpStatus.UNAUTHORIZED, code, message, metadata: {}, cause })
 }

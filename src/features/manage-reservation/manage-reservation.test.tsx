@@ -106,8 +106,6 @@ const RESERVATION: ReservationDetailParsed = {
       id: LEA_ID,
       email: 'lea@example.com',
       username: 'Léa',
-      firstName: null,
-      lastName: null,
       authProvider: 'email',
       role: 'user',
       avatarImageId: null,
@@ -316,7 +314,7 @@ describe('ManageReservation', () => {
     expect(
       await screen.findByRole('heading', { name: 'This link no longer works' }),
     ).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Go to the home page' })).toHaveAttribute('href', '/')
+    expect(screen.getByRole('link', { name: 'Go to the home page' })).toHaveAttribute('href', '/en')
   })
 
   it('treats a malformed reservation id as a link that no longer works', async () => {

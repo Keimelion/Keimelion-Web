@@ -9,6 +9,7 @@ import {
   TrashIcon,
   UserIcon,
 } from '@/components/icons'
+import { Breadcrumb } from '@/components/shared/breadcrumb'
 import { CopyField } from '@/components/shared/copy-field'
 import { GuestLoginLink } from '@/components/shared/guest-login-link'
 import { MoreMenu, MoreMenuTones } from '@/components/shared/more-menu'
@@ -25,6 +26,7 @@ import { KitSpecimen } from './kit-specimen'
 const SHARE_LINK_SAMPLE = 'https://keimelion.example/l/lea-axel-2027'
 const SHORT_SHARE_LINK_SAMPLE = 'keimelion.example/l/lea-axel-2027'
 const SAMPLE_ROW_HREF = '#kit-spy-privacy'
+const SAMPLE_SECTION_HREF = '#kit-spy-appearance'
 
 export function NavigationSection(): React.JSX.Element {
   const t = useTranslate()
@@ -134,6 +136,16 @@ export function NavigationSection(): React.JSX.Element {
             />
           </RowGroup>
         </div>
+      </KitSpecimen>
+      <KitSpecimen label={t('dev.kit.navigation.breadcrumb')} className="w-full">
+        <Breadcrumb
+          label={t('dev.kit.navigation.breadcrumb')}
+          links={[
+            { href: SAMPLE_ROW_HREF, label: t('dev.kit.navigation.account') },
+            { href: SAMPLE_SECTION_HREF, label: t('dev.kit.navigation.appearance') },
+          ]}
+          currentLabel={t('dev.kit.navigation.privacy')}
+        />
       </KitSpecimen>
       <ScrollSpyDemo />
     </KitSection>

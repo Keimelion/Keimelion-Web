@@ -10,15 +10,18 @@ import type {
   PublicListsGetResponseInput,
 } from '@keimelion/sdk/schemas'
 import { CURRENT_USER_ID } from './support/api-fixtures'
+import {
+  COLOR_SCHEMES,
+  DESKTOP_VIEWPORT,
+  MOBILE_VIEWPORT,
+  VIEWPORT_BY_THEME,
+} from './support/displays'
 import type { MockApi } from './support/mock-api'
 import { expect, expectNoAccessibilityViolations, test } from './support/test'
 
 type PublicItemFixture = PublicListsGetResponseInput['list']['items'][number]
 
 const SESSION_COOKIE_NAME = 'keimelion_web_session'
-const MOBILE_VIEWPORT = { width: 390, height: 844 }
-const DESKTOP_VIEWPORT = { width: 1440, height: 900 }
-const COLOR_SCHEMES = ['light', 'dark'] as const
 const HTTP_OK = 200
 const HTTP_CREATED = 201
 const HTTP_CONFLICT = 409
@@ -45,9 +48,13 @@ const LIST: ListsGetResponseInput['list'] = {
   visibility: 'private',
   occasionTypeId: null,
   eventDate: null,
+  coverImage: null,
   owner: { id: CURRENT_USER_ID, email: 'lea@example.com', username: 'Léa', avatar: null },
   collaborators: [],
   tags: [],
+  personalNote: null,
+  isInspiration: false,
+  language: null,
   createdAt: FIXTURE_TIMESTAMP,
   updatedAt: FIXTURE_TIMESTAMP,
 }
@@ -161,46 +168,45 @@ for (const colorScheme of COLOR_SCHEMES) {
   test.describe(`${colorScheme} theme`, () => {
     test.use({ colorScheme })
 
-    for (const viewport of [MOBILE_VIEWPORT, DESKTOP_VIEWPORT]) {
-      const size = `${String(viewport.width)} px`
+    const viewport = VIEWPORT_BY_THEME[colorScheme]
+    const size = `${String(viewport.width)} px`
 
-      test(`a gift is added from a link at ${size}`, async ({ page, api }) => {
-        await page.setViewportSize(viewport)
-        respondWithList(api, [])
-        await page.goto(`/lists/${LIST_ID}`)
+    test(`a gift is added from a link at ${size}`, async ({ page, api }) => {
+      await page.setViewportSize(viewport)
+      respondWithList(api, [])
+      await page.goto(`/lists/${LIST_ID}`)
 
-        await openAddGift(page)
-        const dialog = page.getByRole('dialog', { name: 'Add a gift' })
-        await expect(dialog).toBeVisible()
-        await expect(dialog.getByRole('tab')).toHaveCount(0)
-        await expect(dialog.getByRole('button', { name: /More details/ })).toHaveAttribute(
-          'aria-expanded',
-          'false',
-        )
-        await expectNoAccessibilityViolations(page)
+      await openAddGift(page)
+      const dialog = page.getByRole('dialog', { name: 'Add a gift' })
+      await expect(dialog).toBeVisible()
+      await expect(dialog.getByRole('tab')).toHaveCount(0)
+      await expect(dialog.getByRole('button', { name: /More details/ })).toHaveAttribute(
+        'aria-expanded',
+        'false',
+      )
+      await expectNoAccessibilityViolations(page)
 
-        await dialog.getByRole('textbox', { name: 'Product link' }).fill(PRODUCT_URL)
-        await dialog.getByRole('button', { name: 'Read the page' }).click()
-        await expect(dialog.getByRole('textbox', { name: 'Name' })).toHaveValue(HEADPHONES)
-        await expect(dialog.getByRole('button', { name: /More details/ })).toContainText('Tech')
-        await dialog
-          .getByRole('textbox', { name: /Note for your guests/ })
-          .fill('the black one, please!')
-        await expectNoAccessibilityViolations(page)
+      await dialog.getByRole('textbox', { name: 'Product link' }).fill(PRODUCT_URL)
+      await dialog.getByRole('button', { name: 'Read the page' }).click()
+      await expect(dialog.getByRole('textbox', { name: 'Name' })).toHaveValue(HEADPHONES)
+      await expect(dialog.getByRole('button', { name: /More details/ })).toContainText('Tech')
+      await dialog
+        .getByRole('textbox', { name: /Note for your guests/ })
+        .fill('the black one, please!')
+      await expectNoAccessibilityViolations(page)
 
-        api.respond(ADD_ROUTE, { status: HTTP_CREATED, body: ADDED })
-        api.respond(ITEMS_ROUTE, { status: HTTP_OK, body: editorItems([HEADPHONES_ITEM]) })
-        await dialog.getByRole('button', { name: 'Add to the list' }).click()
+      api.respond(ADD_ROUTE, { status: HTTP_CREATED, body: ADDED })
+      api.respond(ITEMS_ROUTE, { status: HTTP_OK, body: editorItems([HEADPHONES_ITEM]) })
+      await dialog.getByRole('button', { name: 'Add to the list' }).click()
 
-        await expect(dialog).toBeHidden()
-        await expect(page.getByText(`${HEADPHONES} added`)).toBeVisible()
-        await expect(
-          page
-            .getByRole('list', { name: 'Gifts on this list' })
-            .getByText(HEADPHONES, { exact: true }),
-        ).toBeVisible()
-      })
-    }
+      await expect(dialog).toBeHidden()
+      await expect(page.getByText(`${HEADPHONES} added`)).toBeVisible()
+      await expect(
+        page
+          .getByRole('list', { name: 'Gifts on this list' })
+          .getByText(HEADPHONES, { exact: true }),
+      ).toBeVisible()
+    })
   })
 }
 

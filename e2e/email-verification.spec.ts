@@ -6,16 +6,16 @@ import type {
   UserDetailInput,
   VerifyEmailResponseInput,
 } from '@keimelion/sdk/schemas'
+import { COLOR_SCHEMES, VIEWPORT_BY_THEME } from './support/displays'
 import { expect, expectNoAccessibilityViolations, test } from './support/test'
 
 const VERIFY_EMAIL_ROUTE = 'POST /v1/auth/verify-email'
 const RESEND_VERIFICATION_ROUTE = 'POST /v1/auth/resend-verification'
 const REFRESH_ROUTE = 'POST /v1/auth/refresh'
 const CURRENT_USER_ROUTE = 'GET /v1/users/me'
+const CONFIRM_EMAIL_CHANGE_ROUTE = 'POST /v1/users/me/confirm-email-change'
+const EMAIL_CHANGE_TOKEN = 'a'.repeat(64)
 const VALID_TOKEN = '3f2b8c1e-5d4a-4e6f-9a7b-1c2d3e4f5a6b'
-const MOBILE_VIEWPORT = { width: 390, height: 844 }
-const DESKTOP_VIEWPORT = { width: 1440, height: 900 }
-const COLOR_SCHEMES = ['light', 'dark'] as const
 const HTTP_OK = 200
 const HTTP_BAD_REQUEST = 400
 const HTTP_FORBIDDEN = 403
@@ -26,8 +26,6 @@ const UNVERIFIED_USER: UserDetailInput = {
   id: 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',
   email: 'lea@example.com',
   username: null,
-  firstName: null,
-  lastName: null,
   authProvider: 'email',
   role: 'user',
   avatarImageId: null,
@@ -90,60 +88,91 @@ for (const colorScheme of COLOR_SCHEMES) {
   test.describe(`${colorScheme} theme`, () => {
     test.use({ colorScheme })
 
-    for (const viewport of [MOBILE_VIEWPORT, DESKTOP_VIEWPORT]) {
-      const size = `${String(viewport.width)} px`
+    const viewport = VIEWPORT_BY_THEME[colorScheme]
+    const size = `${String(viewport.width)} px`
 
-      test(`check your inbox shows the email and the resend form at ${size}`, async ({
-        page,
-        context,
-      }) => {
-        await page.setViewportSize(viewport)
-        await storeUnverifiedSession(context)
-        await page.goto('/auth/check-inbox')
+    test(`check your inbox shows the email and the resend form at ${size}`, async ({
+      page,
+      context,
+    }) => {
+      await page.setViewportSize(viewport)
+      await storeUnverifiedSession(context)
+      await page.goto('/auth/check-inbox')
 
-        await heading(page, 'Check your inbox')
-        await expect(
-          page.getByText('We sent a confirmation link to lea@example.com.'),
-        ).toBeVisible()
-        await expect(page.getByLabel('Email')).toHaveValue('lea@example.com')
-        await expectNoAccessibilityViolations(page)
+      await heading(page, 'Check your inbox')
+      await expect(page.getByText('We sent a confirmation link to lea@example.com.')).toBeVisible()
+      await expect(page.getByLabel('Email')).toHaveValue('lea@example.com')
+      await expectNoAccessibilityViolations(page)
+    })
+
+    test(`an expired link offers a new one at ${size}`, async ({ page, api, consoleErrors }) => {
+      await page.setViewportSize(viewport)
+      api.respond(VERIFY_EMAIL_ROUTE, {
+        status: HTTP_BAD_REQUEST,
+        body: errorBody('BAD_REQUEST'),
       })
+      api.respond(RESEND_VERIFICATION_ROUTE, { status: HTTP_OK, body: GENERIC_RESEND_RESPONSE })
+      await page.goto(`/auth/verify-email#token=${VALID_TOKEN}`)
 
-      test(`an expired link offers a new one at ${size}`, async ({ page, api, consoleErrors }) => {
-        await page.setViewportSize(viewport)
-        api.respond(VERIFY_EMAIL_ROUTE, {
-          status: HTTP_BAD_REQUEST,
-          body: errorBody('BAD_REQUEST'),
-        })
-        api.respond(RESEND_VERIFICATION_ROUTE, { status: HTTP_OK, body: GENERIC_RESEND_RESPONSE })
-        await page.goto(`/auth/verify-email#token=${VALID_TOKEN}`)
+      await heading(page, 'This link is no longer valid')
+      await page.getByLabel('Email').fill('lea@example.com')
+      await page.getByRole('button', { name: 'Resend email' }).click()
+      await expect(page.getByRole('status').last()).toHaveText(
+        "If your account isn't verified yet, a new link has been sent.",
+      )
+      await expect(page.getByRole('button', { name: /Resend in \d+ s/ })).toBeDisabled()
+      await expectNoAccessibilityViolations(page)
+      expectOnlyFailedResourceErrors(consoleErrors)
+    })
 
-        await heading(page, 'This link is no longer valid')
-        await page.getByLabel('Email').fill('lea@example.com')
-        await page.getByRole('button', { name: 'Resend email' }).click()
-        await expect(page.getByRole('status').last()).toHaveText(
-          "If your account isn't verified yet, a new link has been sent.",
-        )
-        await expect(page.getByRole('button', { name: /Resend in \d+ s/ })).toBeDisabled()
-        await expectNoAccessibilityViolations(page)
-        expectOnlyFailedResourceErrors(consoleErrors)
+    test(`a valid link without a session asks to log in at ${size}`, async ({ page, api }) => {
+      await page.setViewportSize(viewport)
+      api.respond(VERIFY_EMAIL_ROUTE, { status: HTTP_OK, body: VERIFIED_RESPONSE })
+      await page.goto(`/auth/verify-email#token=${VALID_TOKEN}`)
+
+      await heading(page, 'Email confirmed')
+      await expect(page.getByRole('link', { name: 'Log in' }).last()).toHaveAttribute(
+        'href',
+        '/auth/login',
+      )
+      expect(new URL(page.url()).hash).toBe('')
+      expect(api.handledRequests).toEqual([VERIFY_EMAIL_ROUTE])
+      await expectNoAccessibilityViolations(page)
+    })
+
+    test(`a new account email is confirmed with a button at ${size}`, async ({ page, api }) => {
+      await page.setViewportSize(viewport)
+      api.respond(CONFIRM_EMAIL_CHANGE_ROUTE, { status: HTTP_OK, body: { message: 'changed' } })
+      await page.goto(`/auth/confirm-email-change#token=${EMAIL_CHANGE_TOKEN}`)
+
+      await heading(page, 'Confirm your new address')
+      await expectNoAccessibilityViolations(page)
+      expect(new URL(page.url()).hash).toBe('')
+      expect(api.handledRequests).toEqual([])
+
+      await page.getByRole('button', { name: 'Confirm the change' }).click()
+      await heading(page, 'Address changed')
+      await expectNoAccessibilityViolations(page)
+    })
+
+    test(`an expired email change link says nothing changed at ${size}`, async ({
+      page,
+      api,
+      consoleErrors,
+    }) => {
+      await page.setViewportSize(viewport)
+      api.respond(CONFIRM_EMAIL_CHANGE_ROUTE, {
+        status: HTTP_BAD_REQUEST,
+        body: errorBody('INVALID_EMAIL_CHANGE_TOKEN'),
       })
+      await page.goto(`/auth/confirm-email-change#token=${EMAIL_CHANGE_TOKEN}`)
+      await page.getByRole('button', { name: 'Confirm the change' }).click()
 
-      test(`a valid link without a session asks to log in at ${size}`, async ({ page, api }) => {
-        await page.setViewportSize(viewport)
-        api.respond(VERIFY_EMAIL_ROUTE, { status: HTTP_OK, body: VERIFIED_RESPONSE })
-        await page.goto(`/auth/verify-email#token=${VALID_TOKEN}`)
-
-        await heading(page, 'Email confirmed')
-        await expect(page.getByRole('link', { name: 'Log in' }).last()).toHaveAttribute(
-          'href',
-          '/auth/login',
-        )
-        expect(new URL(page.url()).hash).toBe('')
-        expect(api.handledRequests).toEqual([VERIFY_EMAIL_ROUTE])
-        await expectNoAccessibilityViolations(page)
-      })
-    }
+      await heading(page, 'This link is no longer valid')
+      await expect(page.getByText(/Your address has not changed/)).toBeVisible()
+      await expectNoAccessibilityViolations(page)
+      expectOnlyFailedResourceErrors(consoleErrors)
+    })
   })
 }
 

@@ -1,21 +1,21 @@
 import type { Metadata } from 'next'
 import { notFound, redirect } from 'next/navigation'
 import { hasServerSession } from '@/data-access/_shared/auth-storage/server-session'
-import { MobileAffiliateNote } from '@/features/public-list/components/mobile-affiliate-note'
 import { RecordListVisit } from '@/features/public-list/components/record-list-visit'
 import { PublicListView } from '@/features/public-list/components/public-list-view'
 import { loadPublicListPage } from '@/features/public-list/load-public-list-page'
 import type { LoadedPublicList } from '@/features/public-list/load-public-list-page'
-import { hasShopLinks } from '@/features/public-list/public-list'
-import { appendSearch } from '@/lib/append-search'
-import { buildExamplePath, buildPublicListPath } from '@/lib/app-paths'
-import { getServerTranslate } from '@/lib/i18n/server-translate'
+import { appendSearch, toSearch } from '@/lib/append-search'
+import type { PageSearchParams } from '@/lib/append-search'
+import { buildInspirationPath, buildPublicListPath } from '@/lib/app-paths'
+import { localizePath } from '@/lib/i18n/localized-path'
+import { getRequestLocale, getServerTranslate } from '@/lib/i18n/server-translate'
 
 const NOINDEX: Metadata['robots'] = { index: false, follow: false }
 
 interface PublicListPageProps {
   params: Promise<{ slug: string }>
-  searchParams: Promise<Record<string, string | string[] | undefined>>
+  searchParams: Promise<PageSearchParams>
 }
 
 export async function generateMetadata({ params }: PublicListPageProps): Promise<Metadata> {
@@ -50,23 +50,16 @@ export default async function PublicListPage({
   ])
   if (page === null) notFound()
   if (page.list.isInspiration) {
-    redirect(appendSearch(buildExamplePath(slug), toSearch(search)))
+    const language = page.list.language ?? (await getRequestLocale())
+    const inspirationPath = localizePath(buildInspirationPath(slug), language)
+    redirect(appendSearch(inspirationPath, toSearch(search)))
   }
   return (
     <>
       <PublicListView list={page.list} occasion={page.occasion} isSignedIn={isSignedIn} />
       {isSignedIn ? <RecordListVisit slug={slug} /> : null}
-      {hasShopLinks(page.list.items) ? <MobileAffiliateNote /> : null}
     </>
   )
-}
-
-function toSearch(searchParams: Record<string, string | string[] | undefined>): string {
-  const search = new URLSearchParams()
-  for (const [name, value] of Object.entries(searchParams)) {
-    if (typeof value === 'string') search.set(name, value)
-  }
-  return search.toString()
 }
 
 async function findPublicListPageForMetadata(slug: string): Promise<LoadedPublicList | null> {

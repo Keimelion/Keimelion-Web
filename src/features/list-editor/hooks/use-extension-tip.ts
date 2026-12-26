@@ -5,6 +5,7 @@ import {
   hasSeenExtensionTip,
   rememberExtensionTipSeen,
 } from '@/features/list-editor/extension-tip-memory'
+import { ExtensionPresences, useExtensionPresence } from '@/lib/extension-presence'
 import { isExtensionTileDismissed } from '@/lib/extension-tile-dismissal'
 
 export const EXTENSION_TIP_VISIBLE_MS = 9000
@@ -16,12 +17,14 @@ interface ExtensionTip {
 
 export function useExtensionTip(isTriggered: boolean): ExtensionTip {
   const [isOpen, setIsOpen] = useState(false)
+  const isExtensionAbsent = useExtensionPresence() === ExtensionPresences.ABSENT
 
   useEffect(() => {
-    if (!isTriggered || hasSeenExtensionTip() || isExtensionTileDismissed()) return
+    if (!isTriggered || !isExtensionAbsent) return
+    if (hasSeenExtensionTip() || isExtensionTileDismissed()) return
     rememberExtensionTipSeen()
     setIsOpen(true)
-  }, [isTriggered])
+  }, [isTriggered, isExtensionAbsent])
 
   useEffect(() => {
     if (!isOpen) return undefined
@@ -34,7 +37,7 @@ export function useExtensionTip(isTriggered: boolean): ExtensionTip {
   }, [isOpen])
 
   return {
-    isOpen,
+    isOpen: isOpen && isExtensionAbsent,
     close: () => {
       setIsOpen(false)
     },

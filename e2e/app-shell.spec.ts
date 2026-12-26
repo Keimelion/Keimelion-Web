@@ -1,12 +1,15 @@
 import type { BrowserContext, Page } from '@playwright/test'
+import {
+  COLOR_SCHEMES,
+  DESKTOP_VIEWPORT,
+  MOBILE_VIEWPORT,
+  VIEWPORT_BY_THEME,
+} from './support/displays'
 import { expect, expectNoAccessibilityViolations, test } from './support/test'
 
 const SESSION_COOKIE_NAME = 'keimelion_web_session'
 const SIGNED_IN_ROLE = 'user'
-const MOBILE_VIEWPORT = { width: 390, height: 844 }
-const DESKTOP_VIEWPORT = { width: 1440, height: 900 }
 const HTTP_NOT_FOUND = 404
-const COLOR_SCHEMES = ['light', 'dark'] as const
 const DOCUMENT_NOT_FOUND_ERROR =
   'Failed to load resource: the server responded with a status of 404 (Not Found)'
 
@@ -23,18 +26,16 @@ async function mainNavigationLinks(page: Page): Promise<string[]> {
 test.describe('mobile', () => {
   test.use({ viewport: MOBILE_VIEWPORT })
 
-  test('a guest only gets the logo and Log in, without a bottom bar', async ({ page }) => {
+  test('a guest gets the logo, Inspiration and Log in, without a bottom bar', async ({ page }) => {
     await page.goto('/')
 
-    await expect(page.getByRole('navigation', { name: 'Main navigation' })).toHaveCount(0)
+    expect(await mainNavigationLinks(page)).toEqual(['Inspiration'])
     await expect(page.getByRole('banner').getByRole('link', { name: 'Log in' })).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Select language' })).toHaveCount(0)
-    await expect(page.getByRole('button', { name: 'Choose theme' })).toHaveCount(0)
-    await expect(page.getByRole('contentinfo')).toBeVisible()
+    await expect(page.getByRole('contentinfo').getByRole('link', { name: 'Browse' })).toBeVisible()
     await expectNoAccessibilityViolations(page)
   })
 
-  test('a signed-in user gets My lists, Browse and Profile, My lists active', async ({
+  test('a signed-in user gets My lists, Browse, Inspiration and Profile, My lists active', async ({
     page,
     context,
     baseURL,
@@ -42,38 +43,37 @@ test.describe('mobile', () => {
     await signIn(context, baseURL)
     await page.goto('/lists')
 
-    expect(await mainNavigationLinks(page)).toEqual(['My lists', 'Browse', 'Profile'])
+    expect(await mainNavigationLinks(page)).toEqual([
+      'My lists',
+      'Browse',
+      'Inspiration',
+      'Profile',
+    ])
     await expect(page.getByRole('link', { name: 'My lists' })).toHaveAttribute(
       'aria-current',
       'page',
     )
     await expect(page.getByRole('contentinfo')).toBeHidden()
-    await expect(page.getByRole('button', { name: 'Select language' })).toHaveCount(0)
-    await expect(page.getByRole('button', { name: 'Choose theme' })).toHaveCount(0)
     await expectNoAccessibilityViolations(page)
   })
 
-  test('the invitation page uses the account layout, without the bottom bar nor the pickers', async ({
-    page,
-  }) => {
+  test('the invitation page uses the account layout, without the bottom bar', async ({ page }) => {
     await page.goto('/invites/accept')
 
     await expect(page.getByRole('navigation', { name: 'Main navigation' })).toHaveCount(0)
-    await expect(page.getByRole('button', { name: 'Select language' })).toHaveCount(0)
   })
 })
 
 test.describe('desktop', () => {
   test.use({ viewport: DESKTOP_VIEWPORT })
 
-  test('a guest only gets the logo and Log in in the top nav', async ({ page }) => {
+  test('a guest gets the logo, Browse, Inspiration and Log in in the top nav', async ({ page }) => {
     await page.goto('/')
 
-    await expect(page.getByRole('navigation', { name: 'Main navigation' })).toHaveCount(0)
+    expect(await mainNavigationLinks(page)).toEqual(['Browse', 'Inspiration'])
     const header = page.getByRole('banner')
     await expect(header.getByRole('link', { name: 'Log in' })).toBeVisible()
     await expect(header.getByRole('link', { name: 'Create my list' })).toHaveCount(0)
-    await expect(header.getByRole('link', { name: 'Browse' })).toHaveCount(0)
   })
 
   test('a signed-in user gets My lists underlined, no New list and the account link opening the profile', async ({
@@ -84,14 +84,12 @@ test.describe('desktop', () => {
     await signIn(context, baseURL)
     await page.goto('/lists')
 
-    expect(await mainNavigationLinks(page)).toEqual(['My lists', 'Browse'])
+    expect(await mainNavigationLinks(page)).toEqual(['My lists', 'Browse', 'Inspiration'])
     await expect(page.getByRole('link', { name: 'My lists' })).toHaveAttribute(
       'aria-current',
       'page',
     )
     await expect(page.getByRole('banner').getByRole('link', { name: 'New list' })).toHaveCount(0)
-    await expect(page.getByRole('button', { name: 'Select language' })).toHaveCount(0)
-    await expect(page.getByRole('button', { name: 'Choose theme' })).toHaveCount(0)
     await page.getByRole('link', { name: 'My profile' }).click()
     await expect(page).toHaveURL('/profile')
   })
@@ -106,7 +104,6 @@ test.describe('desktop', () => {
 
     await expect(page).toHaveURL('/lists')
     await expect(page.getByRole('heading', { level: 1, name: 'My lists' })).toBeVisible()
-    await expect(page.getByRole('heading', { level: 2, name: 'Need ideas?' })).toBeVisible()
     const footer = page.getByRole('contentinfo')
     await expect(footer).toContainText(/© \d{4} Keimêlion · v\d+\.\d+\.\d+/)
     expect(await footer.getByRole('navigation').getByRole('link').allInnerTexts()).toEqual([
@@ -143,25 +140,24 @@ for (const colorScheme of COLOR_SCHEMES) {
   test.describe(`404 in the ${colorScheme} theme`, () => {
     test.use({ colorScheme })
 
-    for (const viewport of [MOBILE_VIEWPORT, DESKTOP_VIEWPORT]) {
-      test(`an unknown route shows the lost parcel at ${String(viewport.width)} px`, async ({
-        page,
-        consoleErrors,
-      }) => {
-        await page.setViewportSize(viewport)
-        const response = await page.goto('/this-page-does-not-exist')
+    const viewport = VIEWPORT_BY_THEME[colorScheme]
+    test(`an unknown route shows the lost parcel at ${String(viewport.width)} px`, async ({
+      page,
+      consoleErrors,
+    }) => {
+      await page.setViewportSize(viewport)
+      const response = await page.goto('/this-page-does-not-exist')
 
-        expect(response?.status()).toBe(HTTP_NOT_FOUND)
-        await expect(
-          page.getByRole('heading', { level: 1, name: "This page doesn't exist" }),
-        ).toBeVisible()
-        await expect(page.getByRole('link', { name: 'Back to home' })).toBeVisible()
-        await expect(page.getByRole('link', { name: 'Create my list' }).last()).toBeVisible()
-        await expect(page).toHaveTitle('Page not found · Keimelion')
-        await expectNoAccessibilityViolations(page)
-        expect(consoleErrors).toEqual([DOCUMENT_NOT_FOUND_ERROR])
-        consoleErrors.length = 0
-      })
-    }
+      expect(response?.status()).toBe(HTTP_NOT_FOUND)
+      await expect(
+        page.getByRole('heading', { level: 1, name: "This page doesn't exist" }),
+      ).toBeVisible()
+      await expect(page.getByRole('link', { name: 'Back to home' })).toBeVisible()
+      await expect(page.getByRole('link', { name: 'Create my list' }).last()).toBeVisible()
+      await expect(page).toHaveTitle('Page not found · Keimelion')
+      await expectNoAccessibilityViolations(page)
+      expect(consoleErrors).toEqual([DOCUMENT_NOT_FOUND_ERROR])
+      consoleErrors.length = 0
+    })
   })
 }

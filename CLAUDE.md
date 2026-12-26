@@ -31,8 +31,8 @@ Ports: API `3000`, BackOffice `3001`, **web app `3002`**.
 - **Data fetching**: TanStack Query v5
 - **Forms**: react-hook-form + Zod v4
 - **Animations**: `motion` (the only animation library). Reduced motion is honoured from day one: `<MotionConfig reducedMotion="user">` in `Providers` turns motion animations off when the OS asks for it, and a `prefers-reduced-motion` base rule in `globals.css` neutralises CSS transitions/animations. For a JS decision, use motion's own `useReducedMotion()` — never a hand-rolled media-query hook
-- **Other libs**: next-themes, sonner (toasts), dnd-kit (reorder), lucide-react, `qrcode` (SVG output, share QR code)
-- **Tests**: Vitest + React Testing Library (jsdom env, `src/test/setup.ts`) for unit and component tests under `src/`; Playwright smoke specs under `e2e/` against the production build with the API mocked by route interception (`e2e/support/mock-api.ts`). Every smoke spec runs an axe check (`@axe-core/playwright`, `expectNoAccessibilityViolations`) in light AND dark, and fails on any browser console error (hydration mismatches included)
+- **Other libs**: next-themes, sonner (toasts), dnd-kit (reorder), lucide-react, `qrcode` (SVG output, share QR code), react-easy-crop (profile photo crop)
+- **Tests**: Vitest + React Testing Library (jsdom env, `src/test/setup.ts`) for unit and component tests under `src/`; Playwright smoke specs under `e2e/` against the production build with the API mocked by route interception (`e2e/support/mock-api.ts`). Every screen gets its axe check (`@axe-core/playwright`, `expectNoAccessibilityViolations`) in light AND dark, once, in the spec of its feature: `a11y.spec.ts` only adds touch targets, keyboard and reduced motion, and `ui-kit.spec.ts` checks the open overlays. A journey runs twice, light on mobile and dark on desktop (`VIEWPORT_BY_THEME` in `e2e/support/displays.ts`), never in the four combinations. Test what a user would miss, not decoration, constants or the `/dev` pages. The CI splits the smoke run over three runners. Every spec fails on any browser console error (hydration mismatches included)
 - **Linting**: ESLint with `typescript-eslint` strict + stylistic type-checked
 - **Formatting**: Prettier (same config as API and BackOffice)
 - **No analytics** (see KEI-135): do not add any tracking script or SDK
@@ -53,7 +53,7 @@ Design boards are exported as HTML and dropped in `temp/design/` (git-ignored, n
 - **Tablet**: 768–1023 px (`md`) uses the **mobile layout in a centered 720 px column** (`md:max-w-tablet`) unless a ticket says otherwise
 - **Desktop**: from 1024 px (`lg`), designs at 1440 px (`lg:max-w-desktop`)
 
-`SiteShell` (`src/components/shared/site-shell/`) already applies this column rule to the header and `<main>`. Its layout reads the session cookie on the server (`hasServerSession()` from `src/data-access/_shared/auth-storage/server-session.ts`) so the navigation renders signed in or out without a flash: signed in, a brand header and the bottom bar (My lists, Browse, Profile) below `lg` and the top nav from `lg`; signed out, only the logo and a brand Log in button, no bottom bar. The bottom bar is reserved under signed-in pages, and a mobile FAB goes in the `fab-slot` utility (right 16, bottom 100). A guest opening a signed-in page lands on `/auth/login?next=<page>`; read the return path with `resolveLoginReturnPath()` (`src/lib/login-return-path.ts`), never trust the raw parameter.
+`SiteShell` (`src/components/shared/site-shell/`) already applies this column rule to the header and `<main>`. Its layout reads the session cookie on the server (`hasServerSession()` from `src/data-access/_shared/auth-storage/server-session.ts`) so the navigation renders signed in or out without a flash: signed in, a brand header and the bottom bar (My lists, Browse, Inspiration, Profile) below `lg` and the top nav (My lists, Browse, Inspiration) from `lg`; signed out, the logo, the Inspiration link (Browse too from `lg`; below, Browse is in the footer) and a brand Log in button, no bottom bar. The bottom bar is reserved under signed-in pages, and a mobile FAB goes in the `fab-slot` utility (right 16, bottom 100). A guest opening a signed-in page lands on `/auth/login?next=<page>`; read the return path with `resolveLoginReturnPath()` (`src/lib/login-return-path.ts`), never trust the raw parameter.
 
 ### Design tokens
 
@@ -88,23 +88,24 @@ Every user-facing string is rendered through `react-intl`. There is no hardcoded
 
 - **Library**: `react-intl` (FormatJS, ICU). Client provider at `src/lib/i18n/i18n-provider/`, mounted inside `Providers` in `src/components/providers.tsx`.
 - **Catalogs**: split per-namespace under `src/lib/i18n/messages/{en,fr}/*.json` (one file per namespace: `common.json`, `auth.json`, `lists.json`, `invites.json`, `collaboration.json`…). Each locale is re-exported as a single flat catalog via `messages/en.ts` and `messages/fr.ts`; `messages/index.ts` exposes `MESSAGES` (per locale) and the `MessageId` type. Add a new string in the file that matches its namespace prefix — in BOTH locales. A new feature namespace gets a new pair of files, wired into `en.ts` and `fr.ts`.
-- **Key convention**: `<feature>.<component>.<purpose>` — e.g. `lists.overview.title`, `common.locale_picker.select_language`, `auth.login.title`.
+- **Key convention**: `<feature>.<component>.<purpose>` — e.g. `lists.overview.title`, `common.theme_picker.light`, `auth.login.title`.
 - **Adding a new string**: add the key to BOTH `en` and `fr` in the same PR. A PR that ships a new English string without the French counterpart (or vice versa) is blocked (`fr.ts` enforces it at typecheck through `satisfies Record<MessageId, string>`).
 - **Interpolation**: use ICU syntax (`{name}`, `{count, plural, one {# gift} other {# gifts}}`), never string concatenation.
 - **Client components**: use the typed `useTranslate()` hook — `const t = useTranslate(); t('auth.login.title')`. The `id` parameter is typed as `MessageId`, so typos fail typecheck. Read the active locale with `useLocale()` (hydration-safe, backed by the provider) — never `useLocaleStore((state) => state.locale)` in render, it mismatches the server HTML. Never call `useIntl()` directly outside `src/lib/i18n/`.
-- **Server components** (pages, layouts, `generateMetadata`, OG images): use `await getServerTranslate()` and `await getRequestLocale()` from `src/lib/i18n/server-translate.ts`. The locale comes from the `keimelion_locale` cookie (written by the locale store next to `localStorage`), falling back to `Accept-Language`, then `en`.
-- **Outside React**: for imperative client contexts (mutation callbacks, `queryClient` handlers, toast helpers), use `translate(id, values)` from `src/lib/i18n/translate.ts` — it reads the current locale from the Zustand store.
+- **Server components** (pages, layouts, `generateMetadata`, OG images): use `await getServerTranslate()` and `await getRequestLocale()` from `src/lib/i18n/server-translate.ts`. The locale comes from the URL prefix when there is one (`/fr/…`, `/en/…`, forwarded by `src/proxy.ts` in a request header), then the `keimelion_locale` cookie (written by the locale store next to `localStorage`), then `Accept-Language`, then `en`.
+- **Outside React**: for imperative client contexts (mutation callbacks, `queryClient` handlers, toast helpers), use `translate(id, values)` from `src/lib/i18n/translate.ts` — it reads the active locale through `getActiveLocale()` (URL prefix, then the Zustand store).
 - **Tests**: wrap components in `IntlProvider` via `renderWithIntl` / `renderWithQueryClient` from `src/test/test-utils.tsx` — both already include the English catalog.
-- **Locale resolution and switching**: `resolve-locale.ts` resolves the initial client locale from `localStorage` → `navigator.language` → `en`, and persists it to `localStorage` + the locale cookie. The `LocalePicker` drives `useLocaleStore`, then calls `router.refresh()` so server components re-render in the new locale. The `I18nProvider` renders the server's request locale during hydration, then follows the store; it also keeps `<html lang>` in sync. The locale flows to the API through the `Accept-Language` header set in `src/data-access/_shared/client/`.
+- **Locale resolution and switching**: `resolve-locale.ts` resolves the initial client locale from `localStorage` → locale cookie → URL prefix → `navigator.language` → `en`, and persists it to `localStorage` + the locale cookie. The language field of the profile drives `useLocaleStore`; it does not change the language of a prefixed URL. The `I18nProvider` follows the URL prefix; without one it renders the server's request locale during hydration, then follows the store; it also keeps `<html lang>` in sync. The locale flows to the API through the `Accept-Language` header set in `src/data-access/_shared/client/`.
+- **Per-language URLs**: the indexable pages (home, `/browse`, `/legal`, `/inspiration`, `/inspiration/occasion/<slug>`, `/inspiration/<slug>`) live under `/fr` and `/en`, in `[locale]` route folders whose page calls `requireLocale(await params)`. Without a prefix they redirect temporarily to the visitor's language (`src/middlewares/localize-url.ts`). The URL always wins over the stored locale, on the server and on the client. `src/lib/i18n/localized-path.ts` owns the list of localized paths. **Never hand-write a prefix**: link with `AppLink` (`src/components/shared/app-link.tsx`), which prefixes localized paths and leaves the others alone; outside a link, use `localizePath(path, locale)`. Compare `usePathname()` with `AppPaths` through `stripPathLocale()`. Signed-in, auth, invitation, `/l` and `/r` URLs carry no language.
 - **Enforcement**: no ESLint rule is wired today. Reviewers must reject any PR that introduces a raw string in JSX or a hardcoded label passed to a prop — the string belongs in the catalog.
 
 ### React/Next.js additions
 
-- **Server Components by default** — add `'use client'` only when needed (event handlers, hooks, browser APIs). Public guest pages (shared list, invite) must server-render their content: it is what link previews and slow phones see first
+- **Server Components by default** — add `'use client'` only when needed (event handlers, hooks, browser APIs). A `'use client'` file must export only components: a constant or helper imported from it by a server component arrives as a client reference (`undefined` members, or a runtime error), so keep those in a plain module. Public guest pages (shared list, invite) must server-render their content: it is what link previews and slow phones see first
 - **`React.JSX.Element` return type** on all components
 - **Props as interface** — `interface ComponentProps { ... }`, not inline type or `type`
 - **One component per file** — file name matches component name in kebab-case (`list-card.tsx` exports `ListCard`)
-- **Folder-per-component when 2+ files** — if a component has more than one file (a `.tsx` plus `.test.tsx`, `.css`, `.stories.tsx`…), wrap them in a folder named after the component and add an `index.ts` that re-exports so imports stay short. Example: `components/shared/locale-picker/{locale-picker.tsx, locale-picker.test.tsx, index.ts}` — imported as `@/components/shared/locale-picker`. Single-file components stay flat.
+- **Folder-per-component when 2+ files** — if a component has more than one file (a `.tsx` plus `.test.tsx`, `.css`, `.stories.tsx`…), wrap them in a folder named after the component and add an `index.ts` that re-exports so imports stay short. Example: `components/shared/appearance-picker/{appearance-picker.tsx, appearance-picker.test.tsx, index.ts}` — imported as `@/components/shared/appearance-picker`. Single-file components stay flat.
 - **Hooks prefix** — all custom hooks start with `use` (`useLists`, `useLogin`)
 - **One form for create + update** — single component with a `mode: 'create' | 'edit'` discriminated union prop; never two parallel forms (`ListForm`, not `ListCreateForm` + `ListEditForm`). See `.claude/coding-standards.md` for the pattern.
 
@@ -125,14 +126,14 @@ Rules distilled from past BackOffice code reviews — follow unless there's an e
 ```
 src/
   app/                  # Next.js App Router — pages and layouts only, no business logic
-    (public)/           # Pages open to everyone with the full app chrome (SiteShell): / (home), browse, legal…
-    (guest)/            # Guest pages reached from a shared link (GuestShell for signed-out visitors: logo, Log in, footer, no bottom bar; SiteShell once signed in): shared lists (/l), guest reservations (/r)…
+    (public)/           # Pages open to everyone with the full app chrome (SiteShell): [locale] (home), [locale]/legal, feedback…
+    (guest)/            # Guest pages reached from a shared link (GuestShell for signed-out visitors: logo, Inspiration, Log in, footer, no bottom bar; SiteShell once signed in): shared lists (/l), guest reservations (/r), [locale]/inspiration…
     (auth)/             # AuthShell pages: /auth/login, /auth/verify-email, /auth/reset-password… and /invites/accept
-    (app)/              # Signed-in pages (owners, editors): /lists… — gated by src/middlewares/require-session.ts
+    (app)/              # Signed-in pages (owners, editors): /lists…, /profile (and /profile/personal-info, its mobile sub-page), and [locale]/browse, open to guests — gated by src/middlewares/require-session.ts
     not-found.tsx       # 404 (the lost parcel) inside SiteShell; every route group has an error.tsx rendering RouteErrorState
   components/
     ui/                 # Our restyled primitives (shadcn + Radix) — owned code, see .claude/ui-kit.md
-    shared/             # Reusable app-level components (site-shell, locale-picker, theme-picker…)
+    shared/             # Reusable app-level components (site-shell, appearance-picker…)
   data-access/          # All API calls — mirrors db/ in the API
     _shared/            # Shared infra used across resources (not itself a resource)
       client/           # apiClient: the single SDK client (locale, token, session refresh)
@@ -151,6 +152,7 @@ src/
     i18n/               # i18n infrastructure (client provider, locale store, server helper, catalogs)
   proxy.ts              # Edge proxy entry (Next.js 16 — formerly middleware.ts). Next.js requires this exact path. Keep thin: composes helpers from middlewares/
   middlewares/          # Individual middleware helpers, each returns NextResponse | null (null = pass through)
+    localize-url.ts     # Redirects unprefixed localized pages, forwards the URL language to server components
     require-session.ts  # Gates signed-in routes (SIGNED_IN_PATH_PREFIXES) on the session cookie
 e2e/                    # Playwright smoke specs; support/ holds the route-interception API mock and the axe helper
 temp/                   # Git-ignored. temp/design/*.html = design exports (visual specs only)
@@ -160,14 +162,19 @@ temp/                   # Git-ignored. temp/design/*.html = design exports (visu
 
 The API builds the account email links from `WebAppPaths` in `Keimelion-API/src/shared/mail/mail.links.ts`. These routes must keep existing here, with the token read from the URL **fragment** (`#token=…`, never sent to the server):
 
-| Path                   | Purpose                                                                                                 |
-| ---------------------- | ------------------------------------------------------------------------------------------------------- |
-| `/auth/verify-email`   | Email verification link                                                                                 |
-| `/auth/reset-password` | Password reset link                                                                                     |
-| `/invites/accept`      | List invitation link                                                                                    |
-| `/r/<reservationId>`   | Manage (view, cancel) a guest reservation: reservation emails and the confirmation of the reserve sheet |
+| Path                         | Purpose                                                                                                 |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `/auth/verify-email`         | Email verification link                                                                                 |
+| `/auth/reset-password`       | Password reset link                                                                                     |
+| `/auth/confirm-email-change` | Confirmation of a new account email                                                                     |
+| `/invites/accept`            | List invitation link                                                                                    |
+| `/r/<reservationId>`         | Manage (view, cancel) a guest reservation: reservation emails and the confirmation of the reserve sheet |
 
 They are declared in `AppPaths` (`src/lib/app-paths.ts`). Renaming one is a cross-repo change: API first, then here.
+
+### SEO
+
+`src/features/seo/` owns the sitemap, robots, the canonical and hreflang links (`alternates.ts`) and the JSON-LD (`structured-data.ts`, rendered by `JsonLd`). A new indexable page is added to `localized-path.ts` and `INDEXABLE_STATIC_PATHS`, and declares `alternates: buildLocalizedAlternates(path, locale)`. **Inspiration** (`src/features/inspiration/`): an inspiration list lives only under its own language (`list.language`); the other locale answers 308 to it with the query string kept, its alternates hold that single URL (`buildSingleLanguageAlternates`) and the sitemap lists it once. The index and the occasion pages show the lists of the page language only; through `buildListingMetadata` they declare hreflang when both languages have lists and are noindex when theirs has none, and the sitemap lists them only in languages that have lists. `fetchInspirationListsOnServer()` and `fetchOccasionTypesOnServer()` keep their response in memory for 60 seconds per language (`src/lib/expiring-cache.ts`), because the API allows a visitor 10 summaries requests a minute. Shared lists (`/l`) and reservations (`/r`) stay noindex.
 
 ### data-access/ layer
 
@@ -220,7 +227,7 @@ npm run test:e2e   # Playwright smoke specs (e2e/) against the built app; run `n
 
 - `NEXT_PUBLIC_API_URL` — base URL of the Keimelion API (e.g. `http://localhost:3000`). Required, inlined at build time.
 - `NEXT_PUBLIC_WEB_APP_URL` — public origin of this app (e.g. `http://localhost:3002`), used as `metadataBase` and for absolute share links. Must match the API's `WEB_APP_URL`.
-- `NEXT_PUBLIC_EXTENSION_ID` — id of the Keimelion browser extension (Chrome), optional, inlined at build time. Once signed in, `ExtensionSessionOffer` (in the root layout) asks the extension through `chrome.runtime.sendMessage` whether it needs a session; only if it answers yes does the web app create a single-use code (`POST /v1/auth/extension-codes`) and send it, and the extension trades it for a session of its own. Never hand the extension the stored refresh token: the API rotates it on every use, so one of the two would be signed out. Empty: the extension is never asked. The extension lists this app's origin in its `externally_connectable`, which is what exposes `chrome.runtime` to the page.
+- `NEXT_PUBLIC_EXTENSION_ID` — id of the Keimelion browser extension (Chrome), optional, inlined at build time. Once signed in, `ExtensionSessionOffer` (in the root layout) asks the extension through `chrome.runtime.sendMessage` whether it needs a session; only if it answers yes does the web app create a single-use code (`POST /v1/auth/extension-codes`) and send it, and the extension trades it for a session of its own. Never hand the extension the stored refresh token: the API rotates it on every use, so one of the two would be signed out. Empty: the extension is never asked, and the extension tile and the editor tip, which link to its Chrome Web Store listing (`getExtensionStoreUrl()`), are hidden. Its answer also sets `useExtensionPresence()` (`src/lib/extension-presence.ts`): both only show once it is `absent`. The extension lists this app's origin in its `externally_connectable`, which is what exposes `chrome.runtime` to the page.
 - `ENABLE_DEV_PAGES` — server-only, read at runtime. Dev builds always serve the developer pages under `/dev` (`/dev/tokens`); a production build returns 404 for them unless this is `true`. Only the Playwright smoke run sets it, never a deployed environment.
 - `API_INTERNAL_URL` — server-only, read at runtime. Base URL server components use to reach the API (e.g. `http://api:3000` in the compose network), falling back to `NEXT_PUBLIC_API_URL`. Server requests forward the visitor IP from the proxy's `X-Real-IP`, else the last `X-Forwarded-For` entry. The Playwright run points it at its node mock (`e2e/support/server-api-mock.ts`, port 3099).
 

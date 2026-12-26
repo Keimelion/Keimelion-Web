@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { expect, waitForCssTransitionsToSettle } from './test'
+import { expect, waitForCssAnimationsToSettle } from './test'
 
 const MIN_TOUCH_TARGET_PX = 44
 const SETTLE_MS = 1000
@@ -35,7 +35,7 @@ export async function expectTouchTargetsOfAtLeast44Px(page: Page): Promise<void>
 }
 
 export async function expectFocusRingOnFocusedElement(page: Page): Promise<string> {
-  await waitForCssTransitionsToSettle(page)
+  await waitForCssAnimationsToSettle(page)
   const focus = await page.evaluate(describeFocusRing)
   expect(focus.hasRing, `Focus ring (focus token) on ${focus.control}`).toBe(true)
   return focus.control

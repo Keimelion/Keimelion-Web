@@ -57,6 +57,7 @@ export function ListForm({ mode, onClose }: ListFormProps): React.JSX.Element {
           <ListFormFields
             control={form.control}
             isOwner={!isEdit || mode.isOwner}
+            hasPersonalNote={isEdit && mode.isOwner}
             isDisabled={isPending}
           />
           {isEdit ? null : <PrivacyNote />}
@@ -116,9 +117,11 @@ function ListFormFooter({ mode, onCancel, submitButton }: ListFormFooterProps): 
     <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
       <ListDangerZone mode={mode} />
       <div className="hidden gap-2.5 lg:flex">
-        <Button variant="ghost" onClick={onCancel}>
-          {t('lists.form.cancel')}
-        </Button>
+        {mode.type === ListFormModes.EDIT ? null : (
+          <Button variant="ghost" onClick={onCancel}>
+            {t('lists.form.cancel')}
+          </Button>
+        )}
         {submitButton}
       </div>
     </div>
@@ -150,9 +153,9 @@ interface LivePreviewProps {
 
 function LivePreview({ control, isPrivate }: LivePreviewProps): React.JSX.Element {
   const occasionTypesQuery = useOccasionTypes()
-  const [title, occasionTypeId, eventDate, description] = useWatch({
+  const [title, occasionTypeId, eventDate, description, personalNote] = useWatch({
     control,
-    name: ['title', 'occasionTypeId', 'eventDate', 'description'],
+    name: ['title', 'occasionTypeId', 'eventDate', 'description', 'personalNote'],
   })
   const occasion = occasionTypesQuery.data?.find(({ id }) => id === occasionTypeId) ?? null
   return (
@@ -161,6 +164,7 @@ function LivePreview({ control, isPrivate }: LivePreviewProps): React.JSX.Elemen
       occasion={occasion}
       eventDate={eventDate}
       description={description}
+      personalNote={personalNote}
       isPrivate={isPrivate}
     />
   )

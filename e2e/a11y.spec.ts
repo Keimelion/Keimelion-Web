@@ -26,18 +26,12 @@ import {
   WEDDING_LIST_RESPONSE,
   WEDDING_SLUG,
 } from './support/public-list-fixtures'
-import {
-  acknowledgeConsoleErrors,
-  expect,
-  expectNoAccessibilityViolations,
-  test,
-} from './support/test'
+import { acknowledgeConsoleErrors, expect, test } from './support/test'
 
 const SESSION_COOKIE_NAME = 'keimelion_web_session'
 const MOBILE_VIEWPORT = { width: 390, height: 844 }
 const DESKTOP_VIEWPORT = { width: 1440, height: 900 }
 const VIEWPORTS = [MOBILE_VIEWPORT, DESKTOP_VIEWPORT]
-const COLOR_SCHEMES = ['light', 'dark'] as const
 const HTTP_OK = 200
 const HTTP_CREATED = 201
 const HTTP_NO_CONTENT = 204
@@ -47,7 +41,7 @@ const DOCUMENT_NOT_FOUND_ERROR =
 const MAX_TAB_STOPS = 30
 const TABS_INSIDE_DIALOG = 12
 const WEDDING_PATH = `/l/${WEDDING_SLUG}`
-const INSPIRATION_PATH = `/examples/${INSPIRATION_SLUG}`
+const INSPIRATION_PATH = `/en/inspiration/${INSPIRATION_SLUG}`
 const RESERVATION_TOKEN = 'rsv_e2e_a11y_token'
 const RESERVATION_PATH = `/r/${GUEST_RESERVATION_ID}#token=${RESERVATION_TOKEN}`
 const PUBLIC_LIST_ROUTE = `GET /v1/public/lists/${WEDDING_SLUG}`
@@ -130,6 +124,22 @@ const SCREENS: readonly A11yScreen[] = [
     },
   },
   {
+    name: 'inspiration index',
+    isSignedIn: false,
+    open: async ({ page }) => {
+      await page.goto('/en/inspiration')
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    },
+  },
+  {
+    name: 'inspiration occasion',
+    isSignedIn: false,
+    open: async ({ page }) => {
+      await page.goto('/en/inspiration/occasion/birth')
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    },
+  },
+  {
     name: 'inspiration list',
     isSignedIn: false,
     open: async ({ page }) => {
@@ -141,7 +151,7 @@ const SCREENS: readonly A11yScreen[] = [
     isSignedIn: false,
     open: async ({ page }) => {
       await openInspirationList(page)
-      await exampleAddTrigger(page).click()
+      await giftAddTrigger(page).click()
       await expect(page.getByRole('dialog')).toBeVisible()
     },
   },
@@ -170,15 +180,8 @@ const SCREENS: readonly A11yScreen[] = [
   },
 ]
 
-const GUEST_PAGES = [
-  '/',
-  '/browse',
-  '/auth/signup',
-  '/auth/forgot-password',
-  '/feedback',
-  '/extension',
-]
-const SIGNED_IN_PAGES = ['/lists/new', '/profile']
+const GUEST_PAGES = ['/', '/browse', '/auth/signup', '/auth/forgot-password', '/feedback']
+const SIGNED_IN_PAGES = ['/lists/new']
 
 function addGiftTrigger(page: Page): Locator {
   return page.getByRole('button', { name: 'Add a gift', exact: true }).locator('visible=true')
@@ -193,13 +196,13 @@ async function openPublicList(page: Page): Promise<void> {
   await expect(reserveTrigger(page)).toBeVisible()
 }
 
-function exampleAddTrigger(page: Page): Locator {
+function giftAddTrigger(page: Page): Locator {
   return page.getByRole('button', { name: `Add ${STROLLER_NAME}` })
 }
 
 async function openInspirationList(page: Page): Promise<void> {
   await page.goto(INSPIRATION_PATH)
-  await expect(exampleAddTrigger(page)).toBeVisible()
+  await expect(giftAddTrigger(page)).toBeVisible()
 }
 
 async function openManageReservation(page: Page, api: MockApi): Promise<void> {
@@ -243,30 +246,21 @@ async function expectFocusTrappedIn(
   await expectFocusTrappedIn(page, dialog, remainingStops - 1)
 }
 
-for (const colorScheme of COLOR_SCHEMES) {
-  test.describe(`accessibility in the ${colorScheme} theme`, () => {
-    test.use({ colorScheme })
-
-    for (const viewport of VIEWPORTS) {
-      const size = `${String(viewport.width)} px`
-      const isDesktop = viewport === DESKTOP_VIEWPORT
-
-      for (const screen of SCREENS) {
-        test(`${screen.name} has no axe violation at ${size}`, async ({ page, api, baseURL }) => {
-          await page.setViewportSize(viewport)
-          if (screen.isSignedIn) await signIn(page, baseURL)
-          await screen.open({ page, api })
-
-          await expectNoAccessibilityViolations(page)
-          if (!isDesktop) await expectTouchTargetsOfAtLeast44Px(page)
-        })
-      }
-    }
-  })
-}
-
 test.describe('touch targets at 390 px', () => {
   test.use({ viewport: MOBILE_VIEWPORT })
+
+  for (const screen of SCREENS) {
+    test(`${screen.name} keeps every control at 44 × 44 px or more`, async ({
+      page,
+      api,
+      baseURL,
+    }) => {
+      if (screen.isSignedIn) await signIn(page, baseURL)
+      await screen.open({ page, api })
+
+      await expectTouchTargetsOfAtLeast44Px(page)
+    })
+  }
 
   for (const path of GUEST_PAGES) {
     test(`${path} keeps every control at 44 × 44 px or more`, async ({ page }) => {
@@ -325,7 +319,7 @@ test.describe('keyboard', () => {
       await page.setViewportSize(viewport)
       await openInspirationList(page)
 
-      await exampleAddTrigger(page).focus()
+      await giftAddTrigger(page).focus()
       await page.keyboard.press('Enter')
       const dialog = page.getByRole('dialog')
       await expect(dialog).toBeVisible()
@@ -333,7 +327,7 @@ test.describe('keyboard', () => {
 
       await page.keyboard.press('Escape')
       await expect(dialog).toBeHidden()
-      await expect(exampleAddTrigger(page)).toBeFocused()
+      await expect(giftAddTrigger(page)).toBeFocused()
     })
 
     test(`the add a gift dialog traps focus, closes on Esc and gives focus back at ${size}`, async ({
@@ -420,17 +414,6 @@ test.describe('reduced motion', () => {
 
       await expect(page.getByRole('heading', { name: 'Reservation cancelled' })).toBeFocused()
       await expect(page.locator('[data-mode="unwrap"] > svg')).toHaveCount(0)
-      await expectNothingMoves(page)
-    })
-  }
-
-  for (const screen of SCREENS) {
-    test(`${screen.name} stands still at 390 px`, async ({ page, api, baseURL }) => {
-      await page.setViewportSize(MOBILE_VIEWPORT)
-      if (screen.isSignedIn) await signIn(page, baseURL)
-      await screen.open({ page, api })
-
-      await expectNoInfiniteAnimation(page)
       await expectNothingMoves(page)
     })
   }

@@ -1,6 +1,6 @@
 import { InviteStatuses, ListUserRoles } from '@keimelion/sdk/enums'
 import type { InviteStatus, ListUserRole } from '@keimelion/sdk/enums'
-import { getInitial } from '@/features/collaboration/collaboration'
+import { getInitial } from '@/lib/initial'
 import type { EditorList } from '@/features/list-editor/list-editor'
 
 type Collaborator = EditorList['collaborators'][number]
@@ -15,6 +15,7 @@ export interface ListMember {
   name: string
   email: string | null
   initial: string
+  photoUrl: string | null
   role: ListUserRole
   status: InviteStatus
   expiresAt: Date | null
@@ -124,6 +125,7 @@ function collaboratorToMember(collaborator: Collaborator): ListMember {
     name: email,
     email: null,
     initial: getInitial(email),
+    photoUrl: null,
     role: collaborator.role,
     status: collaborator.status,
     expiresAt: collaborator.expiresAt,
@@ -140,6 +142,7 @@ function personToMember(person: Person, role: ListUserRole, status: InviteStatus
     name,
     email: name === person.email ? null : person.email,
     initial: getInitial(name),
+    photoUrl: person.avatar?.urls.sm ?? null,
     role,
     status,
     expiresAt: null,

@@ -1,5 +1,9 @@
 import { z } from 'zod'
-import { usernameInputSchema, newPasswordInputSchema } from '@/features/auth/auth.input-schemas'
+import {
+  emailInputSchema,
+  newPasswordInputSchema,
+  usernameInputSchema,
+} from '@/features/auth/auth.input-schemas'
 import { LOCALES } from '@/lib/i18n/locale'
 import { translate } from '@/lib/i18n/translate'
 
@@ -20,5 +24,16 @@ export const changePasswordInputSchema = z
     path: ['confirmation'],
     error: () => translate('auth.fields.confirmation_mismatch'),
   })
+
+export function buildChangeEmailInputSchema(currentEmail: string) {
+  return z.object({
+    newEmail: emailInputSchema.refine((email) => email !== currentEmail.toLowerCase(), {
+      error: () => translate('profile.email.unchanged'),
+    }),
+    currentPassword: z.string().min(1, { error: () => translate('auth.fields.password_required') }),
+  })
+}
+
+export type ChangeEmailInput = z.infer<ReturnType<typeof buildChangeEmailInputSchema>>
 
 export type ChangePasswordInput = z.infer<typeof changePasswordInputSchema>

@@ -10,6 +10,7 @@ import { useMyListsLibrary } from '@/features/lists/hooks/use-my-lists-library'
 import type { MyListsLibrary } from '@/features/lists/hooks/use-my-lists-library'
 import { splitListsByOwnership } from '@/features/lists/my-lists'
 import type { MyList } from '@/features/lists/my-lists'
+import { getExtensionStoreUrl } from '@/lib/extension-store'
 import { useTranslate } from '@/lib/i18n/use-translate'
 
 interface ListsBoardProps {
@@ -28,6 +29,7 @@ export function ListsBoard({
   createdListId,
 }: ListsBoardProps): React.JSX.Element {
   const t = useTranslate()
+  const storeUrl = getExtensionStoreUrl()
   const { itemsByListId } = useMyListsLibrary()
   const { mine, shared } = splitListsByOwnership(lists, currentUserId)
   return (
@@ -49,7 +51,7 @@ export function ListsBoard({
             hint={t('lists.overview.new_list_hint')}
             className={null}
           />
-          <ExtensionTile />
+          {storeUrl === null ? null : <ExtensionTile storeUrl={storeUrl} />}
         </ul>
       </section>
       <SharedWithMe isEmailVerified={isEmailVerified} hasSharedLists={shared.length > 0}>

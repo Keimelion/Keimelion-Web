@@ -29,6 +29,7 @@ type PersonalInfoField = (typeof PERSONAL_INFO_FIELDS)[number]
 interface PersonalInfoForm {
   form: UseFormReturn<PersonalInfoInput>
   submit: (values: PersonalInfoInput) => void
+  cancel: () => void
   isPending: boolean
   isDirty: boolean
   isSaved: boolean
@@ -68,7 +69,18 @@ export function usePersonalInfoForm(user: UserDetailParsed): PersonalInfoForm {
       },
     })
   }
-  return { form, submit, isPending: update.isPending, isDirty, isSaved: isSaved && !isDirty }
+  const cancel = (): void => {
+    form.setFocus('username')
+    form.reset()
+  }
+  return {
+    form,
+    submit,
+    cancel,
+    isPending: update.isPending,
+    isDirty,
+    isSaved: isSaved && !isDirty,
+  }
 }
 
 function collectProfileChanges(

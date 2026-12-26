@@ -9,9 +9,11 @@ export const AppPaths = {
   VERIFY_EMAIL: '/auth/verify-email',
   CHECK_INBOX: '/auth/check-inbox',
   RESET_PASSWORD: '/auth/reset-password',
+  CONFIRM_EMAIL_CHANGE: '/auth/confirm-email-change',
   LISTS: '/lists',
   NEW_LIST: '/lists/new',
   PROFILE: '/profile',
+  PROFILE_PERSONAL_INFO: '/profile/personal-info',
   GOODBYE: '/goodbye',
   FEEDBACK: '/feedback',
   LEGAL: '/legal',
@@ -22,9 +24,9 @@ export const AppPaths = {
   COOKIES: '/legal#cookies',
   ACCEPT_LIST_INVITE: '/invites/accept',
   PUBLIC_LIST: '/l',
-  EXAMPLES: '/examples',
+  INSPIRATION: '/inspiration',
+  INSPIRATION_OCCASION: '/inspiration/occasion',
   MANAGE_RESERVATION: '/r',
-  EXTENSION: '/extension',
   DEV_TOKENS: '/dev/tokens',
 } as const
 
@@ -41,8 +43,6 @@ export const ADD_ITEM_PARAM = 'add'
 export const ADD_LINK_PARAM = 'link'
 
 export const START_FROM_LIST_PARAM = 'start'
-
-export const SELECTED_GIFTS_PARAM = 'gifts'
 
 export const BROWSE_QUERY_PARAM = 'q'
 
@@ -85,26 +85,24 @@ export function buildPublicListPath(slug: string): string {
   return `${AppPaths.PUBLIC_LIST}/${encodeURIComponent(slug)}`
 }
 
-export function buildExamplePath(slug: string): string {
-  return `${AppPaths.EXAMPLES}/${encodeURIComponent(slug)}`
+export function buildInspirationPath(slug: string): string {
+  return `${AppPaths.INSPIRATION}/${encodeURIComponent(slug)}`
 }
 
-export function buildExampleAddItemPath(slug: string, listItemId: string): string {
+export function buildInspirationOccasionPath(occasionSlug: string): string {
+  return `${AppPaths.INSPIRATION_OCCASION}/${encodeURIComponent(occasionSlug)}`
+}
+
+export function buildInspirationAddItemPath(slug: string, listItemId: string): string {
   const query = new URLSearchParams()
   query.set(ADD_ITEM_PARAM, listItemId)
-  return `${buildExamplePath(slug)}?${query.toString()}`
+  return `${buildInspirationPath(slug)}?${query.toString()}`
 }
 
-export function buildExampleStartPath(slug: string, listId: string): string {
+export function buildInspirationStartPath(slug: string, listId: string): string {
   const query = new URLSearchParams()
   query.set(START_FROM_LIST_PARAM, listId)
-  return `${buildExamplePath(slug)}?${query.toString()}`
-}
-
-export function buildExampleSelectionPath(slug: string, listItemIds: readonly string[]): string {
-  const query = new URLSearchParams()
-  query.set(SELECTED_GIFTS_PARAM, listItemIds.join(','))
-  return `${buildExamplePath(slug)}?${query.toString()}`
+  return `${buildInspirationPath(slug)}?${query.toString()}`
 }
 
 export function buildReservationPath(reservationId: string): string {

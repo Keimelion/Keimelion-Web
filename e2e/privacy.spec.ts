@@ -36,6 +36,7 @@ const WEDDING_LIST: ListFixture = {
   visibility: 'private',
   occasionTypeId: null,
   eventDate: null,
+  coverImage: null,
   owner: { id: CURRENT_USER_ID, email: 'lea@example.com', username: 'Léa', avatar: null },
   collaborators: [
     {
@@ -48,6 +49,9 @@ const WEDDING_LIST: ListFixture = {
     },
   ],
   tags: [],
+  personalNote: null,
+  isInspiration: false,
+  language: null,
   createdAt: FIXTURE_TIMESTAMP,
   updatedAt: FIXTURE_TIMESTAMP,
   itemCount: 0,

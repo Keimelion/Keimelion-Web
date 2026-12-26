@@ -16,7 +16,7 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable'
 import { useId } from 'react'
-import { ITEM_GRID_CLASS_NAME } from '@/features/list-editor/components/item-grid'
+import { getItemGridClassName } from '@/features/list-editor/components/item-grid'
 import { ItemRow } from '@/features/list-editor/components/item-row'
 import type { EditorItem } from '@/features/list-editor/list-editor'
 import type { TranslateFn } from '@/lib/i18n/use-translate'
@@ -30,8 +30,9 @@ interface ItemsListProps {
   items: readonly EditorItem[]
   paper: OccasionPaper
   isGivenShown: boolean
+  hasAuthorColumn: boolean
   arrivedItemIds: ReadonlySet<string>
-  onReorder: (orderedItems: readonly EditorItem[], movedItemId: string) => void
+  onReorder: (orderedItems: readonly EditorItem[]) => void
   onOpenItem: (listItemId: string) => void
   onRemoveItem: (listItem: EditorItem) => void
 }
@@ -40,6 +41,7 @@ export function ItemsList({
   items,
   paper,
   isGivenShown,
+  hasAuthorColumn,
   arrivedItemIds,
   onReorder,
   onOpenItem,
@@ -60,7 +62,7 @@ export function ItemsList({
     const fromIndex = itemIds.indexOf(String(active.id))
     const toIndex = itemIds.indexOf(String(over.id))
     if (fromIndex === -1 || toIndex === -1) return
-    onReorder(arrayMove([...items], fromIndex, toIndex), String(active.id))
+    onReorder(arrayMove([...items], fromIndex, toIndex))
   }
 
   return (
@@ -75,7 +77,7 @@ export function ItemsList({
       }}
     >
       <SortableContext items={itemIds} strategy={verticalListSortingStrategy}>
-        <ItemColumnTitles />
+        <ItemColumnTitles hasAuthorColumn={hasAuthorColumn} />
         <ul
           aria-label={t('lists.editor.items_label')}
           className="flex min-w-0 flex-col gap-2 lg:gap-4"
@@ -86,6 +88,7 @@ export function ItemsList({
               listItem={listItem}
               paper={paper}
               isGivenShown={isGivenShown}
+              hasAuthorColumn={hasAuthorColumn}
               hasJustArrived={arrivedItemIds.has(listItem.id)}
               onOpen={() => {
                 onOpenItem(listItem.id)
@@ -101,20 +104,26 @@ export function ItemsList({
   )
 }
 
-function ItemColumnTitles(): React.JSX.Element {
+interface ItemColumnTitlesProps {
+  hasAuthorColumn: boolean
+}
+
+function ItemColumnTitles({ hasAuthorColumn }: ItemColumnTitlesProps): React.JSX.Element {
   const t = useTranslate()
   return (
     <div
       aria-hidden="true"
       className={cn(
         'hidden px-4 font-mono text-label text-muted-foreground uppercase lg:grid',
-        ITEM_GRID_CLASS_NAME,
+        getItemGridClassName(hasAuthorColumn),
       )}
     >
       <span className="col-start-3">{t('lists.editor.column_gift')}</span>
       <span className="text-right">{t('lists.editor.column_price')}</span>
       <span className="text-center">{t('lists.editor.column_quantity')}</span>
-      <span className="text-center">{t('lists.editor.column_added_by')}</span>
+      {hasAuthorColumn ? (
+        <span className="text-center">{t('lists.editor.column_added_by')}</span>
+      ) : null}
     </div>
   )
 }

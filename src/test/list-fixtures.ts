@@ -37,6 +37,7 @@ export function buildEditorList(overrides: Partial<ListDetailParsed> = {}): List
     visibility: 'private',
     occasionTypeId: WEDDING_TYPE_ID,
     eventDate: '2027-06-14',
+    coverImage: null,
     owner: buildPerson(LEA_ID, 'Léa'),
     collaborators: [
       {
@@ -49,6 +50,9 @@ export function buildEditorList(overrides: Partial<ListDetailParsed> = {}): List
       },
     ],
     tags: [],
+    personalNote: null,
+    isInspiration: false,
+    language: null,
     createdAt: FIXTURE_DATE,
     updatedAt: FIXTURE_DATE,
     ...overrides,
@@ -128,7 +132,10 @@ export function buildPublicList(items: PublicListItemFixture[]): PublicListDetai
     description: list.description,
     occasionTypeId: list.occasionTypeId,
     eventDate: list.eventDate,
+    personalNote: null,
     isInspiration: false,
+    language: null,
+    creator: null,
     owner: { id: LEA_ID, username: 'Léa', avatar: null },
     tags: [],
     items,

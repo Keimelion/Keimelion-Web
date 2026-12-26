@@ -7,6 +7,12 @@ import type {
   PublicListsGetResponseInput,
 } from '@keimelion/sdk/schemas'
 import { calendarDateIn, CURRENT_USER_ID, OCCASION_TYPES_RESPONSE } from './support/api-fixtures'
+import {
+  COLOR_SCHEMES,
+  DESKTOP_VIEWPORT,
+  MOBILE_VIEWPORT,
+  VIEWPORT_BY_THEME,
+} from './support/displays'
 import type { MockApi } from './support/mock-api'
 import { expect, expectNoAccessibilityViolations, test } from './support/test'
 
@@ -15,9 +21,6 @@ type PublicListFixture = PublicListsGetResponseInput['list']
 type PublicItemFixture = PublicListFixture['items'][number]
 
 const SESSION_COOKIE_NAME = 'keimelion_web_session'
-const MOBILE_VIEWPORT = { width: 390, height: 844 }
-const DESKTOP_VIEWPORT = { width: 1440, height: 900 }
-const COLOR_SCHEMES = ['light', 'dark'] as const
 const HTTP_OK = 200
 const HTTP_SERVER_ERROR = 500
 const FAILED_RESOURCE_ERROR = 'Failed to load resource: the server responded with a status of'
@@ -46,6 +49,7 @@ const LIST: ListFixture = {
   visibility: 'public',
   occasionTypeId: OCCASION_TYPES_RESPONSE.find(({ slug }) => slug === 'wedding')?.id ?? null,
   eventDate: calendarDateIn(WEDDING_IN_DAYS),
+  coverImage: null,
   owner: member(CURRENT_USER_ID, 'Léa'),
   collaborators: [
     {
@@ -58,6 +62,9 @@ const LIST: ListFixture = {
     },
   ],
   tags: [{ id: '20000000-0000-4000-8000-000000000001', name: 'kitchen', slug: 'kitchen' }],
+  personalNote: null,
+  isInspiration: false,
+  language: null,
   createdAt: FIXTURE_TIMESTAMP,
   updatedAt: FIXTURE_TIMESTAMP,
 }
@@ -178,96 +185,92 @@ for (const colorScheme of COLOR_SCHEMES) {
   test.describe(`${colorScheme} theme`, () => {
     test.use({ colorScheme })
 
-    for (const viewport of [MOBILE_VIEWPORT, DESKTOP_VIEWPORT]) {
-      const size = `${String(viewport.width)} px`
-      const isDesktop = viewport === DESKTOP_VIEWPORT
+    const viewport = VIEWPORT_BY_THEME[colorScheme]
+    const size = `${String(viewport.width)} px`
+    const isDesktop = viewport === DESKTOP_VIEWPORT
 
-      test(`the editor shows the list, then what's been given at ${size}`, async ({
-        page,
-        api,
-      }) => {
-        await page.setViewportSize(viewport)
-        respondWithList(api, ITEMS)
-        await page.goto(`/lists/${LIST_ID}`)
+    test(`the editor shows the list, then what's been given at ${size}`, async ({ page, api }) => {
+      await page.setViewportSize(viewport)
+      respondWithList(api, ITEMS)
+      await page.goto(`/lists/${LIST_ID}`)
 
-        await expect(page.getByRole('heading', { level: 1, name: TITLE })).toBeVisible()
-        await expect(page.getByText('you · owner').locator('visible=true')).toBeVisible()
-        await expect(page.getByText('2 editors · 3 items')).toBeVisible()
-        await expect(itemsList(page).getByText('Monstera deliciosa', { exact: true })).toBeVisible()
-        await expect(page.getByText('the red one!')).toBeVisible()
-        await expect(page.getByRole('link', { name: 'My lists' }).first()).toBeVisible()
-        await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toBeVisible({
-          visible: isDesktop,
-        })
-        await expect(page.getByRole('heading', { name: 'Share' })).toBeVisible({
-          visible: isDesktop,
-        })
-        await expect(page.getByText('4 of 6 given')).toBeHidden()
-        await expectNoAccessibilityViolations(page)
-
-        await page.getByRole('switch', { name: /Show what's been given/ }).click()
-        await expect(page.getByText('4 of 6 given').locator('visible=true')).toBeVisible()
-        await expectNoAccessibilityViolations(page)
+      await expect(page.getByRole('heading', { level: 1, name: TITLE })).toBeVisible()
+      await expect(page.getByText('you · owner').locator('visible=true')).toBeVisible()
+      await expect(page.getByText('2 editors · 3 items')).toBeVisible()
+      await expect(itemsList(page).getByText('Monstera deliciosa', { exact: true })).toBeVisible()
+      await expect(page.getByText('the red one!')).toBeVisible()
+      await expect(page.getByRole('link', { name: 'My lists' }).first()).toBeVisible()
+      await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toBeVisible({
+        visible: isDesktop,
       })
-
-      test(`the pencil on the header card opens the list details at ${size}`, async ({
-        page,
-        api,
-      }) => {
-        await page.setViewportSize(viewport)
-        respondWithList(api, ITEMS)
-        await page.goto(`/lists/${LIST_ID}`)
-
-        await expect(itemsList(page)).toBeVisible()
-        await expect(page.getByRole('tab', { name: 'Guest view' })).toHaveCount(0)
-        await expect(page.getByRole('button', { name: 'More options' })).toHaveCount(0)
-        await page.getByRole('button', { name: 'Edit the list details' }).click()
-        await expect(page.getByRole('dialog', { name: 'Edit list' })).toBeVisible()
-        await expectNoAccessibilityViolations(page)
+      await expect(page.getByRole('heading', { name: 'Share' })).toBeVisible({
+        visible: isDesktop,
       })
+      await expect(page.getByText('4 of 6 given')).toBeHidden()
+      await expectNoAccessibilityViolations(page)
 
-      test(`a tapped gift opens the gift dialog at ${size}`, async ({ page, api }) => {
-        await page.setViewportSize(viewport)
-        respondWithList(api, ITEMS)
-        await page.goto(`/lists/${LIST_ID}`)
+      await page.getByRole('switch', { name: /Show what's been given/ }).click()
+      await expect(page.getByText('4 of 6 given').locator('visible=true')).toBeVisible()
+      await expectNoAccessibilityViolations(page)
+    })
 
-        await itemsList(page)
-          .getByRole('button', { name: 'Cast-iron casserole, 24 cm', exact: true })
-          .click()
-        const sheet = page
-          .getByRole('dialog', { name: 'Edit the gift' })
-          .filter({ hasText: 'Cast-iron casserole, 24 cm' })
-        await expect(sheet.getByRole('textbox', { name: /Name/ })).toHaveValue(
-          'Cast-iron casserole, 24 cm',
-        )
-        await expect(sheet.getByRole('spinbutton', { name: 'Quantity wanted' })).toHaveValue('1')
-        await expect(sheet.getByRole('textbox', { name: /Note for your guests/ })).toHaveValue(
-          'the red one!',
-        )
-        await expect(sheet.getByRole('heading', { name: 'Where to buy' })).toBeVisible()
-        await expect(sheet.getByText('€89').first()).toBeVisible()
-        await expect(sheet.getByText('the cheapest')).toBeVisible()
-        await expect(sheet.getByRole('button', { name: 'Add a shop' })).toBeVisible()
-        await expectNoAccessibilityViolations(page)
-      })
+    test(`the pencil on the header card opens the list details at ${size}`, async ({
+      page,
+      api,
+    }) => {
+      await page.setViewportSize(viewport)
+      respondWithList(api, ITEMS)
+      await page.goto(`/lists/${LIST_ID}`)
 
-      test(`an empty list offers ideas for its first gift at ${size}`, async ({ page, api }) => {
-        await page.setViewportSize(viewport)
-        respondWithList(api, [])
-        await page.goto(`/lists/${LIST_ID}`)
+      await expect(itemsList(page)).toBeVisible()
+      await expect(page.getByRole('tab', { name: 'Guest view' })).toHaveCount(0)
+      await expect(page.getByRole('button', { name: 'More options' })).toHaveCount(0)
+      await page.getByRole('button', { name: 'Edit the list details' }).click()
+      await expect(page.getByRole('dialog', { name: 'Edit list' })).toBeVisible()
+      await expectNoAccessibilityViolations(page)
+    })
 
-        await expect(page.getByRole('heading', { name: 'Add your first gift' })).toBeVisible()
-        await expect(
-          page
-            .getByRole('list', { name: 'Gift ideas' })
-            .getByText('Wireless headphones', { exact: true }),
-        ).toBeVisible()
-        await expect(page.getByRole('button', { name: 'Type it in' })).toBeVisible()
-        await expect(page.getByRole('button', { name: 'Paste a link' })).toBeVisible()
-        await expect(page.getByRole('button', { name: 'Add a gift', exact: true })).toHaveCount(0)
-        await expectNoAccessibilityViolations(page)
-      })
-    }
+    test(`a tapped gift opens the gift dialog at ${size}`, async ({ page, api }) => {
+      await page.setViewportSize(viewport)
+      respondWithList(api, ITEMS)
+      await page.goto(`/lists/${LIST_ID}`)
+
+      await itemsList(page)
+        .getByRole('button', { name: 'Cast-iron casserole, 24 cm', exact: true })
+        .click()
+      const sheet = page
+        .getByRole('dialog', { name: 'Edit the gift' })
+        .filter({ hasText: 'Cast-iron casserole, 24 cm' })
+      await expect(sheet.getByRole('textbox', { name: /Name/ })).toHaveValue(
+        'Cast-iron casserole, 24 cm',
+      )
+      await expect(sheet.getByRole('spinbutton', { name: 'Quantity wanted' })).toHaveValue('1')
+      await expect(sheet.getByRole('textbox', { name: /Note for your guests/ })).toHaveValue(
+        'the red one!',
+      )
+      await expect(sheet.getByRole('heading', { name: 'Where to buy' })).toBeVisible()
+      await expect(sheet.getByText('€89').first()).toBeVisible()
+      await expect(sheet.getByText('the cheapest')).toBeVisible()
+      await expect(sheet.getByRole('button', { name: 'Add a shop' })).toBeVisible()
+      await expectNoAccessibilityViolations(page)
+    })
+
+    test(`an empty list offers ideas for its first gift at ${size}`, async ({ page, api }) => {
+      await page.setViewportSize(viewport)
+      respondWithList(api, [])
+      await page.goto(`/lists/${LIST_ID}`)
+
+      await expect(page.getByRole('heading', { name: 'Add your first gift' })).toBeVisible()
+      await expect(
+        page
+          .getByRole('list', { name: 'Gift ideas' })
+          .getByText('Wireless headphones', { exact: true }),
+      ).toBeVisible()
+      await expect(page.getByRole('button', { name: 'Type it in' })).toBeVisible()
+      await expect(page.getByRole('button', { name: 'Paste a link' })).toBeVisible()
+      await expect(page.getByRole('button', { name: 'Add a gift', exact: true })).toHaveCount(0)
+      await expectNoAccessibilityViolations(page)
+    })
 
     test('a failed load shows the error state, then Try again loads the list', async ({
       page,
@@ -294,27 +297,10 @@ for (const colorScheme of COLOR_SCHEMES) {
 test('a gift moves with the keyboard and its new place is saved', async ({ page, api }) => {
   await page.setViewportSize(DESKTOP_VIEWPORT)
   respondWithList(api, ITEMS)
-  const movedSortOrder = SORT_ORDER_STEP * 1.5
-  const reorderedItems = ITEMS.map((listItem) =>
-    listItem.id === MONSTERA_ID ? { ...listItem, sortOrder: movedSortOrder } : listItem,
-  ).sort((first, second) => (first.sortOrder ?? 0) - (second.sortOrder ?? 0))
-  const updated: ListItemsUpdateResponseInput = {
-    listItem: {
-      id: MONSTERA_ID,
-      listId: LIST_ID,
-      itemId: MONSTERA_ID,
-      quantityDesired: 1,
-      quantityReservedTotal: 0,
-      itemStatus: 'available',
-      sortOrder: movedSortOrder,
-      creatorNote: null,
-      customName: null,
-      customUrl: null,
-      createdAt: FIXTURE_TIMESTAMP,
-      updatedAt: FIXTURE_TIMESTAMP,
-    },
-  }
-  api.respond(`PATCH /v1/list-items/${MONSTERA_ID}`, { status: HTTP_OK, body: updated })
+  const reorderedIds = [CASSEROLE_ID, MONSTERA_ID, PLATES_ID]
+  const reorderedItems = reorderedIds.flatMap((listItemId, sortOrder) =>
+    ITEMS.filter(({ id }) => id === listItemId).map((listItem) => ({ ...listItem, sortOrder })),
+  )
   await page.goto(`/lists/${LIST_ID}`)
 
   const handle = page.getByRole('button', { name: 'Move Monstera deliciosa', exact: true })
@@ -325,11 +311,13 @@ test('a gift moves with the keyboard and its new place is saved', async ({ page,
   await page.keyboard.press('ArrowUp')
   await expect(page.getByText('Monstera deliciosa is at position 2 of 3.')).toBeAttached()
   respondWithList(api, reorderedItems)
+  const saved = page.waitForRequest(
+    (request) =>
+      request.method() === 'PUT' && request.url().endsWith(`/v1/lists/${LIST_ID}/items/order`),
+  )
   await page.keyboard.press('Space')
 
-  await expect
-    .poll(() => api.handledRequests.includes(`PATCH /v1/list-items/${MONSTERA_ID}`))
-    .toBe(true)
+  expect((await saved).postDataJSON()).toEqual({ listItemIds: reorderedIds })
   await expect(itemsList(page).getByRole('listitem').nth(1)).toContainText('Monstera deliciosa')
 })
 

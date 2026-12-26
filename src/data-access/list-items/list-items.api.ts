@@ -9,13 +9,6 @@ export async function updateListItem(
   return listItem
 }
 
-export async function updateListItemSortOrder(
-  listItemId: string,
-  sortOrder: number,
-): Promise<ListItemDetailParsed> {
-  return updateListItem(listItemId, { sortOrder })
-}
-
 export async function updateListItemQuantity(
   listItemId: string,
   quantityDesired: number,

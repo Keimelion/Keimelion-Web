@@ -8,13 +8,13 @@ import { cn } from '@/lib/utils'
 
 interface GiftMetaProps {
   listItem: PublicListItem
-  isExample: boolean
+  hasQuantity: boolean
   className: string
 }
 
 export function GiftMeta({
   listItem,
-  isExample,
+  hasQuantity,
   className,
 }: GiftMetaProps): React.JSX.Element | null {
   const t = useTranslate()
@@ -22,7 +22,7 @@ export function GiftMeta({
   const shopCount = countShops(listItem)
   const parts = [
     priceLabel,
-    isExample && listItem.quantityDesired > 1
+    hasQuantity && listItem.quantityDesired > 1
       ? t('public_list.item.quantity_label', { count: listItem.quantityDesired })
       : null,
     shopCount === 0 ? null : t('browse.card.shops', { count: shopCount }),

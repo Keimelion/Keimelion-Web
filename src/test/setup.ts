@@ -3,6 +3,12 @@ import { cleanup } from '@testing-library/react'
 import { afterEach } from 'vitest'
 
 const ResizeObserverStub = class {
+  readonly callback: ResizeObserverCallback
+
+  constructor(callback: ResizeObserverCallback) {
+    this.callback = callback
+  }
+
   observe = (): void => undefined
   unobserve = (): void => undefined
   disconnect = (): void => undefined

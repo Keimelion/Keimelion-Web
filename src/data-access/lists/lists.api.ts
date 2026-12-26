@@ -26,6 +26,18 @@ export async function fetchListItems(listId: string): Promise<ListsGetItemsRespo
   return apiClient.lists.getItems(listId)
 }
 
+export interface ReorderListItemsInput {
+  listId: string
+  listItemIds: string[]
+}
+
+export async function reorderListItems({
+  listId,
+  listItemIds,
+}: ReorderListItemsInput): Promise<void> {
+  await apiClient.lists.reorderItems(listId, { listItemIds })
+}
+
 export interface SetListVisibilityInput {
   listId: string
   visibility: ListsSetVisibilityRequestInput['visibility']

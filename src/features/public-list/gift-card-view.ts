@@ -5,8 +5,7 @@ import {
 } from '@/features/public-list/public-list'
 import type { PublicListItem } from '@/features/public-list/public-list'
 
-interface GiftCardLiveMode {
-  kind: 'live'
+export interface GiftCardMode {
   reservedByMeIds: ReadonlySet<string>
   justReservedIds: ReadonlySet<string>
   unwrappingId: string | null
@@ -16,26 +15,10 @@ interface GiftCardLiveMode {
   onCancel: (listItem: PublicListItem) => void
 }
 
-export interface GiftSelectionMode {
-  selectedIds: ReadonlySet<string>
-  onToggle: (listItem: PublicListItem) => void
-}
-
-interface GiftCardExampleMode {
-  kind: 'example'
-  selection: GiftSelectionMode | null
-  isInMyLists: (listItem: PublicListItem) => boolean
-  onAdd: (listItem: PublicListItem) => void
-  onLongPress: (listItem: PublicListItem) => void
-}
-
-export type GiftCardMode = GiftCardLiveMode | GiftCardExampleMode
-
 export const GiftStatuses = {
   AVAILABLE: 'available',
   RESERVED: 'reserved',
   YOURS: 'yours',
-  EXAMPLE: 'example',
 } as const
 
 interface GiftViewBase {
@@ -43,7 +26,7 @@ interface GiftViewBase {
   shopUrl: string | null
 }
 
-export type GiftStatus = (typeof GiftStatuses)[keyof typeof GiftStatuses]
+type GiftStatus = (typeof GiftStatuses)[keyof typeof GiftStatuses]
 
 export interface GiftView extends GiftViewBase {
   status: GiftStatus
@@ -52,15 +35,6 @@ export interface GiftView extends GiftViewBase {
 }
 
 export function resolveGiftView(listItem: PublicListItem, mode: GiftCardMode): GiftView {
-  if (mode.kind === 'example') {
-    return {
-      status: GiftStatuses.EXAMPLE,
-      remaining: listItem.quantityDesired,
-      shopUrl: getShopUrl(listItem),
-      isJustReserved: false,
-      isUnwrapping: false,
-    }
-  }
   const base: GiftViewBase = {
     remaining: getRemainingQuantity(listItem),
     shopUrl: getShopUrl(listItem),

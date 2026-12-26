@@ -96,7 +96,6 @@ const LAMP = buildListItem({
   categories: [HOME],
 })
 const LIVE_MODE: GiftCardMode = {
-  kind: 'live',
   reservedByMeIds: new Set(),
   justReservedIds: new Set(),
   onReserve: vi.fn(),

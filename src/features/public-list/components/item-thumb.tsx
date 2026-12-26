@@ -3,6 +3,8 @@ import type { ThumbSize } from '@/components/shared/thumb'
 import { getGiftThumbStyle } from '@/lib/gift-thumb'
 import type { PublicListItem } from '@/features/public-list/public-list'
 
+const LARGE_PHOTO_SIZES: ReadonlySet<ThumbSize> = new Set([ThumbSizes.CARD, ThumbSizes.CATALOG])
+
 interface ItemThumbProps {
   listItem: PublicListItem
   size: ThumbSize
@@ -19,6 +21,6 @@ export function ItemThumb({ listItem, size }: ItemThumbProps): React.JSX.Element
       />
     )
   }
-  const source = size === ThumbSizes.CARD ? image.urls.md : image.urls.sm
+  const source = LARGE_PHOTO_SIZES.has(size) ? image.urls.md : image.urls.sm
   return <Thumb kind="photo" size={size} src={source} alt={listItem.name} />
 }

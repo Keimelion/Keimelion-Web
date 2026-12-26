@@ -209,7 +209,7 @@ const FormMessage = React.forwardRef<
     <p
       ref={ref}
       id={ids.message}
-      className={cn('min-h-[18px] text-small font-medium text-danger', className)}
+      className={cn('text-small font-medium text-danger empty:sr-only', className)}
       aria-live="polite"
       {...props}
     >

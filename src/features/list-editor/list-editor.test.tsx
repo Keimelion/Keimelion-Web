@@ -12,7 +12,7 @@ import type {
   ListsListResponseParsed,
   UserDetailParsed,
 } from '@keimelion/sdk/schemas'
-import type { DuplicateListInput } from '@/data-access/lists/lists.api'
+import type { DuplicateListInput, ReorderListItemsInput } from '@/data-access/lists/lists.api'
 import { IntlProvider } from 'react-intl'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -34,16 +34,11 @@ import { createTestQueryClient } from '@/test/test-utils'
 import { mockDesktopViewport } from '@/test/viewport-mock'
 import { buildListItemsQueryKey } from '@/features/lists/lists-query-keys'
 import type { EditorItems } from '@/features/list-editor/list-editor'
+import { ExtensionPresences, setExtensionPresence } from '@/lib/extension-presence'
 import { ListEditor } from './components/list-editor'
 import { getGivenProgress, isFullyGiven } from './given-progress'
 import { EXTENSION_TIP_VISIBLE_MS } from './hooks/use-extension-tip'
 import { useReorderItems } from './hooks/use-reorder-items'
-import {
-  applySortOrderUpdates,
-  computeSortOrderUpdates,
-  MAX_SORT_ORDER,
-  SORT_ORDER_STEP,
-} from './item-order'
 import { getEditorRole } from './list-editor'
 import { parseListId } from './list-editor.input-schemas'
 import { countEditors, getListMembers, toOpenInvite } from '@/features/collaboration/list-members'
@@ -56,6 +51,7 @@ vi.mock('motion/react', async (importOriginal) => {
 const listsApi = vi.hoisted(() => ({
   fetchList: vi.fn<(listId: string) => Promise<ListDetailParsed>>(),
   fetchListItems: vi.fn<(listId: string) => Promise<ListsGetItemsResponseParsed>>(),
+  reorderListItems: vi.fn<(input: ReorderListItemsInput) => Promise<void>>(),
   updateList: vi.fn<(input: { listId: string }) => Promise<ListDetailParsed>>(),
   duplicateList: vi.fn<(input: DuplicateListInput) => Promise<ListDetailParsed>>(),
   setListVisibility: vi.fn<(input: { listId: string }) => Promise<ListDetailParsed>>(),
@@ -69,10 +65,6 @@ const itemsApi = vi.hoisted(() => ({
 }))
 const categoriesApi = vi.hoisted(() => ({
   fetchCategories: vi.fn<() => Promise<CategoryTreeNodeParsed[]>>(),
-}))
-const listItemsApi = vi.hoisted(() => ({
-  updateListItemSortOrder:
-    vi.fn<(listItemId: string, sortOrder: number) => Promise<ListItemDetailParsed>>(),
 }))
 const usersApi = vi.hoisted(() => ({ fetchCurrentUser: vi.fn<() => Promise<UserDetailParsed>>() }))
 const occasionTypesApi = vi.hoisted(() => ({
@@ -89,7 +81,6 @@ vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(navigation.search),
 }))
 vi.mock('@/data-access/lists/lists.api', () => listsApi)
-vi.mock('@/data-access/list-items/list-items.api', () => listItemsApi)
 vi.mock('@/data-access/users/users.api', () => usersApi)
 vi.mock('@/data-access/occasion-types/occasion-types.api', () => occasionTypesApi)
 vi.mock('@/lib/notify', () => notifications)
@@ -102,6 +93,8 @@ const PLATES_ID = '10000000-0000-4000-8000-000000000002'
 const MONSTERA_ID = '10000000-0000-4000-8000-000000000003'
 const TRIP_ID = '10000000-0000-4000-8000-000000000004'
 const EXTENSION_TIP_SEEN_KEY = 'keimelion_extension_tip_seen'
+const EXTENSION_ID = 'abcdefghijklmnopabcdefghijklmnop'
+const EXTENSION_STORE_URL = `https://chromewebstore.google.com/detail/${EXTENSION_ID}`
 
 const CASSEROLE = buildListItem({
   id: CASSEROLE_ID,
@@ -115,7 +108,7 @@ const CASSEROLE = buildListItem({
 const PLATES = buildListItem({
   id: PLATES_ID,
   name: 'Stoneware dinner plates',
-  sortOrder: SORT_ORDER_STEP,
+  sortOrder: 1,
   quantityDesired: 6,
   quantityReservedTotal: 4,
   sources: [buildSource('24.00')],
@@ -123,7 +116,7 @@ const PLATES = buildListItem({
 const MONSTERA = buildListItem({
   id: MONSTERA_ID,
   name: 'Monstera deliciosa',
-  sortOrder: SORT_ORDER_STEP * 2,
+  sortOrder: 2,
   sources: [buildSource('39.00'), buildSource('42.00')],
 })
 const LAMP_IDEA: ItemsListResponseParsed['items'][number] = {
@@ -148,8 +141,6 @@ const LEA: UserDetailParsed = {
   id: LEA_ID,
   email: 'lea@example.com',
   username: 'Léa',
-  firstName: null,
-  lastName: null,
   authProvider: 'email',
   role: 'user',
   avatarImageId: null,
@@ -192,6 +183,7 @@ function itemNames(): string[] {
 }
 
 beforeEach(() => {
+  vi.stubEnv('NEXT_PUBLIC_EXTENSION_ID', EXTENSION_ID)
   vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ['Date'] })
   vi.setSystemTime(TODAY)
   mockDesktopViewport(false)
@@ -206,92 +198,11 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  vi.unstubAllEnvs()
   navigation.search = ''
   vi.useRealTimers()
   vi.unstubAllGlobals()
   vi.clearAllMocks()
-})
-
-describe('computeSortOrderUpdates', () => {
-  const first = { id: 'first', sortOrder: SORT_ORDER_STEP }
-  const second = { id: 'second', sortOrder: SORT_ORDER_STEP * 2 }
-  const third = { id: 'third', sortOrder: SORT_ORDER_STEP * 3 }
-
-  it('moves only the dragged item between its new neighbours', () => {
-    expect(computeSortOrderUpdates([first, third, second], 'third')).toEqual([
-      { id: 'third', sortOrder: SORT_ORDER_STEP * 1.5 },
-    ])
-  })
-
-  it('moves an item to the top or to the bottom with a single update', () => {
-    expect(computeSortOrderUpdates([third, first, second], 'third')).toEqual([
-      { id: 'third', sortOrder: SORT_ORDER_STEP / 2 },
-    ])
-    expect(computeSortOrderUpdates([second, third, first], 'first')).toEqual([
-      { id: 'first', sortOrder: SORT_ORDER_STEP * 4 },
-    ])
-  })
-
-  it('renumbers the list when there is no room left between the neighbours', () => {
-    const tightItems = [
-      { id: 'first', sortOrder: 0 },
-      { id: 'moved', sortOrder: 5 },
-      { id: 'second', sortOrder: 1 },
-    ]
-    expect(computeSortOrderUpdates(tightItems, 'moved')).toEqual([
-      { id: 'first', sortOrder: SORT_ORDER_STEP },
-      { id: 'moved', sortOrder: SORT_ORDER_STEP * 2 },
-      { id: 'second', sortOrder: SORT_ORDER_STEP * 3 },
-    ])
-  })
-
-  it('renumbers the list while some items have no sort order yet, skipping the unchanged ones', () => {
-    const unsortedItems = [
-      { id: 'moved', sortOrder: SORT_ORDER_STEP },
-      { id: 'first', sortOrder: null },
-      { id: 'second', sortOrder: null },
-    ]
-    expect(computeSortOrderUpdates(unsortedItems, 'moved')).toEqual([
-      { id: 'first', sortOrder: SORT_ORDER_STEP * 2 },
-      { id: 'second', sortOrder: SORT_ORDER_STEP * 3 },
-    ])
-  })
-
-  it('never goes past the highest sort order the API accepts', () => {
-    const longList = Array.from({ length: 40 }, (_item, position) => ({
-      id: `item-${String(position)}`,
-      sortOrder: null,
-    }))
-    const renumbered = computeSortOrderUpdates(longList, 'item-0')
-    expect(renumbered).toHaveLength(40)
-    expect(Math.max(...renumbered.map(({ sortOrder }) => sortOrder))).toBeLessThanOrEqual(
-      MAX_SORT_ORDER,
-    )
-
-    const nearTheEnd = [
-      { id: 'last', sortOrder: MAX_SORT_ORDER - 100 },
-      { id: 'moved', sortOrder: 10 },
-    ]
-    const [movedToTheEnd] = computeSortOrderUpdates(nearTheEnd, 'moved')
-    expect(movedToTheEnd?.sortOrder).toBeGreaterThan(MAX_SORT_ORDER - 100)
-    expect(movedToTheEnd?.sortOrder).toBeLessThanOrEqual(MAX_SORT_ORDER)
-
-    const atTheEnd = [
-      { id: 'last', sortOrder: MAX_SORT_ORDER },
-      { id: 'moved', sortOrder: 10 },
-    ]
-    expect(computeSortOrderUpdates(atTheEnd, 'moved')).toEqual([
-      { id: 'last', sortOrder: SORT_ORDER_STEP },
-      { id: 'moved', sortOrder: SORT_ORDER_STEP * 2 },
-    ])
-  })
-
-  it('applies the updates without touching the other items', () => {
-    expect(applySortOrderUpdates([first, second], [{ id: 'second', sortOrder: 7 }])).toEqual([
-      first,
-      { id: 'second', sortOrder: 7 },
-    ])
-  })
 })
 
 describe('getGivenProgress', () => {
@@ -466,6 +377,20 @@ describe('ListEditor', () => {
       within(screen.getByRole('list', { name: 'People on this list' })).getAllByRole('listitem'),
     ).toHaveLength(2)
     expect(await screen.findByText('2 editors · 3 items')).toBeInTheDocument()
+  })
+
+  it('shows who added each gift when the list has several authors', async () => {
+    renderEditor()
+
+    expect(await screen.findByText('By')).toBeInTheDocument()
+  })
+
+  it('has no author column when the list has a single author', async () => {
+    listsApi.fetchList.mockResolvedValue(buildEditorList({ collaborators: [] }))
+    renderEditor()
+
+    expect(await screen.findByText('Price')).toBeInTheDocument()
+    expect(screen.queryByText('By')).not.toBeInTheDocument()
   })
 
   it('lands a just-created list in the editor, then drops the marker from the URL', async () => {
@@ -720,7 +645,7 @@ describe('ListEditor', () => {
     expect(screen.getByRole('button', { name: 'Paste a link' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'See every idea in Browse' })).toHaveAttribute(
       'href',
-      '/browse',
+      '/en/browse',
     )
     expect(screen.queryByRole('switch', { name: /Show what's been given/ })).not.toBeInTheDocument()
 
@@ -733,6 +658,7 @@ describe('ListEditor', () => {
   })
 
   it('shows the extension tip once, on desktop, after an item added by hand arrives', async () => {
+    setExtensionPresence(ExtensionPresences.ABSENT)
     const user = userEvent.setup()
     mockDesktopViewport(true)
     const queryClient = renderEditor()
@@ -749,6 +675,10 @@ describe('ListEditor', () => {
     expect(
       await screen.findByText('Next time, add it in one click from the shop.'),
     ).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Get it' })).toHaveAttribute(
+      'href',
+      EXTENSION_STORE_URL,
+    )
     expect(screen.getByText('A weekend in Lisbon')).toBeInTheDocument()
     expect(localStorage.getItem(EXTENSION_TIP_SEEN_KEY)).toBe('true')
     expect(EXTENSION_TIP_VISIBLE_MS).toBeGreaterThan(0)
@@ -759,7 +689,45 @@ describe('ListEditor', () => {
     })
   })
 
+  it('keeps the extension tip for later when no extension is configured', async () => {
+    setExtensionPresence(ExtensionPresences.ABSENT)
+    vi.stubEnv('NEXT_PUBLIC_EXTENSION_ID', '')
+    mockDesktopViewport(true)
+    const queryClient = renderEditor()
+    await screen.findByRole('list', { name: 'Gifts on this list' })
+
+    act(() => {
+      queryClient.setQueryData(
+        buildListItemsQueryKey(WEDDING_LIST_ID),
+        buildEditorItems([CASSEROLE, PLATES, MONSTERA, TRIP]),
+      )
+    })
+
+    expect(await screen.findByText('A weekend in Lisbon')).toBeInTheDocument()
+    expect(screen.queryByText(/Next time, add it in one click/)).not.toBeInTheDocument()
+    expect(localStorage.getItem(EXTENSION_TIP_SEEN_KEY)).toBeNull()
+  })
+
+  it('keeps the extension tip for later when the extension is installed', async () => {
+    setExtensionPresence(ExtensionPresences.INSTALLED)
+    mockDesktopViewport(true)
+    const queryClient = renderEditor()
+    await screen.findByRole('list', { name: 'Gifts on this list' })
+
+    act(() => {
+      queryClient.setQueryData(
+        buildListItemsQueryKey(WEDDING_LIST_ID),
+        buildEditorItems([CASSEROLE, PLATES, MONSTERA, TRIP]),
+      )
+    })
+
+    expect(await screen.findByText('A weekend in Lisbon')).toBeInTheDocument()
+    expect(screen.queryByText(/Next time, add it in one click/)).not.toBeInTheDocument()
+    expect(localStorage.getItem(EXTENSION_TIP_SEEN_KEY)).toBeNull()
+  })
+
   it('never shows the extension tip again once it has been seen', async () => {
+    setExtensionPresence(ExtensionPresences.ABSENT)
     mockDesktopViewport(true)
     localStorage.setItem(EXTENSION_TIP_SEEN_KEY, 'true')
     const queryClient = renderEditor()
@@ -890,31 +858,30 @@ describe('useReorderItems', () => {
     )
   }
 
-  it('saves the moved item only and shows the new order at once', async () => {
-    listItemsApi.updateListItemSortOrder.mockResolvedValue({} as ListItemDetailParsed)
+  it('saves the whole order in one request and shows it at once', async () => {
+    listsApi.reorderListItems.mockResolvedValue(undefined)
     const { queryClient, reorder } = renderReorder()
 
     act(() => {
-      reorder.reorderItems(buildEditorItems([CASSEROLE, MONSTERA, PLATES]).items, MONSTERA_ID)
+      reorder.reorderItems(buildEditorItems([CASSEROLE, MONSTERA, PLATES]).items)
     })
 
     await waitFor(() => {
-      expect(listItemsApi.updateListItemSortOrder).toHaveBeenCalledWith(
-        MONSTERA_ID,
-        SORT_ORDER_STEP / 2,
-      )
+      expect(listsApi.reorderListItems).toHaveBeenCalledExactlyOnceWith({
+        listId: WEDDING_LIST_ID,
+        listItemIds: [CASSEROLE_ID, MONSTERA_ID, PLATES_ID],
+      })
     })
-    expect(listItemsApi.updateListItemSortOrder).toHaveBeenCalledTimes(1)
     expect(cachedOrder(queryClient)).toEqual([CASSEROLE_ID, MONSTERA_ID, PLATES_ID])
   })
 
   it('puts the previous order back and says so when saving fails', async () => {
-    listItemsApi.updateListItemSortOrder.mockRejectedValue(new Error('boom'))
+    listsApi.reorderListItems.mockRejectedValue(new Error('boom'))
     listsApi.fetchListItems.mockResolvedValue(buildEditorItems([CASSEROLE, PLATES, MONSTERA]))
     const { queryClient, reorder } = renderReorder()
 
     act(() => {
-      reorder.reorderItems(buildEditorItems([MONSTERA, CASSEROLE, PLATES]).items, MONSTERA_ID)
+      reorder.reorderItems(buildEditorItems([MONSTERA, CASSEROLE, PLATES]).items)
     })
 
     await waitFor(() => {

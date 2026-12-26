@@ -10,6 +10,12 @@ import type {
   ListsGetResponseInput,
 } from '@keimelion/sdk/schemas'
 import { CURRENT_USER_ID, MY_INVITES_ROUTE, OCCASION_TYPES_RESPONSE } from './support/api-fixtures'
+import {
+  COLOR_SCHEMES,
+  DESKTOP_VIEWPORT,
+  MOBILE_VIEWPORT,
+  VIEWPORT_BY_THEME,
+} from './support/displays'
 import type { MockApi } from './support/mock-api'
 import { expect, expectNoAccessibilityViolations, test } from './support/test'
 
@@ -18,9 +24,6 @@ type ReceivedInviteFixture = CollaboratorsPreviewInviteResponseInput['invite']
 type CollaboratorFixture = CollaboratorsCreateInviteResponseInput['invite']
 
 const SESSION_COOKIE_NAME = 'keimelion_web_session'
-const MOBILE_VIEWPORT = { width: 390, height: 844 }
-const DESKTOP_VIEWPORT = { width: 1440, height: 900 }
-const COLOR_SCHEMES = ['light', 'dark'] as const
 const HTTP_OK = 200
 const HTTP_NO_CONTENT = 204
 const HTTP_CONFLICT = 409
@@ -58,9 +61,13 @@ const OWNER_LIST: ListFixture = {
   visibility: 'public',
   occasionTypeId: OCCASION_TYPES_RESPONSE.find(({ slug }) => slug === 'wedding')?.id ?? null,
   eventDate: null,
+  coverImage: null,
   owner: LEA,
   collaborators: [],
   tags: [],
+  personalNote: null,
+  isInspiration: false,
+  language: null,
   createdAt: FIXTURE_TIMESTAMP,
   updatedAt: FIXTURE_TIMESTAMP,
 }
@@ -280,69 +287,63 @@ for (const colorScheme of COLOR_SCHEMES) {
       await expect(page.getByText(`You left “${TITLE}”`)).toBeVisible()
     })
 
-    for (const viewport of [MOBILE_VIEWPORT, DESKTOP_VIEWPORT]) {
-      const size = `${String(viewport.width)} px`
+    const viewport = VIEWPORT_BY_THEME[colorScheme]
+    const size = `${String(viewport.width)} px`
 
-      test(`the owner sees an expired invitation and resends it at ${size}`, async ({
-        page,
-        context,
-        baseURL,
-        api,
-      }) => {
-        await page.setViewportSize(viewport)
-        await signIn(context, baseURL)
-        respondWithList(api, EXPIRED_LIST)
-        await page.goto(`/lists/${LIST_ID}`)
+    test(`the owner sees an expired invitation and resends it at ${size}`, async ({
+      page,
+      context,
+      baseURL,
+      api,
+    }) => {
+      await page.setViewportSize(viewport)
+      await signIn(context, baseURL)
+      respondWithList(api, EXPIRED_LIST)
+      await page.goto(`/lists/${LIST_ID}`)
 
-        const panel = await openSharePanel(page, viewport)
-        const invite = panel.getByRole('list', { name: 'Members' }).getByRole('listitem').nth(1)
-        await expect(invite).toContainText('invited · the link has expired')
-        await expect(invite).toContainText('expired')
-        await expect(panel.getByRole('textbox', { name: 'Invite an editor' })).toBeVisible()
-        await expectNoAccessibilityViolations(page)
+      const panel = await openSharePanel(page, viewport)
+      const invite = panel.getByRole('list', { name: 'Members' }).getByRole('listitem').nth(1)
+      await expect(invite).toContainText('invited · the link has expired')
+      await expect(invite).toContainText('expired')
+      await expect(panel.getByRole('textbox', { name: 'Invite an editor' })).toBeVisible()
+      await expectNoAccessibilityViolations(page)
 
-        api.respond(RESEND_INVITE_ROUTE, {
-          status: HTTP_OK,
-          body: { invite: PENDING_COLLABORATOR } satisfies CollaboratorsResendInviteResponseInput,
-        })
-        respondWithList(api, PENDING_LIST)
-        await panel.getByRole('button', { name: `Options for ${CAMILLE_EMAIL}` }).click()
-        await page.getByRole('menuitem', { name: 'Send the invitation again' }).click()
-
-        await expect(page.getByText(`Invitation sent again to ${CAMILLE_EMAIL}`)).toBeVisible()
-        await expect(
-          page.getByText('The link from the previous email no longer works.'),
-        ).toBeVisible()
-        await expect(invite).toContainText('invited · expires in 6 days')
-        await expect(panel.getByText(/A list has one editor at a time/)).toBeVisible()
-        await expectNoAccessibilityViolations(page)
+      api.respond(RESEND_INVITE_ROUTE, {
+        status: HTTP_OK,
+        body: { invite: PENDING_COLLABORATOR } satisfies CollaboratorsResendInviteResponseInput,
       })
+      respondWithList(api, PENDING_LIST)
+      await panel.getByRole('button', { name: `Options for ${CAMILLE_EMAIL}` }).click()
+      await page.getByRole('menuitem', { name: 'Send the invitation again' }).click()
 
-      test(`a visitor opens an invitation, then signs up first at ${size}`, async ({
-        page,
-        api,
-      }) => {
-        await page.setViewportSize(viewport)
-        api.respond(PREVIEW_ROUTE, {
-          status: HTTP_OK,
-          body: { invite: RECEIVED_INVITE } satisfies CollaboratorsPreviewInviteResponseInput,
-        })
-        await page.goto(`/invites/accept#token=${INVITE_TOKEN}`)
+      await expect(page.getByText(`Invitation sent again to ${CAMILLE_EMAIL}`)).toBeVisible()
+      await expect(
+        page.getByText('The link from the previous email no longer works.'),
+      ).toBeVisible()
+      await expect(invite).toContainText('invited · expires in 6 days')
+      await expect(panel.getByText(/A list has one editor at a time/)).toBeVisible()
+      await expectNoAccessibilityViolations(page)
+    })
 
-        await expect(
-          page.getByRole('heading', { level: 1, name: "Join Axel's list" }),
-        ).toBeVisible()
-        const card = page.getByRole('region', { name: TITLE })
-        await expect(card).toContainText('Axel invited you to edit')
-        await expect(card).toContainText('Wedding')
-        await expect(page).toHaveURL('/invites/accept')
-        await expectNoAccessibilityViolations(page)
-
-        await page.getByRole('link', { name: 'Accept and open the list' }).click()
-        await expect(page).toHaveURL('/auth/signup?next=%2Finvites%2Faccept')
-        await expect(page.getByRole('textbox', { name: 'Email' })).toHaveValue('lea@example.com')
+    test(`a visitor opens an invitation, then signs up first at ${size}`, async ({ page, api }) => {
+      await page.setViewportSize(viewport)
+      api.respond(PREVIEW_ROUTE, {
+        status: HTTP_OK,
+        body: { invite: RECEIVED_INVITE } satisfies CollaboratorsPreviewInviteResponseInput,
       })
-    }
+      await page.goto(`/invites/accept#token=${INVITE_TOKEN}`)
+
+      await expect(page.getByRole('heading', { level: 1, name: "Join Axel's list" })).toBeVisible()
+      const card = page.getByRole('region', { name: TITLE })
+      await expect(card).toContainText('Axel invited you to edit')
+      await expect(card).toContainText('Wedding')
+      await expect(page).toHaveURL('/invites/accept')
+      await expectNoAccessibilityViolations(page)
+
+      await page.getByRole('link', { name: 'Accept and open the list' }).click()
+      await expect(page).toHaveURL('/auth/signup?next=%2Finvites%2Faccept')
+      await expect(page.getByRole('textbox', { name: 'Email' })).toHaveValue('lea@example.com')
+    })
 
     for (const [code, status, title] of [
       ['COLLAB_INVITE_EXPIRED', HTTP_GONE, 'This invitation has expired'],

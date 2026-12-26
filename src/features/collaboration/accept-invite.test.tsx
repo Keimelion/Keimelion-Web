@@ -23,6 +23,7 @@ vi.mock('motion/react', async (importOriginal) => {
   return mockMotionWithReducedMotionPreference(importOriginal)
 })
 
+const fullPageNavigation = vi.hoisted(() => ({ replaceWithFullReload: vi.fn() }))
 const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }))
 const authStorage = vi.hoisted(() => ({
   getStoredUser: vi.fn<() => Partial<UserDetailParsed> | null>(),
@@ -43,6 +44,7 @@ const authApi = vi.hoisted(() => ({
 }))
 const notify = vi.hoisted(() => ({ notifySuccess: vi.fn() }))
 
+vi.mock('@/lib/full-page-navigation', () => fullPageNavigation)
 vi.mock('next/navigation', () => ({
   useRouter: () => router,
   usePathname: () => '/invites/accept',
@@ -213,7 +215,9 @@ describe('AcceptInviteScreen', () => {
     await user.click(await screen.findByRole('button', { name: 'Log out and switch account' }))
 
     await waitFor(() => {
-      expect(router.replace).toHaveBeenCalledWith('/auth/login?next=%2Finvites%2Faccept')
+      expect(fullPageNavigation.replaceWithFullReload).toHaveBeenCalledWith(
+        '/auth/login?next=%2Finvites%2Faccept',
+      )
     })
     expect(authStorage.clearSession).toHaveBeenCalled()
     expect(readPendingInviteToken(null)).toBe(INVITE_TOKEN)
@@ -234,7 +238,7 @@ describe('AcceptInviteScreen', () => {
     renderWithQueryClient(<AcceptInviteScreen isSignedIn={false} />)
 
     expect(await screen.findByRole('heading', { level: 2, name: title })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Back to Keimêlion' })).toHaveAttribute('href', '/')
+    expect(screen.getByRole('link', { name: 'Back to Keimêlion' })).toHaveAttribute('href', '/en')
     await waitFor(() => {
       expect(readPendingInviteToken(null)).toBeNull()
     })

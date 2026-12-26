@@ -7,7 +7,7 @@ import { getRequestLocale, getServerTranslate } from '@/lib/i18n/server-translat
 import './globals.css'
 import '@/styles/tokens.css'
 import '@/components/ui/sonner/sonner.css'
-import '@/components/shared/theme-picker/theme-picker.css'
+import '@/components/shared/appearance-picker/appearance-picker.css'
 import '@/features/share/components/qr-print-sheet/qr-print-sheet.css'
 import '@/features/collaboration/components/invitation-tile/invitation-tile.css'
 

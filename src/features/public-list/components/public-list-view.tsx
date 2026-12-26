@@ -55,7 +55,6 @@ export function PublicListView({
         {list.items.length === 0 ? null : (
           <GiftFilterChips
             items={list.items}
-            hasAvailableFilter
             budget={giftFilter.budget}
             value={giftFilter.filter}
             onValueChange={giftFilter.selectFilter}
@@ -66,7 +65,6 @@ export function PublicListView({
           paper={paper}
           visibleItems={giftFilter.visibleItems}
           mode={{
-            kind: 'live',
             reservedByMeIds,
             justReservedIds: reserving.justReservedIds,
             onReserve: reserving.open,

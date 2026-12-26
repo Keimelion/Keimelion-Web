@@ -16,13 +16,17 @@ permissions:
 
 jobs:
   ci:
-    uses: Keimelion/Keimelion-Infra/.github/workflows/node-ci.yml@v0.6.4
+    uses: Keimelion/Keimelion-Infra/.github/workflows/node-ci.yml@v0.8.0
 
-  # Playwright smoke specs against the standalone build, the API is mocked by route interception.
+  # Playwright smoke specs against the standalone build, split over three runners; the API is mocked by route interception.
   e2e:
-    name: e2e smoke
+    name: e2e smoke (${{ matrix.shard }}/3)
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -46,11 +50,20 @@ jobs:
         run: npm run build
 
       - name: Run smoke specs
-        run: npm run test:e2e
+        run: npm run test:e2e -- --shard=${{ matrix.shard }}/3
+
+  # Pre-prod image, pulled by the deploy that starts once this workflow is green.
+  image:
+    needs: [ci, e2e]
+    if: github.event_name == 'push'
+    permissions:
+      contents: read
+      packages: write
+    uses: Keimelion/Keimelion-Infra/.github/workflows/docker-publish.yml@v0.9.0
 
   pr-title:
     if: github.event_name == 'pull_request'
-    uses: Keimelion/Keimelion-Infra/.github/workflows/pr-title.yml@v0.6.4
+    uses: Keimelion/Keimelion-Infra/.github/workflows/pr-title.yml@v0.8.0
 
   # Patch/minor Dependabot bumps merge themselves once ci, e2e and pr-title are green.
   dependabot-automerge:
@@ -59,4 +72,4 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
-    uses: Keimelion/Keimelion-Infra/.github/workflows/dependabot-automerge.yml@v0.6.4
+    uses: Keimelion/Keimelion-Infra/.github/workflows/dependabot-automerge.yml@v0.8.0

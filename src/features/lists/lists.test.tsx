@@ -23,6 +23,7 @@ import { ListsGreeting } from './components/lists-greeting'
 import { saveSession } from '@/data-access/_shared/auth-storage'
 import { buildEditorItems, buildListItem, buildPublicList } from '@/test/list-fixtures'
 import { RecordListVisit } from '@/features/public-list/components/record-list-visit'
+import { ExtensionPresences, setExtensionPresence } from '@/lib/extension-presence'
 import { MyLists } from './components/my-lists'
 import { MyListsLibraryLoader } from './components/my-lists-library-loader'
 import { resolveDuplicateListErrorId } from './duplicate-list'
@@ -90,6 +91,8 @@ const PARTY_LIST_ID = 'e5e5e5e5-e5e5-4e5e-8e5e-e5e5e5e5e5e5'
 const FLAP_STEP_MS = 1400
 const FLAP_REMAINING_STEPS = ['birthday', 'other', 'wedding']
 const EXTENSION_TILE_DISMISSED_KEY = 'keimelion_extension_tile_dismissed'
+const EXTENSION_ID = 'abcdefghijklmnopabcdefghijklmnop'
+const EXTENSION_STORE_URL = `https://chromewebstore.google.com/detail/${EXTENSION_ID}`
 const CREATED_AT = new Date('2026-11-01T00:00:00.000Z')
 
 const OCCASION_TYPES: OccasionTypesListResponseParsed = [
@@ -101,8 +104,6 @@ const LEA: UserDetailParsed = {
   id: LEA_ID,
   email: 'lea@example.com',
   username: 'Léa',
-  firstName: null,
-  lastName: null,
   authProvider: 'email',
   role: 'user',
   avatarImageId: null,
@@ -133,9 +134,13 @@ function buildList(overrides: Partial<MyList>): MyList {
     visibility: 'private',
     occasionTypeId: WEDDING_TYPE_ID,
     eventDate: '2027-06-14',
+    coverImage: null,
     owner: member(LEA_ID, 'Léa'),
     collaborators: [],
     tags: [],
+    personalNote: null,
+    isInspiration: false,
+    language: null,
     createdAt: CREATED_AT,
     updatedAt: CREATED_AT,
     itemCount: 0,
@@ -192,6 +197,7 @@ function card(title: string): HTMLElement {
 }
 
 beforeEach(() => {
+  vi.stubEnv('NEXT_PUBLIC_EXTENSION_ID', EXTENSION_ID)
   vi.resetAllMocks()
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(TODAY)
@@ -208,6 +214,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  vi.unstubAllEnvs()
   vi.useRealTimers()
   vi.restoreAllMocks()
 })
@@ -333,13 +340,34 @@ describe('MyLists', () => {
     expect(screen.getByText('a wedding?')).toBeInTheDocument()
   })
 
+  it('does not offer the extension when none is configured', async () => {
+    setExtensionPresence(ExtensionPresences.ABSENT)
+    vi.stubEnv('NEXT_PUBLIC_EXTENSION_ID', '')
+    renderWithQueryClient(<MyLists />)
+
+    expect(await screen.findByRole('region', { name: 'My lists' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Get it' })).not.toBeInTheDocument()
+  })
+
+  it.each([ExtensionPresences.INSTALLED, ExtensionPresences.UNKNOWN])(
+    'does not offer the extension while its presence is %s',
+    async (presence) => {
+      setExtensionPresence(presence)
+      renderWithQueryClient(<MyLists />)
+
+      expect(await screen.findByRole('region', { name: 'My lists' })).toBeInTheDocument()
+      expect(screen.queryByRole('link', { name: 'Get it' })).not.toBeInTheDocument()
+    },
+  )
+
   it('offers the extension until it is dismissed, and remembers the dismissal', async () => {
+    setExtensionPresence(ExtensionPresences.ABSENT)
     const user = userEvent.setup()
     const { unmount } = renderWithQueryClient(<MyLists />)
 
     expect(await screen.findByRole('link', { name: 'Get it' })).toHaveAttribute(
       'href',
-      '/extension',
+      EXTENSION_STORE_URL,
     )
     await user.click(screen.getByRole('button', { name: 'Hide the extension tile' }))
     await waitFor(() => {
@@ -461,6 +489,7 @@ describe('MyLists', () => {
   })
 
   it('still shows the board when the browser blocks storage', async () => {
+    setExtensionPresence(ExtensionPresences.ABSENT)
     const readStorage = localStorage.getItem.bind(localStorage)
     vi.spyOn(Storage.prototype, 'getItem').mockImplementation((key: string) => {
       if (key === EXTENSION_TILE_DISMISSED_KEY) throw new DOMException('blocked', 'SecurityError')

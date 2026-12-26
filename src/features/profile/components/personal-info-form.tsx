@@ -1,20 +1,18 @@
 'use client'
 
 import type { UserDetailParsed } from '@keimelion/sdk/schemas'
-import { useId } from 'react'
 import type { Control } from 'react-hook-form'
 import { CheckIcon } from '@/components/icons'
 import { Button } from '@/components/ui/button'
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
   FormMessage,
 } from '@/components/ui/form'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import {
   Select,
   SelectContent,
@@ -35,7 +33,7 @@ interface PersonalInfoFormProps {
 
 export function PersonalInfoForm({ user }: PersonalInfoFormProps): React.JSX.Element {
   const t = useTranslate()
-  const { form, submit, isPending, isDirty, isSaved } = usePersonalInfoForm(user)
+  const { form, submit, cancel, isPending, isDirty, isSaved } = usePersonalInfoForm(user)
   return (
     <Form {...form}>
       <form
@@ -45,46 +43,35 @@ export function PersonalInfoForm({ user }: PersonalInfoFormProps): React.JSX.Ele
           void form.handleSubmit(submit)(event)
         }}
       >
-        <div className="grid gap-3.5 lg:grid-cols-2">
+        <div className="grid gap-3.5 lg:grid-cols-2 lg:gap-4">
           <AuthTextField
             control={form.control}
             name="username"
             type="text"
-            label={t('auth.fields.username_label')}
-            description={null}
+            label={t('profile.personal_info.name_label')}
+            description={
+              <span className="hidden lg:inline">{t('profile.personal_info.name_hint')}</span>
+            }
             inputProps={{ autoComplete: 'username', disabled: isPending }}
           />
-          <ReadOnlyEmailField email={user.email} />
           <LanguageField control={form.control} isDisabled={isPending} />
         </div>
         <FormRootError message={form.formState.errors.root?.server?.message} />
-        <div className="flex flex-col items-stretch gap-2.5 lg:flex-row lg:flex-wrap lg:items-center">
-          <Button type="submit" disabled={!isDirty} isLoading={isPending}>
+        <div className="flex flex-wrap items-center justify-end gap-3">
+          {isDirty ? <UnsavedChanges isPending={isPending} onCancel={cancel} /> : null}
+          <SavedStatus isSaved={isSaved} />
+          <Button
+            type="submit"
+            size="sm"
+            className="max-lg:flex-1"
+            disabled={!isDirty}
+            isLoading={isPending}
+          >
             {t('profile.personal_info.save')}
           </Button>
-          <SavedStatus isSaved={isSaved} />
         </div>
       </form>
     </Form>
-  )
-}
-
-interface ReadOnlyEmailFieldProps {
-  email: string
-}
-
-function ReadOnlyEmailField({ email }: ReadOnlyEmailFieldProps): React.JSX.Element {
-  const t = useTranslate()
-  const inputId = useId()
-  const noteId = useId()
-  return (
-    <div className="flex min-w-0 flex-col gap-1.5">
-      <Label htmlFor={inputId}>{t('profile.personal_info.email_label')}</Label>
-      <Input id={inputId} type="email" value={email} readOnly aria-describedby={noteId} />
-      <p id={noteId} className="text-small text-muted-foreground">
-        {t('profile.personal_info.email_read_only')}
-      </p>
-    </div>
   )
 }
 
@@ -116,10 +103,38 @@ function LanguageField({ control, isDisabled }: LanguageFieldProps): React.JSX.E
               ))}
             </SelectContent>
           </Select>
+          <FormDescription className="hidden lg:block">
+            {t('profile.personal_info.language_hint')}
+          </FormDescription>
           <FormMessage />
         </FormItem>
       )}
     />
+  )
+}
+
+interface UnsavedChangesProps {
+  isPending: boolean
+  onCancel: () => void
+}
+
+function UnsavedChanges({ isPending, onCancel }: UnsavedChangesProps): React.JSX.Element {
+  const t = useTranslate()
+  return (
+    <>
+      <p className="text-small text-muted-foreground max-lg:w-full">
+        {t('profile.personal_info.unsaved')}
+      </p>
+      <Button
+        variant="ghost"
+        size="sm"
+        className="max-lg:flex-1"
+        disabled={isPending}
+        onClick={onCancel}
+      >
+        {t('profile.actions.cancel')}
+      </Button>
+    </>
   )
 }
 
@@ -132,7 +147,7 @@ function SavedStatus({ isSaved }: SavedStatusProps): React.JSX.Element {
   return (
     <p
       role="status"
-      className="flex items-center justify-center gap-1.5 text-sm font-bold text-success"
+      className="flex items-center gap-1.5 text-sm font-bold text-success empty:hidden max-lg:w-full"
     >
       {isSaved ? (
         <>
