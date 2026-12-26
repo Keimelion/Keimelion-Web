@@ -1,3 +1,28 @@
+## [1.1.0](https://github.com/Keimelion/Keimelion-Web/compare/v1.0.0...v1.1.0) (2026-12-26)
+
+### Features
+
+* /extension replace the placeholder page with the store listing ([#112](https://github.com/Keimelion/Keimelion-Web/issues/112)) ([63205ea](https://github.com/Keimelion/Keimelion-Web/commit/63205ea660580235aeafe61d283e43d9544313af))
+* /inspiration animated gift illustration (KEI-295) ([#120](https://github.com/Keimelion/Keimelion-Web/issues/120)) ([d652d6e](https://github.com/Keimelion/Keimelion-Web/commit/d652d6e92541db7e020e20703c1c4ca60c3cf316))
+* /inspiration index, occasion pages, list page redesign and creators (KEI-283) ([#117](https://github.com/Keimelion/Keimelion-Web/issues/117)) ([0a72c47](https://github.com/Keimelion/Keimelion-Web/commit/0a72c47ccdd26fc48675cf2e61df5c4f03abc0bd))
+* /lists limit the list description to the maximum of the API (KEI-162) ([#136](https://github.com/Keimelion/Keimelion-Web/issues/136)) ([8b46a3e](https://github.com/Keimelion/Keimelion-Web/commit/8b46a3e1c35ab6df9734cdbb6680c49195594dd0))
+* /profile add, change and remove the profile photo (KEI-284) ([#119](https://github.com/Keimelion/Keimelion-Web/issues/119)) ([cb13da2](https://github.com/Keimelion/Keimelion-Web/commit/cb13da27576779c0109b4b6999b92a07e9c531cf))
+* /profile change the account email, new identity and security cards (KEI-30) ([#134](https://github.com/Keimelion/Keimelion-Web/issues/134)) ([006b7f0](https://github.com/Keimelion/Keimelion-Web/commit/006b7f092696e212e1529c92c2beee557e2da6b9))
+* per-language URLs, metadata and /inspiration paths (KEI-285) ([#113](https://github.com/Keimelion/Keimelion-Web/issues/113)) ([efc2e4c](https://github.com/Keimelion/Keimelion-Web/commit/efc2e4cb2d274e563d786b09199bceda32614405))
+* per-language URLs, metadata and /inspiration paths (KEI-285) ([#116](https://github.com/Keimelion/Keimelion-Web/issues/116)) ([1b5424e](https://github.com/Keimelion/Keimelion-Web/commit/1b5424e4790748e7ed5b95c977a6ad62cc4bffdc))
+
+### Bug Fixes
+
+* /lists/[listId] save the gift order in one request (KEI-191) ([#133](https://github.com/Keimelion/Keimelion-Web/issues/133)) ([280e8ea](https://github.com/Keimelion/Keimelion-Web/commit/280e8eaa95454153da1daddb05f8be689d01f44e))
+* data-access read users without first and last name (KEI-299) ([#135](https://github.com/Keimelion/Keimelion-Web/issues/135)) ([41c675d](https://github.com/Keimelion/Keimelion-Web/commit/41c675d754c6e6e58648d1160e98676400a40611))
+* hide the extension tile and tip when the extension is installed ([#111](https://github.com/Keimelion/Keimelion-Web/issues/111)) ([06a0cf1](https://github.com/Keimelion/Keimelion-Web/commit/06a0cf1e1d2b870e03a24a098d85f44de242f017))
+* send people to the home page after logging out ([#115](https://github.com/Keimelion/Keimelion-Web/issues/115)) ([661f9fc](https://github.com/Keimelion/Keimelion-Web/commit/661f9fcbc8a7c08d224802eef52c6c55921a1fb5))
+* wrapped-gift play the whole unwrap after an interrupted wrap (KEI-282) ([#118](https://github.com/Keimelion/Keimelion-Web/issues/118)) ([551cf35](https://github.com/Keimelion/Keimelion-Web/commit/551cf35363c3d3d135057f78fac72866452fee12))
+
+### Reverts
+
+* per-language URLs, metadata and /inspiration paths (KEI-285) ([#114](https://github.com/Keimelion/Keimelion-Web/issues/114)) ([bd90b2e](https://github.com/Keimelion/Keimelion-Web/commit/bd90b2efc1621af45eef8f5d21b281f43c16f225)), closes [#113](https://github.com/Keimelion/Keimelion-Web/issues/113)
+
 ## [1.0.0](https://github.com/Keimelion/Keimelion-Web/compare/v0.0.0...v1.0.0) (2026-12-19)
 
 ### ⚠ BREAKING CHANGES
