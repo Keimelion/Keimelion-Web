@@ -1,14 +1,12 @@
 'use client'
 
 import { ExternalIcon } from '@/components/icons'
+import { ExtensionStoreLink } from '@/components/shared/extension-store-link'
 import { Button } from '@/components/ui/button'
-import { ExtensionScene } from '@/features/home/components/extension-scene'
+import { ExtensionScene } from '@/components/shared/extension-scene'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { useIsOnScreen } from '@/lib/use-is-on-screen'
 import { cn } from '@/lib/utils'
-
-const NEW_TAB_TARGET = '_blank'
-const NEW_TAB_REL = 'noopener noreferrer'
 
 const COLUMN_SPAN_CLASS_NAMES: ReadonlyMap<number, string> = new Map([
   [1, 'col-span-1'],
@@ -47,10 +45,10 @@ export function PromoCard({ storeUrl, columnSpan }: PromoCardProps): React.JSX.E
             variant="light"
             className="mt-1 max-w-full bg-object-cream text-object-ink hover:bg-object-cream/90"
           >
-            <a href={storeUrl} target={NEW_TAB_TARGET} rel={NEW_TAB_REL}>
+            <ExtensionStoreLink storeUrl={storeUrl}>
               {t('browse.promo.extension_action')}
               <ExternalIcon className="promo-card-external size-4" />
-            </a>
+            </ExtensionStoreLink>
           </Button>
         </div>
         <div aria-hidden="true" className="promo-card-scene">

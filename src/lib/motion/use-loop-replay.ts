@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { useShouldReduceMotion } from '@/lib/motion'
+import { useShouldReduceMotion } from './use-should-reduce-motion'
 
 export function useLoopReplay(periodMs: number, isPlaying = true): number {
   const shouldReduceMotion = useShouldReduceMotion()

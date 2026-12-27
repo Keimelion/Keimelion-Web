@@ -1,3 +1,5 @@
 export * from './motion-presets'
 export * from './motion-tokens'
 export * from './use-should-reduce-motion'
+export * from './use-loop-replay'
+export * from './use-phase-sequence'

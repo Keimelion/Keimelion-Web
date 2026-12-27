@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { useShouldReduceMotion } from '@/lib/motion'
+import { useShouldReduceMotion } from './use-should-reduce-motion'
 
 export function usePhaseSequence(startTimesMs: readonly number[], restingPhase: number): number {
   const shouldReduceMotion = useShouldReduceMotion()

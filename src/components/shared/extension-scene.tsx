@@ -7,12 +7,16 @@ import { BowIcon, FlowerShape, TeacupIcon } from '@/components/icons'
 import { BowLogo, BowLogoTones } from '@/components/shared/bow-logo'
 import { Thumb } from '@/components/shared/thumb'
 import { WrappedGift, WrappedGiftModes } from '@/components/shared/wrapped-gift'
-import { useLoopReplay } from '@/features/home/hooks/use-loop-replay'
-import { usePhaseSequence } from '@/features/home/hooks/use-phase-sequence'
 import { useFormatPrice } from '@/lib/i18n/use-format-price'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { useTranslateRich } from '@/lib/i18n/use-translate-rich'
-import { MotionDurations, MotionEasings, useShouldReduceMotion } from '@/lib/motion'
+import {
+  MotionDurations,
+  MotionEasings,
+  useShouldReduceMotion,
+  useLoopReplay,
+  usePhaseSequence,
+} from '@/lib/motion'
 import { OccasionPapers } from '@/lib/occasions/occasion-paper'
 import { cn, doNothing } from '@/lib/utils'
 
