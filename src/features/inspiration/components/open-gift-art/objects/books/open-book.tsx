@@ -44,7 +44,7 @@ const LEAVES = [
 ] as const
 
 interface OpenBookProps {
-  onDone: () => void
+  onDone?: () => void
 }
 
 export function OpenBook({ onDone }: OpenBookProps): React.JSX.Element {
@@ -56,7 +56,7 @@ export function OpenBook({ onDone }: OpenBookProps): React.JSX.Element {
         rotate: [0, -7, -7, -7, -7, 0],
       }}
       transition={{ duration: BOOKS_DURATION_S, times: BOOK_TIMES, ease: 'easeInOut' }}
-      onAnimationComplete={onDone}
+      {...(onDone === undefined ? {} : { onAnimationComplete: onDone })}
     >
       <rect y="-62" width="40" height="62" rx="3" className="fill-tint-mint" />
       <BookPage side="right" picture={LAST_RIGHT_PAGE} />
