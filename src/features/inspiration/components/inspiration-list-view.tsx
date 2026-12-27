@@ -13,7 +13,6 @@ import { useStartList } from '@/features/inspiration/hooks/use-start-list'
 import type { InspirationOccasion } from '@/features/inspiration/inspiration'
 import { useMyListsLibrary } from '@/features/lists/hooks/use-my-lists-library'
 import type { PublicList } from '@/features/public-list/public-list'
-import { getOccasionPaper } from '@/lib/occasions/occasion-paper'
 import { useIsScrolledPast } from '@/lib/use-is-scrolled-past'
 
 interface InspirationListViewProps {
@@ -69,7 +68,6 @@ export function InspirationListView({
       >
         <InspirationGifts
           items={list.items}
-          paper={getOccasionPaper(occasion?.slug ?? null)}
           mode={{
             isInMyLists: ({ itemId }) => listIdsByItemId.has(itemId),
             onAdd: giftAdd.open,

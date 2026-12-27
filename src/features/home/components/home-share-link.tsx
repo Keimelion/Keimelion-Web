@@ -4,11 +4,16 @@ import { AnimatePresence, motion } from 'motion/react'
 import { FlowerShape, HeartIcon, HomeIcon, LinkIcon, MailIcon } from '@/components/icons'
 import type { LineIconProps } from '@/components/icons'
 import { QrCode } from '@/features/share/components/qr-code'
-import { useLoopReplay } from '@/features/home/hooks/use-loop-replay'
-import { usePhaseSequence } from '@/features/home/hooks/use-phase-sequence'
 import type { MessageId } from '@/lib/i18n/messages'
 import { useTranslate } from '@/lib/i18n/use-translate'
-import { land, MotionDurations, MotionEasings, useShouldReduceMotion } from '@/lib/motion'
+import {
+  land,
+  MotionDurations,
+  MotionEasings,
+  useShouldReduceMotion,
+  useLoopReplay,
+  usePhaseSequence,
+} from '@/lib/motion'
 import { OCCASION_PAPER_CLASS_NAMES, OccasionPapers } from '@/lib/occasions/occasion-paper'
 import type { OccasionPaper } from '@/lib/occasions/occasion-paper'
 import { cn } from '@/lib/utils'

@@ -13,7 +13,7 @@ interface TopNavProps {
 export async function TopNav({ isSignedIn, accountLink }: TopNavProps): Promise<React.JSX.Element> {
   const t = await getServerTranslate()
   return (
-    <header className="hidden border-b border-rule lg:block">
+    <header data-site-header="" className="relative z-10 hidden border-b border-rule lg:block">
       <div className="mx-auto flex h-top-nav w-full max-w-desktop items-center justify-between gap-6 px-12">
         <div className="flex items-center gap-10">
           <AppLink href={AppPaths.HOME} className="flex items-center rounded-pill text-[22px]">

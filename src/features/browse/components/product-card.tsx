@@ -1,13 +1,12 @@
 'use client'
 
 import { CheckIcon, PlusIcon } from '@/components/icons'
-import { ThumbSizes } from '@/components/shared/thumb'
+import { getCatalogItemPrice } from '@/features/browse/browse'
 import type { CatalogItem } from '@/features/browse/browse'
+import { useFormatPrice } from '@/lib/i18n/use-format-price'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { cn } from '@/lib/utils'
-import { CatalogItemMeta } from './catalog-item-meta'
-import { CatalogThumb } from './catalog-thumb'
-import { InMyListTag } from './in-my-list-tag'
+import { ProductPicture } from './product-picture'
 
 interface ProductCardProps {
   item: CatalogItem
@@ -23,48 +22,49 @@ export function ProductCard({
   onAdd,
 }: ProductCardProps): React.JSX.Element {
   const t = useTranslate()
+  const formatPrice = useFormatPrice()
+  const price = getCatalogItemPrice(item)
   return (
-    <li className="relative flex min-w-0 flex-col gap-2 rounded-[18px] bg-raised p-1.5 pb-2.5 shadow-card lg:gap-3 lg:rounded-card lg:p-2 lg:pb-3.5 transition-[translate,box-shadow] duration-200 ease-soft-out hover:-translate-y-1 hover:shadow-float">
-      <CatalogThumb item={item} size={ThumbSizes.CATALOG} />
-      {isInMyLists ? (
-        <span aria-hidden="true" className="hidden lg:block">
-          <InMyListTag className="absolute top-[18px] left-[18px]" />
-        </span>
-      ) : null}
-      <div className="flex min-w-0 flex-1 items-center gap-1.5 px-1 lg:gap-2.5 lg:px-1.5">
-        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <h3 className="font-sans text-[13px] leading-4 font-bold tracking-normal lg:text-base lg:leading-6">
-            <button
-              type="button"
-              onClick={onOpen}
-              className="line-clamp-2 w-full cursor-pointer text-left wrap-anywhere lg:line-clamp-1 outline-none after:absolute after:inset-0 after:rounded-[inherit] focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-focus"
-            >
-              {item.name}
-            </button>
-          </h3>
-          <CatalogItemMeta item={item} isPriceOnlyOnMobile />
+    <li className="product-card relative flex min-w-0 flex-col rounded-[24px] bg-raised p-2 shadow-card">
+      <ProductPicture item={item} />
+      <div className="flex flex-1 flex-col justify-between gap-2.5 px-2 pt-3.5 pb-2">
+        <h3 className="min-h-9 font-sans text-[15px] leading-[18px] font-bold tracking-normal lg:min-h-[42px] lg:text-[17px] lg:leading-[21px]">
+          <button
+            type="button"
+            onClick={onOpen}
+            className="line-clamp-2 w-full cursor-pointer text-left wrap-anywhere outline-none after:absolute after:inset-0 after:rounded-[inherit] focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-focus"
+          >
+            {item.name}
+          </button>
+        </h3>
+        <div className="flex min-h-[46px] items-center justify-between gap-2">
+          <p className="min-w-0 text-base leading-5 font-bold lg:text-lg">
+            {price === null
+              ? null
+              : t('browse.card.from_price', { price: formatPrice(price.amount, price.currency) })}
+          </p>
+          <button
+            type="button"
+            onClick={onAdd}
+            className={cn(
+              'relative z-10 inline-flex h-[46px] w-[46px] shrink-0 cursor-pointer items-center justify-center rounded-pill transition-press outline-none focus-ring active:scale-95',
+              isInMyLists
+                ? 'bg-brand-soft text-on-brand-soft'
+                : 'bg-brand text-on-brand hover:brightness-110',
+            )}
+          >
+            {isInMyLists ? (
+              <CheckIcon className="size-[18px]" />
+            ) : (
+              <PlusIcon className="size-[18px]" />
+            )}
+            <span className="sr-only">
+              {isInMyLists
+                ? t('browse.card.add_again', { name: item.name })
+                : t('browse.card.add', { name: item.name })}
+            </span>
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={onAdd}
-          className={cn(
-            'touch-target relative z-10 inline-flex size-[30px] shrink-0 cursor-pointer items-center justify-center rounded-pill transition-press outline-none focus-ring active:scale-95 lg:size-[38px]',
-            isInMyLists
-              ? 'bg-inverse text-on-inverse lg:bg-surface lg:text-success lg:hover:bg-sunken'
-              : 'bg-brand text-on-brand hover:bg-brand-deep dark:hover:bg-brand dark:hover:brightness-110',
-          )}
-        >
-          {isInMyLists ? (
-            <CheckIcon className="size-4 lg:size-[18px]" />
-          ) : (
-            <PlusIcon className="size-4 lg:size-[18px]" />
-          )}
-          <span className="sr-only">
-            {isInMyLists
-              ? t('browse.card.add_again', { name: item.name })
-              : t('browse.card.add', { name: item.name })}
-          </span>
-        </button>
       </div>
     </li>
   )

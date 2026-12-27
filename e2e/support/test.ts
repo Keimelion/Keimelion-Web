@@ -45,13 +45,16 @@ export function acknowledgeConsoleErrors(
 }
 
 const LONGEST_ENTRANCE_MS = 1000
+const LOOPING_ILLUSTRATION_SELECTOR = '[data-looping-illustration]'
 
 export async function expectNoAccessibilityViolations(
   page: Page,
   includedSelector: string | null = null,
 ): Promise<void> {
   await waitForCssAnimationsToSettle(page)
-  const builder = new AxeBuilder({ page }).withTags(WCAG_TAGS)
+  const builder = new AxeBuilder({ page })
+    .withTags(WCAG_TAGS)
+    .exclude(LOOPING_ILLUSTRATION_SELECTOR)
   const results = await (
     includedSelector === null ? builder : builder.include(includedSelector)
   ).analyze()

@@ -40,7 +40,6 @@ export function FeedbackSection(): React.JSX.Element {
         <KitSpecimen label={t('dev.kit.feedback.empty')} className="rounded-card bg-raised p-3">
           <ReplayStage animationName={t('dev.kit.feedback.empty')} onReplay={null}>
             <EmptyState
-              paper={OccasionPapers.MINT}
               title={t('dev.kit.feedback.empty_title')}
               description={t('dev.kit.feedback.empty_description')}
               action={<Button size="sm">{t('dev.kit.feedback.empty_action')}</Button>}

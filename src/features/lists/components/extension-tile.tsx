@@ -1,14 +1,12 @@
 'use client'
 
 import { BowIcon } from '@/components/icons'
+import { ExtensionStoreLink } from '@/components/shared/extension-store-link'
 import { Button } from '@/components/ui/button'
 import { CloseButton } from '@/components/ui/close-button'
 import { useExtensionTileDismissal } from '@/features/lists/hooks/use-extension-tile-dismissal'
 import { ExtensionPresences, useExtensionPresence } from '@/lib/extension-presence'
 import { useTranslate } from '@/lib/i18n/use-translate'
-
-const NEW_TAB_TARGET = '_blank'
-const NEW_TAB_REL = 'noopener noreferrer'
 
 interface ExtensionTileProps {
   storeUrl: string
@@ -31,9 +29,9 @@ export function ExtensionTile({ storeUrl }: ExtensionTileProps): React.JSX.Eleme
       <div className="mt-auto flex items-center justify-between gap-3">
         <p className="text-sm">{t('lists.extension_tile.description')}</p>
         <Button asChild variant="light" size="sm">
-          <a href={storeUrl} target={NEW_TAB_TARGET} rel={NEW_TAB_REL}>
+          <ExtensionStoreLink storeUrl={storeUrl}>
             {t('lists.extension_tile.get_it')}
-          </a>
+          </ExtensionStoreLink>
         </Button>
       </div>
     </li>

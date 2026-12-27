@@ -27,7 +27,6 @@ export function PublicGifts({
   if (list.items.length === 0) {
     return (
       <EmptyState
-        paper={paper}
         title={t('public_list.empty.title')}
         description={t('public_list.empty.description')}
         action={null}
@@ -37,7 +36,6 @@ export function PublicGifts({
   if (visibleItems.length === 0) {
     return (
       <EmptyState
-        paper={paper}
         title={t('public_list.filters.empty_title')}
         description={t('public_list.filters.empty_description')}
         action={<Button onClick={onShowAll}>{t('public_list.filters.show_all')}</Button>}

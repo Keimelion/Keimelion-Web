@@ -10,6 +10,10 @@ import '@/components/ui/sonner/sonner.css'
 import '@/components/shared/appearance-picker/appearance-picker.css'
 import '@/features/share/components/qr-print-sheet/qr-print-sheet.css'
 import '@/features/collaboration/components/invitation-tile/invitation-tile.css'
+import '@/features/browse/components/browse-stage/browse-stage.css'
+import '@/features/browse/components/category-shelf/category-shelf.css'
+import '@/features/browse/components/product-grid.css'
+import '@/features/browse/components/promo-card/promo-card.css'
 
 const displayFont = Bricolage_Grotesque({
   subsets: ['latin'],
