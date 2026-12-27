@@ -71,6 +71,7 @@ export function GiftScene({
   const aboveBoxId = useId()
   const aboveFloorId = useId()
   const [{ paper, pattern }] = useState(() => pickRandomGiftWrap(FALLBACK_WRAP))
+  const [foregroundLayer, setForegroundLayer] = useState<SVGGElement | null>(null)
   const [contents] = useState(() => chosenContents ?? pickGiftContents())
   const { counts, photos, nudges, recordTap } = useGiftRound(
     placeObjects(contents).length,
@@ -105,6 +106,7 @@ export function GiftScene({
           <PlacedGiftObjects
             contents={contents}
             counts={counts}
+            foregroundLayer={foregroundLayer}
             isClosing={isClosing}
             nudges={nudges}
             onTap={recordTap}
@@ -125,6 +127,11 @@ export function GiftScene({
             <LampLight isLit={isLampLit(counts) && !isClosing} />
           </g>
         </g>
+        <g
+          ref={setForegroundLayer}
+          clipPath={`url(#${aboveBoxId})`}
+          className="pointer-events-none"
+        />
       </motion.g>
     </>
   )

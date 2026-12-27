@@ -1,5 +1,6 @@
 import { motion } from 'motion/react'
 import { MotionDurations, MotionEasings } from '@/lib/motion'
+import { ForegroundContext } from '../effects/foreground-context'
 import { TappableObject } from '../objects/tappable-object'
 import type { GiftNudges } from '../round/gift-nudges'
 import type { GiftContents, GiftObjectName } from '../round/pick-gift-contents'
@@ -14,6 +15,7 @@ const SINK_STEP_S = 0.07
 interface PlacedGiftObjectsProps {
   contents: GiftContents
   counts: TapCounts
+  foregroundLayer: SVGGElement | null
   isClosing: boolean
   nudges: GiftNudges
   onTap: (name: GiftObjectName) => void
@@ -23,6 +25,7 @@ interface PlacedGiftObjectsProps {
 export function PlacedGiftObjects({
   contents,
   counts,
+  foregroundLayer,
   isClosing,
   nudges,
   onTap,
@@ -45,7 +48,9 @@ export function PlacedGiftObjects({
                   }
             }
           >
-            <TappableObject name={name} taps={counts[name] ?? 0} nudges={nudges} onTap={onTap} />
+            <ForegroundContext value={{ layer: foregroundLayer, slot }}>
+              <TappableObject name={name} taps={counts[name] ?? 0} nudges={nudges} onTap={onTap} />
+            </ForegroundContext>
           </motion.g>
         </g>
       ))}
