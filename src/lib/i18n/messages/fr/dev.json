@@ -40,6 +40,7 @@
   "dev.kit.buttons.add": "Ajouter",
   "dev.kit.chips.title": "Puces et étiquettes",
   "dev.kit.chips.filters": "Puces de filtre",
+  "dev.kit.chips.filter_bar": "Barre de filtres en couleur",
   "dev.kit.chips.all": "Tout 18",
   "dev.kit.chips.available": "Disponibles",
   "dev.kit.chips.under_50": "Moins de 50 €",

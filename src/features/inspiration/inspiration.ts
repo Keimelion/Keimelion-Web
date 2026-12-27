@@ -37,6 +37,10 @@ export function filterByLocale(
   return lists.filter(({ language }) => language === locale)
 }
 
+export function sortByNewest(lists: readonly InspirationList[]): InspirationList[] {
+  return lists.toSorted((left, right) => right.createdAt.getTime() - left.createdAt.getTime())
+}
+
 export function getOccasionSlug({ occasionType }: Pick<InspirationList, 'occasionType'>): string {
   return occasionType?.slug ?? OccasionSlugs.OTHER
 }

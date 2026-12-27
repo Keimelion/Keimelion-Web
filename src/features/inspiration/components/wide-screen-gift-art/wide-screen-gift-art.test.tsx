@@ -10,7 +10,7 @@ afterEach(() => {
 describe('WideScreenGiftArt', () => {
   it('draws the gift on a wide screen', async () => {
     mockDesktopViewport(true)
-    const { container } = renderWithIntl(<WideScreenGiftArt />)
+    const { container } = renderWithIntl(<WideScreenGiftArt stagePaper="mint" />)
 
     await vi.waitFor(() => {
       expect(container.querySelector('svg')).toBeInTheDocument()
@@ -19,7 +19,7 @@ describe('WideScreenGiftArt', () => {
 
   it('leaves the gift out on a smaller screen', async () => {
     mockDesktopViewport(false)
-    const { container } = renderWithIntl(<WideScreenGiftArt />)
+    const { container } = renderWithIntl(<WideScreenGiftArt stagePaper="mint" />)
     await vi.dynamicImportSettled()
 
     expect(container.querySelector('svg')).not.toBeInTheDocument()

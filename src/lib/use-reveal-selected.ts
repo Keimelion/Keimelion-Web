@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react'
 
-const SELECTED_SELECTOR = '[aria-pressed="true"]'
+const SELECTED_SELECTOR = '[aria-pressed="true"], [aria-current="page"]'
 const CENTER_RATIO = 2
 
 export function useRevealSelected<TElement extends HTMLElement>(

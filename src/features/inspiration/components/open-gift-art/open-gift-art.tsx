@@ -5,6 +5,7 @@ import { Confetti } from '@/components/shared/confetti'
 import { useShouldReduceMotion } from '@/lib/motion'
 import { useIsHydrated } from '@/lib/use-is-hydrated'
 import { cn } from '@/lib/utils'
+import type { OccasionPaper } from '@/lib/occasions/occasion-paper'
 import type { GiftContents } from './round/pick-gift-contents'
 import { FloatingConfetti } from './scene/floating-confetti'
 import { GiftScene } from './scene/gift-scene'
@@ -18,9 +19,14 @@ const CONFETTI_FALL_PX = 340
 interface OpenGiftArtProps {
   className: string
   contents?: GiftContents
+  stagePaper?: OccasionPaper | null
 }
 
-export function OpenGiftArt({ className, contents }: OpenGiftArtProps): React.JSX.Element {
+export function OpenGiftArt({
+  className,
+  contents,
+  stagePaper = null,
+}: OpenGiftArtProps): React.JSX.Element {
   const isHydrated = useIsHydrated()
   const shouldReduceMotion = useShouldReduceMotion()
   const [round, setRound] = useState(0)
@@ -54,6 +60,7 @@ export function OpenGiftArt({ className, contents }: OpenGiftArtProps): React.JS
         {isHydrated ? (
           <GiftScene
             key={`${shouldReduceMotion ? 'opened' : 'opening'}-${String(round)}`}
+            stagePaper={stagePaper}
             chosenContents={contents ?? null}
             isClosing={isClosing}
             onAllTried={celebrate}
