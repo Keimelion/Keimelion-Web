@@ -6,7 +6,7 @@ import { PhotoCard } from './photo-card'
 import type { PhotoSpot } from './photo-spot'
 import { TornPhoto } from './torn-photo'
 
-export const PHOTO_FLIGHT_S = 3.4
+const PHOTO_FLIGHT_S = 3.4
 const PHOTO_TIMES = [0, 0.06, 0.2, 0.32, 0.62, 0.8, 0.94, 1]
 const PHOTO_SCALE = 1.25
 const LIFT_PX = 30

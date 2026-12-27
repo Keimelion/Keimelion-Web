@@ -18,7 +18,7 @@ const NOTE_IDS: readonly MessageId[] = [
   'inspiration.gift_letter.thanks',
   'inspiration.gift_letter.coffee',
 ]
-export const LETTER_DURATION_S = 4
+const LETTER_DURATION_S = 4
 const FLAP_TIMES = [0, 0.08, 0.92, 1]
 const CARD_TIMES = [0, 0.08, 0.22, 0.8, 0.92, 1]
 

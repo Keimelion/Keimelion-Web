@@ -1,6 +1,6 @@
 import { createContext } from 'react'
 
-export interface Foreground {
+interface Foreground {
   layer: SVGGElement | null
   slot: string | undefined
 }

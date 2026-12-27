@@ -1,5 +1,5 @@
-import { SmallObjects, TallObjects } from './pick-gift-contents'
-import type { GiftObjectName } from './pick-gift-contents'
+import { SmallObjects, TallObjects } from './gift-object-names'
+import type { GiftObjectName } from './gift-object-names'
 
 export type TapCounts = Partial<Record<GiftObjectName, number>>
 

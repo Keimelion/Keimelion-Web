@@ -8,8 +8,6 @@ import { measureFlight } from './measure-flight'
 import type { Flight } from './measure-flight'
 
 const RETURN_S = 1.5
-const LONGEST_FLIGHT_S = 3.9
-export const BALL_DURATION_S = LONGEST_FLIGHT_S + RETURN_S
 const RETURN_TIMES = [0, 0.42, 0.6, 0.76, 0.87, 0.95, 1]
 const RETURN_EASES: Easing[] = ['easeIn', 'easeOut', 'easeIn', 'easeOut', 'easeIn', 'easeOut']
 const RETURN_BOUNCE_LOSS = 0.35

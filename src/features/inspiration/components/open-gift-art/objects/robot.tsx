@@ -1,5 +1,6 @@
 import { motion } from 'motion/react'
 import { BLINK } from '../effects/blink'
+import { Dance } from '../effects/dance'
 import { PlayOnce } from '../effects/play-once'
 import { useIsStill } from '../effects/still-context'
 import type { GiftObjectProps } from './gift-object-props'
@@ -18,7 +19,7 @@ const HALO_RATIO = 2.1
 
 export function Robot({ taps, nudges }: GiftObjectProps): React.JSX.Element {
   return (
-    <g>
+    <Dance rattles={nudges.rattle}>
       <rect x="-9" y="-40" width="18" height="12" className="fill-footer" />
       <PlayOnce taps={taps + nudges.bounce} animation={NOD}>
         <path d="M0-94v-16" strokeWidth="4" strokeLinecap="round" className="stroke-footer" />
@@ -44,7 +45,7 @@ export function Robot({ taps, nudges }: GiftObjectProps): React.JSX.Element {
       <RobotLight taps={taps} x={-14} y={-16} radius={5} order={1} className="fill-brand" />
       <RobotLight taps={taps} x={0} y={-16} radius={5} order={2} className="fill-tint-mustard" />
       <RobotLight taps={taps} x={14} y={-16} radius={5} order={3} className="fill-tint-mint" />
-    </g>
+    </Dance>
   )
 }
 

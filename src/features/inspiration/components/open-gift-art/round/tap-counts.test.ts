@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { BLOOM_CYCLE_TAPS, countTap } from './tap-counts'
-import { SmallObjects, TallObjects } from './pick-gift-contents'
+import { SmallObjects, TallObjects } from './gift-object-names'
 
 describe('countTap', () => {
   it('blows every flower off the plant when the pinwheel spins', () => {

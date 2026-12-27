@@ -1,36 +1,13 @@
-export const TallObjects = {
-  LAMP: 'lamp',
-  BALLOONS: 'balloons',
-  UKULELE: 'ukulele',
-  PINWHEEL: 'pinwheel',
-} as const
-
-export type TallObject = (typeof TallObjects)[keyof typeof TallObjects]
-
-export const MainObjects = {
-  TEDDY_BEAR: 'teddy-bear',
-  RABBIT: 'rabbit',
-  ROBOT: 'robot',
-  CAKE: 'cake',
-} as const
-
-export type MainObject = (typeof MainObjects)[keyof typeof MainObjects]
-
-export const RareObjects = { CHAMELEON: 'chameleon' } as const
-
-export type RareObject = (typeof RareObjects)[keyof typeof RareObjects]
-
-export const SmallObjects = {
-  PLANT: 'plant',
-  BOOKS: 'books',
-  BALL: 'ball',
-  LETTER: 'letter',
-  CAMERA: 'camera',
-} as const
-
-export type SmallObject = (typeof SmallObjects)[keyof typeof SmallObjects]
-
-export type GiftObjectName = TallObject | MainObject | RareObject | SmallObject
+import { RareObjects } from './gift-object-names'
+import type {
+  GiftObjectName,
+  MainObject,
+  RareObject,
+  SmallObject,
+  TallObject,
+} from './gift-object-names'
+import { MIXED_POOL, getOccasionPool } from './occasion-pools'
+import type { GiftPool } from './occasion-pools'
 
 export interface GiftContents {
   tall: readonly TallObject[]
@@ -40,15 +17,44 @@ export interface GiftContents {
 
 const SIDE_COUNT = 2
 const RARE_OBJECT_CHANCE = 0.05
+const MAX_DRAWS = 10
 
-export function pickGiftContents(): GiftContents {
+export function pickGiftContents(occasionSlug: string | null): GiftContents {
+  const occasionPool = getOccasionPool(occasionSlug)
+  if (occasionPool === null) return pickMixedContents()
+  return drawFromPool(occasionPool)
+}
+
+export function pickNextGiftContents(
+  occasionSlug: string | null,
+  previousContents: GiftContents | null,
+): GiftContents {
+  const draws = Array.from({ length: MAX_DRAWS }, () => pickGiftContents(occasionSlug))
+  const [firstDraw = pickGiftContents(occasionSlug)] = draws
+  if (previousContents === null) return firstDraw
+  return draws.find((contents) => !hasSameObjects(contents, previousContents)) ?? firstDraw
+}
+
+function hasSameObjects(contents: GiftContents, otherContents: GiftContents): boolean {
+  const otherNames = new Set(listObjects(otherContents))
+  return listObjects(contents).every((name) => otherNames.has(name))
+}
+
+function listObjects({ tall, main, small }: GiftContents): GiftObjectName[] {
+  return [...tall, ...main, ...small]
+}
+
+function pickMixedContents(): GiftContents {
+  const isRare = Math.random() < RARE_OBJECT_CHANCE
+  const contents = drawFromPool(MIXED_POOL)
+  return isRare ? { ...contents, main: [RareObjects.CHAMELEON] } : contents
+}
+
+function drawFromPool({ tall, main, small }: GiftPool): GiftContents {
   return {
-    tall: pickRandom(Object.values(TallObjects), SIDE_COUNT),
-    main:
-      Math.random() < RARE_OBJECT_CHANCE
-        ? [RareObjects.CHAMELEON]
-        : pickRandom(Object.values(MainObjects), 1),
-    small: pickRandom(Object.values(SmallObjects), SIDE_COUNT),
+    tall: pickRandom(tall, SIDE_COUNT),
+    main: pickRandom(main, 1),
+    small: pickRandom(small, SIDE_COUNT),
   }
 }
 

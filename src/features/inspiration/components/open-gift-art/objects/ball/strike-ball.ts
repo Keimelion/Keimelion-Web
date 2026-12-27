@@ -5,7 +5,7 @@ const JUMP_RADII = { min: 2.2, max: 6 } as const
 const FIRST_REBOUND_RADII = { min: 1.2, max: 3.2 } as const
 const POWER_JITTER = 0.12
 
-export interface BallHit {
+interface BallHit {
   x: number
   y: number
 }
