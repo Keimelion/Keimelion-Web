@@ -1,6 +1,6 @@
 'use client'
 
-import { useId, useState } from 'react'
+import { useId } from 'react'
 import {
   GiftPhotos,
   LampLight,
@@ -11,12 +11,9 @@ import {
   TallObjects,
   TappableObject,
   isLampLit,
+  useTapLog,
 } from '@/features/inspiration/components/open-gift-art'
-import type {
-  GiftContents,
-  GiftObjectName,
-  TapCounts,
-} from '@/features/inspiration/components/open-gift-art'
+import type { GiftContents, GiftObjectName } from '@/features/inspiration/components/open-gift-art'
 import type { MessageId } from '@/lib/i18n/messages'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { KitSection } from './kit-section'
@@ -116,14 +113,7 @@ interface GiftObjectSpecimenProps {
 function GiftObjectSpecimen({ name }: GiftObjectSpecimenProps): React.JSX.Element {
   const t = useTranslate()
   const aboveRimId = useId()
-  const [photos, setPhotos] = useState<readonly TapCounts[]>([])
-
-  const [counts, setCounts] = useState<TapCounts>({})
-
-  function recordTap(tappedName: GiftObjectName): void {
-    setCounts((current) => ({ ...current, [tappedName]: (current[tappedName] ?? 0) + 1 }))
-    if (tappedName === SmallObjects.CAMERA) setPhotos((current) => [...current, {}])
-  }
+  const { counts, photos, nudges, recordTap } = useTapLog()
 
   return (
     <KitSpecimen label={t(GIFT_OBJECT_LABEL_IDS[name])}>
@@ -134,7 +124,7 @@ function GiftObjectSpecimen({ name }: GiftObjectSpecimenProps): React.JSX.Elemen
           </clipPath>
         </defs>
         <g clipPath={`url(#${aboveRimId})`}>
-          <TappableObject name={name} onTap={recordTap} />
+          <TappableObject name={name} taps={counts[name] ?? 0} nudges={nudges} onTap={recordTap} />
           <LampLight isLit={isLampLit(counts)} />
         </g>
         <rect x="-80" width="160" height="4" rx="2" className="fill-rule-strong" />
