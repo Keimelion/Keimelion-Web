@@ -3,6 +3,22 @@
 
 @custom-variant dark (&:is(.dark *));
 
+@custom-variant alone-in-row {
+  @media (width < 761px) {
+    @slot;
+  }
+  @media (761px <= width < 1081px) {
+    &:nth-child(2n + 1) {
+      @slot;
+    }
+  }
+  @media (width >= 1081px) {
+    &:nth-child(3n + 1) {
+      @slot;
+    }
+  }
+}
+
 @theme inline {
   --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-bricolage-grotesque), var(--font-dm-sans), sans-serif;
@@ -136,6 +152,10 @@
   --color-category-travel-stage: var(--category-travel-stage);
   --color-category-neutral-stage: var(--category-neutral-stage);
   --color-category-accent: var(--category-accent);
+  --color-sky-winter: var(--sky-winter);
+  --color-sky-spring: var(--sky-spring);
+  --color-sky-summer: var(--sky-summer);
+  --color-sky-autumn: var(--sky-autumn);
   --color-shelf-top: var(--shelf-top);
   --color-shelf-front: var(--shelf-front);
   --color-shelf-label: var(--shelf-label);

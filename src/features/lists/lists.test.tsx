@@ -20,6 +20,7 @@ import { reducedMotionPreference } from '@/test/reduced-motion-mock'
 import { renderWithQueryClient } from '@/test/test-utils'
 import { FriendsListsSection, ReservationsSection } from './components/lists-overview-sections'
 import { ListsGreeting } from './components/lists-greeting'
+import { ListsStage } from './components/lists-stage'
 import { saveSession } from '@/data-access/_shared/auth-storage'
 import { buildEditorItems, buildListItem, buildPublicList } from '@/test/list-fixtures'
 import { RecordListVisit } from '@/features/public-list/components/record-list-visit'
@@ -30,6 +31,7 @@ import { resolveDuplicateListErrorId } from './duplicate-list'
 import { parseCreatedListId } from './lists.input-schemas'
 import { getListPeople, splitListsByOwnership } from './my-lists'
 import type { MyList } from './my-lists'
+import { Seasons } from './season'
 import type { ViewedList } from './viewed-lists'
 
 vi.mock('motion/react', async (importOriginal) => {
@@ -63,6 +65,7 @@ const collaboratorsApi = vi.hoisted(() => ({
     vi.fn<
       (query: CollaboratorsListInvitesQueryInput) => Promise<CollaboratorsListInvitesResponseParsed>
     >(),
+  declineListInviteById: vi.fn<(inviteId: string) => Promise<void>>(),
 }))
 
 vi.mock('next/navigation', () => ({
@@ -220,11 +223,20 @@ afterEach(() => {
 })
 
 describe('ListsGreeting', () => {
-  it('greets the user by name above My lists, and stays friendly before the account loads', async () => {
+  it('greets the user by name once the account loads', async () => {
     renderWithQueryClient(<ListsGreeting />)
 
-    expect(screen.getByText('hi there!')).toBeInTheDocument()
+    expect(screen.queryByText(/^hi/)).not.toBeInTheDocument()
     expect(await screen.findByText('hi Léa!')).toBeInTheDocument()
+  })
+
+  it('leaves no greeting for a user without a name', async () => {
+    usersApi.fetchCurrentUser.mockResolvedValue({ ...LEA, username: null })
+    const { container } = renderWithQueryClient(<ListsGreeting />)
+
+    await waitFor(() => {
+      expect(container).toBeEmptyDOMElement()
+    })
   })
 })
 
@@ -235,20 +247,23 @@ describe('MyLists', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Loading your lists')
   })
 
-  it('puts my lists under My lists and the others under Shared with me, with love', async () => {
+  it('puts the lists I own and the ones I co-edit in one group, then New list', async () => {
     renderWithQueryClient(<MyLists />)
 
     const mine = await screen.findByRole('region', { name: 'My lists' })
-    const shared = screen.getByRole('region', { name: 'Shared with me' })
-    expect(within(mine).getByRole('link', { name: "Léa & Axel's wedding" })).toBeInTheDocument()
-    expect(within(shared).getByRole('link', { name: 'Baby Nour' })).toBeInTheDocument()
-    expect(within(shared).getByText('with love')).toBeInTheDocument()
+    expect(
+      within(mine)
+        .getAllByRole('heading', { level: 3 })
+        .map(({ textContent }) => textContent),
+    ).toEqual(["Léa & Axel's wedding", 'Baby Nour'])
+    expect(screen.queryByRole('heading', { level: 2 })).not.toBeInTheDocument()
     expect(within(card('Baby Nour')).getByText(/^for /)).toBeInTheDocument()
     expect(within(card("Léa & Axel's wedding")).queryByText(/^for /)).not.toBeInTheDocument()
     expect(within(card("Léa & Axel's wedding")).getByText(/^(Private|Public)$/)).toBeInTheDocument()
     expect(
       within(mine).getByRole('link', { name: 'New list Wedding, birth, birthday…' }),
     ).toHaveAttribute('href', '/lists/new')
+    expect(card('Baby Nour').nextElementSibling).toHaveTextContent(/^New list/)
     expect(listsApi.fetchLists).toHaveBeenCalledWith({
       page: 1,
       limit: 100,
@@ -272,7 +287,7 @@ describe('MyLists', () => {
   it('gives a birth its due month instead of a count', async () => {
     renderWithQueryClient(<MyLists />)
 
-    await screen.findByRole('region', { name: 'Shared with me' })
+    await screen.findByRole('region', { name: 'My lists' })
     const birthCard = card('Baby Nour')
     expect(birthCard).toHaveTextContent('Birth · Due in May')
     expect(within(birthCard).getByText('due in May')).toBeInTheDocument()
@@ -285,11 +300,6 @@ describe('MyLists', () => {
     await screen.findByRole('link', { name: 'Just because' })
     expect(card('Just because')).not.toHaveTextContent(/\bin \d+ (days|months)\b/)
     expect(within(card('Just because')).getByText('Add a date')).toBeInTheDocument()
-    expect(
-      await within(screen.getByRole('region', { name: 'Shared with me' })).findByText(
-        'No shared list yet',
-      ),
-    ).toBeInTheDocument()
   })
 
   it('opens the list editor from a card', async () => {
@@ -655,39 +665,87 @@ describe('My lists sections', () => {
     })
   })
 
-  it('shows My reservations with its empty state', async () => {
+  it("shows the gifts I'm giving with their empty state", async () => {
     renderWithQueryClient(<ReservationsSection />)
 
-    expect(await screen.findByRole('region', { name: 'My reservations' })).toBeInTheDocument()
-    expect(await screen.findByText('No gift reserved yet')).toBeInTheDocument()
+    const section = await screen.findByRole('region', { name: "Gifts I'm giving" })
+    expect(within(section).getByText("shh, it's a surprise")).toBeInTheDocument()
+    expect(await within(section).findByText('No gift reserved yet')).toBeInTheDocument()
   })
 
-  it('puts a pending invitation as an invitation card in Shared with me, Decline under Later', async () => {
-    collaboratorsApi.fetchMyListInvites.mockResolvedValue(invitesPage(1))
-    listsApi.fetchLists.mockResolvedValue(listsPage([WEDDING_LIST]))
-    const user = userEvent.setup()
-    renderWithQueryClient(<MyLists />)
+  describe('invitation in the header', () => {
+    it('shows the letter after the title, Decline under Later', async () => {
+      collaboratorsApi.fetchMyListInvites.mockResolvedValue(invitesPage(1))
+      const user = userEvent.setup()
+      renderWithQueryClient(<ListsStage serverSeason={Seasons.AUTUMN} />)
 
-    const shared = await screen.findByRole('region', { name: 'Shared with me' })
-    expect(await within(shared).findByText('Baby Nour')).toBeInTheDocument()
-    expect(within(shared).getByText("you're invited!")).toBeInTheDocument()
-    expect(within(shared).getByRole('article')).toHaveTextContent(
-      'Sam would like to prepare it with you',
-    )
-    expect(within(shared).getByText(/^RSVP by /)).toBeInTheDocument()
-    expect(within(shared).queryByText('No shared list yet')).not.toBeInTheDocument()
-    await user.click(within(shared).getByRole('button', { name: 'Later' }))
-    expect(await screen.findByRole('menuitem', { name: 'Decline' })).toBeInTheDocument()
-  })
+      const letter = await screen.findByRole('article')
+      expect(within(letter).getByText("you're invited!")).toBeInTheDocument()
+      expect(letter).toHaveTextContent('Sam would like to prepare it with you')
+      expect(within(letter).getByText(/^RSVP by /)).toBeInTheDocument()
+      const title = screen.getByRole('heading', { level: 1, name: 'My lists' })
+      expect(title.compareDocumentPosition(letter)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+      await user.click(within(letter).getByRole('button', { name: 'Later' }))
+      expect(await screen.findByRole('menuitem', { name: 'Decline' })).toBeInTheDocument()
+    })
 
-  it('keeps Shared with me in place with its placeholder when nothing is shared', async () => {
-    collaboratorsApi.fetchMyListInvites.mockResolvedValue(invitesPage(0))
-    listsApi.fetchLists.mockResolvedValue(listsPage([WEDDING_LIST]))
-    renderWithQueryClient(<MyLists />)
+    it('shows one letter at a time, the next one once the first is declined', async () => {
+      const [first, second] = invitesPage(2).items
+      if (first === undefined || second === undefined) throw new Error('Two invitations expected')
+      const nextInvite = { ...second, list: { ...second.list, title: 'Kim turns 40' } }
+      const page = invitesPage(2)
+      collaboratorsApi.fetchMyListInvites
+        .mockResolvedValueOnce({ ...page, items: [first, nextInvite] })
+        .mockResolvedValue({ ...page, items: [nextInvite] })
+      collaboratorsApi.declineListInviteById.mockResolvedValue(undefined)
+      const user = userEvent.setup()
+      renderWithQueryClient(<ListsStage serverSeason={Seasons.AUTUMN} />)
 
-    const shared = await screen.findByRole('region', { name: 'Shared with me' })
-    expect(await within(shared).findByText('No shared list yet')).toBeInTheDocument()
-    expect(within(shared).getByText(/their invitation card lands here/)).toBeInTheDocument()
+      const letter = await screen.findByRole('article')
+      expect(letter).toHaveTextContent('Baby Nour')
+      expect(screen.queryByText('Kim turns 40')).not.toBeInTheDocument()
+      await user.click(within(letter).getByRole('button', { name: 'Later' }))
+      await user.click(await screen.findByRole('menuitem', { name: 'Decline' }))
+
+      expect(await screen.findByText('Kim turns 40')).toBeInTheDocument()
+      expect(screen.getAllByRole('article')).toHaveLength(1)
+      expect(collaboratorsApi.declineListInviteById).toHaveBeenCalledExactlyOnceWith(first.id)
+    })
+
+    it('hides the main group of the landscape while a letter is shown', async () => {
+      collaboratorsApi.fetchMyListInvites.mockResolvedValue(invitesPage(1))
+      const { container } = renderWithQueryClient(<ListsStage serverSeason={Seasons.AUTUMN} />)
+
+      await screen.findByRole('article')
+      await waitFor(() => {
+        expect(container.querySelector('.sn')).toBeInTheDocument()
+      })
+      expect(container.querySelector('.mn')).not.toBeInTheDocument()
+    })
+
+    it('shows the whole landscape of the season without an invitation', async () => {
+      const { container } = renderWithQueryClient(<ListsStage serverSeason={Seasons.AUTUMN} />)
+
+      await waitFor(() => {
+        expect(container.querySelector('.mn')).toBeInTheDocument()
+      })
+      expect(container.querySelector('#a-g')).toBeInTheDocument()
+      expect(screen.queryByRole('article')).not.toBeInTheDocument()
+    })
+
+    it('offers to try again when the invitations cannot be loaded', async () => {
+      collaboratorsApi.fetchMyListInvites
+        .mockRejectedValueOnce(new Error('Server down'))
+        .mockResolvedValue(invitesPage(1))
+      const user = userEvent.setup()
+      renderWithQueryClient(<ListsStage serverSeason={Seasons.AUTUMN} />)
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(
+        "We couldn't load your invitations.",
+      )
+      await user.click(screen.getByRole('button', { name: 'Try again' }))
+      expect(await screen.findByRole('article')).toBeInTheDocument()
+    })
   })
 })
 

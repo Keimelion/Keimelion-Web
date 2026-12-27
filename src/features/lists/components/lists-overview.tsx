@@ -1,4 +1,3 @@
-import { ListsOverviewHeader } from '@/features/lists/components/lists-overview-header'
 import {
   FriendsListsSection,
   ReservationsSection,
@@ -11,14 +10,11 @@ interface ListsOverviewProps {
 
 export function ListsOverview({ dialog }: ListsOverviewProps): React.JSX.Element {
   return (
-    <section className="flex flex-col gap-5 py-6 lg:gap-10 lg:px-12 lg:pt-8">
-      <ListsOverviewHeader />
-      <div className="flex min-w-0 flex-col gap-10">
-        <MyLists />
-        <FriendsListsSection />
-        <ReservationsSection />
-      </div>
+    <div className="flex min-w-0 flex-col gap-8 pb-6 min-[761px]:gap-14 lg:px-12">
+      <MyLists />
+      <FriendsListsSection />
+      <ReservationsSection />
       {dialog}
-    </section>
+    </div>
   )
 }

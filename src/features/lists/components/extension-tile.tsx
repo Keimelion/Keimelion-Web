@@ -18,7 +18,7 @@ export function ExtensionTile({ storeUrl }: ExtensionTileProps): React.JSX.Eleme
   const presence = useExtensionPresence()
   if (isDismissed || presence !== ExtensionPresences.ABSENT) return null
   return (
-    <li className="relative hidden flex-col gap-3 rounded-card bg-inverse p-[18px] text-on-inverse lg:flex">
+    <li className="relative col-span-full hidden items-center gap-5 rounded-card bg-inverse p-[18px] pr-16 text-on-inverse min-[1081px]:nth-[3n]:col-span-1 min-[1081px]:nth-[3n]:flex-col min-[1081px]:nth-[3n]:items-stretch min-[1081px]:nth-[3n]:gap-3 min-[1081px]:nth-[3n]:pr-[18px] min-[1081px]:nth-[3n]:*:last:items-end min-[1081px]:nth-[3n]:**:whitespace-normal lg:flex">
       <BrowserBar />
       <CloseButton
         label={t('lists.extension_tile.dismiss')}
@@ -26,8 +26,8 @@ export function ExtensionTile({ storeUrl }: ExtensionTileProps): React.JSX.Eleme
         onClick={dismiss}
       />
       <h3 className="text-xl leading-6">{t('lists.extension_tile.title')}</h3>
-      <div className="mt-auto flex items-center justify-between gap-3">
-        <p className="text-sm">{t('lists.extension_tile.description')}</p>
+      <div className="flex flex-1 items-center justify-between gap-3">
+        <p className="text-sm whitespace-nowrap">{t('lists.extension_tile.description')}</p>
         <Button asChild variant="light" size="sm">
           <ExtensionStoreLink storeUrl={storeUrl}>
             {t('lists.extension_tile.get_it')}

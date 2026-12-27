@@ -52,7 +52,6 @@
   "profile.emails.summary": "{news, select, on {News on} other {News off}} · {giftReserved, select, on {Gift reserved on} other {Gift reserved off}}",
   "profile.emails.saved": "Email preference saved",
   "profile.emails.save_failed": "We couldn't save your email preference. Try again.",
-  "profile.reservations.kicker": "gifts I'm offering",
   "profile.privacy.download_title": "Download my data",
   "profile.privacy.legal_title": "Legal",
   "profile.privacy.legal_summary": "Terms, privacy, cookies",

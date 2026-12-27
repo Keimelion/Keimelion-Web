@@ -10,8 +10,8 @@ export function ReservationsSection(): React.JSX.Element {
   const t = useTranslate()
   return (
     <OverviewSection
-      title={t('profile.sections.reservations')}
-      kicker={t('profile.reservations.kicker')}
+      title={t('lists.overview.reservations')}
+      kicker={t('lists.overview.reservations_kicker')}
     >
       <MyReservations layout={MyReservationsLayouts.SECTION} />
     </OverviewSection>
@@ -39,12 +39,18 @@ interface OverviewSectionProps {
 function OverviewSection({ title, kicker, children }: OverviewSectionProps): React.JSX.Element {
   const titleId = useId()
   return (
-    <section aria-labelledby={titleId} className="flex min-w-0 flex-col gap-3 lg:gap-4">
-      <div className="flex flex-wrap items-baseline gap-x-2.5">
-        <h2 id={titleId} className="text-2xl leading-7 lg:text-[26px]">
+    <section
+      aria-labelledby={titleId}
+      className="flex min-w-0 flex-col gap-3 min-[761px]:gap-[18px]"
+    >
+      <div className="flex flex-wrap items-baseline gap-x-3.5">
+        <h2
+          id={titleId}
+          className="text-[23px] leading-7 min-[761px]:text-[32px] min-[761px]:leading-9"
+        >
           {title}
         </h2>
-        <p className="font-hand text-[22px] leading-none font-semibold text-hand lg:text-2xl">
+        <p className="font-hand text-2xl leading-7 font-bold text-hand min-[761px]:text-[28px] min-[761px]:leading-8">
           {kicker}
         </p>
       </div>
