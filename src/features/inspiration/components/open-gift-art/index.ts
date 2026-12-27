@@ -1,1 +1,8 @@
 export { OpenGiftArt } from './open-gift-art'
+export type { TapCounts } from './gift-object-props'
+export { isLampLit } from './gift-object-props'
+export { LampLight } from './lamp-light'
+export { GiftPhotos } from './gift-photos'
+export { MainObjects, RareObjects, SmallObjects, TallObjects } from './pick-gift-contents'
+export type { GiftContents, GiftObjectName } from './pick-gift-contents'
+export { TappableObject } from './tappable-object'

@@ -23,7 +23,7 @@ interface ConfettiProps {
 
 export function Confetti({ shouldReduceMotion }: ConfettiProps): React.JSX.Element {
   return (
-    <g key={shouldReduceMotion ? 'still' : 'moving'}>
+    <g key={shouldReduceMotion ? 'still' : 'moving'} className="pointer-events-none">
       {STARS.map(({ path, className, delay }) => (
         <motion.path
           key={path}

@@ -1,5 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { MainObjects, SmallObjects, TallObjects, pickGiftContents } from './pick-gift-contents'
+import {
+  MainObjects,
+  RareObjects,
+  SmallObjects,
+  TallObjects,
+  pickGiftContents,
+} from './pick-gift-contents'
 
 const ALMOST_ONE = 0.999
 
@@ -21,11 +27,19 @@ describe('pickGiftContents', () => {
     },
   )
 
+  it('hides the chameleon in about one gift out of twenty', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.049)
+    expect(pickGiftContents().main).toEqual([RareObjects.CHAMELEON])
+
+    vi.spyOn(Math, 'random').mockReturnValue(0.05)
+    expect(pickGiftContents().main).toEqual([MainObjects.TEDDY_BEAR])
+  })
+
   it('changes with the draw', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0)
     expect(pickGiftContents()).toEqual({
       tall: [TallObjects.LAMP, TallObjects.BALLOONS],
-      main: [MainObjects.TEDDY_BEAR],
+      main: [RareObjects.CHAMELEON],
       small: [SmallObjects.PLANT, SmallObjects.BOOKS],
     })
 

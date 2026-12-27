@@ -70,5 +70,11 @@
   "inspiration.metadata.description": "Une liste d'idées de cadeaux pour démarrer la vôtre.",
   "inspiration.start.gate_kicker": "bon goût !",
   "inspiration.start.gate_title": "Créez votre compte gratuit pour partir de cette liste",
-  "inspiration.start.title": "Partir de cette liste ?"
+  "inspiration.start.title": "Partir de cette liste ?",
+  "inspiration.gift_letter.love": "je t'aime fort",
+  "inspiration.gift_letter.wish": "fais un vœu",
+  "inspiration.gift_letter.miss": "tu me manques",
+  "inspiration.gift_letter.surprise": "surprise !",
+  "inspiration.gift_letter.thanks": "merci à toi !",
+  "inspiration.gift_letter.coffee": "un café ?"
 }

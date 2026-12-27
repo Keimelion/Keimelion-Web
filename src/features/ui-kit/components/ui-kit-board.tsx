@@ -9,6 +9,7 @@ import { CountdownSection } from './countdown-section'
 import { FeedbackSection } from './feedback-section'
 import { FieldSection } from './field-section'
 import { FormControlSection } from './form-control-section'
+import { GiftObjectSection } from './gift-object-section'
 import { GiftPaperSection } from './gift-paper-section'
 import { GiftSection } from './gift-section'
 import { IconSection } from './icon-section'
@@ -42,6 +43,7 @@ export function UiKitBoard(): React.JSX.Element {
       <MotionSection />
       <GiftSection />
       <GiftPaperSection />
+      <GiftObjectSection />
       <CountdownSection />
       <FeedbackSection />
       <StatesSection />
