@@ -58,6 +58,7 @@
   "common.footer.cookies": "Cookies",
   "common.footer.feedback": "Feedback",
   "common.footer.copyright": "© {year} Keimêlion · v{version}",
+  "common.error_state.kicker": "oops!",
   "common.error_state.try_again": "Try again",
   "common.error_state.report": "Tell us what happened",
   "common.separator": " · ",

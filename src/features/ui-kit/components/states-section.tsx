@@ -16,7 +16,7 @@ export function StatesSection(): React.JSX.Element {
   return (
     <KitSection title={t('dev.kit.states.title')} kicker={t('dev.kit.states.kicker')}>
       <div className="grid gap-5 lg:grid-cols-3">
-        <KitSpecimen label={t('dev.kit.states.error')} className="rounded-card bg-raised">
+        <KitSpecimen label={t('dev.kit.states.error')} className="rounded-card bg-raised p-3">
           <ErrorState
             title={t('dev.kit.states.error_title')}
             description={t('dev.kit.states.error_description')}
@@ -25,7 +25,10 @@ export function StatesSection(): React.JSX.Element {
             onRetry={announceRetry}
           />
         </KitSpecimen>
-        <KitSpecimen label={t('dev.kit.states.error_retrying')} className="rounded-card bg-raised">
+        <KitSpecimen
+          label={t('dev.kit.states.error_retrying')}
+          className="rounded-card bg-raised p-3"
+        >
           <ErrorState
             title={t('dev.kit.states.error_title')}
             description={t('dev.kit.states.error_description')}
