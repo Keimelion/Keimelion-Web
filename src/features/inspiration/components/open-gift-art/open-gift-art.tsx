@@ -19,25 +19,32 @@ const CONFETTI_FALL_PX = 340
 interface OpenGiftArtProps {
   className: string
   contents?: GiftContents
+  occasionSlug?: string | null
   stagePaper?: OccasionPaper | null
 }
 
 export function OpenGiftArt({
   className,
   contents,
+  occasionSlug = null,
   stagePaper = null,
 }: OpenGiftArtProps): React.JSX.Element {
   const isHydrated = useIsHydrated()
   const shouldReduceMotion = useShouldReduceMotion()
   const [round, setRound] = useState(0)
+  const [previousContents, setPreviousContents] = useState<GiftContents | null>(null)
   const [isClosing, setIsClosing] = useState(false)
   const [isRaining, setIsRaining] = useState(false)
 
-  const celebrate = useCallback((): void => {
-    if (shouldReduceMotion) return
-    setIsClosing(true)
-    setIsRaining(true)
-  }, [shouldReduceMotion])
+  const celebrate = useCallback(
+    (triedContents: GiftContents): void => {
+      if (shouldReduceMotion) return
+      setPreviousContents(triedContents)
+      setIsClosing(true)
+      setIsRaining(true)
+    },
+    [shouldReduceMotion],
+  )
 
   const stopRain = useCallback((): void => {
     setIsRaining(false)
@@ -59,8 +66,10 @@ export function OpenGiftArt({
       <svg viewBox={ART_VIEW_BOX} className="block h-auto w-full overflow-visible">
         {isHydrated ? (
           <GiftScene
-            key={`${shouldReduceMotion ? 'opened' : 'opening'}-${String(round)}`}
+            key={`${shouldReduceMotion ? 'opened' : 'opening'}-${occasionSlug ?? 'mixed'}-${String(round)}`}
             stagePaper={stagePaper}
+            occasionSlug={occasionSlug}
+            previousContents={previousContents}
             chosenContents={contents ?? null}
             isClosing={isClosing}
             onAllTried={celebrate}

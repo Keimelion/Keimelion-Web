@@ -12,14 +12,20 @@ const OpenGiftArt = dynamic(
 )
 
 interface WideScreenGiftArtProps {
+  occasionSlug: string | null
   stagePaper: OccasionPaper
 }
 
-export function WideScreenGiftArt({ stagePaper }: WideScreenGiftArtProps): React.JSX.Element {
+export function WideScreenGiftArt({
+  occasionSlug,
+  stagePaper,
+}: WideScreenGiftArtProps): React.JSX.Element {
   const isWideScreen = useMediaQuery(WIDE_SCREEN_MEDIA_QUERY)
   return (
     <div className="hidden aspect-[3/2] w-[450px] shrink-0 xl:block">
-      {isWideScreen ? <OpenGiftArt className="w-full" stagePaper={stagePaper} /> : null}
+      {isWideScreen ? (
+        <OpenGiftArt className="w-full" occasionSlug={occasionSlug} stagePaper={stagePaper} />
+      ) : null}
     </div>
   )
 }

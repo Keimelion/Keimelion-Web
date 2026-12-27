@@ -1,7 +1,7 @@
 'use client'
 
 import { TapZone } from '../effects/tap-zone'
-import type { GiftObjectName } from '../round/pick-gift-contents'
+import type { GiftObjectName } from '../round/gift-object-names'
 import type { GiftObjectProps } from './gift-object-props'
 import { GIFT_OBJECTS } from './gift-objects'
 
@@ -16,7 +16,7 @@ export function TappableObject({
   nudges,
   onTap,
 }: TappableObjectProps): React.JSX.Element {
-  const { Drawing } = GIFT_OBJECTS[name]
+  const Drawing = GIFT_OBJECTS[name]
   return (
     <TapZone
       name={name}

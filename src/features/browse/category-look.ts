@@ -1,6 +1,7 @@
 import type { ShapeProps } from '@/components/icons/shape-props'
 import {
   CookingPot,
+  DressForm,
   GiftBox,
   HotAirBalloon,
   Lamp,
@@ -10,7 +11,6 @@ import {
   Robot,
   RollerSkate,
   StandingBooks,
-  StrawHat,
 } from './components/category-objects'
 
 export interface CategoryLook {
@@ -43,7 +43,7 @@ const CATEGORY_LOOKS: ReadonlyMap<string, CategoryLook> = new Map([
   [
     'fashion-accessories',
     {
-      object: StrawHat,
+      object: DressForm,
       colorClassName: 'bg-category-fashion',
       stageClassName: 'bg-category-fashion-stage',
     },

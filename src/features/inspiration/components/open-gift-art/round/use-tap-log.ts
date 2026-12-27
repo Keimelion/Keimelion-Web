@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react'
 import { getNudges } from './gift-nudges'
 import type { GiftNudges } from './gift-nudges'
-import { SmallObjects } from './pick-gift-contents'
-import type { GiftObjectName } from './pick-gift-contents'
+import { SmallObjects } from './gift-object-names'
+import type { GiftObjectName } from './gift-object-names'
 import { countTap } from './tap-counts'
 import type { TapCounts } from './tap-counts'
 

@@ -1,5 +1,5 @@
 import { motion } from 'motion/react'
-import { useId, useState } from 'react'
+import { useCallback, useId, useState } from 'react'
 import { GiftPaperPattern } from '@/components/shared/wrapped-gift/gift-paper-pattern'
 import { MotionDurations, land, pageIn } from '@/lib/motion'
 import type { MotionPreset } from '@/lib/motion'
@@ -8,7 +8,8 @@ import { OCCASION_PAPER_CLASS_NAMES, OccasionPapers } from '@/lib/occasions/occa
 import type { OccasionPaper } from '@/lib/occasions/occasion-paper'
 import { pickRandomGiftWrap } from '@/lib/occasions/random-gift-wrap'
 import type { GiftWrap } from '@/lib/occasions/random-gift-wrap'
-import { SmallObjects, pickGiftContents } from '../round/pick-gift-contents'
+import { SmallObjects } from '../round/gift-object-names'
+import { pickNextGiftContents } from '../round/pick-gift-contents'
 import type { GiftContents } from '../round/pick-gift-contents'
 import { isLampLit } from '../round/tap-counts'
 import { useGiftRound } from '../round/use-gift-round'
@@ -72,14 +73,18 @@ function pickBackdropPaper(
 
 interface GiftSceneProps {
   stagePaper: OccasionPaper | null
+  occasionSlug: string | null
+  previousContents: GiftContents | null
   chosenContents: GiftContents | null
   isClosing: boolean
-  onAllTried: () => void
+  onAllTried: (contents: GiftContents) => void
   shouldReduceMotion: boolean
 }
 
 export function GiftScene({
+  occasionSlug,
   stagePaper,
+  previousContents,
   chosenContents,
   isClosing,
   onAllTried,
@@ -90,10 +95,15 @@ export function GiftScene({
   const aboveFloorId = useId()
   const [{ paper, pattern }] = useState(() => pickRandomGiftWrap(FALLBACK_WRAP))
   const [foregroundLayer, setForegroundLayer] = useState<SVGGElement | null>(null)
-  const [contents] = useState(() => chosenContents ?? pickGiftContents())
+  const [contents] = useState(
+    () => chosenContents ?? pickNextGiftContents(occasionSlug, previousContents),
+  )
+  const reportAllTried = useCallback((): void => {
+    onAllTried(contents)
+  }, [contents, onAllTried])
   const { counts, photos, nudges, recordTap } = useGiftRound(
     placeObjects(contents).length,
-    onAllTried,
+    reportAllTried,
   )
   const cameraTop = CAMERA_TOPS[contents.small.indexOf(SmallObjects.CAMERA)] ?? CAMERA_TOPS[0]
   const rimClassName = OCCASION_PAPER_CLASS_NAMES[paper].tint
@@ -124,7 +134,7 @@ export function GiftScene({
           <PlacedGiftObjects
             contents={contents}
             counts={counts}
-            foregroundLayer={foregroundLayer}
+            foregroundLayer={isClosing ? null : foregroundLayer}
             isClosing={isClosing}
             nudges={nudges}
             onTap={recordTap}

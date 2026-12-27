@@ -1,5 +1,6 @@
 import { BowGlyph } from '@/components/icons'
 import { HEART_PATH } from '../effects/glyph-paths'
+import { Dance } from '../effects/dance'
 import { PlayOnce } from '../effects/play-once'
 import { RisingGlyphs } from '../effects/rising-glyphs'
 import type { RisingGlyph } from '../effects/rising-glyphs'
@@ -19,7 +20,7 @@ const HUG = {
 
 export function TeddyBear({ taps, nudges }: GiftObjectProps): React.JSX.Element {
   return (
-    <g>
+    <Dance rattles={nudges.rattle}>
       <PlayOnce taps={taps + nudges.bounce} animation={HUG}>
         <g>
           <g className="fill-parcel-right">
@@ -42,6 +43,6 @@ export function TeddyBear({ taps, nudges }: GiftObjectProps): React.JSX.Element 
         </g>
       </PlayOnce>
       <RisingGlyphs taps={taps} path={HEART_PATH} glyphs={TEDDY_HEARTS} />
-    </g>
+    </Dance>
   )
 }

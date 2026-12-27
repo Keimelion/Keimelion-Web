@@ -2,11 +2,8 @@ import { motion } from 'motion/react'
 import { MotionDurations } from '@/lib/motion'
 import { PlayOnce } from '../effects/play-once'
 import { useIsStill } from '../effects/still-context'
-import { PHOTO_FLIGHT_S } from '../scene/gift-photos/instant-photo'
 import type { GiftObjectProps } from './gift-object-props'
 
-const PHOTO_VIEWING_S = 1.2
-export const CAMERA_DURATION_S = PHOTO_FLIGHT_S + PHOTO_VIEWING_S
 const CLICK = { y: [0, 4, 0], transition: { duration: MotionDurations.S } }
 const FLASH = {
   opacity: [0, 0.95, 0],

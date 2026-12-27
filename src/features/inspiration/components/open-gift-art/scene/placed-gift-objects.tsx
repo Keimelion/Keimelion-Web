@@ -1,11 +1,15 @@
 import { motion } from 'motion/react'
 import { MotionDurations, MotionEasings } from '@/lib/motion'
+import { CorkTargetContext } from '../effects/cork-flight'
 import { ForegroundContext } from '../effects/foreground-context'
+import { Startle } from '../effects/startle'
 import { TappableObject } from '../objects/tappable-object'
 import type { GiftNudges } from '../round/gift-nudges'
-import type { GiftContents, GiftObjectName } from '../round/pick-gift-contents'
+import { MainObjects } from '../round/gift-object-names'
+import type { GiftObjectName } from '../round/gift-object-names'
+import type { GiftContents } from '../round/pick-gift-contents'
 import type { TapCounts } from '../round/tap-counts'
-import { placeObjects } from './place-objects'
+import { getCorkTarget, placeObjects } from './place-objects'
 
 const HIDDEN_IN_BOX_PX = 195
 const OBJECTS_START_S = 2.05
@@ -32,7 +36,7 @@ export function PlacedGiftObjects({
   shouldReduceMotion,
 }: PlacedGiftObjectsProps): React.JSX.Element {
   return (
-    <>
+    <CorkTargetContext value={getCorkTarget(contents)}>
       {placeObjects(contents).map(({ name, slot }, order) => (
         <g key={name} transform={slot}>
           <motion.g
@@ -49,11 +53,18 @@ export function PlacedGiftObjects({
             }
           >
             <ForegroundContext value={{ layer: foregroundLayer, slot }}>
-              <TappableObject name={name} taps={counts[name] ?? 0} nudges={nudges} onTap={onTap} />
+              <Startle frights={name === MainObjects.JACK_IN_THE_BOX ? 0 : nudges.fright}>
+                <TappableObject
+                  name={name}
+                  taps={counts[name] ?? 0}
+                  nudges={nudges}
+                  onTap={onTap}
+                />
+              </Startle>
             </ForegroundContext>
           </motion.g>
         </g>
       ))}
-    </>
+    </CorkTargetContext>
   )
 }

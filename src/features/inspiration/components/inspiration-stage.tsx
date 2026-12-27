@@ -49,7 +49,7 @@ export async function InspirationStage({
             </Link>
           </p>
         </div>
-        <WideScreenGiftArt stagePaper={paper} />
+        <WideScreenGiftArt occasionSlug={occasionSlug} stagePaper={paper} />
       </header>
     </PageStage>
   )

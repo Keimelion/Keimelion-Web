@@ -1,8 +1,7 @@
-import { motion, useAnimate } from 'motion/react'
-import { useEffect } from 'react'
-import { useIsStill } from './still-context'
+import { useMemo } from 'react'
+import { AnimateOnChange } from './animate-on-change'
 
-const ROCK_DURATION_S = 1.4
+const ROCK_OPTIONS = { duration: 1.4, ease: 'easeInOut' } as const
 const ROCK_FACTORS = [0, 1, -0.7, 0.45, -0.2, 0]
 
 interface RockOnChangeProps {
@@ -12,24 +11,13 @@ interface RockOnChangeProps {
 }
 
 export function RockOnChange({ trigger, degrees, children }: RockOnChangeProps): React.JSX.Element {
-  const isStill = useIsStill()
-  const [scope, animate] = useAnimate<SVGGElement>()
-
-  useEffect(() => {
-    if (trigger === 0 || isStill) return
-    const rocking = animate(
-      scope.current,
-      { rotate: ROCK_FACTORS.map((factor) => factor * degrees) },
-      { duration: ROCK_DURATION_S, ease: 'easeInOut' },
-    )
-    return () => {
-      rocking.stop()
-    }
-  }, [animate, degrees, scope, isStill, trigger])
-
+  const keyframes = useMemo(
+    () => ({ rotate: ROCK_FACTORS.map((factor) => factor * degrees) }),
+    [degrees],
+  )
   return (
-    <motion.g ref={scope} style={{ originY: 1 }}>
+    <AnimateOnChange trigger={trigger} keyframes={keyframes} options={ROCK_OPTIONS}>
       {children}
-    </motion.g>
+    </AnimateOnChange>
   )
 }

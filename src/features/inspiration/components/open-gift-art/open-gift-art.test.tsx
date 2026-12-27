@@ -48,16 +48,28 @@ describe('OpenGiftArt', () => {
     expect(screen.queryByTestId('confetti')).not.toBeInTheDocument()
   })
 
-  it('celebrates once the last object has finished its animation, then brings a new gift', () => {
+  it('does not wait for the coffee, nor count it', () => {
+    renderWithIntl(<OpenGiftArt className="w-full" contents={CONTENTS} />)
+
+    const coffee = document.querySelector('[data-gift-object="coffee"]')
+    if (coffee === null) throw new Error('there is no coffee')
+    ALL_BUT_LAST.forEach(tapObject)
+    fireEvent.click(coffee)
+    wait(LONG_WAIT_MS)
+    expect(screen.queryByTestId('confetti')).not.toBeInTheDocument()
+
+    tapObject(SmallObjects.LETTER)
+    wait(700)
+    expect(screen.getByTestId('confetti')).toBeInTheDocument()
+  })
+
+  it('celebrates right after the last object is tapped, then brings a new gift', () => {
     renderWithIntl(<OpenGiftArt className="w-full" contents={CONTENTS} />)
     const firstLetter = document.querySelector('[data-gift-object="letter"]')
 
     ALL_BUT_LAST.forEach(tapObject)
     tapObject(SmallObjects.LETTER)
-    wait(1000)
-    expect(screen.queryByTestId('confetti')).not.toBeInTheDocument()
-
-    wait(4000)
+    wait(700)
     expect(screen.getByTestId('confetti')).toBeInTheDocument()
 
     wait(3000)
