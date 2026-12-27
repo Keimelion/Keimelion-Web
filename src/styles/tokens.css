@@ -77,6 +77,11 @@
   --category-neutral-stage: var(--category-neutral);
   --category-accent: #8a1538;
 
+  --sky-winter: #b9d0f3;
+  --sky-spring: #c9e6f7;
+  --sky-summer: #ffdf8a;
+  --sky-autumn: #fbcf9f;
+
   --shelf-top: #d9a066;
   --shelf-front: #a86d3a;
   --shelf-label: #fffaf0;
@@ -194,6 +199,11 @@
   --category-travel-stage: #36438c;
   --category-neutral-stage: #3d3850;
   --category-accent: #ffb9ca;
+
+  --sky-winter: #17224f;
+  --sky-spring: #15304c;
+  --sky-summer: #2a2159;
+  --sky-autumn: #38204a;
 
   --shelf-top: #8f6238;
   --shelf-front: #5d3b1f;

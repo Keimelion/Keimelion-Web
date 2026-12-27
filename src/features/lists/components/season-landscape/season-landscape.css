@@ -1,0 +1,367 @@
+.season-landscape {
+  container: season-landscape / inline-size;
+
+  .sn {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    animation: landscape-arrival 0.4s ease-out;
+
+    @container season-landscape (width <= 760px) {
+      top: auto;
+      height: 232px;
+    }
+
+    @container season-landscape (760px < width < 1440px) {
+      top: auto;
+      height: auto;
+      overflow: visible;
+    }
+
+    @container season-landscape (width >= 1500px) {
+      left: auto;
+      width: 1440px;
+      overflow: visible;
+    }
+  }
+
+  .xt,
+  .nl {
+    display: none;
+  }
+
+  @container season-landscape (width <= 760px) {
+    .cl {
+      display: none;
+    }
+
+    .sw {
+      transform: translateY(34px);
+    }
+  }
+
+  @container season-landscape (width <= 1300px) {
+    .md {
+      display: none;
+    }
+
+    .nl {
+      display: inline;
+    }
+  }
+
+  @container season-landscape (width >= 1500px) {
+    .lt {
+      display: none;
+    }
+
+    .xt {
+      display: inline;
+    }
+  }
+
+  @container season-landscape (width >= 2200px) {
+    .xt {
+      display: none;
+    }
+  }
+
+  .mn {
+    animation: landscape-main-group 0.6s cubic-bezier(0.3, 1.4, 0.5, 1);
+  }
+
+  .fl {
+    animation: landscape-snow 14s linear infinite;
+  }
+
+  .lf {
+    animation-name: landscape-leaf;
+  }
+
+  .smk {
+    animation: landscape-smoke 3.6s ease-in-out infinite;
+  }
+
+  .sun {
+    animation: landscape-turn 80s linear infinite;
+  }
+
+  .wav {
+    animation: landscape-wave 4s ease-in-out infinite;
+  }
+
+  .pap {
+    animation: landscape-butterfly 0.5s ease-in-out infinite alternate;
+  }
+
+  .tw {
+    animation: landscape-twinkle 4s ease-in-out infinite;
+  }
+
+  .au {
+    animation: landscape-aurora 11s ease-in-out infinite alternate;
+  }
+
+  .au2 {
+    animation-duration: 15s;
+    animation-direction: alternate-reverse;
+  }
+
+  .sway {
+    animation: landscape-sway 6s ease-in-out infinite alternate;
+  }
+
+  .fly {
+    animation: landscape-firefly 7s ease-in-out infinite;
+  }
+
+  .flam {
+    transform-origin: 0 0;
+    animation: landscape-flame 0.9s ease-in-out infinite alternate;
+  }
+
+  .fil {
+    animation: landscape-shooting-star 9s ease-in infinite;
+  }
+
+  .ail {
+    animation: landscape-turn 26s linear infinite;
+  }
+
+  .lue {
+    animation: landscape-glow 2.6s ease-in-out infinite;
+  }
+
+  .blk {
+    transform-origin: 0 -35px;
+    animation: landscape-blink 6s infinite;
+  }
+
+  .wg {
+    animation: landscape-wing 0.3s ease-in-out infinite alternate;
+  }
+
+  .bob {
+    animation: landscape-bob 0.3s ease-in-out infinite alternate;
+  }
+
+  .vol {
+    animation: landscape-flight 18s linear infinite;
+  }
+
+  .ond {
+    animation: landscape-hover 1.9s ease-in-out infinite alternate;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sn,
+    .sn * {
+      animation: none !important;
+    }
+
+    .fl {
+      display: none;
+    }
+  }
+}
+
+@keyframes landscape-arrival {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes landscape-main-group {
+  from {
+    transform: translateY(60px);
+    opacity: 0;
+  }
+}
+
+@keyframes landscape-snow {
+  from {
+    transform: translate(0, -14px);
+  }
+  50% {
+    transform: translate(22px, 230px);
+  }
+  to {
+    transform: translate(-8px, 474px);
+  }
+}
+
+@keyframes landscape-leaf {
+  from {
+    transform: translate(-20px, -14px);
+  }
+  33% {
+    transform: translate(26px, 150px);
+  }
+  66% {
+    transform: translate(-18px, 310px);
+  }
+  to {
+    transform: translate(20px, 474px);
+  }
+}
+
+@keyframes landscape-smoke {
+  0%,
+  100% {
+    transform: none;
+    opacity: 0.9;
+  }
+  50% {
+    transform: translateY(-6px);
+    opacity: 0.4;
+  }
+}
+
+@keyframes landscape-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes landscape-wave {
+  50% {
+    transform: translateX(14px);
+  }
+}
+
+@keyframes landscape-butterfly {
+  to {
+    transform: scaleX(0.45);
+  }
+}
+
+@keyframes landscape-twinkle {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@keyframes landscape-aurora {
+  from {
+    transform: translateX(-18px);
+    opacity: 0.75;
+  }
+  to {
+    transform: translateX(22px);
+    opacity: 1;
+  }
+}
+
+@keyframes landscape-sway {
+  from {
+    transform: translateX(-3px);
+  }
+  to {
+    transform: translateX(4px);
+  }
+}
+
+@keyframes landscape-firefly {
+  0%,
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+  25% {
+    transform: translate(12px, -10px);
+    opacity: 0.25;
+  }
+  50% {
+    transform: translate(22px, 4px);
+    opacity: 1;
+  }
+  75% {
+    transform: translate(6px, 12px);
+    opacity: 0.4;
+  }
+}
+
+@keyframes landscape-flame {
+  from {
+    transform: scale(1, 0.94);
+  }
+  to {
+    transform: scale(0.95, 1.08);
+  }
+}
+
+@keyframes landscape-shooting-star {
+  0%,
+  82% {
+    transform: translate(-150px, -56px);
+    opacity: 0;
+  }
+  86% {
+    opacity: 1;
+  }
+  96%,
+  100% {
+    transform: translate(190px, 70px);
+    opacity: 0;
+  }
+}
+
+@keyframes landscape-glow {
+  50% {
+    opacity: 0.72;
+  }
+}
+
+@keyframes landscape-blink {
+  0%,
+  94%,
+  100% {
+    transform: none;
+  }
+  97% {
+    transform: scaleY(0.1);
+  }
+}
+
+@keyframes landscape-wing {
+  from {
+    transform: rotate(-26deg);
+  }
+  to {
+    transform: rotate(24deg) scale(0.9, 0.82);
+  }
+}
+
+@keyframes landscape-bob {
+  from {
+    transform: translateY(2px);
+  }
+  to {
+    transform: translateY(-2.5px);
+  }
+}
+
+@keyframes landscape-flight {
+  0% {
+    transform: translateX(200px);
+    opacity: 0;
+  }
+  8%,
+  90% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(-170px);
+    opacity: 0;
+  }
+}
+
+@keyframes landscape-hover {
+  from {
+    transform: translateY(-11px);
+  }
+  to {
+    transform: translateY(11px);
+  }
+}

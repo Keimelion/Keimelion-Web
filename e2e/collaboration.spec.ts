@@ -376,10 +376,7 @@ for (const colorScheme of COLOR_SCHEMES) {
       respondWithInvites(api, [RECEIVED_INVITE])
       await page.goto('/lists')
 
-      const card = page
-        .getByRole('region', { name: 'Shared with me' })
-        .getByRole('article')
-        .filter({ hasText: TITLE })
+      const card = page.getByRole('main').getByRole('article').filter({ hasText: TITLE })
       await expect(card).toContainText("you're invited!")
       await expect(card).toContainText('Axel would like to prepare it with you')
       await expect(card.getByText(/RSVP by/)).toBeHidden()
@@ -412,16 +409,22 @@ test('My lists › Invitations declines an invitation at 1440 px', async ({
   respondWithInvites(api, [RECEIVED_INVITE])
   await page.goto('/lists')
 
-  const section = page.getByRole('region', { name: 'Shared with me' })
-  const card = section.getByRole('article').filter({ hasText: TITLE })
+  const card = page.getByRole('main').getByRole('article').filter({ hasText: TITLE })
   await expect(card).toContainText("you're invited!")
+  const landscapeMainGroup = page.locator('.season-landscape .mn')
+  await expect(page.locator('.season-landscape svg')).toBeVisible()
+  await expect(landscapeMainGroup).toHaveCount(0)
   api.respond(DECLINE_BY_ID_ROUTE, { status: HTTP_NO_CONTENT, body: null })
   respondWithInvites(api, [])
-  await card.getByRole('button', { name: 'Later' }).click()
-  await page.getByRole('menuitem', { name: 'Decline' }).click()
+  await card.getByRole('button', { name: 'Decline' }).click()
+  const dialog = page.getByRole('alertdialog', { name: 'Decline the invitation?' })
+  await expect(dialog).toBeVisible()
+  await expectNoAccessibilityViolations(page, '[role="alertdialog"]')
+  await dialog.getByRole('button', { name: 'Decline' }).click()
 
   await expect(page.getByText(`Invitation to “${TITLE}” declined`)).toBeVisible()
   await expect(card).toHaveCount(0)
+  await expect(landscapeMainGroup.first()).toBeAttached()
   await expectNoAccessibilityViolations(page)
 })
 
@@ -522,9 +525,9 @@ test.describe('in French', () => {
     await signIn(context, baseURL)
     respondWithInvites(api, [RECEIVED_INVITE])
     await page.goto('/lists')
-    await expect(
-      page.getByRole('region', { name: 'Partagées avec moi' }).getByRole('article'),
-    ).toContainText('Axel aimerait la préparer avec vous')
+    await expect(page.getByRole('main').getByRole('article')).toContainText(
+      'Axel aimerait la préparer avec vous',
+    )
     await expectNoAccessibilityViolations(page)
   })
 })

@@ -52,7 +52,6 @@
   "profile.emails.summary": "Nouveautés : {news, select, on {oui} other {non}} · Cadeau réservé : {giftReserved, select, on {oui} other {non}}",
   "profile.emails.saved": "Préférence e-mail enregistrée",
   "profile.emails.save_failed": "Votre préférence n'a pas pu être enregistrée. Réessayez.",
-  "profile.reservations.kicker": "les cadeaux que j'offre",
   "profile.privacy.download_title": "Télécharger mes données",
   "profile.privacy.legal_title": "Informations légales",
   "profile.privacy.legal_summary": "Conditions, confidentialité, cookies",

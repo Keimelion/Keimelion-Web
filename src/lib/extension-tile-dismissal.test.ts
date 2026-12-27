@@ -1,19 +1,26 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { dismissExtensionTile, isExtensionTileDismissed } from './extension-tile-dismissal'
+import { isExtensionTileDismissed } from './extension-tile-dismissal'
 
-describe('dismissExtensionTile', () => {
+const EXTENSION_TILE_DISMISSED_KEY = 'keimelion_extension_tile_dismissed'
+
+describe('isExtensionTileDismissed', () => {
   afterEach(() => {
     vi.restoreAllMocks()
     localStorage.clear()
   })
 
-  it('keeps the tile dismissed for the session when the browser refuses to store it', () => {
-    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
-      throw new DOMException('full', 'QuotaExceededError')
-    })
-
+  it('remembers visitors who closed the former extension tile', () => {
     expect(isExtensionTileDismissed()).toBe(false)
-    dismissExtensionTile()
+
+    localStorage.setItem(EXTENSION_TILE_DISMISSED_KEY, 'true')
+
+    expect(isExtensionTileDismissed()).toBe(true)
+  })
+
+  it('counts as dismissed when the browser blocks storage', () => {
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new DOMException('blocked', 'SecurityError')
+    })
 
     expect(isExtensionTileDismissed()).toBe(true)
   })

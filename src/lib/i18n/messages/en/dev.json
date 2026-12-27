@@ -367,5 +367,11 @@
   "dev.kit.navigation.breadcrumb": "Breadcrumb",
   "dev.kit.navigation.guest_login": "Guest log in",
   "dev.kit.invitations.title": "Invitations",
-  "dev.kit.invitations.kicker": "out of their envelope"
+  "dev.kit.invitations.kicker": "out of their envelope",
+  "dev.kit.landscapes.title": "Seasonal landscapes",
+  "dev.kit.landscapes.kicker": "switch the theme to see the night",
+  "dev.kit.landscapes.winter": "Winter",
+  "dev.kit.landscapes.spring": "Spring",
+  "dev.kit.landscapes.summer": "Summer",
+  "dev.kit.landscapes.autumn": "Autumn"
 }

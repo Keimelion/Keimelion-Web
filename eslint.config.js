@@ -46,6 +46,12 @@ export default tseslint.config(
     },
   },
   {
+    files: ['src/features/lists/components/season-landscape/landscapes/*.tsx'],
+    rules: {
+      'no-restricted-syntax': 'off',
+    },
+  },
+  {
     files: ['src/components/**/*.{ts,tsx}'],
     ignores: ['src/components/**/*.test.{ts,tsx}'],
     rules: {
