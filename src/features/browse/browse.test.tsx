@@ -30,6 +30,7 @@ import {
   WEDDING_LIST_ID,
   WEDDING_TYPE_ID,
 } from '@/test/list-fixtures'
+import { ExtensionPresences, setExtensionPresence } from '@/lib/extension-presence'
 import { saveStoredUser } from '@/data-access/_shared/auth-storage'
 import { renderWithQueryClient } from '@/test/test-utils'
 import { mockDesktopViewport } from '@/test/viewport-mock'
@@ -113,7 +114,6 @@ const NEW_LIST_ID = 'b3b3b3b3-b3b3-4b3b-8b3b-b3b3b3b3b3b3'
 const SAM_ID = '0d9e8f7a-6b5c-4d3e-8f2a-1b0c9d8e7f6a'
 const HEADPHONES_NAME = 'Wireless headphones'
 const EXTENSION_ID = 'abcdefghijklmnopabcdefghijklmnop'
-const WRAPPING_SELECTOR = '[data-wrapping="true"]'
 
 function buildSource(
   id: string,
@@ -646,16 +646,18 @@ describe('Browse filters', () => {
     })
   })
 
-  it('offers another way to add the gift when a search finds nothing', async () => {
+  it('says sorry and asks what was missing when a search finds nothing', async () => {
     navigation.search = 'q=purple+yak'
     itemsApi.fetchCatalogItems.mockResolvedValue(catalogPage([]))
     renderBrowse()
-    expect(await screen.findByText(/^Nothing like that in the catalog yet/)).toBeInTheDocument()
+    expect(
+      await screen.findByRole('heading', { name: 'Sorry, we found nothing' }),
+    ).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 2, name: '“purple yak”' })).toBeInTheDocument()
     expect(
       screen.getByRole('link', { name: "Can't find it? Tell us what you were looking for" }),
     ).toHaveAttribute('href', '/feedback?type=idea&query=purple+yak')
-    expect(screen.getByRole('button', { name: 'Add a gift' })).toBeInTheDocument()
+    expect(screen.queryByRole('list', { name: 'Gifts' })).not.toBeInTheDocument()
     expect(screen.getByRole('searchbox', { name: 'Search gifts' })).toHaveValue('purple yak')
   })
 
@@ -663,7 +665,9 @@ describe('Browse filters', () => {
     navigation.search = 'category=outdoors'
     itemsApi.fetchCatalogItems.mockResolvedValue(catalogPage([]))
     renderBrowse()
-    expect(await screen.findByText(/^Nothing like that in the catalog yet/)).toBeInTheDocument()
+    expect(
+      await screen.findByRole('heading', { name: 'Sorry, we found nothing' }),
+    ).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: /Tell us/ })).not.toBeInTheDocument()
   })
 
@@ -675,38 +679,57 @@ describe('Browse filters', () => {
   })
 })
 
-describe('Promotion card', () => {
+describe('Extension card', () => {
+  const EXTENSION_LINK = { name: 'Get the extension' }
+
   beforeEach(() => {
     vi.stubEnv('NEXT_PUBLIC_EXTENSION_ID', EXTENSION_ID)
+    mockDesktopViewport(true)
+    setExtensionPresence(ExtensionPresences.UNKNOWN)
   })
 
   afterEach(() => {
     vi.unstubAllEnvs()
   })
 
-  it('offers the extension on desktop', async () => {
-    mockDesktopViewport(true)
+  it('sends a desktop visitor to the store', async () => {
     renderBrowse()
-    expect(await screen.findByRole('link', { name: 'Get the extension' })).toHaveAttribute(
+    expect(await screen.findByRole('link', EXTENSION_LINK)).toHaveAttribute(
       'href',
       expect.stringContaining(EXTENSION_ID),
     )
-    expect(screen.queryByRole('button', { name: 'Add a gift' })).not.toBeInTheDocument()
   })
 
-  it('opens the add form of the last used list on mobile', async () => {
+  it('shows nothing on mobile', async () => {
+    mockDesktopViewport(false)
+    renderBrowse()
+    await screen.findByRole('list', { name: 'Gifts' })
+    expect(screen.queryByRole('link', EXTENSION_LINK)).not.toBeInTheDocument()
+  })
+
+  it('shows nothing when the store listing is not configured', async () => {
+    vi.stubEnv('NEXT_PUBLIC_EXTENSION_ID', '')
+    renderBrowse()
+    await screen.findByRole('list', { name: 'Gifts' })
+    expect(screen.queryByRole('link', EXTENSION_LINK)).not.toBeInTheDocument()
+  })
+
+  it('waits for the answer of the extension before showing up to a signed-in user', async () => {
     session.state = 'active'
     saveStoredUser(LEA)
-    rememberLastUsedList(LEA_ID, WEDDING_LIST_ID)
     renderBrowse()
-    await userEvent.click(await screen.findByRole('button', { name: 'Add a gift' }))
-    expect(router.push).toHaveBeenCalledWith(`/lists/${WEDDING_LIST_ID}?gift=new`)
-  })
+    await screen.findByRole('list', { name: 'Gifts' })
+    expect(screen.queryByRole('link', EXTENSION_LINK)).not.toBeInTheDocument()
 
-  it('sends a signed-out visitor to log in first', async () => {
-    renderBrowse()
-    await userEvent.click(await screen.findByRole('button', { name: 'Add a gift' }))
-    expect(router.push).toHaveBeenCalledWith(expect.stringMatching(/^\/auth\/login\?next=/))
+    act(() => {
+      setExtensionPresence(ExtensionPresences.ABSENT)
+    })
+    expect(screen.getByRole('link', EXTENSION_LINK)).toBeInTheDocument()
+
+    act(() => {
+      setExtensionPresence(ExtensionPresences.INSTALLED)
+    })
+    expect(screen.queryByRole('link', EXTENSION_LINK)).not.toBeInTheDocument()
   })
 })
 
@@ -764,10 +787,8 @@ describe('List picker', () => {
     holdHeadphonesIn(WEDDING_LIST_ID)
     renderBrowse()
     const addAgain = await screen.findByRole('button', {
-      name: `Wrapped ${HEADPHONES_NAME} is already in your lists. Add it to another list`,
+      name: `${HEADPHONES_NAME} is already in your lists. Add it to another list`,
     })
-    expect(screen.getAllByText('Wrapped')).toHaveLength(1)
-    expect(document.querySelector(WRAPPING_SELECTOR)).toBeNull()
     await userEvent.click(addAgain)
     const dialog = await screen.findByRole('dialog')
     const weddingList = await within(dialog).findByRole('radio', { name: /Léa & Axel's wedding/ })
@@ -824,7 +845,7 @@ describe('List picker', () => {
     })
   })
 
-  it('wraps the card as soon as the gift is added, without loading the catalog again', async () => {
+  it('marks the card as soon as the gift is added, without loading the catalog again', async () => {
     const dialog = await openPicker()
     await within(dialog).findByRole('radio', { name: /Léa & Axel's wedding/ })
     const catalogRequestCount = itemsApi.fetchCatalogItems.mock.calls.length
@@ -837,7 +858,6 @@ describe('List picker', () => {
     expect(
       await screen.findByRole('button', { name: /is already in your lists/ }),
     ).toBeInTheDocument()
-    expect(document.querySelectorAll(WRAPPING_SELECTOR)).toHaveLength(1)
     expect(itemsApi.fetchCatalogItems).toHaveBeenCalledTimes(catalogRequestCount)
   })
 
@@ -849,7 +869,6 @@ describe('List picker', () => {
     expect(
       await screen.findByRole('button', { name: `Add ${HEADPHONES_NAME} to a list` }),
     ).toBeInTheDocument()
-    expect(screen.queryByText('Wrapped')).not.toBeInTheDocument()
   })
 
   it('leaves out the lists the user can only view', async () => {

@@ -259,7 +259,7 @@ for (const colorScheme of COLOR_SCHEMES) {
       await page.goto('/browse?q=purple%20yak')
 
       await expect(page.getByRole('heading', { name: '“purple yak”' })).toBeVisible()
-      await expect(page.getByText(/^Nothing like that in the catalog yet/)).toBeVisible()
+      await expect(page.getByRole('heading', { name: 'Sorry, we found nothing' })).toBeVisible()
       await expect(
         page.getByRole('link', { name: "Can't find it? Tell us what you were looking for" }),
       ).toHaveAttribute('href', '/feedback?type=idea&query=purple+yak')
@@ -419,7 +419,7 @@ test('a user without a list creates one inline, then the gift is added', async (
 test('an empty category keeps the shelf as the way back to everything', async ({ page }) => {
   await page.goto(`/browse?category=${OUTDOORS_CATEGORY.slug}`)
 
-  await expect(page.getByText(/^Nothing like that in the catalog yet/)).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Sorry, we found nothing' })).toBeVisible()
   await page.getByRole('button', { name: 'All', exact: true }).click()
   await expect(page).toHaveURL('/en/browse')
   await expect(page.getByRole('button', { name: 'All', exact: true, pressed: true })).toBeVisible()

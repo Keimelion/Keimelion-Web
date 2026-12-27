@@ -5,7 +5,7 @@ import { SearchIcon } from '@/components/icons'
 import { IconInput } from '@/components/shared/icon-input'
 import { Button } from '@/components/ui/button'
 import { parseProductUrl } from '@/features/add-gift/add-gift.input-schemas'
-import { useOpenGiftForm } from '@/features/browse/hooks/use-open-gift-form'
+import { useOpenAddLink } from '@/features/browse/hooks/use-open-add-link'
 import { useTranslate } from '@/lib/i18n/use-translate'
 
 export const BROWSE_SEARCH_INPUT_ID = 'browse-search'
@@ -22,7 +22,7 @@ export function SearchBar({ query, onQueryChange }: SearchBarProps): React.JSX.E
   const [value, setValue] = useState(query)
   const [shownQuery, setShownQuery] = useState(query)
   const [searchedQuery, setSearchedQuery] = useState(query)
-  const { openWithLink } = useOpenGiftForm()
+  const openAddLink = useOpenAddLink()
   const typedQuery = value.trim()
   if (query !== shownQuery) {
     setShownQuery(query)
@@ -53,7 +53,7 @@ export function SearchBar({ query, onQueryChange }: SearchBarProps): React.JSX.E
           onQueryChange(typedQuery)
           return
         }
-        openWithLink(sourceUrl)
+        openAddLink(sourceUrl)
       }}
     >
       <IconInput

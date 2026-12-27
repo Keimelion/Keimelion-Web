@@ -52,21 +52,13 @@
     drop-shadow(0 -2px 0 var(--object-cream));
 }
 
-.object-glow {
-  opacity: 0;
-}
-
-.object-steam path {
-  opacity: 0.85;
-}
-
 .shelf-object {
   & .shelf-hop {
     position: relative;
     display: flex;
     align-items: flex-end;
     height: var(--hop-height);
-    transition: transform 0.45s cubic-bezier(0.3, 1.9, 0.5, 1);
+    transition: transform 0.3s ease-out;
 
     &::before {
       content: '';
@@ -92,14 +84,6 @@
     }
   }
 
-  & .object-lid {
-    transform-origin: 12px 64px;
-  }
-
-  & .object-eyes {
-    transform-origin: 60px 41px;
-  }
-
   &[aria-pressed='true'] .shelf-hop::before {
     opacity: 0.55;
     transform: none;
@@ -107,40 +91,12 @@
 
   &:hover .shelf-hop > svg,
   &:focus-visible .shelf-hop > svg {
-    animation: object-swing 0.9s ease-in-out;
+    animation: object-tilt 0.5s ease-in-out;
   }
 
   @media (hover: hover) {
     &:hover .shelf-hop {
-      transform: translateY(-14px) scale(1.05);
-    }
-
-    &:hover .object-lid {
-      animation: object-lid 0.9s ease-in-out;
-    }
-
-    &:hover .object-glow {
-      opacity: 0.85;
-    }
-
-    &:hover .object-eyes {
-      animation: object-blink 0.9s 0.25s;
-    }
-
-    &:hover .object-blip {
-      animation: object-blip 0.5s steps(1) infinite;
-    }
-
-    &:hover .object-steam path {
-      animation: object-steam 1.6s ease-in-out infinite;
-
-      &:nth-child(2) {
-        animation-delay: 0.3s;
-      }
-
-      &:nth-child(3) {
-        animation-delay: 0.6s;
-      }
+      transform: translateY(-5px);
     }
   }
 
@@ -153,63 +109,11 @@
   }
 }
 
-@keyframes object-swing {
-  0%,
-  100% {
-    transform: none;
-  }
-  20% {
-    transform: rotate(-9deg);
-  }
-  45% {
-    transform: rotate(7deg);
-  }
-  65% {
-    transform: rotate(-4deg);
-  }
-  82% {
-    transform: rotate(2deg);
-  }
-}
-
-@keyframes object-lid {
+@keyframes object-tilt {
   40% {
-    transform: rotate(-9deg);
+    transform: rotate(-3deg);
   }
-}
-
-@keyframes object-blink {
-  0%,
-  30%,
-  60%,
-  100% {
-    transform: none;
-  }
-  15%,
-  45% {
-    transform: scaleY(0.1);
-  }
-}
-
-@keyframes object-blip {
-  0% {
-    fill: var(--object-raspberry);
-  }
-  50% {
-    fill: var(--object-yellow);
-  }
-}
-
-@keyframes object-steam {
-  0% {
-    opacity: 0.2;
-    transform: translateY(6px);
-  }
-  50% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: translateY(-7px);
+  75% {
+    transform: rotate(1.5deg);
   }
 }

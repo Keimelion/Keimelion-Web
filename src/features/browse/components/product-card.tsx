@@ -6,13 +6,11 @@ import type { CatalogItem } from '@/features/browse/browse'
 import { useFormatPrice } from '@/lib/i18n/use-format-price'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { cn } from '@/lib/utils'
-import { GiftWrap } from './gift-wrap'
 import { ProductPicture } from './product-picture'
 
 interface ProductCardProps {
   item: CatalogItem
   isInMyLists: boolean
-  isJustAdded: boolean
   onOpen: () => void
   onAdd: () => void
 }
@@ -20,7 +18,6 @@ interface ProductCardProps {
 export function ProductCard({
   item,
   isInMyLists,
-  isJustAdded,
   onOpen,
   onAdd,
 }: ProductCardProps): React.JSX.Element {
@@ -29,9 +26,7 @@ export function ProductCard({
   const price = getCatalogItemPrice(item)
   return (
     <li className="product-card relative flex min-w-0 flex-col rounded-[24px] bg-raised p-2 shadow-card">
-      <ProductPicture item={item}>
-        {isInMyLists ? <GiftWrap isWrapping={isJustAdded} /> : null}
-      </ProductPicture>
+      <ProductPicture item={item} />
       <div className="flex flex-1 flex-col justify-between gap-2.5 px-2 pt-3.5 pb-2">
         <h3 className="min-h-9 font-sans text-[15px] leading-[18px] font-bold tracking-normal lg:min-h-[42px] lg:text-[17px] lg:leading-[21px]">
           <button
@@ -52,17 +47,14 @@ export function ProductCard({
             type="button"
             onClick={onAdd}
             className={cn(
-              'relative z-10 inline-flex h-[46px] min-w-[46px] shrink-0 cursor-pointer items-center justify-center gap-[7px] rounded-pill text-sm font-bold transition-press outline-none focus-ring active:scale-95',
+              'relative z-10 inline-flex h-[46px] w-[46px] shrink-0 cursor-pointer items-center justify-center rounded-pill transition-press outline-none focus-ring active:scale-95',
               isInMyLists
-                ? 'bg-inverse text-on-inverse lg:px-4'
-                : 'bg-brand text-on-brand hover:scale-110 hover:rotate-90',
+                ? 'bg-brand-soft text-on-brand-soft'
+                : 'bg-brand text-on-brand hover:brightness-110',
             )}
           >
             {isInMyLists ? (
-              <>
-                <CheckIcon className="size-[18px]" />
-                <span className="hidden lg:inline">{t('browse.card.wrapped')}</span>{' '}
-              </>
+              <CheckIcon className="size-[18px]" />
             ) : (
               <PlusIcon className="size-[18px]" />
             )}

@@ -55,9 +55,7 @@ export function ProductSheet({ sheet }: ProductSheetProps): React.JSX.Element | 
           product={item}
           addAccess={addAccess}
           signupReturnPath={buildBrowseAddItemPath(item.id)}
-          onAdded={() => {
-            sheet.confirmAdded(item.id)
-          }}
+          onAdded={sheet.close}
         />
       )}
     </ResponsiveDialog>

@@ -75,13 +75,10 @@
   "browse.budget.over_100": "€100 and up",
   "browse.search.submit": "Search",
   "browse.catalog.query_title": "“{query}”",
-  "browse.card.wrapped": "Wrapped",
-  "browse.no_results.message": "Nothing like that in the catalog yet. Did you see it in a shop?",
   "browse.promo.kicker": "spotted elsewhere?",
   "browse.promo.extension_title": "Catch it with the extension",
   "browse.promo.extension_description": "One click on the bow, and the gift leaves the shop for your list.",
   "browse.promo.extension_action": "Get the extension",
-  "browse.promo.by_hand_title": "Add it by hand",
-  "browse.promo.by_hand_description": "A name, a price, a photo: it joins your list.",
-  "browse.promo.by_hand_action": "Add a gift"
+  "browse.no_results.title": "Sorry, we found nothing",
+  "browse.no_results.description": "Try another word, another category or another budget."
 }

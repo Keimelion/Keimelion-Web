@@ -7,10 +7,9 @@ const PHOTO_SIZES = '(min-width: 1024px) 300px, 50vw'
 
 interface ProductPictureProps {
   item: CatalogItem
-  children: React.ReactNode
 }
 
-export function ProductPicture({ item, children }: ProductPictureProps): React.JSX.Element {
+export function ProductPicture({ item }: ProductPictureProps): React.JSX.Element {
   const look = getCategoryLook(item.categories.map(({ slug }) => slug))
   const CategoryObject = look.object
   return (
@@ -37,7 +36,6 @@ export function ProductPicture({ item, children }: ProductPictureProps): React.J
           />
         </span>
       )}
-      {children}
     </span>
   )
 }

@@ -5,12 +5,12 @@ export function Robot({ className }: ShapeProps): React.JSX.Element {
   return (
     <ObjectFrame className={className}>
       <path className="stroke-object-ink" d="M60 20V9" strokeWidth="4" />
-      <circle className="object-blip fill-object-raspberry" cx="60" cy="8" r="6" />
+      <circle className="fill-object-raspberry" cx="60" cy="8" r="6" />
       <rect className="fill-object-ink" x="22" y="34" width="9" height="20" rx="4" />
       <rect className="fill-object-ink" x="89" y="34" width="9" height="20" rx="4" />
       <rect className="fill-object-blue" x="29" y="20" width="62" height="48" rx="14" />
       <rect className="fill-object-cream" x="38" y="29" width="44" height="28" rx="8" />
-      <g className="object-eyes fill-object-ink">
+      <g className="fill-object-ink">
         <circle cx="49" cy="41" r="4.5" />
         <circle cx="71" cy="41" r="4.5" />
       </g>

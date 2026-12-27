@@ -12,7 +12,7 @@ import { useTranslate } from '@/lib/i18n/use-translate'
 import { OccasionPapers } from '@/lib/occasions/occasion-paper'
 import { CatalogGrid } from './catalog-grid'
 import { NextPageLoader } from './next-page-loader'
-import { NoResultsMessage } from './no-results-message'
+import { NoResults } from './no-results'
 import { ProductGridSkeleton } from './product-grid-skeleton'
 import { ResultsHeading } from './results-heading'
 
@@ -100,7 +100,7 @@ function LoadableResults({
         onClearTag={onClearTag}
         onClearFilters={onClearFilters}
       />
-      {isEmpty ? <NoResultsMessage query={filters.query} /> : null}
+      {isEmpty ? <NoResults query={filters.query} /> : null}
       <CatalogGrid items={items} sheet={sheet} />
       {catalogQuery.hasNextPage ? <NextPageLoader catalogQuery={catalogQuery} /> : null}
     </>

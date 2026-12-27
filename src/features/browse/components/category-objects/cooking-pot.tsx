@@ -5,7 +5,7 @@ export function CookingPot({ className }: ShapeProps): React.JSX.Element {
   return (
     <ObjectFrame className={className}>
       <g
-        className="object-steam stroke-object-ink"
+        className="stroke-object-ink"
         fill="none"
         strokeWidth="4"
         strokeLinecap="round"

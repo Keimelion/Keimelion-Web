@@ -1,219 +1,88 @@
-.extension-demo {
-  position: absolute;
-  top: 50%;
-  right: 26px;
-  width: 270px;
-  height: 290px;
-  margin-top: -145px;
+.promo-card {
+  --scene-width: 460px;
+  --scene-height: 370px;
+  --scene-scale: 0.42;
 
-  &[data-playing='false'] * {
-    animation-play-state: paused;
-  }
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  height: 100%;
+  padding: 16px;
 
-  & .demo-window {
-    position: absolute;
-    top: 0;
-    right: 0;
-    width: 230px;
-    height: 176px;
-    border-radius: 15px;
-    background: var(--object-cream);
-  }
-
-  & .demo-bar {
+  & .promo-card-text {
     display: flex;
-    align-items: center;
-    gap: 8px;
-    height: 38px;
-    padding: 0 9px 0 12px;
-    border-radius: 15px 15px 0 0;
-    background: var(--demo-bar);
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    width: 100%;
+    min-width: 0;
   }
 
-  & .demo-dot {
-    width: 10px;
-    height: 10px;
-    border-radius: 5px;
-    background: var(--demo-dot);
+  & .promo-card-title {
+    font-size: 20px;
+    line-height: 24px;
   }
 
-  & .demo-address {
-    flex: 1;
-    height: 18px;
-    border-radius: 9px;
-    background: var(--demo-address);
+  & .promo-card-kicker,
+  & .promo-card-description {
+    display: none;
   }
 
-  & .demo-button {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 28px;
-    height: 28px;
-    border-radius: 9px;
-    background: var(--object-blush);
-    animation: demo-button 5s infinite;
-  }
+  & .promo-card-scene {
+    flex-shrink: 0;
+    width: calc(var(--scene-width) * var(--scene-scale));
+    height: calc(var(--scene-height) * var(--scene-scale));
 
-  & .demo-page {
-    position: relative;
-    height: 138px;
-  }
-
-  & .demo-product {
-    position: absolute;
-    top: 18px;
-    left: 20px;
-    z-index: 3;
-    width: 96px;
-    height: 96px;
-    animation: demo-product 5s cubic-bezier(0.5, 0, 0.4, 1) infinite;
-  }
-
-  & .demo-line {
-    position: absolute;
-    top: 38px;
-    right: 20px;
-    width: 78px;
-    height: 11px;
-    border-radius: 6px;
-    background: var(--demo-bar);
-
-    & + .demo-line {
-      top: 60px;
-      width: 50px;
+    & > div {
+      width: var(--scene-width);
+      transform: scale(var(--scene-scale));
+      transform-origin: 0 0;
     }
   }
 
-  & .demo-box {
-    position: absolute;
-    bottom: 0;
-    left: 14px;
-    width: 112px;
-    height: 76px;
-    border-radius: 9px;
-    background-color: var(--object-pink);
-    background-image: radial-gradient(circle, var(--object-cream) 2.5px, transparent 3px);
-    background-size: 16px 16px;
-    transform-origin: 50% 100%;
-    animation: demo-box 5s infinite;
+  & .promo-card-external {
+    display: none;
   }
 
-  & .demo-lid {
-    position: absolute;
-    top: -14px;
-    right: -7px;
-    left: -7px;
-    height: 22px;
-    border-radius: 7px;
-    background: var(--object-raspberry);
-    transform-origin: 0 100%;
-    animation: demo-lid 5s infinite;
+  @container (width >= 280px) {
+    --scene-scale: 0.56;
   }
 
-  & .demo-bow {
-    position: absolute;
-    top: 26px;
-    left: 50%;
-    height: 34px;
-    margin-left: -17px;
-    border-radius: 17px;
-    background: var(--object-cream);
+  @container (width >= 400px) {
+    --scene-scale: 0.42;
+
+    flex-direction: row;
+    gap: 20px;
+    padding: 24px;
+
+    & .promo-card-text {
+      flex: 1;
+      max-width: 330px;
+    }
   }
 
-  & .demo-cursor {
-    position: absolute;
-    top: 26px;
-    right: 6px;
-    z-index: 4;
-    width: 26px;
-    animation: demo-cursor 5s ease-in-out infinite;
-  }
-}
+  @container (width >= 560px) {
+    --scene-scale: 0.68;
 
-@keyframes demo-button {
-  0%,
-  24%,
-  34%,
-  100% {
-    transform: none;
-  }
-  28% {
-    transform: scale(0.8);
-  }
-  31% {
-    transform: scale(1.25);
-  }
-}
+    padding: 28px;
 
-@keyframes demo-product {
-  0%,
-  32% {
-    opacity: 1;
-    transform: none;
-  }
-  40% {
-    transform: translate(10px, -34px) rotate(-10deg);
-  }
-  56% {
-    opacity: 1;
-    transform: translate(-14px, 128px) scale(0.35) rotate(14deg);
-  }
-  57%,
-  92% {
-    opacity: 0;
-    transform: translate(-14px, 128px) scale(0.35);
-  }
-  93% {
-    opacity: 0;
-    transform: scale(0.6);
-  }
-  100% {
-    opacity: 1;
-    transform: none;
-  }
-}
+    & .promo-card-title {
+      font-size: 28px;
+      line-height: 31px;
+    }
 
-@keyframes demo-box {
-  0%,
-  55%,
-  68%,
-  100% {
-    transform: none;
+    & .promo-card-kicker,
+    & .promo-card-description,
+    & .promo-card-external {
+      display: block;
+    }
   }
-  58% {
-    transform: scale(1.1, 0.86);
-  }
-  63% {
-    transform: scale(0.95, 1.08);
-  }
-}
 
-@keyframes demo-lid {
-  0%,
-  36% {
-    transform: none;
-  }
-  42%,
-  54% {
-    transform: rotate(-38deg);
-  }
-  59%,
-  100% {
-    transform: none;
-  }
-}
+  @container (width >= 800px) {
+    --scene-scale: 0.8;
 
-@keyframes demo-cursor {
-  0% {
-    transform: translate(-60px, 110px);
-  }
-  22%,
-  36% {
-    transform: none;
-  }
-  60%,
-  100% {
-    transform: translate(-60px, 110px);
+    gap: 72px;
   }
 }

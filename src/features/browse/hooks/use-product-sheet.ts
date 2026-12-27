@@ -20,13 +20,10 @@ export interface ProductSheetState {
   openDetails: (item: CatalogItem) => void
   openAdd: (item: CatalogItem) => void
   close: () => void
-  addedItemIds: ReadonlySet<string>
-  confirmAdded: (itemId: string) => void
 }
 
 export function useProductSheet(): ProductSheetState {
   const [target, setTarget] = useState<ProductSheetTarget | null>(null)
-  const [addedItemIds, setAddedItemIds] = useState<ReadonlySet<string>>(new Set())
   return {
     target,
     openDetails: (item) => {
@@ -36,11 +33,6 @@ export function useProductSheet(): ProductSheetState {
       setTarget({ item, view: ProductSheetViews.ADD })
     },
     close: () => {
-      setTarget(null)
-    },
-    addedItemIds,
-    confirmAdded: (itemId) => {
-      setAddedItemIds((previous) => new Set([...previous, itemId]))
       setTarget(null)
     },
   }

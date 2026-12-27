@@ -64,7 +64,7 @@ export function BudgetFilter({
             onBudgetChange(choice)
           }}
           className={cn(
-            'shrink-0 cursor-pointer rounded-pill text-[15px] font-bold whitespace-nowrap transition-[translate,background-color] duration-300 ease-spring outline-none focus-ring hover:-translate-y-[3px]',
+            'shrink-0 cursor-pointer rounded-pill text-[15px] font-bold whitespace-nowrap transition-[translate,background-color] duration-300 ease-spring outline-none focus-ring hover:-translate-y-px',
             isCompact ? 'h-11 px-3.5' : 'h-12 px-[18px]',
             choice === budget
               ? 'bg-inverse text-on-inverse'

@@ -75,13 +75,10 @@
   "browse.budget.over_100": "100 € et plus",
   "browse.search.submit": "Chercher",
   "browse.catalog.query_title": "« {query} »",
-  "browse.card.wrapped": "Emballé",
-  "browse.no_results.message": "Rien de tel dans le catalogue pour l'instant. Vous l'avez vu dans une boutique ?",
   "browse.promo.kicker": "repéré ailleurs ?",
   "browse.promo.extension_title": "Attrapez-le avec l'extension",
   "browse.promo.extension_description": "Un clic sur le nœud, et le cadeau quitte la boutique pour votre liste.",
   "browse.promo.extension_action": "Installer l'extension",
-  "browse.promo.by_hand_title": "Ajoutez-le à la main",
-  "browse.promo.by_hand_description": "Un nom, un prix, une photo : il rejoint votre liste.",
-  "browse.promo.by_hand_action": "Ajouter un cadeau"
+  "browse.no_results.title": "Désolé, on n'a rien trouvé",
+  "browse.no_results.description": "Essayez un autre mot, une autre catégorie ou un autre budget."
 }

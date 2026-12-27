@@ -12,7 +12,6 @@ import '@/features/share/components/qr-print-sheet/qr-print-sheet.css'
 import '@/features/collaboration/components/invitation-tile/invitation-tile.css'
 import '@/features/browse/components/browse-stage/browse-stage.css'
 import '@/features/browse/components/category-shelf/category-shelf.css'
-import '@/features/browse/components/gift-wrap/gift-wrap.css'
 import '@/features/browse/components/product-grid.css'
 import '@/features/browse/components/promo-card/promo-card.css'
 

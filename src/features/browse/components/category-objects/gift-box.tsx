@@ -14,7 +14,7 @@ export function GiftBox({ className }: ShapeProps): React.JSX.Element {
         <circle cx="92" cy="104" r="3.5" />
       </g>
       <path className="fill-object-cream" d="M51 60h18v56H51z" />
-      <g className="object-lid">
+      <g>
         <rect className="fill-object-raspberry" x="8" y="42" width="104" height="22" rx="6" />
         <path className="fill-object-cream" d="M51 42h18v22H51z" />
         <path
