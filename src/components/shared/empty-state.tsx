@@ -20,7 +20,7 @@ export function EmptyState({
   kicker,
 }: EmptyStateProps): React.JSX.Element {
   return (
-    <section className="flex min-w-0 flex-col items-center gap-3 px-6 py-10 text-center">
+    <section className="flex min-w-0 flex-col items-center gap-3 rounded-[28px] border-2 border-dashed border-rule-strong/50 px-5 py-8 text-center lg:py-14">
       <motion.span aria-hidden="true" className="mb-2 inline-flex" {...bob}>
         {art}
       </motion.span>
