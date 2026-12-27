@@ -17,13 +17,13 @@ const FLOATING_BITS = [
   { x: 407, y: 79, width: 10, height: 10, degrees: 0, className: 'fill-tint-mint', delay: 1.2 },
 ] as const
 
-interface ConfettiProps {
+interface FloatingConfettiProps {
   shouldReduceMotion: boolean
 }
 
-export function Confetti({ shouldReduceMotion }: ConfettiProps): React.JSX.Element {
+export function FloatingConfetti({ shouldReduceMotion }: FloatingConfettiProps): React.JSX.Element {
   return (
-    <g key={shouldReduceMotion ? 'still' : 'moving'}>
+    <g key={shouldReduceMotion ? 'still' : 'moving'} className="pointer-events-none">
       {STARS.map(({ path, className, delay }) => (
         <motion.path
           key={path}

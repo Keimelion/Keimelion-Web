@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { OpenGiftArt } from '@/features/inspiration/components/open-gift-art'
+import { WideScreenGiftArt } from '@/features/inspiration/components/wide-screen-gift-art'
 import { buildStartListPath } from '@/features/lists/start-list-path'
 import { getServerTranslate } from '@/lib/i18n/server-translate'
 
@@ -31,7 +31,7 @@ export async function IndexHeader({ isSignedIn }: IndexHeaderProps): Promise<Rea
           </Link>
         </p>
       </div>
-      <OpenGiftArt className="hidden h-auto w-[450px] shrink-0 overflow-visible xl:block" />
+      <WideScreenGiftArt />
     </header>
   )
 }

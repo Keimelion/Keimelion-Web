@@ -16,6 +16,10 @@ export const MainObjects = {
 
 export type MainObject = (typeof MainObjects)[keyof typeof MainObjects]
 
+export const RareObjects = { CHAMELEON: 'chameleon' } as const
+
+export type RareObject = (typeof RareObjects)[keyof typeof RareObjects]
+
 export const SmallObjects = {
   PLANT: 'plant',
   BOOKS: 'books',
@@ -26,18 +30,24 @@ export const SmallObjects = {
 
 export type SmallObject = (typeof SmallObjects)[keyof typeof SmallObjects]
 
+export type GiftObjectName = TallObject | MainObject | RareObject | SmallObject
+
 export interface GiftContents {
   tall: readonly TallObject[]
-  main: readonly MainObject[]
+  main: readonly (MainObject | RareObject)[]
   small: readonly SmallObject[]
 }
 
 const SIDE_COUNT = 2
+const RARE_OBJECT_CHANCE = 0.05
 
 export function pickGiftContents(): GiftContents {
   return {
     tall: pickRandom(Object.values(TallObjects), SIDE_COUNT),
-    main: pickRandom(Object.values(MainObjects), 1),
+    main:
+      Math.random() < RARE_OBJECT_CHANCE
+        ? [RareObjects.CHAMELEON]
+        : pickRandom(Object.values(MainObjects), 1),
     small: pickRandom(Object.values(SmallObjects), SIDE_COUNT),
   }
 }
