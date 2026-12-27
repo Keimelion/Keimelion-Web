@@ -14,7 +14,7 @@ interface ProfileErrorProps {
 export function ProfileError({ error, isRetrying, onRetry }: ProfileErrorProps): React.JSX.Element {
   const t = useTranslate()
   return (
-    <div className="flex flex-col items-center py-10 lg:py-16">
+    <div className="flex flex-col items-center gap-5 py-10 lg:py-16">
       <ErrorState
         title={t('profile.error.title')}
         description={
