@@ -24,7 +24,6 @@ import { ListsStage } from './components/lists-stage'
 import { saveSession } from '@/data-access/_shared/auth-storage'
 import { buildEditorItems, buildListItem, buildPublicList } from '@/test/list-fixtures'
 import { RecordListVisit } from '@/features/public-list/components/record-list-visit'
-import { ExtensionPresences, setExtensionPresence } from '@/lib/extension-presence'
 import { MyLists } from './components/my-lists'
 import { MyListsLibraryLoader } from './components/my-lists-library-loader'
 import { resolveDuplicateListErrorId } from './duplicate-list'
@@ -93,9 +92,6 @@ const BIRTH_LIST_ID = 'd4d4d4d4-d4d4-4d4d-8d4d-d4d4d4d4d4d4'
 const PARTY_LIST_ID = 'e5e5e5e5-e5e5-4e5e-8e5e-e5e5e5e5e5e5'
 const FLAP_STEP_MS = 1400
 const FLAP_REMAINING_STEPS = ['birthday', 'other', 'wedding']
-const EXTENSION_TILE_DISMISSED_KEY = 'keimelion_extension_tile_dismissed'
-const EXTENSION_ID = 'abcdefghijklmnopabcdefghijklmnop'
-const EXTENSION_STORE_URL = `https://chromewebstore.google.com/detail/${EXTENSION_ID}`
 const CREATED_AT = new Date('2026-11-01T00:00:00.000Z')
 
 const OCCASION_TYPES: OccasionTypesListResponseParsed = [
@@ -200,7 +196,6 @@ function card(title: string): HTMLElement {
 }
 
 beforeEach(() => {
-  vi.stubEnv('NEXT_PUBLIC_EXTENSION_ID', EXTENSION_ID)
   vi.resetAllMocks()
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(TODAY)
@@ -350,46 +345,6 @@ describe('MyLists', () => {
     expect(screen.getByText('a wedding?')).toBeInTheDocument()
   })
 
-  it('does not offer the extension when none is configured', async () => {
-    setExtensionPresence(ExtensionPresences.ABSENT)
-    vi.stubEnv('NEXT_PUBLIC_EXTENSION_ID', '')
-    renderWithQueryClient(<MyLists />)
-
-    expect(await screen.findByRole('region', { name: 'My lists' })).toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: 'Get it' })).not.toBeInTheDocument()
-  })
-
-  it.each([ExtensionPresences.INSTALLED, ExtensionPresences.UNKNOWN])(
-    'does not offer the extension while its presence is %s',
-    async (presence) => {
-      setExtensionPresence(presence)
-      renderWithQueryClient(<MyLists />)
-
-      expect(await screen.findByRole('region', { name: 'My lists' })).toBeInTheDocument()
-      expect(screen.queryByRole('link', { name: 'Get it' })).not.toBeInTheDocument()
-    },
-  )
-
-  it('offers the extension until it is dismissed, and remembers the dismissal', async () => {
-    setExtensionPresence(ExtensionPresences.ABSENT)
-    const user = userEvent.setup()
-    const { unmount } = renderWithQueryClient(<MyLists />)
-
-    expect(await screen.findByRole('link', { name: 'Get it' })).toHaveAttribute(
-      'href',
-      EXTENSION_STORE_URL,
-    )
-    await user.click(screen.getByRole('button', { name: 'Hide the extension tile' }))
-    await waitFor(() => {
-      expect(screen.queryByRole('link', { name: 'Get it' })).not.toBeInTheDocument()
-    })
-    unmount()
-
-    renderWithQueryClient(<MyLists />)
-    await screen.findByRole('region', { name: 'My lists' })
-    expect(screen.queryByRole('link', { name: 'Get it' })).not.toBeInTheDocument()
-  })
-
   it('says it is only the connection when the API cannot be reached, then retries', async () => {
     const user = userEvent.setup()
     listsApi.fetchLists.mockRejectedValueOnce(
@@ -496,19 +451,6 @@ describe('MyLists', () => {
 
     expect(await screen.findByRole('region', { name: 'My lists' })).toBeInTheDocument()
     expect(card("Léa & Axel's wedding")).toHaveTextContent('Wedding · June 14, 2027')
-  })
-
-  it('still shows the board when the browser blocks storage', async () => {
-    setExtensionPresence(ExtensionPresences.ABSENT)
-    const readStorage = localStorage.getItem.bind(localStorage)
-    vi.spyOn(Storage.prototype, 'getItem').mockImplementation((key: string) => {
-      if (key === EXTENSION_TILE_DISMISSED_KEY) throw new DOMException('blocked', 'SecurityError')
-      return readStorage(key)
-    })
-    renderWithQueryClient(<MyLists />)
-
-    expect(await screen.findByRole('region', { name: 'My lists' })).toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: 'Get it' })).not.toBeInTheDocument()
   })
 
   it('drops the created-list marker from the URL once read', async () => {
@@ -674,7 +616,7 @@ describe('My lists sections', () => {
   })
 
   describe('invitation in the header', () => {
-    it('shows the letter after the title, Decline under Later', async () => {
+    it('shows the letter after the title, and asks before declining', async () => {
       collaboratorsApi.fetchMyListInvites.mockResolvedValue(invitesPage(1))
       const user = userEvent.setup()
       renderWithQueryClient(<ListsStage serverSeason={Seasons.AUTUMN} />)
@@ -685,8 +627,11 @@ describe('My lists sections', () => {
       expect(within(letter).getByText(/^RSVP by /)).toBeInTheDocument()
       const title = screen.getByRole('heading', { level: 1, name: 'My lists' })
       expect(title.compareDocumentPosition(letter)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
-      await user.click(within(letter).getByRole('button', { name: 'Later' }))
-      expect(await screen.findByRole('menuitem', { name: 'Decline' })).toBeInTheDocument()
+      await user.click(within(letter).getByRole('button', { name: /^Decline/ }))
+      const dialog = await screen.findByRole('alertdialog', { name: 'Decline the invitation?' })
+      await user.click(within(dialog).getByRole('button', { name: 'Cancel' }))
+      expect(screen.getByRole('article')).toHaveTextContent('Baby Nour')
+      expect(collaboratorsApi.declineListInviteById).not.toHaveBeenCalled()
     })
 
     it('shows one letter at a time, the next one once the first is declined', async () => {
@@ -704,11 +649,12 @@ describe('My lists sections', () => {
       const letter = await screen.findByRole('article')
       expect(letter).toHaveTextContent('Baby Nour')
       expect(screen.queryByText('Kim turns 40')).not.toBeInTheDocument()
-      await user.click(within(letter).getByRole('button', { name: 'Later' }))
-      await user.click(await screen.findByRole('menuitem', { name: 'Decline' }))
+      await user.click(within(letter).getByRole('button', { name: /^Decline/ }))
+      const dialog = await screen.findByRole('alertdialog')
+      await user.click(within(dialog).getByRole('button', { name: 'Decline' }))
 
       expect(await screen.findByText('Kim turns 40')).toBeInTheDocument()
-      expect(screen.getAllByRole('article')).toHaveLength(1)
+      expect(await screen.findAllByRole('article')).toHaveLength(1)
       expect(collaboratorsApi.declineListInviteById).toHaveBeenCalledExactlyOnceWith(first.id)
     })
 

@@ -16,6 +16,7 @@
     @container season-landscape (760px < width < 1440px) {
       top: auto;
       height: auto;
+      overflow: visible;
     }
 
     @container season-landscape (width >= 1500px) {
@@ -68,16 +69,6 @@
 
   .mn {
     animation: landscape-main-group 0.6s cubic-bezier(0.3, 1.4, 0.5, 1);
-  }
-
-  .h > g {
-    transform-box: fill-box;
-    transform-origin: 50% 100%;
-    transition: transform 0.45s cubic-bezier(0.3, 1.9, 0.5, 1);
-  }
-
-  .h:hover > g {
-    transform: translateY(-6px) scale(1.05);
   }
 
   .fl {
@@ -167,7 +158,6 @@
     .sn,
     .sn * {
       animation: none !important;
-      transition: none !important;
     }
 
     .fl {

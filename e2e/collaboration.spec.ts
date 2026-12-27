@@ -416,8 +416,11 @@ test('My lists › Invitations declines an invitation at 1440 px', async ({
   await expect(landscapeMainGroup).toHaveCount(0)
   api.respond(DECLINE_BY_ID_ROUTE, { status: HTTP_NO_CONTENT, body: null })
   respondWithInvites(api, [])
-  await card.getByRole('button', { name: 'Later' }).click()
-  await page.getByRole('menuitem', { name: 'Decline' }).click()
+  await card.getByRole('button', { name: 'Decline' }).click()
+  const dialog = page.getByRole('alertdialog', { name: 'Decline the invitation?' })
+  await expect(dialog).toBeVisible()
+  await expectNoAccessibilityViolations(page, '[role="alertdialog"]')
+  await dialog.getByRole('button', { name: 'Decline' }).click()
 
   await expect(page.getByText(`Invitation to “${TITLE}” declined`)).toBeVisible()
   await expect(card).toHaveCount(0)

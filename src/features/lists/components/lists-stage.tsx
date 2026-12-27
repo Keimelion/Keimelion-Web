@@ -6,17 +6,10 @@ import { ListsGreeting } from '@/features/lists/components/lists-greeting'
 import { SeasonLandscape } from '@/features/lists/components/season-landscape'
 import { usePendingInvitation } from '@/features/lists/hooks/use-pending-invitation'
 import { useSeason } from '@/features/lists/hooks/use-season'
-import { Seasons } from '@/features/lists/season'
 import type { Season } from '@/features/lists/season'
+import { SKY_CLASS_NAMES } from '@/features/lists/season-sky'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { cn } from '@/lib/utils'
-
-const SKY_CLASS_NAMES: Readonly<Record<Season, string>> = {
-  [Seasons.WINTER]: 'bg-sky-winter',
-  [Seasons.SPRING]: 'bg-sky-spring',
-  [Seasons.SUMMER]: 'bg-sky-summer',
-  [Seasons.AUTUMN]: 'bg-sky-autumn',
-}
 
 interface ListsStageProps {
   serverSeason: Season

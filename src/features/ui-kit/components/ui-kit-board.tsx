@@ -20,6 +20,7 @@ import { MotionSection } from './motion-section'
 import { NavigationSection } from './navigation-section'
 import { OccasionSection } from './occasion-section'
 import { OverlaySection } from './overlay-section'
+import { SeasonLandscapeSection } from './season-landscape-section'
 import { StatesSection } from './states-section'
 
 export function UiKitBoard(): React.JSX.Element {
@@ -37,6 +38,7 @@ export function UiKitBoard(): React.JSX.Element {
       <CardSection />
       <ListCardSection />
       <InvitationSection />
+      <SeasonLandscapeSection />
       <OverlaySection />
       <NavigationSection />
       <AuthShellSection />

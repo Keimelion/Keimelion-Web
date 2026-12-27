@@ -16,7 +16,12 @@ export function ListCardGifts({ gifts }: ListCardGiftsProps): React.JSX.Element 
       {gifts.length === 0 ? null : (
         <div aria-hidden="true" className="flex gap-1">
           {gifts.slice(0, MAX_VISIBLE_GIFTS).map((gift) => (
-            <ItemThumb key={gift.id} listItem={gift} size={ThumbSizes.XS} />
+            <span
+              key={gift.id}
+              className="transition-[translate] duration-400 ease-spring nth-2:delay-50 nth-3:delay-100 motion-safe:group-hover/card:-translate-y-[5px]"
+            >
+              <ItemThumb listItem={gift} size={ThumbSizes.XS} />
+            </span>
           ))}
         </div>
       )}

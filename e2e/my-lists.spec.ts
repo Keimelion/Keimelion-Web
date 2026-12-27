@@ -178,9 +178,6 @@ for (const colorScheme of COLOR_SCHEMES) {
       await expect(weddingCard.getByText('4 gifts')).toBeVisible()
       await expect(weddingCard).not.toContainText(/given|reserved/i)
       await expect(birthCard.getByText('0 gifts')).toBeVisible()
-      await expect(page.getByRole('link', { name: 'Get it' })).toBeVisible({
-        visible: viewport === DESKTOP_VIEWPORT,
-      })
       await expectNoAccessibilityViolations(page)
     })
 
@@ -238,17 +235,6 @@ test('a list whose gifts cannot load keeps its card, without a count or a notifi
 
 test.describe('desktop', () => {
   test.use({ viewport: DESKTOP_VIEWPORT })
-
-  test('the extension tile stays closed once dismissed', async ({ page, api }) => {
-    api.respond(LISTS_ROUTE, { status: HTTP_OK, body: TWO_LISTS_RESPONSE })
-    await page.goto('/lists')
-
-    await page.getByRole('button', { name: 'Hide the extension tile' }).click()
-    await expect(page.getByRole('link', { name: 'Get it' })).toBeHidden()
-    await page.reload()
-    await expect(page.getByRole('link', { name: WEDDING_TITLE })).toBeVisible()
-    await expect(page.getByRole('link', { name: 'Get it' })).toBeHidden()
-  })
 
   test('the cards and the New list tile share the height of their row', async ({ page, api }) => {
     api.respond(LISTS_ROUTE, { status: HTTP_OK, body: TWO_LISTS_RESPONSE })

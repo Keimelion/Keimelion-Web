@@ -5,6 +5,7 @@ import { useTheme } from 'next-themes'
 import { Seasons } from '@/features/lists/season'
 import type { Season } from '@/features/lists/season'
 import { useIsHydrated } from '@/lib/use-is-hydrated'
+import { cn } from '@/lib/utils'
 import type { LandscapeProps } from './landscapes/landscape-props'
 
 const DARK_THEME = 'dark'
@@ -44,11 +45,13 @@ const NIGHT_LANDSCAPES: LandscapesBySeason = {
 interface SeasonLandscapeProps {
   season: Season
   isMainGroupVisible: boolean
+  className?: string | undefined
 }
 
 export function SeasonLandscape({
   season,
   isMainGroupVisible,
+  className,
 }: SeasonLandscapeProps): React.JSX.Element {
   const isHydrated = useIsHydrated()
   const { resolvedTheme } = useTheme()
@@ -58,7 +61,10 @@ export function SeasonLandscape({
     <div
       aria-hidden="true"
       data-looping-illustration=""
-      className="season-landscape absolute bottom-0 left-1/2 h-[456px] w-screen -translate-x-1/2 overflow-hidden"
+      className={cn(
+        'season-landscape absolute bottom-0 left-1/2 h-[456px] w-screen -translate-x-1/2 overflow-hidden',
+        className,
+      )}
     >
       {isHydrated ? <Landscape isMainGroupVisible={isMainGroupVisible} /> : null}
     </div>
