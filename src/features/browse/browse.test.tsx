@@ -33,10 +33,16 @@ import {
 import { saveStoredUser } from '@/data-access/_shared/auth-storage'
 import { renderWithQueryClient } from '@/test/test-utils'
 import { mockDesktopViewport } from '@/test/viewport-mock'
-import { buildBrowseSearch, listShopOffers, resolvePreselectedListId } from './browse'
+import {
+  buildBrowseSearch,
+  listShopOffers,
+  resolvePreselectedListId,
+  resolvePromoCardSlot,
+} from './browse'
 import type { CatalogItem, CatalogTag } from './browse'
 import {
   parseAddItemIdParam,
+  parseBudgetParam,
   parseCategoryParam,
   parseSearchQueryParam,
   parseTagParam,
@@ -106,6 +112,8 @@ const VIEWED_LIST_ID = 'a4a4a4a4-a4a4-4a4a-8a4a-a4a4a4a4a4a4'
 const NEW_LIST_ID = 'b3b3b3b3-b3b3-4b3b-8b3b-b3b3b3b3b3b3'
 const SAM_ID = '0d9e8f7a-6b5c-4d3e-8f2a-1b0c9d8e7f6a'
 const HEADPHONES_NAME = 'Wireless headphones'
+const EXTENSION_ID = 'abcdefghijklmnopabcdefghijklmnop'
+const WRAPPING_SELECTOR = '[data-wrapping="true"]'
 
 function buildSource(
   id: string,
@@ -258,7 +266,7 @@ function renderBrowse(): void {
   renderWithQueryClient(
     <>
       <MyListsLibraryLoader />
-      <BrowseCatalog heading={<h1>Browse</h1>} />
+      <BrowseCatalog />
     </>,
   )
 }
@@ -332,12 +340,12 @@ afterEach(() => {
 })
 
 describe('BrowseCatalog', () => {
-  it('shows a loading skeleton, then product cards with price and shop count', async () => {
+  it('shows a loading skeleton, then product cards with their price', async () => {
     renderBrowse()
     expect(screen.getByText('Loading gifts…')).toBeInTheDocument()
     const grid = await screen.findByRole('list', { name: 'Gifts' })
     expect(within(grid).getByRole('button', { name: HEADPHONES_NAME })).toBeInTheDocument()
-    expect(grid).toHaveTextContent('from €149 · 2 shops')
+    expect(grid).toHaveTextContent('from €149')
   })
 
   it('shows the error state with a retry when the catalog fails to load', async () => {
@@ -432,26 +440,50 @@ describe('BrowseCatalog', () => {
 })
 
 describe('Browse filters', () => {
-  it('puts the search first, the categories as chips, and the tags under Filters', async () => {
-    const user = userEvent.setup()
+  it('puts everything first on the shelf, then one button per top-level category', async () => {
     renderBrowse()
-    const search = screen.getByRole('searchbox', { name: 'Search gifts' })
-    const category = await screen.findByRole('radiogroup', { name: 'Category' })
-    expect(search.compareDocumentPosition(category)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
-    expect(screen.queryByRole('radiogroup', { name: 'Tags' })).not.toBeInTheDocument()
+    await screen.findByRole('button', { name: 'Kitchen' })
+    const shelf = screen.getByRole('group', { name: 'Category' })
+    expect(
+      within(shelf)
+        .getAllByRole('button')
+        .map(({ textContent }) => textContent),
+    ).toEqual(['All', 'Kitchen', 'Outdoors'])
+    expect(within(shelf).getByRole('button', { name: 'All', pressed: true })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('A gift for')
+  })
 
-    await user.click(screen.getByRole('button', { name: 'Filters' }))
+  it('reads a single rotating word', () => {
+    renderBrowse()
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'A gift for a housewarming' }),
+    ).toBeInTheDocument()
+  })
 
-    const dialog = await screen.findByRole('dialog', { name: 'Filters' })
-    expect(await within(dialog).findByRole('radiogroup', { name: 'Tags' })).toBeInTheDocument()
+  it('names the page after the chosen category and keeps the search typed so far', async () => {
+    navigation.search = 'q=lamp&category=outdoors'
+    renderBrowse()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Outdoors' })).toBeInTheDocument()
+    expect(screen.getByRole('searchbox', { name: 'Search gifts' })).toHaveValue('lamp')
+    expect(screen.getByRole('button', { name: 'Outdoors', pressed: true })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'All' }))
+    expect(router.replace).toHaveBeenCalledWith('/browse?q=lamp', { scroll: false })
+  })
+
+  it('names the page after a subcategory opened from a link', async () => {
+    navigation.search = 'category=cookware'
+    renderBrowse()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Cookware' })).toBeInTheDocument()
   })
 
   it('sorts by popularity, then by newest when the visitor asks for it', async () => {
     const user = userEvent.setup()
     renderBrowse()
-    await user.click(screen.getByRole('button', { name: /Popular/ }))
-    const sheet = await screen.findByRole('dialog', { name: 'Sort by' })
-    await user.click(within(sheet).getByRole('radio', { name: /Newest/ }))
+    const sort = screen.getByRole('combobox', { name: 'Sort' })
+    expect(sort).toHaveTextContent('Popular right now')
+    sort.focus()
+    await user.keyboard('{Enter}')
+    await user.click(await screen.findByRole('option', { name: 'New arrivals' }))
 
     expect(router.replace).toHaveBeenCalledWith('/browse?sort=newest', { scroll: false })
   })
@@ -459,31 +491,80 @@ describe('Browse filters', () => {
   it('asks for the newest gifts first when the URL says so', async () => {
     navigation.search = 'sort=newest'
     renderBrowse()
-    await screen.findByRole('list', { name: 'Gifts' })
+    expect(await screen.findByRole('heading', { level: 2, name: 'New arrivals' })).toBeVisible()
 
     expect(itemsApi.fetchCatalogItems).toHaveBeenCalledWith({ page: 1, limit: 12 })
   })
 
-  it('shows how many gifts match and removes one applied filter at a time', async () => {
-    const user = userEvent.setup()
-    navigation.search = 'category=kitchen&tag=cosy'
+  it('writes the chosen budget to the URL', async () => {
+    navigation.search = 'category=kitchen'
     renderBrowse()
-    expect(await screen.findByText('2 gifts')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Filters 2 active' })).toBeInTheDocument()
-
-    await user.click(await screen.findByRole('button', { name: 'Remove filter Kitchen' }))
-
-    expect(router.replace).toHaveBeenCalledWith('/browse?tag=cosy', { scroll: false })
+    const budgets = screen.getByRole('group', { name: 'Budget' })
+    expect(within(budgets).getByRole('button', { name: 'Any price', pressed: true })).toBeVisible()
+    await userEvent.click(within(budgets).getByRole('button', { name: '€20 to €50' }))
+    expect(router.replace).toHaveBeenCalledWith('/browse?category=kitchen&budget=20-50', {
+      scroll: false,
+    })
   })
 
-  it('changes nothing when the filters are closed without applying them', async () => {
-    const user = userEvent.setup()
+  it.each([
+    ['under-20', { maxPrice: '19.99' }],
+    ['20-50', { minPrice: '20.00', maxPrice: '49.99' }],
+    ['50-100', { minPrice: '50.00', maxPrice: '99.99' }],
+    ['over-100', { minPrice: '100.00' }],
+  ])('never shows a gift in two budgets (%s)', async (budget, bounds) => {
+    navigation.search = `budget=${budget}`
     renderBrowse()
-    await user.click(screen.getByRole('button', { name: 'Filters' }))
-    await user.click(await screen.findByRole('radio', { name: 'cosy' }))
-    await user.keyboard('{Escape}')
+    await screen.findByRole('list', { name: 'Gifts' })
+    expect(itemsApi.fetchCatalogItems).toHaveBeenCalledWith({
+      page: 1,
+      limit: 12,
+      ...bounds,
+      currency: 'EUR',
+      sort: 'trending:desc',
+    })
+  })
 
-    expect(router.replace).not.toHaveBeenCalled()
+  it('announces how many gifts match', async () => {
+    navigation.search = 'category=kitchen'
+    renderBrowse()
+    expect(await screen.findByRole('heading', { level: 2, name: '2 ideas' })).toBeInTheDocument()
+    expect(screen.getAllByRole('status').some(({ textContent }) => textContent === '2 ideas')).toBe(
+      true,
+    )
+  })
+
+  it('keeps filtering on the tag of an old link and lets the visitor remove it', async () => {
+    navigation.search = 'category=kitchen&tag=Cosy'
+    renderBrowse()
+    await userEvent.click(await screen.findByRole('button', { name: 'Remove filter cosy' }))
+    expect(router.replace).toHaveBeenCalledWith('/browse?category=kitchen', { scroll: false })
+    expect(itemsApi.fetchCatalogItems).toHaveBeenCalledWith({
+      page: 1,
+      limit: 12,
+      category: 'kitchen',
+      tag: 'cosy',
+      sort: 'trending:desc',
+    })
+  })
+
+  it('does not load the tags when no tag is applied', async () => {
+    renderBrowse()
+    await screen.findByRole('list', { name: 'Gifts' })
+    expect(itemsApi.fetchCatalogTags).not.toHaveBeenCalled()
+  })
+
+  it('clears every filter at once and keeps the sort', async () => {
+    navigation.search = 'q=lamp&category=outdoors&tag=cosy&budget=20-50&sort=newest'
+    renderBrowse()
+    await userEvent.click(await screen.findByRole('button', { name: 'Clear all' }))
+    expect(router.replace).toHaveBeenCalledWith('/browse?sort=newest', { scroll: false })
+  })
+
+  it('has nothing to clear on arrival', async () => {
+    renderBrowse()
+    expect(await screen.findByRole('heading', { name: 'Popular right now' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Clear all' })).not.toBeInTheDocument()
   })
 
   it('opens the add form of the last used list when a product link is searched', async () => {
@@ -552,51 +633,6 @@ describe('Browse filters', () => {
     expect(replaceState).not.toHaveBeenCalled()
   })
 
-  it('shows the catalog tags as chips and writes the chosen one to the URL', async () => {
-    navigation.search = 'category=kitchen'
-    renderBrowse()
-    await userEvent.click(screen.getByRole('button', { name: /^Filters/ }))
-    const chips = await screen.findByRole('radiogroup', { name: 'Tags' })
-    expect(within(chips).getByRole('radio', { name: 'Any' })).toBeChecked()
-    await userEvent.click(within(chips).getByRole('radio', { name: 'cosy' }))
-    await userEvent.click(await screen.findByRole('button', { name: 'See 2 gifts' }))
-    expect(router.replace).toHaveBeenCalledWith('/browse?category=kitchen&tag=cosy', {
-      scroll: false,
-    })
-  })
-
-  it('searches the catalog with the tag from the URL, combined with the category', async () => {
-    navigation.search = 'category=kitchen&tag=Cosy'
-    renderBrowse()
-    await userEvent.click(screen.getByRole('button', { name: /^Filters/ }))
-    const chips = await screen.findByRole('radiogroup', { name: 'Tags' })
-    expect(within(chips).getByRole('radio', { name: 'cosy' })).toBeChecked()
-    expect(itemsApi.fetchCatalogItems).toHaveBeenCalledWith({
-      page: 1,
-      limit: 12,
-      category: 'kitchen',
-      tag: 'cosy',
-      sort: 'trending:desc',
-    })
-  })
-
-  it('leaves the tag section out when the catalog has no tag or the tags fail to load', async () => {
-    itemsApi.fetchCatalogTags.mockResolvedValue([])
-    renderBrowse()
-    await userEvent.click(screen.getByRole('button', { name: 'Filters' }))
-    await screen.findByRole('radiogroup', { name: 'Category' })
-    expect(screen.queryByRole('radiogroup', { name: 'Tags' })).not.toBeInTheDocument()
-  })
-
-  it('clears the category and the tag when the filters find nothing', async () => {
-    navigation.search = 'category=outdoors&tag=cosy'
-    itemsApi.fetchCatalogItems.mockResolvedValue(catalogPage([]))
-    renderBrowse()
-    expect(await screen.findByText('Nothing matches these filters yet')).toBeInTheDocument()
-    await userEvent.click(screen.getByRole('button', { name: 'Clear filters' }))
-    expect(router.replace).toHaveBeenCalledWith('/browse', { scroll: false })
-  })
-
   it('searches the catalog with the query and the category from the URL', async () => {
     navigation.search = 'q=headphones&category=Kitchen'
     renderBrowse()
@@ -610,47 +646,67 @@ describe('Browse filters', () => {
     })
   })
 
-  it('shows the top-level categories as chips and filters on the chosen one', async () => {
-    navigation.search = 'q=lamp'
-    renderBrowse()
-    const chips = await screen.findByRole('radiogroup', { name: 'Category' })
-    expect(within(chips).getByRole('radio', { name: 'All' })).toBeChecked()
-    expect(within(chips).queryByRole('radio', { name: 'Cookware' })).not.toBeInTheDocument()
-    await userEvent.click(within(chips).getByRole('radio', { name: 'Outdoors' }))
-    expect(router.replace).toHaveBeenCalledWith('/browse?q=lamp&category=outdoors', {
-      scroll: false,
-    })
-  })
-
-  it('offers to tell us what was missing when a search finds nothing', async () => {
+  it('offers another way to add the gift when a search finds nothing', async () => {
     navigation.search = 'q=purple+yak'
     itemsApi.fetchCatalogItems.mockResolvedValue(catalogPage([]))
     renderBrowse()
-    expect(await screen.findByText('No “purple yak” in the catalog… yet')).toBeInTheDocument()
+    expect(await screen.findByText(/^Nothing like that in the catalog yet/)).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: '“purple yak”' })).toBeInTheDocument()
     expect(
       screen.getByRole('link', { name: "Can't find it? Tell us what you were looking for" }),
     ).toHaveAttribute('href', '/feedback?type=idea&query=purple+yak')
-    await userEvent.click(screen.getByRole('button', { name: 'Clear search' }))
-    expect(router.replace).toHaveBeenCalledWith('/browse', { scroll: false })
+    expect(screen.getByRole('button', { name: 'Add a gift' })).toBeInTheDocument()
+    expect(screen.getByRole('searchbox', { name: 'Search gifts' })).toHaveValue('purple yak')
   })
 
-  it('lets the user leave an empty category', async () => {
+  it('does not ask what was searched when only a category is empty', async () => {
     navigation.search = 'category=outdoors'
     itemsApi.fetchCatalogItems.mockResolvedValue(catalogPage([]))
     renderBrowse()
-    expect(await screen.findByText('Nothing in this category yet')).toBeInTheDocument()
+    expect(await screen.findByText(/^Nothing like that in the catalog yet/)).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: /Tell us/ })).not.toBeInTheDocument()
-    await userEvent.click(screen.getByRole('button', { name: 'See every category' }))
-    expect(router.replace).toHaveBeenCalledWith('/browse', { scroll: false })
   })
 
-  it('keeps the catalog when the categories fail to load', async () => {
+  it('keeps the catalog and the way back to everything when the categories fail', async () => {
     categoriesApi.fetchCategories.mockRejectedValue(new Error('down'))
     renderBrowse()
     expect(await screen.findByRole('list', { name: 'Gifts' })).toBeInTheDocument()
-    await waitFor(() => {
-      expect(screen.queryByRole('radiogroup', { name: 'Category' })).not.toBeInTheDocument()
-    })
+    expect(screen.getByRole('button', { name: 'All', pressed: true })).toBeInTheDocument()
+  })
+})
+
+describe('Promotion card', () => {
+  beforeEach(() => {
+    vi.stubEnv('NEXT_PUBLIC_EXTENSION_ID', EXTENSION_ID)
+  })
+
+  afterEach(() => {
+    vi.unstubAllEnvs()
+  })
+
+  it('offers the extension on desktop', async () => {
+    mockDesktopViewport(true)
+    renderBrowse()
+    expect(await screen.findByRole('link', { name: 'Get the extension' })).toHaveAttribute(
+      'href',
+      expect.stringContaining(EXTENSION_ID),
+    )
+    expect(screen.queryByRole('button', { name: 'Add a gift' })).not.toBeInTheDocument()
+  })
+
+  it('opens the add form of the last used list on mobile', async () => {
+    session.state = 'active'
+    saveStoredUser(LEA)
+    rememberLastUsedList(LEA_ID, WEDDING_LIST_ID)
+    renderBrowse()
+    await userEvent.click(await screen.findByRole('button', { name: 'Add a gift' }))
+    expect(router.push).toHaveBeenCalledWith(`/lists/${WEDDING_LIST_ID}?gift=new`)
+  })
+
+  it('sends a signed-out visitor to log in first', async () => {
+    renderBrowse()
+    await userEvent.click(await screen.findByRole('button', { name: 'Add a gift' }))
+    expect(router.push).toHaveBeenCalledWith(expect.stringMatching(/^\/auth\/login\?next=/))
   })
 })
 
@@ -708,9 +764,10 @@ describe('List picker', () => {
     holdHeadphonesIn(WEDDING_LIST_ID)
     renderBrowse()
     const addAgain = await screen.findByRole('button', {
-      name: `${HEADPHONES_NAME} is already in your lists. Add it to another list`,
+      name: `Wrapped ${HEADPHONES_NAME} is already in your lists. Add it to another list`,
     })
-    expect(screen.getAllByText('In my list')).toHaveLength(1)
+    expect(screen.getAllByText('Wrapped')).toHaveLength(1)
+    expect(document.querySelector(WRAPPING_SELECTOR)).toBeNull()
     await userEvent.click(addAgain)
     const dialog = await screen.findByRole('dialog')
     const weddingList = await within(dialog).findByRole('radio', { name: /Léa & Axel's wedding/ })
@@ -767,7 +824,7 @@ describe('List picker', () => {
     })
   })
 
-  it('marks the card as soon as the gift is added, without loading the catalog again', async () => {
+  it('wraps the card as soon as the gift is added, without loading the catalog again', async () => {
     const dialog = await openPicker()
     await within(dialog).findByRole('radio', { name: /Léa & Axel's wedding/ })
     const catalogRequestCount = itemsApi.fetchCatalogItems.mock.calls.length
@@ -780,6 +837,7 @@ describe('List picker', () => {
     expect(
       await screen.findByRole('button', { name: /is already in your lists/ }),
     ).toBeInTheDocument()
+    expect(document.querySelectorAll(WRAPPING_SELECTOR)).toHaveLength(1)
     expect(itemsApi.fetchCatalogItems).toHaveBeenCalledTimes(catalogRequestCount)
   })
 
@@ -791,7 +849,7 @@ describe('List picker', () => {
     expect(
       await screen.findByRole('button', { name: `Add ${HEADPHONES_NAME} to a list` }),
     ).toBeInTheDocument()
-    expect(screen.queryByText('In my list')).not.toBeInTheDocument()
+    expect(screen.queryByText('Wrapped')).not.toBeInTheDocument()
   })
 
   it('leaves out the lists the user can only view', async () => {
@@ -920,8 +978,29 @@ describe('browse helpers', () => {
 
   it('keeps unrelated params when it writes the filters to the URL', () => {
     const current = new URLSearchParams('add=x&q=old&category=kitchen')
-    const filters = { query: 'new', categorySlug: null, tagSlug: 'eco', sort: 'popular' } as const
+    const filters = {
+      query: 'new',
+      categorySlug: null,
+      tagSlug: 'eco',
+      budget: 'all',
+      sort: 'popular',
+    } as const
     expect(buildBrowseSearch(current, filters)).toBe('add=x&q=new&tag=eco')
+  })
+
+  it('ignores an unknown budget', () => {
+    expect(parseBudgetParam('50-100')).toBe('50-100')
+    expect(parseBudgetParam('cheap')).toBe('all')
+    expect(parseBudgetParam(null)).toBe('all')
+  })
+
+  it.each([
+    [0, { position: 0, columnSpan: 4 }],
+    [3, { position: 3, columnSpan: 1 }],
+    [5, { position: 5, columnSpan: 3 }],
+    [12, { position: 6, columnSpan: 2 }],
+  ])('fills the free cells of the row with the promotion card (%i gifts)', (count, slot) => {
+    expect(resolvePromoCardSlot(count)).toEqual(slot)
   })
 
   it('accepts only a uuid as the item to add', () => {

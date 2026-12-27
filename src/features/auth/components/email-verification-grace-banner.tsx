@@ -51,7 +51,7 @@ function GraceBanner({ email, daysLeft, onDismiss }: GraceBannerProps): React.JS
   const t = useTranslate()
   const shouldReduceMotion = useShouldReduceMotion()
   return (
-    <motion.div {...(shouldReduceMotion ? {} : unfold)} className="mt-4 lg:mt-6">
+    <motion.div {...(shouldReduceMotion ? {} : unfold)} className="relative z-10 mt-4 lg:mt-6">
       <Callout
         tone={isLastGraceDay(daysLeft) ? CalloutTones.WARNING : CalloutTones.INFO}
         title={t('auth.grace_banner.title', { days: daysLeft })}

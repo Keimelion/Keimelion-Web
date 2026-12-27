@@ -42,6 +42,10 @@ export const ADD_ITEM_PARAM = 'add'
 
 export const ADD_LINK_PARAM = 'link'
 
+export const ADD_GIFT_PARAM = 'gift'
+
+export const ADD_GIFT_BY_HAND = 'new'
+
 export const START_FROM_LIST_PARAM = 'start'
 
 export const BROWSE_QUERY_PARAM = 'q'
@@ -49,6 +53,8 @@ export const BROWSE_QUERY_PARAM = 'q'
 export const BROWSE_CATEGORY_PARAM = 'category'
 
 export const BROWSE_TAG_PARAM = 'tag'
+
+export const BROWSE_BUDGET_PARAM = 'budget'
 
 export const BROWSE_SORT_PARAM = 'sort'
 
@@ -59,6 +65,11 @@ export function buildListPath(listId: string): string {
 export function buildListAddLinkPath(listId: string, sourceUrl: string): string {
   const query = new URLSearchParams()
   query.set(ADD_LINK_PARAM, sourceUrl)
+  return `${buildListPath(listId)}?${query.toString()}`
+}
+
+export function buildListAddGiftPath(listId: string): string {
+  const query = new URLSearchParams({ [ADD_GIFT_PARAM]: ADD_GIFT_BY_HAND })
   return `${buildListPath(listId)}?${query.toString()}`
 }
 

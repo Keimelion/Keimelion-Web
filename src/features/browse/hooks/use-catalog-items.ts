@@ -24,6 +24,7 @@ export function useCatalogItems(
       filters.query,
       filters.categorySlug,
       filters.tagSlug,
+      filters.budget,
       filters.sort,
     ],
     queryFn: ({ pageParam }) =>

@@ -1,7 +1,7 @@
 import { MAX_ITEM_SEARCH_QUERY_LENGTH } from '@keimelion/sdk/schemas'
 import { z } from 'zod'
-import { BrowseSorts } from '@/features/browse/browse'
-import type { BrowseSort } from '@/features/browse/browse'
+import { BrowseBudgets, BrowseSorts } from '@/features/browse/browse'
+import type { BrowseBudget, BrowseSort } from '@/features/browse/browse'
 
 const FILTER_SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
@@ -19,6 +19,8 @@ const filterSlugParamSchema = z
   .regex(FILTER_SLUG_PATTERN)
   .nullable()
   .catch(null)
+
+const budgetParamSchema = z.enum(BrowseBudgets).catch(BrowseBudgets.ALL)
 
 const sortParamSchema = z.enum(BrowseSorts).catch(BrowseSorts.POPULAR)
 
@@ -41,4 +43,8 @@ export function parseTagParam(value: string | null): string | null {
 
 export function parseSortParam(value: string | null): BrowseSort {
   return sortParamSchema.parse(value)
+}
+
+export function parseBudgetParam(value: string | null): BrowseBudget {
+  return budgetParamSchema.parse(value)
 }

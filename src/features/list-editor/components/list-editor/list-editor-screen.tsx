@@ -25,7 +25,7 @@ interface ListEditorScreenProps {
   role: EditorRole
   occasion: OccasionTypeSummaryParsed | null
   isJustCreated: boolean
-  initialAddLink: string | null
+  initialAddGiftIntent: AddGiftIntent | null
 }
 
 export function ListEditorScreen({
@@ -34,11 +34,9 @@ export function ListEditorScreen({
   role,
   occasion,
   isJustCreated,
-  initialAddLink,
+  initialAddGiftIntent,
 }: ListEditorScreenProps): React.JSX.Element {
-  const [addGiftIntent, setAddGiftIntent] = useState<AddGiftIntent | null>(
-    initialAddLink === null ? null : { type: AddGiftIntents.LINK, sourceUrl: initialAddLink },
-  )
+  const [addGiftIntent, setAddGiftIntent] = useState<AddGiftIntent | null>(initialAddGiftIntent)
   const [isEditOpen, setIsEditOpen] = useState(false)
   const [shareDialog, setShareDialog] = useState<ShareDialog | null>(null)
   const itemsQuery = useListItems(list.id)

@@ -1,0 +1,43 @@
+.product-card {
+  transition:
+    translate 0.35s cubic-bezier(0.3, 1.6, 0.5, 1),
+    box-shadow 0.35s;
+
+  & .product-motion {
+    transition: transform 0.45s cubic-bezier(0.3, 1.9, 0.5, 1);
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      translate: 0 -6px;
+      box-shadow: var(--elevation-float);
+    }
+
+    &:hover .product-motion {
+      transform: rotate(-4deg) scale(1.08);
+    }
+  }
+}
+
+.product-grid > li {
+  animation: product-arrival 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+
+  &:nth-child(4n + 2) {
+    animation-delay: 0.05s;
+  }
+
+  &:nth-child(4n + 3) {
+    animation-delay: 0.1s;
+  }
+
+  &:nth-child(4n + 4) {
+    animation-delay: 0.15s;
+  }
+}
+
+@keyframes product-arrival {
+  from {
+    opacity: 0;
+    transform: translateY(46px);
+  }
+}

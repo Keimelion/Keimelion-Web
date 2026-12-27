@@ -1,30 +1,38 @@
 'use client'
 
 import { ChevronDownIcon, SearchIcon } from '@/components/icons'
+import type { BrowseBudget } from '@/features/browse/browse'
+import { getStageLook } from '@/features/browse/category-look'
+import { BudgetFilter } from '@/features/browse/components/budget-filter'
 import { BROWSE_SEARCH_INPUT_ID } from '@/features/browse/components/search-bar'
 import { useCategoryName } from '@/features/browse/hooks/use-category-name'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { useShouldReduceMotion } from '@/lib/motion'
+import { cn } from '@/lib/utils'
 
 interface CompactBrowseBarProps {
   categorySlug: string | null
-  controls: React.ReactNode
+  budget: BrowseBudget
+  onBudgetChange: (budget: BrowseBudget) => void
 }
 
 export function CompactBrowseBar({
   categorySlug,
-  controls,
+  budget,
+  onBudgetChange,
 }: CompactBrowseBarProps): React.JSX.Element {
   const t = useTranslate()
   const shouldReduceMotion = useShouldReduceMotion()
   const categoryName = useCategoryName(categorySlug)
+  const look = getStageLook(categorySlug)
+  const CategoryObject = look.object
   const scrollToTop = (): void => {
     window.scrollTo({ top: 0, behavior: shouldReduceMotion ? 'instant' : 'smooth' })
   }
   return (
     <div className="lg:hidden">
       <div className="fixed inset-x-0 top-0 z-30 bg-surface pt-[env(safe-area-inset-top)] shadow-card">
-        <div className="mx-auto flex min-w-0 items-center gap-2 px-4 py-2 md:max-w-tablet">
+        <div className="mx-auto flex min-w-0 items-center gap-2 px-4 py-1.5 md:max-w-tablet">
           <button
             type="button"
             onClick={() => {
@@ -37,11 +45,17 @@ export function CompactBrowseBar({
             <span className="sr-only">{t('browse.search.label')}</span>
           </button>
           {categoryName === null ? null : (
-            <span className="inline-flex h-[34px] min-w-0 items-center rounded-pill bg-brand px-3.5 text-[13px] font-semibold text-on-brand">
+            <span
+              className={cn(
+                'inline-flex h-10 max-w-32 min-w-0 shrink-0 items-center gap-1.5 rounded-pill pr-3 pl-2 text-[13px] font-bold text-object-ink',
+                look.colorClassName,
+              )}
+            >
+              <CategoryObject className="size-6" />
               <span className="truncate">{categoryName}</span>
             </span>
           )}
-          <div className="ml-auto flex shrink-0 items-center gap-2">{controls}</div>
+          <BudgetFilter budget={budget} isCompact onBudgetChange={onBudgetChange} />
         </div>
       </div>
       <button

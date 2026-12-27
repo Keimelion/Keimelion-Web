@@ -53,6 +53,62 @@
   --on-footer-muted: #8f87a2;
   --footer-logo: #f7b8c8;
 
+  --category-all: #f7b8c8;
+  --category-home: #9fcbf2;
+  --category-kitchen: #f2bf3d;
+  --category-games: #cdb8f5;
+  --category-electronics: #7fd6d6;
+  --category-books: #fbc79a;
+  --category-fashion: #a8e0c0;
+  --category-beauty: #fbb5a4;
+  --category-sport: #cfe08a;
+  --category-travel: #b1bbf7;
+  --category-neutral: #e6dcc7;
+  --category-all-stage: var(--category-all);
+  --category-home-stage: var(--category-home);
+  --category-kitchen-stage: var(--category-kitchen);
+  --category-games-stage: var(--category-games);
+  --category-electronics-stage: var(--category-electronics);
+  --category-books-stage: var(--category-books);
+  --category-fashion-stage: var(--category-fashion);
+  --category-beauty-stage: var(--category-beauty);
+  --category-sport-stage: var(--category-sport);
+  --category-travel-stage: var(--category-travel);
+  --category-neutral-stage: var(--category-neutral);
+  --category-accent: #8a1538;
+
+  --shelf-top: #d9a066;
+  --shelf-front: #a86d3a;
+  --shelf-label: #fffaf0;
+
+  --object-ink: #1c1a33;
+  --object-cream: #fffaf0;
+  --object-raspberry: #b3204c;
+  --object-wine: #8a1538;
+  --object-cherry: #d23a66;
+  --object-pink: #d7477a;
+  --object-orange: #e8663c;
+  --object-blue: #3f8fd6;
+  --object-sky: #5aa4e6;
+  --object-yellow: #f2bf3d;
+  --object-gold: #e0a422;
+  --object-ice: #9fcbf2;
+  --object-green: #3c9c74;
+  --object-straw: #f7cf62;
+  --object-straw-shade: #c07f1d;
+  --object-straw-line: #d99a2b;
+  --object-lipstick: #d7274f;
+  --object-lipstick-shine: #f0849c;
+  --object-blush: #f7b8c8;
+  --object-wicker: #a86d3a;
+  --object-glow: #fff3c4;
+  --object-kraft: #d4ad78;
+  --object-kraft-shade: #a77d48;
+
+  --demo-bar: #d9ccb6;
+  --demo-dot: #a4977f;
+  --demo-address: #f3ead9;
+
   --parcel-top: #e6c48d;
   --parcel-left: #d6a868;
   --parcel-right: #c08b4c;
@@ -139,6 +195,23 @@
   --on-footer: #cdc6d8;
   --on-footer-muted: #8f87a2;
   --footer-logo: #ff9db5;
+
+  --category-all-stage: #7a3450;
+  --category-home-stage: #2b5580;
+  --category-kitchen-stage: #694f10;
+  --category-games-stage: #4b3f7a;
+  --category-electronics-stage: #185860;
+  --category-books-stage: #76451d;
+  --category-fashion-stage: #1a5a4c;
+  --category-beauty-stage: #8a3a2c;
+  --category-sport-stage: #475617;
+  --category-travel-stage: #36438c;
+  --category-neutral-stage: #3d3850;
+  --category-accent: #ffb9ca;
+
+  --shelf-top: #8f6238;
+  --shelf-front: #5d3b1f;
+  --shelf-label: #f4ecdf;
 
   --parcel-top: #b8945e;
   --parcel-left: #a07c47;

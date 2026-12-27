@@ -54,6 +54,96 @@ export const COLOR_TOKENS: readonly ColorToken[] = [
   { name: 'gift-ribbon', utility: 'bg-gift-ribbon', swatchClassName: 'bg-gift-ribbon' },
 ]
 
+export const CATEGORY_TOKENS: readonly ColorToken[] = [
+  { name: 'category-all', utility: 'bg-category-all', swatchClassName: 'bg-category-all' },
+  {
+    name: 'category-all-stage',
+    utility: 'bg-category-all-stage',
+    swatchClassName: 'bg-category-all-stage',
+  },
+  { name: 'category-home', utility: 'bg-category-home', swatchClassName: 'bg-category-home' },
+  {
+    name: 'category-home-stage',
+    utility: 'bg-category-home-stage',
+    swatchClassName: 'bg-category-home-stage',
+  },
+  {
+    name: 'category-kitchen',
+    utility: 'bg-category-kitchen',
+    swatchClassName: 'bg-category-kitchen',
+  },
+  {
+    name: 'category-kitchen-stage',
+    utility: 'bg-category-kitchen-stage',
+    swatchClassName: 'bg-category-kitchen-stage',
+  },
+  { name: 'category-games', utility: 'bg-category-games', swatchClassName: 'bg-category-games' },
+  {
+    name: 'category-games-stage',
+    utility: 'bg-category-games-stage',
+    swatchClassName: 'bg-category-games-stage',
+  },
+  {
+    name: 'category-electronics',
+    utility: 'bg-category-electronics',
+    swatchClassName: 'bg-category-electronics',
+  },
+  {
+    name: 'category-electronics-stage',
+    utility: 'bg-category-electronics-stage',
+    swatchClassName: 'bg-category-electronics-stage',
+  },
+  { name: 'category-books', utility: 'bg-category-books', swatchClassName: 'bg-category-books' },
+  {
+    name: 'category-books-stage',
+    utility: 'bg-category-books-stage',
+    swatchClassName: 'bg-category-books-stage',
+  },
+  {
+    name: 'category-fashion',
+    utility: 'bg-category-fashion',
+    swatchClassName: 'bg-category-fashion',
+  },
+  {
+    name: 'category-fashion-stage',
+    utility: 'bg-category-fashion-stage',
+    swatchClassName: 'bg-category-fashion-stage',
+  },
+  { name: 'category-beauty', utility: 'bg-category-beauty', swatchClassName: 'bg-category-beauty' },
+  {
+    name: 'category-beauty-stage',
+    utility: 'bg-category-beauty-stage',
+    swatchClassName: 'bg-category-beauty-stage',
+  },
+  { name: 'category-sport', utility: 'bg-category-sport', swatchClassName: 'bg-category-sport' },
+  {
+    name: 'category-sport-stage',
+    utility: 'bg-category-sport-stage',
+    swatchClassName: 'bg-category-sport-stage',
+  },
+  { name: 'category-travel', utility: 'bg-category-travel', swatchClassName: 'bg-category-travel' },
+  {
+    name: 'category-travel-stage',
+    utility: 'bg-category-travel-stage',
+    swatchClassName: 'bg-category-travel-stage',
+  },
+  {
+    name: 'category-neutral',
+    utility: 'bg-category-neutral',
+    swatchClassName: 'bg-category-neutral',
+  },
+  {
+    name: 'category-neutral-stage',
+    utility: 'bg-category-neutral-stage',
+    swatchClassName: 'bg-category-neutral-stage',
+  },
+  {
+    name: 'category-accent',
+    utility: 'text-category-accent',
+    swatchClassName: 'bg-category-accent',
+  },
+]
+
 interface ColorPairing {
   name: string
   className: string

@@ -615,6 +615,15 @@ describe('ListEditor', () => {
     expect(router.replace).toHaveBeenCalledWith(`/lists/${WEDDING_LIST_ID}`, { scroll: false })
   })
 
+  it('opens an empty add form when Browse sends the user to add a gift by hand', async () => {
+    navigation.search = 'gift=new'
+    renderEditor()
+
+    expect(await screen.findByRole('dialog', { name: 'Add a gift' })).toBeInTheDocument()
+    expect(itemsApi.previewItemFromUrl).not.toHaveBeenCalled()
+    expect(router.replace).toHaveBeenCalledWith(`/lists/${WEDDING_LIST_ID}`, { scroll: false })
+  })
+
   it('opens the add flow from the floating button', async () => {
     const user = userEvent.setup()
     renderEditor()
