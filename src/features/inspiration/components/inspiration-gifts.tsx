@@ -10,7 +10,6 @@ import { useGiftFilter } from '@/features/public-list/hooks/use-gift-filter'
 import type { PublicListItem } from '@/features/public-list/public-list'
 import { countCategories, GiftFilters } from '@/features/public-list/public-list-filters'
 import { useTranslate } from '@/lib/i18n/use-translate'
-import type { OccasionPaper } from '@/lib/occasions/occasion-paper'
 import { cn } from '@/lib/utils'
 
 const INITIAL_GIFT_COUNT = 8
@@ -18,11 +17,10 @@ const MIN_CATEGORY_FILTERS = 2
 
 interface InspirationGiftsProps {
   items: readonly PublicListItem[]
-  paper: OccasionPaper
   mode: InspirationGiftMode
 }
 
-export function InspirationGifts({ items, paper, mode }: InspirationGiftsProps): React.JSX.Element {
+export function InspirationGifts({ items, mode }: InspirationGiftsProps): React.JSX.Element {
   const t = useTranslate()
   const { filter, visibleItems, selectFilter } = useGiftFilter(items)
   const [isExpanded, setIsExpanded] = useState(false)
@@ -30,7 +28,6 @@ export function InspirationGifts({ items, paper, mode }: InspirationGiftsProps):
   if (items.length === 0) {
     return (
       <EmptyState
-        paper={paper}
         title={t('public_list.empty.title')}
         description={t('public_list.empty.description')}
         action={null}

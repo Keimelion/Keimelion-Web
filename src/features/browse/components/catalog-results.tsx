@@ -9,7 +9,6 @@ import { useCatalogItems } from '@/features/browse/hooks/use-catalog-items'
 import type { ProductSheetState } from '@/features/browse/hooks/use-product-sheet'
 import { isConnectionError } from '@/lib/api-errors'
 import { useTranslate } from '@/lib/i18n/use-translate'
-import { OccasionPapers } from '@/lib/occasions/occasion-paper'
 import { CatalogGrid } from './catalog-grid'
 import { NextPageLoader } from './next-page-loader'
 import { NoResults } from './no-results'
@@ -84,7 +83,6 @@ function LoadableResults({
   if (isEmpty && !hasActiveFilters(filters)) {
     return (
       <EmptyState
-        paper={OccasionPapers.SKY}
         title={t('browse.catalog.empty_title')}
         description={t('browse.catalog.empty_description')}
         action={null}

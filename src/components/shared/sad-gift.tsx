@@ -1,4 +1,4 @@
-export function EmptyGiftBox(): React.JSX.Element {
+export function SadGift(): React.JSX.Element {
   return (
     <svg viewBox="0 0 160 132" className="h-auto w-40 overflow-visible">
       <ellipse cx="80" cy="124" rx="56" ry="6" className="fill-parcel-shadow" />
