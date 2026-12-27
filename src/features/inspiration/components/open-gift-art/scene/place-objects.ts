@@ -10,7 +10,7 @@ const SMALL_SLOTS = ['translate(157 206) rotate(-6)', 'translate(264 206) rotate
 const BALLOON_FROM_LEFT_CORK: CorkTarget = { x: 116, y: 29 }
 const BALLOON_FROM_RIGHT_CORK: CorkTarget = { x: -148, y: 35 }
 
-export interface PlacedObject {
+interface PlacedObject {
   name: GiftObjectName
   slot: string | undefined
 }

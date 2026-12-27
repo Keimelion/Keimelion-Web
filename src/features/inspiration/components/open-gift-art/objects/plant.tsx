@@ -5,11 +5,13 @@ import { RisingGlyphs } from '../effects/rising-glyphs'
 import type { RisingGlyph } from '../effects/rising-glyphs'
 import { RockOnChange } from '../effects/rock-on-change'
 import { BLOOM_CYCLE_TAPS } from '../round/tap-counts'
+import { Flower } from './flower'
 import type { GiftObjectProps } from './gift-object-props'
 import { WindblownPetals } from './windblown-petals'
 
 const SWAY_DEGREES = 11
-const PETAL_DEGREES = [0, 72, 144, 216, 288] as const
+const PETAL_COUNT = 5
+const HEART_RADIUS = 3.5
 const PETAL_PATH = 'M0 0c-5-3-5-9 0-11 5 2 5 8 0 11z'
 const FLOWERS = [
   { x: -1, y: -66, className: 'fill-tint-rose' },
@@ -61,15 +63,12 @@ export function Plant({ taps, nudges }: GiftObjectProps): React.JSX.Element {
               animate={{ scale: 1, rotate: 0 }}
               transition={{ duration: MotionDurations.L, ease: MotionEasings.SPRING }}
             >
-              {PETAL_DEGREES.map((degrees) => (
-                <path
-                  key={degrees}
-                  d={PETAL_PATH}
-                  transform={`rotate(${String(degrees)})`}
-                  className={className}
-                />
-              ))}
-              <circle r="3.5" className="fill-gift-ribbon" />
+              <Flower
+                petalPath={PETAL_PATH}
+                petalCount={PETAL_COUNT}
+                heartRadius={HEART_RADIUS}
+                className={className}
+              />
             </motion.g>
           </g>
         ))}

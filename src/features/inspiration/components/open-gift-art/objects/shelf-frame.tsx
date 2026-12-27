@@ -4,6 +4,7 @@ const SHELF_SIZE = 120
 const GIFT_PALETTE_CLASS_NAME = cn(
   '[--object-blue:var(--tint-sky)] [--object-cream:var(--gift-ribbon)] [--object-ink:var(--footer)]',
   '[--object-lilac:var(--tint-lilac)] [--object-raspberry:var(--brand)] [--object-yellow:var(--tint-mustard)]',
+  '[--object-wine:var(--brand-deep)]',
 )
 
 interface ShelfFrameProps {

@@ -6,13 +6,15 @@ import { RisingGlyphs } from '../effects/rising-glyphs'
 import type { RisingGlyph } from '../effects/rising-glyphs'
 import { RockOnChange } from '../effects/rock-on-change'
 import { useIsStill } from '../effects/still-context'
+import { Flower } from './flower'
 import type { GiftObjectProps } from './gift-object-props'
 import { ShelfFrame } from './shelf-frame'
 
 const VASE_PATH = 'M46 14h28v18c0 10 22 20 22 46a38 38 0 0 1-72 0c0-26 22-36 22-46z'
 const SWAY_DEGREES = 6
 const BLOOM_STEP_S = 0.16
-const PETAL_DEGREES = [0, 60, 120, 180, 240, 300] as const
+const PETAL_COUNT = 6
+const HEART_RADIUS = 6
 const PETAL_PATH = 'M0-3c-7-5-7-14 0-17 7 3 7 12 0 17z'
 const FLOWERS = [
   { x: -24, y: -122, scale: 0.8, className: 'fill-tint-lilac' },
@@ -58,15 +60,12 @@ export function Vase({ taps, nudges }: GiftObjectProps): React.JSX.Element {
                 ease: MotionEasings.SPRING,
               }}
             >
-              {PETAL_DEGREES.map((degrees) => (
-                <path
-                  key={degrees}
-                  d={PETAL_PATH}
-                  transform={`rotate(${String(degrees)})`}
-                  className={className}
-                />
-              ))}
-              <circle r="6" className="fill-gift-ribbon" />
+              <Flower
+                petalPath={PETAL_PATH}
+                petalCount={PETAL_COUNT}
+                heartRadius={HEART_RADIUS}
+                className={className}
+              />
             </motion.g>
           </g>
         ))}

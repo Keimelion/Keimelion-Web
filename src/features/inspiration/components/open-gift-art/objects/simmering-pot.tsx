@@ -1,3 +1,4 @@
+import { PotBody, PotLid } from '@/features/browse/components/category-objects'
 import { PlayOnce } from '../effects/play-once'
 import { RisingGlyphs } from '../effects/rising-glyphs'
 import type { RisingGlyph } from '../effects/rising-glyphs'
@@ -22,17 +23,9 @@ export function SimmeringPot({ taps, nudges }: GiftObjectProps): React.JSX.Eleme
     <ShelfFrame size={90} bottom={6}>
       <RisingGlyphs taps={taps} path={STEAM_PATH} glyphs={POT_STEAM} />
       <PlayOnce taps={taps + nudges.bounce} animation={SHAKE}>
-        <rect x="8" y="66" width="104" height="13" rx="6" className="fill-brand-deep" />
-        <path d="M18 60h84v38a18 18 0 0 1-18 18H36a18 18 0 0 1-18-18z" className="fill-brand" />
-        <path
-          d="M28 68v28"
-          strokeWidth="5"
-          strokeLinecap="round"
-          className="stroke-gift-ribbon/35"
-        />
+        <PotBody />
         <PlayOnce taps={taps} animation={BUBBLE_OVER}>
-          <rect x="13" y="50" width="94" height="13" rx="6" className="fill-brand-deep" />
-          <rect x="51" y="40" width="18" height="11" rx="5" className="fill-footer" />
+          <PotLid />
         </PlayOnce>
       </PlayOnce>
     </ShelfFrame>
