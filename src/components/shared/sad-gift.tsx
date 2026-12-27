@@ -1,6 +1,6 @@
 export function SadGift(): React.JSX.Element {
   return (
-    <svg viewBox="0 0 160 132" className="h-auto w-40 overflow-visible">
+    <svg viewBox="0 0 160 132" className="h-auto w-28 overflow-visible">
       <ellipse cx="80" cy="124" rx="56" ry="6" className="fill-parcel-shadow" />
       <path d="M34 58h92v56a8 8 0 0 1-8 8H42a8 8 0 0 1-8-8z" className="fill-object-pink" />
       <path d="M34 58h92l-10 12H44z" className="fill-object-wine" />
