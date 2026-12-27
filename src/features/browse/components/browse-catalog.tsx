@@ -1,5 +1,6 @@
 'use client'
 
+import { FilterBar } from '@/components/shared/filter-bar'
 import { useBrowseFilters } from '@/features/browse/hooks/use-browse-filters'
 import { useProductSheet } from '@/features/browse/hooks/use-product-sheet'
 import { useResumeAdd } from '@/features/browse/hooks/use-resume-add'
@@ -31,13 +32,10 @@ export function BrowseCatalog(): React.JSX.Element {
           />
         }
       />
-      <div
-        ref={filterBar.ref}
-        className="relative -mt-3 flex min-w-0 flex-col gap-2 rounded-[22px] bg-raised p-2 shadow-float lg:-mt-[34px] lg:rounded-[30px] xl:flex-row xl:items-center xl:gap-4 xl:p-1.5 xl:pr-2.5 dark:shadow-[0_0_0_1px_var(--rule)]"
-      >
+      <FilterBar ref={filterBar.ref} className="xl:flex-row xl:items-center xl:gap-4 xl:pr-2.5">
         <BudgetFilter budget={filters.budget} isCompact={false} onBudgetChange={setBudget} />
         <SortSelect sort={filters.sort} onSortChange={setSort} />
-      </div>
+      </FilterBar>
       <CatalogResults
         sheet={sheet}
         filters={filters}

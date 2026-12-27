@@ -4,7 +4,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { useCategories } from '@/features/add-gift/hooks/use-categories'
 import { listTopLevelCategories } from '@/features/browse/browse'
 import { ALL_CATEGORIES_LOOK, getCategoryLook } from '@/features/browse/category-look'
-import { useRevealSelected } from '@/features/browse/hooks/use-reveal-selected'
+import { useRevealSelected } from '@/lib/use-reveal-selected'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { SHELF_COLUMN_CLASS_NAME, ShelfObject } from './shelf-object'
 

@@ -1,11 +1,10 @@
 'use client'
 
+import { FilterPill, FilterPillRow } from '@/components/shared/filter-bar'
 import { BROWSE_BUDGET_CHOICES, BrowseBudgets } from '@/features/browse/browse'
 import type { BrowseBudget } from '@/features/browse/browse'
-import { useRevealSelected } from '@/features/browse/hooks/use-reveal-selected'
 import type { MessageId } from '@/lib/i18n/messages'
 import { useTranslate } from '@/lib/i18n/use-translate'
-import { cn } from '@/lib/utils'
 
 interface BudgetStyle {
   labelId: MessageId
@@ -47,33 +46,21 @@ export function BudgetFilter({
   onBudgetChange,
 }: BudgetFilterProps): React.JSX.Element {
   const t = useTranslate()
-  const scrollerRef = useRevealSelected<HTMLDivElement>(budget)
   return (
-    <div
-      ref={scrollerRef}
-      role="group"
-      aria-label={t('browse.budget.label')}
-      className="flex min-w-0 gap-2 overflow-x-auto scroll-smooth p-1 [scrollbar-width:none]"
-    >
+    <FilterPillRow label={t('browse.budget.label')} selectionKey={budget}>
       {BROWSE_BUDGET_CHOICES.map((choice) => (
-        <button
+        <FilterPill
           key={choice}
-          type="button"
-          aria-pressed={choice === budget}
+          isSelected={choice === budget}
+          colorClassName={BUDGET_STYLES[choice].colorClassName}
+          className={isCompact ? 'h-11 px-3.5' : undefined}
           onClick={() => {
             onBudgetChange(choice)
           }}
-          className={cn(
-            'shrink-0 cursor-pointer rounded-pill text-[15px] font-bold whitespace-nowrap transition-[translate,background-color] duration-300 ease-spring outline-none focus-ring hover:-translate-y-px',
-            isCompact ? 'h-11 px-3.5' : 'h-12 px-[18px]',
-            choice === budget
-              ? 'bg-inverse text-on-inverse'
-              : cn('text-ink', BUDGET_STYLES[choice].colorClassName),
-          )}
         >
           {t(BUDGET_STYLES[choice].labelId)}
-        </button>
+        </FilterPill>
       ))}
-    </div>
+    </FilterPillRow>
   )
 }

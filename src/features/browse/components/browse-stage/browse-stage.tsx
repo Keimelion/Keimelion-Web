@@ -1,7 +1,7 @@
 'use client'
 
+import { PageStage, StageTones } from '@/components/shared/page-stage'
 import { getStageLook } from '@/features/browse/category-look'
-import { cn } from '@/lib/utils'
 import { StageTitle } from './stage-title'
 
 interface BrowseStageProps {
@@ -12,19 +12,16 @@ interface BrowseStageProps {
 
 export function BrowseStage({ categorySlug, search, shelf }: BrowseStageProps): React.JSX.Element {
   return (
-    <div data-browse-stage="" className="relative pt-3 pb-9 lg:pt-[34px] lg:pb-[72px]">
-      <div
-        aria-hidden="true"
-        className={cn(
-          'absolute -top-[600px] bottom-0 left-1/2 w-screen -translate-x-1/2 transition-colors duration-600',
-          getStageLook(categorySlug).stageClassName,
-        )}
-      />
+    <PageStage
+      tone={StageTones.CATEGORY}
+      colorClassName={getStageLook(categorySlug).stageClassName}
+      className="pt-3 pb-9 lg:pt-[34px] lg:pb-[72px]"
+    >
       <div className="relative flex flex-col items-center gap-4 text-center lg:gap-[26px]">
         <StageTitle categorySlug={categorySlug} />
         {search}
       </div>
       {shelf}
-    </div>
+    </PageStage>
   )
 }

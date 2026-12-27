@@ -41,6 +41,11 @@ const BACKDROP_PAPERS: Readonly<Record<OccasionPaper, OccasionPaper>> = {
   [OccasionPapers.MUSTARD]: OccasionPapers.SKY,
   [OccasionPapers.MINT]: OccasionPapers.LILAC,
 }
+const SPARE_BACKDROP_PAPERS = [
+  OccasionPapers.LILAC,
+  OccasionPapers.ROSE,
+  OccasionPapers.SKY,
+] as const
 const GIFT_LANDING: MotionPreset = {
   ...land,
   initial: { opacity: 0, y: -36, scaleX: 0.96, scaleY: 0.96 },
@@ -54,7 +59,19 @@ const BACKDROP_LEAVING: MotionPreset = {
   transition: { duration: MotionDurations.M, delay: 2.2 },
 }
 
+function pickBackdropPaper(
+  giftPaper: OccasionPaper,
+  stagePaper: OccasionPaper | null,
+): OccasionPaper {
+  const usualPaper = BACKDROP_PAPERS[giftPaper]
+  if (usualPaper !== stagePaper) return usualPaper
+  return (
+    SPARE_BACKDROP_PAPERS.find((paper) => paper !== giftPaper && paper !== stagePaper) ?? usualPaper
+  )
+}
+
 interface GiftSceneProps {
+  stagePaper: OccasionPaper | null
   chosenContents: GiftContents | null
   isClosing: boolean
   onAllTried: () => void
@@ -62,6 +79,7 @@ interface GiftSceneProps {
 }
 
 export function GiftScene({
+  stagePaper,
   chosenContents,
   isClosing,
   onAllTried,
@@ -93,7 +111,7 @@ export function GiftScene({
       <motion.g {...(shouldReduceMotion ? {} : pageIn)} {...(isClosing ? BACKDROP_LEAVING : {})}>
         <path
           d={BACKDROP_PATH}
-          className={OCCASION_PAPER_CLASS_NAMES[BACKDROP_PAPERS[paper]].paperFill}
+          className={OCCASION_PAPER_CLASS_NAMES[pickBackdropPaper(paper, stagePaper)].paperFill}
         />
         <NightSky skyPath={BACKDROP_PATH} isNight={isLampLit(counts)} />
       </motion.g>

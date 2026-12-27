@@ -3,15 +3,15 @@ import { hasServerSession } from '@/data-access/_shared/auth-storage/server-sess
 import { fetchOccasionTypesOnServer } from '@/data-access/occasion-types/occasion-types.server-api'
 import { fetchInspirationListsOnServer } from '@/data-access/public-lists/public-lists.server-api'
 import { FeaturedList } from '@/features/inspiration/components/featured-list'
-import { IndexHeader } from '@/features/inspiration/components/index-header'
 import { InspirationEmptyState } from '@/features/inspiration/components/inspiration-empty-state'
-import { OccasionGroupSection } from '@/features/inspiration/components/occasion-group-section'
-import { OccasionPills } from '@/features/inspiration/components/occasion-pills'
+import { InspirationStage } from '@/features/inspiration/components/inspiration-stage'
+import { ListGrid } from '@/features/inspiration/components/list-grid'
+import { OccasionFilter } from '@/features/inspiration/components/occasion-filter'
 import { StartBanner } from '@/features/inspiration/components/start-banner'
 import {
   filterByLocale,
   findLocalesWithLists,
-  groupByOccasion,
+  sortByNewest,
 } from '@/features/inspiration/inspiration'
 import { buildListingMetadata } from '@/features/seo/listing-metadata'
 import { AppPaths } from '@/lib/app-paths'
@@ -45,13 +45,22 @@ export default async function InspirationIndexPage({
     fetchOccasionTypesOnServer(),
     hasServerSession(),
   ])
-  const lists = filterByLocale(allLists, locale)
-  const newestList = lists[0]
+  const [newestList, ...otherLists] = sortByNewest(filterByLocale(allLists, locale))
   return (
-    <div className="flex min-w-0 flex-col gap-3 xl:px-12">
-      <IndexHeader isSignedIn={isSignedIn} />
-      <OccasionPills occasionTypes={occasionTypes} currentSlug={null} />
-      <div className="flex min-w-0 flex-col gap-7 pt-1 pb-10 lg:gap-12 lg:pb-14">
+    <div className="flex min-w-0 flex-col">
+      <InspirationStage
+        occasionSlug={null}
+        occasionTypeId={null}
+        isSignedIn={isSignedIn}
+        kicker={t('inspiration.index.kicker')}
+        title={t('inspiration.index.title')}
+      >
+        <p className="text-[15px] leading-[22px] lg:text-lg lg:leading-7">
+          {t('inspiration.index.intro')}
+        </p>
+      </InspirationStage>
+      <OccasionFilter occasionTypes={occasionTypes} currentSlug={null} />
+      <div className="flex min-w-0 flex-col gap-7 pt-6 pb-10 lg:gap-12 lg:pt-10 lg:pb-14">
         {newestList === undefined ? (
           <InspirationEmptyState
             title={t('inspiration.empty.index_title')}
@@ -63,9 +72,12 @@ export default async function InspirationIndexPage({
         ) : (
           <FeaturedList list={newestList} isSignedIn={isSignedIn} />
         )}
-        {groupByOccasion(lists, occasionTypes).map((group) => (
-          <OccasionGroupSection key={group.occasion.slug} group={group} />
-        ))}
+        <ListGrid
+          title={t('inspiration.index.more_lists')}
+          lists={otherLists}
+          hasOccasion
+          hasPriorityCover={false}
+        />
       </div>
       <StartBanner
         title={t('inspiration.cta.title')}

@@ -300,7 +300,9 @@ for (const { colorScheme, viewport } of LISTING_DISPLAYS) {
   })
 }
 
-test('the index leads to the newest list, the occasions and a blank page', async ({ page }) => {
+test('the index leads to the newest list, all the others, the occasions and a blank page', async ({
+  page,
+}) => {
   await page.setViewportSize(DESKTOP_VIEWPORT)
   await page.goto('/fr/inspiration')
 
@@ -309,15 +311,19 @@ test('the index leads to the newest list, the occasions and a blank page', async
     'href',
     FRENCH_LIST_PATH,
   )
-  await expect(page.getByRole('link', { name: 'Toutes les listes naissance' })).toHaveAttribute(
-    'href',
-    '/fr/inspiration/occasion/birth',
-  )
+  const otherLists = page.getByRole('region', { name: 'Les autres listes' })
+  await expect(otherLists.getByRole('listitem').locator('visible=true')).toHaveCount(9)
+  await otherLists.getByRole('button', { name: 'Voir les 2 autres listes' }).click()
+  await expect(otherLists.getByRole('listitem')).toHaveCount(FRENCH_BIRTH_LIST_COUNT)
   await expect(page.getByRole('link', { name: INSPIRATION_TITLE })).toHaveCount(0)
 
   const pills = page.getByRole('navigation', { name: 'Occasions' })
   await pills.getByRole('link', { name: 'Naissance' }).click()
   await expect(page).toHaveURL('/fr/inspiration/occasion/birth')
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Idées de liste de naissance' }),
+  ).toBeVisible()
+  await expect(page.getByRole('navigation', { name: "Fil d'Ariane" })).toHaveCount(0)
   await pills.getByRole('link', { name: 'Toutes les occasions' }).click()
   await expect(page).toHaveURL('/fr/inspiration')
 })
