@@ -17,11 +17,11 @@ import {
   VIEWPORT_BY_THEME,
 } from './support/displays'
 import type { MockApi } from './support/mock-api'
+import { signIn } from './support/sign-in'
 import { expect, expectNoAccessibilityViolations, test } from './support/test'
 
 type PublicItemFixture = PublicListsGetResponseInput['list']['items'][number]
 
-const SESSION_COOKIE_NAME = 'keimelion_web_session'
 const HTTP_OK = 200
 const HTTP_CREATED = 201
 const HTTP_CONFLICT = 409
@@ -161,7 +161,7 @@ async function openAddGift(page: Page): Promise<void> {
 test.use({ reducedMotion: 'reduce' })
 
 test.beforeEach(async ({ context, baseURL }) => {
-  await context.addCookies([{ name: SESSION_COOKIE_NAME, value: 'user', url: baseURL ?? '' }])
+  await signIn(context, baseURL)
 })
 
 for (const colorScheme of COLOR_SCHEMES) {

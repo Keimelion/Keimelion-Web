@@ -1,7 +1,6 @@
 import { AppLink } from '@/components/shared/app-link'
 import { ChevronRightIcon } from '@/components/icons'
 import { OccasionIcon } from '@/components/shared/occasion-icon'
-import { toOccasionCopyValues } from '@/features/inspiration/inspiration'
 import type { InspirationOccasion } from '@/features/inspiration/inspiration'
 import { buildInspirationOccasionPath } from '@/lib/app-paths'
 import { getServerTranslate } from '@/lib/i18n/server-translate'
@@ -41,7 +40,7 @@ export async function OtherOccasions({
                 )}
               >
                 <OccasionIcon shape={OCCASION_SHAPE_BY_PAPER[paper]} className="size-4" />
-                {t('inspiration.occasion.name', toOccasionCopyValues(occasion))}
+                {occasion.label}
                 <ChevronRightIcon className="size-4" />
               </AppLink>
             </li>

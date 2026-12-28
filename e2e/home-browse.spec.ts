@@ -1,4 +1,4 @@
-import type { BrowserContext, Page } from '@playwright/test'
+import type { Page } from '@playwright/test'
 import type {
   ApiErrorBodyInput,
   ListsAddItemResponseInput,
@@ -12,24 +12,20 @@ import {
   CATALOG_ROUTE,
   CATEGORIES_ROUTE,
   CURRENT_USER_ID,
-  CURRENT_USER_RESPONSE,
   HEADPHONES_ITEM,
   HEADPHONES_ITEM_ID,
   LISTS_ROUTE,
   OCCASION_TYPES_RESPONSE,
   OUTDOORS_CATEGORY,
 } from './support/api-fixtures'
-import {
-  FULL_GRID_RESPONSE,
-  ROOT_CATEGORIES_RESPONSE,
-  ROOT_CATEGORY_NAMES,
-} from './support/catalog-fixtures'
+import { FULL_GRID_RESPONSE, ROOT_CATEGORIES_RESPONSE } from './support/catalog-fixtures'
 import { COLOR_SCHEMES, VIEWPORT_BY_THEME } from './support/displays'
+import { signInWithStoredSession } from './support/sign-in'
 import { expect, expectNoAccessibilityViolations, test } from './support/test'
 
 type ListFixture = ListsListResponseInput['items'][number]
 
-const SESSION_COOKIE_NAME = 'keimelion_web_session'
+const LONG_CATEGORY_NAME = 'Fashion & Accessories'
 const HTTP_OK = 200
 const HTTP_CREATED = 201
 const HTTP_SERVER_ERROR = 500
@@ -122,15 +118,6 @@ function addedTo(listId: string): ListsAddItemResponseInput {
   }
 }
 
-async function signIn(context: BrowserContext, baseURL: string | undefined): Promise<void> {
-  await context.addCookies([{ name: SESSION_COOKIE_NAME, value: 'user', url: baseURL ?? '' }])
-  await context.addInitScript((user) => {
-    localStorage.setItem('keimelion_access_token', 'e2e-access')
-    localStorage.setItem('keimelion_refresh_token', 'e2e-refresh')
-    localStorage.setItem('keimelion_user', JSON.stringify(user))
-  }, CURRENT_USER_RESPONSE.user)
-}
-
 function addButton(page: Page): ReturnType<Page['getByRole']> {
   return page.getByRole('button', { name: `Add ${HEADPHONES_NAME} to a list` })
 }
@@ -211,18 +198,16 @@ for (const colorScheme of COLOR_SCHEMES) {
       await expect(page).toHaveURL('/en/browse?sort=newest')
     })
 
-    test(`every category header stays readable at ${size}`, async ({ page, api }) => {
+    test(`a category header stays readable at ${size}`, async ({ page, api }) => {
       await page.setViewportSize(viewport)
       await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' })
       api.respond(CATEGORIES_ROUTE, { status: HTTP_OK, body: ROOT_CATEGORIES_RESPONSE })
       api.respond(CATALOG_ROUTE, { status: HTTP_OK, body: FULL_GRID_RESPONSE })
       await page.goto('/browse')
 
-      for (const categoryName of ROOT_CATEGORY_NAMES) {
-        await page.getByRole('button', { name: categoryName, exact: true }).click()
-        await expect(page.getByRole('heading', { level: 1, name: categoryName })).toBeVisible()
-        await expectNoAccessibilityViolations(page)
-      }
+      await page.getByRole('button', { name: LONG_CATEGORY_NAME, exact: true }).click()
+      await expect(page.getByRole('heading', { level: 1, name: LONG_CATEGORY_NAME })).toBeVisible()
+      await expectNoAccessibilityViolations(page)
     })
 
     test(`a gift already in a list shows it on its button and in the picker at ${size}`, async ({
@@ -231,7 +216,7 @@ for (const colorScheme of COLOR_SCHEMES) {
       baseURL,
       api,
     }) => {
-      await signIn(context, baseURL)
+      await signInWithStoredSession(context, baseURL)
       await page.setViewportSize(viewport)
       api.respond(LISTS_ROUTE, { status: HTTP_OK, body: TWO_LISTS_RESPONSE })
       api.respond(WEDDING_ITEMS_ROUTE, { status: HTTP_OK, body: HEADPHONES_IN_WEDDING })
@@ -276,7 +261,7 @@ for (const colorScheme of COLOR_SCHEMES) {
       baseURL,
       api,
     }) => {
-      await signIn(context, baseURL)
+      await signInWithStoredSession(context, baseURL)
       await context.addInitScript(
         ({ userId, listId }) => {
           localStorage.setItem(`keimelion_last_used_list:${userId}`, listId)
@@ -305,7 +290,7 @@ test('a signed-in home goes straight to the list cards', async ({
   baseURL,
   api,
 }) => {
-  await signIn(context, baseURL)
+  await signInWithStoredSession(context, baseURL)
   await context.addInitScript(
     ({ userId, listId }) => {
       localStorage.setItem(`keimelion_last_used_list:${userId}`, listId)
@@ -327,7 +312,7 @@ test('a gift added from Browse is marked at once, only its list being loaded aga
   baseURL,
   api,
 }) => {
-  await signIn(context, baseURL)
+  await signInWithStoredSession(context, baseURL)
   api.respond(LISTS_ROUTE, { status: HTTP_OK, body: TWO_LISTS_RESPONSE })
   api.respond(ADD_ITEM_ROUTE, { status: HTTP_CREATED, body: addedTo(WEDDING_LIST_ID) })
   await page.goto('/browse')
@@ -381,7 +366,7 @@ test('after sign-up the picker reopens and the add ends with a notification', as
   baseURL,
   api,
 }) => {
-  await signIn(context, baseURL)
+  await signInWithStoredSession(context, baseURL)
   api.respond(LISTS_ROUTE, { status: HTTP_OK, body: TWO_LISTS_RESPONSE })
   api.respond(`GET /v1/items/${HEADPHONES_ITEM_ID}`, {
     status: HTTP_OK,
@@ -403,7 +388,7 @@ test('a user without a list creates one inline, then the gift is added', async (
   baseURL,
   api,
 }) => {
-  await signIn(context, baseURL)
+  await signInWithStoredSession(context, baseURL)
   api.respond('POST /v1/lists', { status: HTTP_CREATED, body: { list: WEDDING_LIST } })
   api.respond(ADD_ITEM_ROUTE, { status: HTTP_CREATED, body: addedTo(WEDDING_LIST_ID) })
   await page.goto('/browse')

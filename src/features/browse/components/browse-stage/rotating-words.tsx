@@ -20,9 +20,7 @@ export function RotatingWords(): React.JSX.Element {
       <span>
         <span>{t(FIRST_WORD_ID)}</span>
         {LOOP_WORD_IDS.map((wordId) => (
-          <span key={wordId} aria-hidden="true">
-            {t(wordId)}
-          </span>
+          <span key={wordId} aria-hidden="true" data-word={t(wordId)} />
         ))}
       </span>
     </span>

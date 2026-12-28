@@ -1,4 +1,4 @@
-import type { BrowserContext, Locator, Page, ViewportSize } from '@playwright/test'
+import type { Locator, Page, ViewportSize } from '@playwright/test'
 import type {
   ApiErrorBodyInput,
   CollaboratorsAcceptInviteResponseInput,
@@ -17,13 +17,13 @@ import {
   VIEWPORT_BY_THEME,
 } from './support/displays'
 import type { MockApi } from './support/mock-api'
+import { signIn } from './support/sign-in'
 import { expect, expectNoAccessibilityViolations, test } from './support/test'
 
 type ListFixture = ListsGetResponseInput['list']
 type ReceivedInviteFixture = CollaboratorsPreviewInviteResponseInput['invite']
 type CollaboratorFixture = CollaboratorsCreateInviteResponseInput['invite']
 
-const SESSION_COOKIE_NAME = 'keimelion_web_session'
 const HTTP_OK = 200
 const HTTP_NO_CONTENT = 204
 const HTTP_CONFLICT = 409
@@ -171,10 +171,6 @@ function respondWithInvites(api: MockApi, invites: ReceivedInviteFixture[]): voi
       pagination: { page: 1, limit: 20, total: invites.length, totalPages: 1 },
     } satisfies CollaboratorsListInvitesResponseInput,
   })
-}
-
-async function signIn(context: BrowserContext, baseURL: string | undefined): Promise<void> {
-  await context.addCookies([{ name: SESSION_COOKIE_NAME, value: 'user', url: baseURL ?? '' }])
 }
 
 async function openSharePanel(page: Page, viewport: ViewportSize): Promise<Locator> {

@@ -13,6 +13,7 @@ export const PUBLIC_LIST_OG_IMAGE_SIZE = { width: 1200, height: 630 }
 const LONG_TITLE_LENGTH = 40
 const TITLE_FONT_SIZE = 88
 const LONG_TITLE_FONT_SIZE = 64
+const KICKER_MAX_WIDTH = 860
 const EDGE_HEIGHT = 36
 const DOT_SPACING = 28
 
@@ -45,7 +46,11 @@ export function PublicListOgImage({
       }}
     >
       <OgBow />
-      <div style={{ display: 'flex', fontSize: 44, color: OG_HAND_COLOR }}>{kicker}</div>
+      <div
+        style={{ display: 'flex', maxWidth: KICKER_MAX_WIDTH, fontSize: 44, color: OG_HAND_COLOR }}
+      >
+        {kicker}
+      </div>
       <div
         style={{
           display: 'flex',

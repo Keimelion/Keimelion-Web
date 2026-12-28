@@ -1,23 +1,16 @@
-import type { BrowserContext, Page } from '@playwright/test'
+import type { Page } from '@playwright/test'
 import {
   COLOR_SCHEMES,
   DESKTOP_VIEWPORT,
   MOBILE_VIEWPORT,
   VIEWPORT_BY_THEME,
 } from './support/displays'
+import { signIn } from './support/sign-in'
 import { expect, expectNoAccessibilityViolations, test } from './support/test'
 
-const SESSION_COOKIE_NAME = 'keimelion_web_session'
-const SIGNED_IN_ROLE = 'user'
 const HTTP_NOT_FOUND = 404
 const DOCUMENT_NOT_FOUND_ERROR =
   'Failed to load resource: the server responded with a status of 404 (Not Found)'
-
-async function signIn(context: BrowserContext, baseURL: string | undefined): Promise<void> {
-  await context.addCookies([
-    { name: SESSION_COOKIE_NAME, value: SIGNED_IN_ROLE, url: baseURL ?? '' },
-  ])
-}
 
 async function mainNavigationLinks(page: Page): Promise<string[]> {
   return page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link').allInnerTexts()

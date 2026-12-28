@@ -1,14 +1,23 @@
-import { render, screen, waitFor } from '@testing-library/react'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { act, render, screen } from '@testing-library/react'
+import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { reducedMotionPreference } from '@/test/reduced-motion-mock'
 import { Confetti } from './confetti'
+
+vi.hoisted(() => {
+  vi.useFakeTimers()
+})
 
 vi.mock('motion/react', async (importOriginal) => {
   const { mockMotionWithReducedMotionPreference } = await import('@/test/reduced-motion-mock')
   return mockMotionWithReducedMotionPreference(importOriginal)
 })
 
-const CONFETTI_TIMEOUT_MS = 5000
+const FALLING_MS = 1000
+const LONGEST_FALL_MS = 4000
+
+afterAll(() => {
+  vi.useRealTimers()
+})
 
 beforeEach(() => {
   reducedMotionPreference.isReduced = false
@@ -27,12 +36,10 @@ describe('Confetti', () => {
     const onDone = vi.fn()
     render(<Confetti onDone={onDone} />)
 
-    await waitFor(
-      () => {
-        expect(onDone).toHaveBeenCalledTimes(1)
-      },
-      { timeout: CONFETTI_TIMEOUT_MS },
-    )
+    await act(() => vi.advanceTimersByTimeAsync(FALLING_MS))
+    expect(onDone).not.toHaveBeenCalled()
+    await act(() => vi.advanceTimersByTimeAsync(LONGEST_FALL_MS))
+    expect(onDone).toHaveBeenCalledTimes(1)
   })
 
   it('is skipped when motion is reduced', () => {

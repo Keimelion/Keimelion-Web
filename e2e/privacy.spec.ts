@@ -1,4 +1,4 @@
-import type { BrowserContext, Page } from '@playwright/test'
+import type { Page } from '@playwright/test'
 import type {
   ApiErrorBodyInput,
   ListsListResponseInput,
@@ -10,11 +10,11 @@ import {
   LISTS_ROUTE,
   MY_RESERVATIONS_ROUTE,
 } from './support/api-fixtures'
+import { signIn } from './support/sign-in'
 import { expect, expectNoAccessibilityViolations, test } from './support/test'
 
 type ListFixture = ListsListResponseInput['items'][number]
 
-const SESSION_COOKIE_NAME = 'keimelion_web_session'
 const MOBILE_VIEWPORT = { width: 390, height: 844 }
 const DESKTOP_VIEWPORT = { width: 1440, height: 900 }
 const COLOR_SCHEMES = ['light', 'dark'] as const
@@ -74,10 +74,6 @@ const SERVER_ERROR_BODY: ApiErrorBodyInput = {
   message: 'Internal error',
   code: 'INTERNAL_ERROR',
   metadata: {},
-}
-
-async function signIn(context: BrowserContext, baseURL: string | undefined): Promise<void> {
-  await context.addCookies([{ name: SESSION_COOKIE_NAME, value: 'user', url: baseURL ?? '' }])
 }
 
 async function openConfirmationStep(page: Page): Promise<void> {

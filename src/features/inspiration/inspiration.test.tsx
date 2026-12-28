@@ -186,7 +186,7 @@ describe('buildBreadcrumbLinks', () => {
   it('starts at Inspiration, then the occasion of the list', () => {
     expect(buildBreadcrumbLinks({ occasion: BIRTH, t })).toEqual([
       { href: '/inspiration', label: 'Inspiration' },
-      { href: '/inspiration/occasion/birth', label: 'New baby' },
+      { href: '/inspiration/occasion/birth', label: 'Birth' },
     ])
     expect(buildBreadcrumbLinks({ occasion: null, t })).toEqual([
       { href: '/inspiration', label: 'Inspiration' },

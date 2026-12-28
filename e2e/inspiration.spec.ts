@@ -12,7 +12,7 @@ import {
   OWNER_LIST_ROUTE,
   OWNER_LISTS_RESPONSE,
 } from './support/a11y-fixtures'
-import { CURRENT_USER_RESPONSE, LISTS_ROUTE } from './support/api-fixtures'
+import { LISTS_ROUTE } from './support/api-fixtures'
 import {
   FRENCH_BIRTH_LIST_COUNT,
   FRENCH_GIFT_COUNT,
@@ -32,9 +32,9 @@ import {
   MOBILE_VIEWPORT,
   VIEWPORT_BY_THEME,
 } from './support/displays'
+import { signInWithStoredSession } from './support/sign-in'
 import { expect, expectNoAccessibilityViolations, test } from './support/test'
 
-const SESSION_COOKIE_NAME = 'keimelion_web_session'
 const HTTP_OK = 200
 const HTTP_CREATED = 201
 const FIXTURE_TIMESTAMP = '2026-11-01T00:00:00.000Z'
@@ -103,17 +103,6 @@ function addStroller(page: Page): ReturnType<Page['getByRole']> {
   return page.getByRole('button', { name: `Add ${STROLLER_NAME}` })
 }
 
-async function signIn(page: Page, baseURL: string | undefined): Promise<void> {
-  await page
-    .context()
-    .addCookies([{ name: SESSION_COOKIE_NAME, value: 'user', url: baseURL ?? '' }])
-  await page.context().addInitScript((user) => {
-    localStorage.setItem('keimelion_access_token', 'e2e-access')
-    localStorage.setItem('keimelion_refresh_token', 'e2e-refresh')
-    localStorage.setItem('keimelion_user', JSON.stringify(user))
-  }, CURRENT_USER_RESPONSE.user)
-}
-
 for (const colorScheme of COLOR_SCHEMES) {
   test.describe(`inspiration list in the ${colorScheme} theme`, () => {
     test.use({ colorScheme })
@@ -128,7 +117,7 @@ for (const colorScheme of COLOR_SCHEMES) {
       await expect(page.getByRole('heading', { level: 1, name: INSPIRATION_TITLE })).toBeVisible()
       await expect(
         page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link'),
-      ).toHaveText(['Inspiration', 'New baby'])
+      ).toHaveText(['Inspiration', 'Birth'])
       await expect(page.getByRole('button', { name: /^Choose/ })).toHaveCount(0)
       await expect(page.getByRole('progressbar')).toHaveCount(0)
       await expect(page.getByRole('button', { name: /^Reserve/ })).toHaveCount(0)
@@ -180,7 +169,7 @@ test('a signed-in user adds a copy of a gift to one of their lists', async ({
   baseURL,
   api,
 }) => {
-  await signIn(page, baseURL)
+  await signInWithStoredSession(page.context(), baseURL)
   api.respond(LISTS_ROUTE, { status: HTTP_OK, body: OWNER_LISTS_RESPONSE })
   api.respond(ADD_ITEM_ROUTE, { status: HTTP_CREATED, body: STROLLER_ADDED })
   await page.goto(INSPIRATION_PATH)
@@ -212,7 +201,7 @@ for (const colorScheme of COLOR_SCHEMES) {
   }) => {
     await page.emulateMedia({ colorScheme })
     await page.setViewportSize(viewport)
-    await signIn(page, baseURL)
+    await signInWithStoredSession(page.context(), baseURL)
     api.respond(LISTS_ROUTE, { status: HTTP_OK, body: OWNER_LISTS_RESPONSE })
     api.respond(OWNER_LIST_ITEMS_ROUTE, { status: HTTP_OK, body: STROLLER_IN_MY_LIST })
     await page.goto(INSPIRATION_PATH)
@@ -230,7 +219,7 @@ for (const colorScheme of COLOR_SCHEMES) {
 }
 
 test('after signing up the add sheet reopens on the gift', async ({ page, baseURL, api }) => {
-  await signIn(page, baseURL)
+  await signInWithStoredSession(page.context(), baseURL)
   api.respond(LISTS_ROUTE, { status: HTTP_OK, body: OWNER_LISTS_RESPONSE })
   await page.goto(`${INSPIRATION_PATH}?add=${STROLLER_ID}`)
 
@@ -244,7 +233,7 @@ test('a signed-in user starts a list from the list and lands in its copy', async
   baseURL,
   api,
 }) => {
-  await signIn(page, baseURL)
+  await signInWithStoredSession(page.context(), baseURL)
   api.respond(DUPLICATE_ROUTE, {
     status: HTTP_CREATED,
     body: { list: OWNER_LIST } satisfies ListsDuplicateResponseInput,
@@ -267,7 +256,7 @@ test('a signed-in user starts a list from the list and lands in its copy', async
 })
 
 test('after signing up the start sheet reopens on the list', async ({ page, baseURL }) => {
-  await signIn(page, baseURL)
+  await signInWithStoredSession(page.context(), baseURL)
   await page.goto(`${INSPIRATION_PATH}?start=${INSPIRATION_LIST_ID}`)
 
   const dialog = page.getByRole('dialog', { name: 'Start your list from this one?' })
@@ -318,7 +307,7 @@ test('the index leads to the newest list, all the others, the occasions and a bl
   await expect(page.getByRole('link', { name: INSPIRATION_TITLE })).toHaveCount(0)
 
   const pills = page.getByRole('navigation', { name: 'Occasions' })
-  await pills.getByRole('link', { name: 'Naissance' }).click()
+  await pills.getByRole('link', { name: 'Birth', exact: true }).click()
   await expect(page).toHaveURL('/fr/inspiration/occasion/birth')
   await expect(
     page.getByRole('heading', { level: 1, name: 'Idées de liste de naissance' }),
@@ -430,7 +419,7 @@ test('a signed-in user finds Inspiration in the navigation and at the start of t
   page,
   baseURL,
 }) => {
-  await signIn(page, baseURL)
+  await signInWithStoredSession(page.context(), baseURL)
   await page.setViewportSize(DESKTOP_VIEWPORT)
   for (const path of [INSPIRATION_PATH, '/en/inspiration', '/en/inspiration/occasion/birth']) {
     await page.goto(path)
@@ -443,7 +432,7 @@ test('a signed-in user finds Inspiration in the navigation and at the start of t
   await page.goto(INSPIRATION_PATH)
   await expect(page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link')).toHaveText([
     'Inspiration',
-    'New baby',
+    'Birth',
   ])
 })
 

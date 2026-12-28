@@ -1,9 +1,8 @@
-import type { BrowserContext } from '@playwright/test'
 import type { ApiErrorBodyInput, UsersUpdateProfileResponseInput } from '@keimelion/sdk/schemas'
 import { CURRENT_USER_RESPONSE, CURRENT_USER_ROUTE } from './support/api-fixtures'
+import { signIn } from './support/sign-in'
 import { expect, expectNoAccessibilityViolations, test } from './support/test'
 
-const SESSION_COOKIE_NAME = 'keimelion_web_session'
 const MOBILE_VIEWPORT = { width: 390, height: 844 }
 const DESKTOP_VIEWPORT = { width: 1440, height: 900 }
 const COLOR_SCHEMES = ['light', 'dark'] as const
@@ -71,10 +70,6 @@ const UNAUTHORIZED_BODY: ApiErrorBodyInput = {
   message: 'Unauthorized',
   code: 'UNAUTHORIZED',
   metadata: {},
-}
-
-async function signIn(context: BrowserContext, baseURL: string | undefined): Promise<void> {
-  await context.addCookies([{ name: SESSION_COOKIE_NAME, value: 'user', url: baseURL ?? '' }])
 }
 
 function expectOnlyFailedResourceErrors(consoleErrors: string[]): void {

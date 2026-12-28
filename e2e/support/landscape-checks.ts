@@ -30,30 +30,35 @@ interface TextContrast {
   ratio: number
 }
 
-export async function expectNoOverflow(page: Page, widths: readonly number[]): Promise<void> {
+export async function forEachWidth(
+  page: Page,
+  widths: readonly number[],
+  check: (width: number) => Promise<void>,
+): Promise<void> {
+  await page.addStyleTag({ content: '* { transition: none !important; }' })
   for (const width of widths) {
     await resizeTo(page, width)
-    expect(await overflowsSideways(page), `${String(width)} px`).toBe(false)
+    await check(width)
   }
+}
+
+export async function expectNoOverflow(page: Page, width: number): Promise<void> {
+  expect(await overflowsSideways(page), `${String(width)} px`).toBe(false)
 }
 
 export async function expectHeaderContrast(
   page: Page,
   texts: HeaderTexts,
-  widths: readonly number[],
+  width: number,
 ): Promise<void> {
-  await page.addStyleTag({ content: '* { transition: none !important; }' })
-  for (const width of widths) {
-    await resizeTo(page, width)
-    const contrasts = await measureHeaderContrasts(page, texts)
-    expect(contrasts.length).toBeGreaterThan(2)
-    contrasts.forEach(({ text, minimum, ratio }) => {
-      expect.soft(ratio, `${text} at ${String(width)} px`).toBeGreaterThanOrEqual(minimum)
-    })
-  }
+  const contrasts = await measureHeaderContrasts(page, texts)
+  expect(contrasts.length).toBeGreaterThan(2)
+  contrasts.forEach(({ text, minimum, ratio }) => {
+    expect.soft(ratio, `${text} at ${String(width)} px`).toBeGreaterThanOrEqual(minimum)
+  })
 }
 
-export async function resizeTo(page: Page, width: number): Promise<void> {
+async function resizeTo(page: Page, width: number): Promise<void> {
   await page.setViewportSize({ width, height: VIEWPORT_HEIGHT })
   await page.waitForFunction(
     (expectedWidth) =>

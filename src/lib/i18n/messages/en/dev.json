@@ -23,7 +23,7 @@
   "dev.kit.occasions.kicker": "one paper per moment",
   "dev.kit.occasions.wedding": "Wedding",
   "dev.kit.occasions.birth": "Birth",
-  "dev.kit.occasions.first_home": "First home",
+  "dev.kit.occasions.first_home": "First apartment",
   "dev.kit.occasions.birthday": "Birthday",
   "dev.kit.occasions.any_moment": "Any moment",
   "dev.kit.occasions.thumbs": "Thumbs: paper and line drawing, or product photo",
@@ -376,7 +376,7 @@
   "dev.kit.landscapes.autumn": "Autumn",
   "dev.kit.landscapes.wedding": "Wedding",
   "dev.kit.landscapes.birth": "Birth",
-  "dev.kit.landscapes.first_home": "First home",
+  "dev.kit.landscapes.first_home": "First apartment",
   "dev.kit.landscapes.birthday": "Birthday",
   "dev.kit.landscapes.other": "Other"
 }

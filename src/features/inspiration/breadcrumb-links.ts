@@ -1,5 +1,4 @@
 import type { BreadcrumbLink } from '@/components/shared/breadcrumb'
-import { toOccasionCopyValues } from '@/features/inspiration/inspiration'
 import type { InspirationOccasion } from '@/features/inspiration/inspiration'
 import { AppPaths, buildInspirationOccasionPath } from '@/lib/app-paths'
 import type { TranslateFn } from '@/lib/i18n/use-translate'
@@ -17,7 +16,7 @@ export function buildBreadcrumbLinks({ occasion, t }: BreadcrumbLinksInput): Bre
       : [
           {
             href: buildInspirationOccasionPath(occasion.slug),
-            label: t('inspiration.occasion.name', toOccasionCopyValues(occasion)),
+            label: occasion.label,
           },
         ]),
   ]

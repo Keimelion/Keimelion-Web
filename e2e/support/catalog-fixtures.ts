@@ -16,8 +16,6 @@ const ROOT_CATEGORIES = [
   ['other', 'Other'],
 ] as const
 
-export const ROOT_CATEGORY_NAMES: readonly string[] = ROOT_CATEGORIES.map(([, name]) => name)
-
 const ROOT_CATEGORY_FIXTURES: CategoriesListResponseInput['categories'] = ROOT_CATEGORIES.map(
   ([slug, name], position) => ({
     id: `50000000-0000-4000-8000-${String(position).padStart(12, '0')}`,

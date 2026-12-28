@@ -1,4 +1,4 @@
-import type { BrowserContext, Request } from '@playwright/test'
+import type { Request } from '@playwright/test'
 import type {
   UserReservationSummaryInput,
   UsersListReservationsResponseInput,
@@ -14,9 +14,9 @@ import {
   WEDDING_SLUG,
   WEDDING_TITLE,
 } from './support/public-list-fixtures'
+import { signIn } from './support/sign-in'
 import { expect, expectNoAccessibilityViolations, test } from './support/test'
 
-const SESSION_COOKIE_NAME = 'keimelion_web_session'
 const MOBILE_VIEWPORT = { width: 390, height: 844 }
 const DESKTOP_VIEWPORT = { width: 1440, height: 900 }
 const COLOR_SCHEMES = ['light', 'dark'] as const
@@ -94,10 +94,6 @@ const THREE_RESERVATIONS = reservationsResponse([
 const TWO_RESERVATIONS_LEFT = reservationsResponse(
   THREE_RESERVATIONS.items.filter(({ reservation: { id } }) => id !== TEA_SET_RESERVATION_ID),
 )
-
-async function signIn(context: BrowserContext, baseURL: string | undefined): Promise<void> {
-  await context.addCookies([{ name: SESSION_COOKIE_NAME, value: 'user', url: baseURL ?? '' }])
-}
 
 function isTeaSetCancel(request: Request): boolean {
   return (

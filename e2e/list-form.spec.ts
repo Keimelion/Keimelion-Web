@@ -1,4 +1,4 @@
-import type { BrowserContext, Page } from '@playwright/test'
+import type { Page } from '@playwright/test'
 import type {
   ApiErrorBodyInput,
   ListsCreateResponseInput,
@@ -8,11 +8,11 @@ import type {
 import { CURRENT_USER_ID, OCCASION_TYPES_RESPONSE } from './support/api-fixtures'
 import { COLOR_SCHEMES, DESKTOP_VIEWPORT, VIEWPORT_BY_THEME } from './support/displays'
 import type { MockApi } from './support/mock-api'
+import { signIn } from './support/sign-in'
 import { expect, expectNoAccessibilityViolations, test } from './support/test'
 
 type ListFixture = ListsGetResponseInput['list']
 
-const SESSION_COOKIE_NAME = 'keimelion_web_session'
 const HTTP_OK = 200
 const HTTP_CREATED = 201
 const HTTP_NO_CONTENT = 204
@@ -54,10 +54,6 @@ const TITLE_REJECTED_BODY: ApiErrorBodyInput = {
   message: 'Validation failed',
   code: 'BAD_REQUEST',
   metadata: { issues: [{ path: 'title', message: 'Invalid', code: 'custom' }] },
-}
-
-async function signIn(context: BrowserContext, baseURL: string | undefined): Promise<void> {
-  await context.addCookies([{ name: SESSION_COOKIE_NAME, value: 'user', url: baseURL ?? '' }])
 }
 
 function respondWithEditor(api: MockApi, list: ListFixture): void {
