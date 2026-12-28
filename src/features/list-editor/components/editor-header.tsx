@@ -16,6 +16,7 @@ import {
 } from '@/features/list-editor/components/list-inline-edits'
 import type { EditorList } from '@/features/list-editor/list-editor'
 import { ListCountdown } from '@/features/lists/components/list-countdown'
+import { OccasionMist } from '@/features/lists/components/occasion-mist'
 import { PersonalNote } from '@/features/lists/components/personal-note'
 import { OccasionLandscape } from '@/features/lists/components/season-landscape'
 import { SiteHeaderVeil } from '@/features/lists/components/site-header-veil'
@@ -70,10 +71,14 @@ export function EditorHeader({
       <header
         data-text-halo=""
         className={cn(
-          'relative flex min-w-0 flex-col pt-1.5 min-[761px]:pt-4 min-[761px]:max-w-[490px] min-[1301px]:max-w-[690px]',
+          'relative isolate flex min-w-0 flex-col pt-1.5 min-[761px]:pt-4 min-[761px]:max-w-[490px] min-[1301px]:max-w-[690px]',
           OCCASION_HALO_CLASS_NAMES[occasionSlug],
         )}
       >
+        <OccasionMist
+          occasionSlug={occasionSlug}
+          className="min-[761px]:-inset-y-10 min-[761px]:-right-[60px] min-[761px]:-left-[120px] max-[760px]:hidden min-[1081px]:hidden"
+        />
         <BackPill
           href={AppPaths.LISTS}
           label={t('lists.overview.title')}

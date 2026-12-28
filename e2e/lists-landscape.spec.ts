@@ -93,7 +93,9 @@ test('the landscape follows the theme without a reload', async ({ page }) => {
 async function expectNothingBehindTitle(page: Page): Promise<void> {
   for (const width of WIDTHS) {
     await resizeTo(page, width)
-    expect(await findElementsBehindTitle(page), `${String(width)} px`).toEqual([])
+    await expect
+      .poll(() => findElementsBehindTitle(page), { message: `${String(width)} px` })
+      .toEqual([])
   }
 }
 

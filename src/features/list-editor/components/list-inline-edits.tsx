@@ -64,7 +64,7 @@ export function EventDateEdit({ list }: ListInlineEditProps): React.JSX.Element 
       placeholder={t('lists.editor.inline.add_date')}
       appearance={DatePickerAppearances.INLINE}
       isClearable={false}
-      className="min-h-8 px-0 text-[15px] font-bold underline underline-offset-4 [&>svg]:hidden"
+      className="min-h-8 px-0 text-[15px] font-bold underline underline-offset-4 [&>span]:overflow-visible [&>svg]:hidden"
     />
   )
 }

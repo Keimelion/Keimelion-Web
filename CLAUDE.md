@@ -182,7 +182,7 @@ The header (`ListsStage`) lives in the layout of `(overview)`, so the landscape 
 
 ### List detail (`/lists/<id>`)
 
-The header (`EditorHeader`) is a `PageStage` with the landscape of the list's occasion (`OccasionLandscape`, `other` without one); the actions card and the Share panel overlap its bottom edge. `editor-layout.ts` holds the stage and column classes, shared with the skeleton so nothing moves when the list arrives. The texts stay readable on the drawing through `text-halo.css`: a glow in the `mist-<occasion>` colour that follows the letters (`data-text-halo`), checked by `expectHeaderContrast`. Below `lg`, Share sits in the actions card, or next to the pencil while the list has no gifts.
+The header (`EditorHeader`) is a `PageStage` with the landscape of the list's occasion (`OccasionLandscape`, `other` without one); the actions card and the Share panel overlap its bottom edge. `editor-layout.ts` holds the stage and column classes, shared with the skeleton so nothing moves when the list arrives. The texts stay readable on the drawing through `text-halo.css`: a glow in the `mist-<occasion>` colour that follows the letters (`data-text-halo`), plus an `OccasionMist` from 761 to 1080 px, where the drawing passes behind them; checked by `expectHeaderContrast`. Below `lg`, Share sits in the actions card, or next to the pencil while the list has no gifts.
 
 ### SEO
 
