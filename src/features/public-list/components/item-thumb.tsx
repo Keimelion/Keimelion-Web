@@ -3,7 +3,7 @@ import type { ThumbSize } from '@/components/shared/thumb'
 import { getGiftThumbStyle } from '@/lib/gift-thumb'
 import type { PublicListItem } from '@/features/public-list/public-list'
 
-const LARGE_PHOTO_SIZES: ReadonlySet<ThumbSize> = new Set([ThumbSizes.CARD, ThumbSizes.CATALOG])
+const LARGE_PHOTO_SIZES: ReadonlySet<ThumbSize> = new Set([ThumbSizes.CARD])
 
 interface ItemThumbProps {
   listItem: PublicListItem

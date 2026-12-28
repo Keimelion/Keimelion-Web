@@ -2,21 +2,11 @@ import type { Metadata } from 'next'
 import { notFound, permanentRedirect } from 'next/navigation'
 import { hasServerSession } from '@/data-access/_shared/auth-storage/server-session'
 import { buildBreadcrumbLinks } from '@/features/inspiration/breadcrumb-links'
-import { ClampSizes } from '@/features/inspiration/clamp-sizes'
-import { Breadcrumb } from '@/components/shared/breadcrumb'
-import { ClampedText } from '@/features/inspiration/components/clamped-text'
-import { InspirationCover } from '@/features/inspiration/components/inspiration-cover'
-import { InspirationHeader } from '@/features/inspiration/components/inspiration-header'
+import { InspirationHero } from '@/features/inspiration/components/inspiration-hero'
 import { InspirationListView } from '@/features/inspiration/components/inspiration-list-view'
 import { RelatedLists } from '@/features/inspiration/components/related-lists'
 import { StartBanner } from '@/features/inspiration/components/start-banner'
-import {
-  filterByLocale,
-  filterByOccasion,
-  pickRelatedLists,
-  splitParagraphs,
-  toOccasionCopyValues,
-} from '@/features/inspiration/inspiration'
+import { filterByLocale, pickRelatedLists } from '@/features/inspiration/inspiration'
 import { loadInspirationListsOrNone } from '@/features/inspiration/load-inspiration'
 import { loadPublicListPage } from '@/features/public-list/load-public-list-page'
 import { buildSingleLanguageAlternates } from '@/features/seo/alternates'
@@ -32,7 +22,6 @@ import { getServerTranslate } from '@/lib/i18n/server-translate'
 import { OccasionSlugs } from '@/lib/occasions/occasion-paper'
 
 const WEB_APP_URL = process.env.NEXT_PUBLIC_WEB_APP_URL ?? ''
-const COVER_SIZES = '(min-width: 1024px) 560px, 100vw'
 
 interface InspirationParams extends LocaleParams {
   slug: string
@@ -86,10 +75,9 @@ export default async function InspirationPage({
   const lists = filterByLocale(allLists, locale)
   const occasionSlug = occasion?.slug ?? OccasionSlugs.OTHER
   const relatedLists = pickRelatedLists({ lists, slug, occasionSlug })
-  const paragraphs = splitParagraphs(list.description)
   const breadcrumbLinks = buildBreadcrumbLinks({ occasion, t })
   return (
-    <div className="flex min-w-0 flex-col gap-4 pt-1 lg:gap-7 lg:pt-6 xl:px-12">
+    <div className="flex min-w-0 flex-col">
       <JsonLd
         data={buildInspirationStructuredData({
           origin: WEB_APP_URL,
@@ -98,51 +86,33 @@ export default async function InspirationPage({
           list,
         })}
       />
-      <Breadcrumb
-        label={t('inspiration.breadcrumb.label')}
-        links={breadcrumbLinks}
-        currentLabel={list.title}
+      <InspirationHero
+        title={list.title}
+        occasionSlug={occasionSlug}
+        breadcrumbLinks={breadcrumbLinks}
       />
-      <InspirationListView
-        list={list}
-        occasion={occasion}
-        cover={
-          <InspirationCover
-            cover={lists.find((summary) => summary.slug === slug)?.cover ?? null}
-            seed={list.id}
-            occasionSlug={occasionSlug}
-            sizes={COVER_SIZES}
-            isPriority
-            className="h-[150px] w-full rounded-[24px] md:h-64 lg:h-full lg:min-h-95 lg:rounded-[28px]"
-          />
-        }
-        heading={<InspirationHeader list={list} occasion={occasion} />}
-        description={
-          paragraphs.length === 0 ? null : (
-            <ClampedText
-              lines={ClampSizes.THREE_LINES}
-              paragraphs={paragraphs}
-              className="text-base leading-6 lg:text-lg lg:leading-[29px]"
-            />
-          )
-        }
-      />
-      <div className="flex min-w-0 flex-col pt-3 lg:pt-5">
-        <RelatedLists
-          title={t('inspiration.related.title')}
-          kicker={
-            occasion === null || filterByOccasion(relatedLists, occasionSlug).length === 0
-              ? null
-              : t('inspiration.related.kicker', toOccasionCopyValues(occasion))
+      <div className="flex min-w-0 flex-col pb-8 lg:pb-14 xl:px-12">
+        <InspirationListView
+          list={list}
+          occasion={occasion}
+          summary={t('inspiration.list.summary', {
+            count: list.items.length,
+            date: list.updatedAt.getTime(),
+          })}
+          relatedLists={
+            <RelatedLists title={t('inspiration.related.title')} lists={relatedLists} />
           }
-          lists={relatedLists}
-        />
-        <StartBanner
-          title={t('inspiration.cta.title')}
-          occasionTypeId={list.occasionTypeId}
-          isSignedIn={isSignedIn}
         />
       </div>
+      {isSignedIn ? null : (
+        <div className="xl:px-12">
+          <StartBanner
+            title={t('inspiration.cta.title')}
+            occasionTypeId={list.occasionTypeId}
+            isSignedIn={false}
+          />
+        </div>
+      )}
     </div>
   )
 }

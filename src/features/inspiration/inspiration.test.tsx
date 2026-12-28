@@ -2,15 +2,14 @@ import type { OccasionTypesListResponseParsed } from '@keimelion/sdk/schemas'
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { buildListItem, buildShopSource, buildSource } from '@/test/list-fixtures'
 import { createEnglishServerTranslate } from '@/test/server-translate-mock'
 import { renderWithIntl } from '@/test/test-utils'
 import { buildBreadcrumbLinks } from './breadcrumb-links'
 import { ClampSizes } from './clamp-sizes'
 import { ClampedText } from './components/clamped-text'
-import { CreatorBlock } from './components/creator-block'
 import { ExpandableList } from './components/expandable-list'
-import { ListSummaryCard } from './components/list-summary-card'
+import { InspirationAside } from './components/inspiration-aside'
+import { ListStory } from './components/list-story'
 import { pickCoverUrl } from './cover-url'
 import { buildFrequentQuestions } from './frequent-questions'
 import {
@@ -24,7 +23,6 @@ import {
   toOccasionCopyValues,
 } from './inspiration'
 import type { InspirationList } from './inspiration'
-import { countBudgets } from './list-summary'
 import { loadInspirationListsOrNone } from './load-inspiration'
 
 const server = vi.hoisted(() => ({
@@ -194,39 +192,6 @@ describe('buildBreadcrumbLinks', () => {
   })
 })
 
-describe('ListSummaryCard', () => {
-  const ITEMS = ['12.00', '30.00', '80.00', '80.01'].map((price, position) =>
-    buildListItem({
-      id: `gift-${String(position)}`,
-      name: price,
-      sources: [buildShopSource(price)],
-    }),
-  )
-
-  it('counts the gifts of each budget in the currency of the list', () => {
-    const inDollars = buildListItem({ id: 'usd', name: 'usd', sources: [buildSource('5', 'USD')] })
-
-    expect(countBudgets([...ITEMS, inDollars])).toEqual({
-      currency: 'EUR',
-      low: 1,
-      medium: 2,
-      high: 1,
-    })
-  })
-
-  it('shows the budgets, and nothing at all without price nor category', () => {
-    const { unmount } = renderWithIntl(<ListSummaryCard items={ITEMS} />)
-    expect(screen.getByText('Under €30').parentElement).toHaveTextContent('1')
-    expect(screen.getByText('€30 to €80').parentElement).toHaveTextContent('2')
-    unmount()
-
-    const { container } = renderWithIntl(
-      <ListSummaryCard items={[buildListItem({ id: 'bare', name: 'Bare' })]} />,
-    )
-    expect(container).toBeEmptyDOMElement()
-  })
-})
-
 describe('ClampedText', () => {
   it('unfolds and folds a text that does not fit', async () => {
     mockTextHeights(200, 72)
@@ -263,22 +228,58 @@ describe('ExpandableList', () => {
   })
 })
 
-describe('CreatorBlock', () => {
-  it('shows the creator with their note', () => {
-    renderWithIntl(<CreatorBlock creator={CREATOR} personalNote="All I used" paper="sky" />)
+describe('ListStory', () => {
+  it('opens with the first paragraph and unfolds the others', async () => {
+    renderWithIntl(<ListStory paragraphs={['The opening', 'The rest']} />)
 
-    expect(screen.getByText('ines')).toBeInTheDocument()
-    expect(screen.getByText('“All I used”')).toBeInTheDocument()
+    expect(screen.getByText('The opening')).not.toHaveClass('hidden')
+    expect(screen.getByText('The rest')).toHaveClass('hidden')
+    await userEvent.click(screen.getByRole('button', { name: 'Read more', expanded: false }))
+    expect(screen.getByText('The rest')).not.toHaveClass('hidden')
+    await userEvent.click(screen.getByRole('button', { name: 'Show less', expanded: true }))
+    expect(screen.getByText('The rest')).toHaveClass('hidden')
   })
 
-  it('leaves no trace of a missing note, and disappears without creator nor note', () => {
-    const { container, unmount } = renderWithIntl(
-      <CreatorBlock creator={CREATOR} personalNote={null} paper="sky" />,
-    )
-    expect(container.querySelectorAll('p')).toHaveLength(1)
+  it('has no button for one short paragraph, and disappears without a description', () => {
+    const { unmount } = renderWithIntl(<ListStory paragraphs={['Short text']} />)
+    expect(screen.queryByRole('button')).not.toBeInTheDocument()
     unmount()
 
-    const empty = renderWithIntl(<CreatorBlock creator={null} personalNote={null} paper="sky" />)
-    expect(empty.container).toBeEmptyDOMElement()
+    const { container } = renderWithIntl(<ListStory paragraphs={[]} />)
+    expect(container).toBeEmptyDOMElement()
+  })
+})
+
+describe('InspirationAside', () => {
+  const action = { isStarting: false, onStart: vi.fn() }
+
+  it('shows the creator, their note and the summary of the list', () => {
+    renderWithIntl(
+      <InspirationAside
+        list={{ creator: CREATOR, personalNote: 'All I used' }}
+        occasionSlug="birth"
+        summary="3 gifts"
+        action={action}
+      />,
+    )
+
+    const aside = screen.getByRole('complementary')
+    expect(aside).toHaveTextContent('a list imagined by ines')
+    expect(aside).toHaveTextContent('“All I used”')
+    expect(aside).toHaveTextContent('3 gifts')
+  })
+
+  it('leaves no trace of a missing creator or note', () => {
+    renderWithIntl(
+      <InspirationAside
+        list={{ creator: null, personalNote: null }}
+        occasionSlug={null}
+        summary="3 gifts"
+        action={action}
+      />,
+    )
+
+    expect(screen.queryByText(/imagined by/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/“/)).not.toBeInTheDocument()
   })
 })

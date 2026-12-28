@@ -10,7 +10,7 @@ import { getOccasionPaper } from '@/lib/occasions/occasion-paper'
 import { cn } from '@/lib/utils'
 
 const COVER_SIZES = '(min-width: 1024px) 400px, 100vw'
-const CAROUSEL_COVER_SIZES = '(min-width: 1024px) 300px, 230px'
+const CAROUSEL_COVER_SIZES = '(min-width: 1312px) 300px, (min-width: 1024px) 460px, 250px'
 
 interface InspirationCardProps {
   list: InspirationList
@@ -29,6 +29,7 @@ export async function InspirationCard({
 }: InspirationCardProps): Promise<React.JSX.Element> {
   const t = await getServerTranslate()
   const occasionSlug = getOccasionSlug(list)
+  const creatorName = list.creator?.username ?? null
   return (
     <li
       className={cn(
@@ -55,10 +56,20 @@ export async function InspirationCard({
             {list.title}
           </AppLink>
         </h3>
-        <p className="font-mono text-xs text-muted-foreground">
-          {t('inspiration.card.gift_count', { count: list.itemCount })}
-        </p>
-        <CardCreator creator={list.creator} paper={getOccasionPaper(occasionSlug)} />
+        {isInCarousel ? (
+          <p className="text-sm text-muted-foreground">
+            {creatorName === null
+              ? t('inspiration.card.gift_count', { count: list.itemCount })
+              : t('inspiration.card.gift_count_by', { count: list.itemCount, name: creatorName })}
+          </p>
+        ) : (
+          <>
+            <p className="font-mono text-xs text-muted-foreground">
+              {t('inspiration.card.gift_count', { count: list.itemCount })}
+            </p>
+            <CardCreator creator={list.creator} paper={getOccasionPaper(occasionSlug)} />
+          </>
+        )}
       </div>
     </li>
   )
