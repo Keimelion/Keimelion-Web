@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test'
 import {
   BROKEN_LIST_SLUG,
+  buildOccasionListSlug,
   CASSEROLE_ID,
   EMPTY_LIST_SLUG,
   TEA_SET_RAW_SHOP_URL,
@@ -9,6 +10,13 @@ import {
   WEDDING_TITLE,
 } from './support/public-list-fixtures'
 import { COLOR_SCHEMES, DESKTOP_VIEWPORT, VIEWPORT_BY_THEME } from './support/displays'
+import {
+  expectHeaderContrast,
+  expectNoOverflow,
+  GRADIENT_ID_BY_OCCASION,
+  OCCASIONS,
+  TOP_BAR_LINK_SELECTOR,
+} from './support/landscape-checks'
 import { expect, expectNoAccessibilityViolations, test } from './support/test'
 
 const HTTP_OK = 200
@@ -23,13 +31,19 @@ const DEVICE_RESERVATIONS_KEY = 'keimelion_reservations'
 const RESERVATION_ID = '60000000-0000-4000-8000-000000000001'
 const RESERVATION_TOKEN = 'rsv_e2e_token'
 const WEDDING_PATH = `/l/${WEDDING_SLUG}`
+const LANDSCAPE_WIDTHS = [360, 390, 768, 1024, 1301, 1440, 1920]
+const HEADER_TEXTS = {
+  large: 'main header h1',
+  small: `main header p, ${TOP_BAR_LINK_SELECTOR}`,
+}
+const STICKY_SCROLL_PX = 700
 
 function gifts(page: Page): ReturnType<Page['getByRole']> {
   return page.getByRole('list', { name: 'Gifts' })
 }
 
-function visibleFilters(page: Page): ReturnType<Page['getByRole']> {
-  return page.getByRole('radiogroup', { name: 'Filter the gifts' }).locator('visible=true')
+function filters(page: Page): ReturnType<Page['getByRole']> {
+  return page.getByRole('group', { name: 'Filter the gifts' })
 }
 
 for (const colorScheme of COLOR_SCHEMES) {
@@ -59,23 +73,48 @@ for (const colorScheme of COLOR_SCHEMES) {
       await expectNoAccessibilityViolations(page)
     })
 
-    test(`the chips filter the gifts at ${size}`, async ({ page }) => {
+    test(`the bar filters and sorts the gifts at ${size}`, async ({ page }) => {
       await page.setViewportSize(viewport)
       await page.emulateMedia({ reducedMotion: 'reduce' })
       await page.goto(WEDDING_PATH)
 
-      await visibleFilters(page).getByRole('radio', { name: 'Available 3' }).click()
+      await filters(page).getByRole('button', { name: 'Available' }).click()
       await expect(gifts(page).getByRole('listitem')).toHaveCount(3)
       await expect(page.getByText('Already reserved')).toHaveCount(0)
 
-      await visibleFilters(page).getByRole('radio', { name: 'Under €50 1' }).click()
-      await expect(gifts(page).getByRole('listitem')).toHaveCount(1)
-      await expect(gifts(page).locator('p', { hasText: 'Monstera deliciosa' })).toBeVisible()
+      await filters(page).getByRole('button', { name: 'Under €50' }).click()
+      await expect(gifts(page).getByRole('listitem')).toContainText(['Monstera deliciosa'])
 
-      await visibleFilters(page).getByRole('radio', { name: 'Kitchen' }).click()
-      await expect(gifts(page).getByRole('listitem')).toHaveCount(2)
+      await filters(page).getByRole('button', { name: '€50 and up' }).click()
+      await page.getByRole('combobox', { name: 'Sort' }).click()
+      await page.getByRole('option', { name: 'Price: high to low' }).click()
+      await expect(gifts(page).getByRole('listitem')).toContainText([
+        'Brass bedside lamp',
+        'Cast-iron casserole, 24 cm',
+        'Stoneware tea set for six',
+      ])
       await expectNoAccessibilityViolations(page)
     })
+
+    for (const occasion of OCCASIONS) {
+      test(`the ${occasion} landscape leaves the header readable at every width`, async ({
+        page,
+      }) => {
+        await page.emulateMedia({ reducedMotion: 'reduce' })
+        await page.goto(`/l/${buildOccasionListSlug(occasion)}`)
+        await expect(
+          page.locator(`#${GRADIENT_ID_BY_OCCASION[colorScheme][occasion]}`),
+        ).toBeAttached()
+        await expectNoOverflow(page, LANDSCAPE_WIDTHS)
+        await expectHeaderContrast(
+          page,
+          colorScheme === 'light'
+            ? { ...HEADER_TEXTS, comfortable: 'main header :is(h1, p)' }
+            : HEADER_TEXTS,
+          LANDSCAPE_WIDTHS,
+        )
+      })
+    }
 
     test(`this device's reservation shows at ${size}`, async ({ page }) => {
       await page.setViewportSize(viewport)
@@ -126,11 +165,62 @@ for (const colorScheme of COLOR_SCHEMES) {
 
       await expect(page.getByRole('heading', { level: 1, name: 'Our first flat' })).toBeVisible()
       await expect(page.getByRole('heading', { name: 'No gifts yet' })).toBeVisible()
-      await expect(page.getByRole('radiogroup')).toHaveCount(0)
+      await expect(filters(page)).toHaveCount(0)
       await expectNoAccessibilityViolations(page)
     })
   })
 }
+
+test('the countdown card stays in view while the gifts scroll', async ({ page }) => {
+  await page.setViewportSize({ width: DESKTOP_VIEWPORT.width, height: 600 })
+  await page.goto(WEDDING_PATH)
+  const about = page.getByRole('complementary', { name: 'About this list' })
+  await expect(about.getByText(/days to go/).first()).toBeVisible()
+
+  await page.mouse.wheel(0, STICKY_SCROLL_PX)
+
+  await expect(page.getByRole('heading', { level: 1 })).not.toBeInViewport()
+  await expect(about.getByRole('progressbar')).toBeInViewport()
+})
+
+test('the card recalls the title and the date only while the header is out of view', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: DESKTOP_VIEWPORT.width, height: 600 })
+  await page.goto(WEDDING_PATH)
+  const recap = page.getByTestId('public-list-recap')
+  await expect(page.getByRole('heading', { level: 1 })).toBeInViewport()
+  await expect(recap).toBeHidden()
+
+  await page.mouse.wheel(0, STICKY_SCROLL_PX)
+
+  await expect(recap.getByText(WEDDING_TITLE)).toBeInViewport()
+  await expect(recap.getByText(/^Wedding · /)).toBeInViewport()
+  await expectNoAccessibilityViolations(page)
+
+  await page.mouse.wheel(0, -STICKY_SCROLL_PX)
+
+  await expect(recap).toBeHidden()
+})
+
+test('on mobile the filters stay at hand and bring back the first results', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 600 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto(WEDDING_PATH)
+  await expect(filters(page)).toHaveCount(1)
+
+  await page.getByRole('contentinfo').scrollIntoViewIfNeeded()
+  const compactFilters = filters(page).last()
+  await expect(filters(page)).toHaveCount(2)
+  await expect(compactFilters).toBeInViewport()
+  await expectNoAccessibilityViolations(page)
+
+  await compactFilters.getByRole('button', { name: 'Available' }).click()
+
+  await expect(filters(page)).toHaveCount(1)
+  await expect(filters(page)).toBeInViewport()
+  await expect(gifts(page).getByRole('listitem')).toHaveCount(3)
+})
 
 test('the note of the owner follows the description', async ({ page }) => {
   await page.goto(WEDDING_PATH)

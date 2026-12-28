@@ -15,7 +15,7 @@ import '@/features/browse/components/browse-stage/browse-stage.css'
 import '@/features/browse/components/category-shelf/category-shelf.css'
 import '@/features/browse/components/product-grid.css'
 import '@/features/browse/components/promo-card/promo-card.css'
-import '@/features/list-editor/components/text-halo.css'
+import '@/features/lists/components/text-halo.css'
 import '@/features/lists/components/season-landscape/season-landscape.css'
 import '@/features/lists/components/season-landscape/occasion-landscape.css'
 

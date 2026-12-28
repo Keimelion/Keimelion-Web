@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import type { RenderResult } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { ApiError, ClientErrorCode } from '@keimelion/sdk/client'
@@ -64,6 +64,15 @@ const TEA_SET = buildListItem({
   id: TEA_SET_ID,
   name: 'Stoneware tea set for six',
   sources: [buildShopSource('64.00')],
+})
+const PLANT = buildListItem({
+  id: '10000000-0000-4000-8000-000000000008',
+  name: 'Monstera deliciosa',
+})
+const RUG = buildListItem({
+  id: '10000000-0000-4000-8000-000000000009',
+  name: 'Wool rug',
+  itemStatus: 'reserved',
 })
 const LAMP = buildListItem({
   id: LAMP_ID,
@@ -302,7 +311,7 @@ describe('reserve sheet', () => {
     reservationsApi.createReservation.mockRejectedValue(
       apiError(HttpStatus.CONFLICT, ErrorCode.CONFLICT, null),
     )
-    renderList([TEA_SET, LAMP], true)
+    renderList([TEA_SET, LAMP, PLANT, RUG], true)
 
     await user.click(screen.getByRole('button', { name: /^Reserve\s*Stoneware/ }))
 
@@ -312,10 +321,24 @@ describe('reserve sheet', () => {
     expect(router.refresh).toHaveBeenCalled()
     await user.click(within(sheet()).getByRole('button', { name: 'See available gifts' }))
 
-    const [filters] = await screen.findAllByRole('radiogroup', { name: 'Filter the gifts' })
-    expect(
-      within(filters ?? document.body).getByRole('radio', { name: /^Available/ }),
-    ).toBeChecked()
+    const filters = await screen.findByRole('group', { name: 'Filter the gifts' })
+    expect(within(filters).getByRole('button', { name: 'Available', pressed: true })).toBeVisible()
+  })
+
+  it('goes back to the whole list after a conflict when the list is too short for filters', async () => {
+    const user = userEvent.setup()
+    reservationsApi.createReservation.mockRejectedValue(
+      apiError(HttpStatus.CONFLICT, ErrorCode.CONFLICT, null),
+    )
+    renderList([TEA_SET, LAMP, RUG], true)
+
+    await user.click(screen.getByRole('button', { name: /^Reserve\s*Stoneware/ }))
+    await user.click(await within(sheet()).findByRole('button', { name: 'See available gifts' }))
+
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    })
+    expect(screen.getByText('Wool rug', { selector: 'p' })).toBeInTheDocument()
   })
 
   it('shows the field the API rejected and asks to wait after too many tries', async () => {

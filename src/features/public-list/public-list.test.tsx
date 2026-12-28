@@ -31,7 +31,15 @@ import {
   translateListKicker,
 } from './public-list'
 import type { PublicListItem } from './public-list'
-import { countCategories, filterGifts, getBudget, GiftFilters } from './public-list-filters'
+import {
+  countCategories,
+  filterGifts,
+  getBudget,
+  getFilterChoices,
+  GiftFilters,
+  GiftSorts,
+  sortGifts,
+} from './public-list-filters'
 
 vi.mock('motion/react', async (importOriginal) => {
   const { mockMotionWithReducedMotionPreference } = await import('@/test/reduced-motion-mock')
@@ -95,6 +103,15 @@ const LAMP = buildListItem({
   sources: [buildSource('120.00')],
   categories: [HOME],
 })
+const PLANT = buildListItem({
+  id: '10000000-0000-4000-8000-000000000004',
+  name: 'Monstera deliciosa',
+  sources: [buildSource('39.00')],
+})
+const TRIP = buildListItem({
+  id: '10000000-0000-4000-8000-000000000005',
+  name: 'Weekend away',
+})
 const LIVE_MODE: GiftCardMode = {
   reservedByMeIds: new Set(),
   justReservedIds: new Set(),
@@ -109,16 +126,28 @@ function renderGrid(items: PublicListItem[], mode: GiftCardMode): void {
   renderWithIntl(<GiftGrid items={items} paper="lilac" mode={mode} />)
 }
 
+interface WeddingViewProps {
+  items: PublicListItem[]
+}
+
+function WeddingView({ items }: WeddingViewProps): React.JSX.Element {
+  return <PublicListView list={buildPublicList(items)} occasion={WEDDING} isSignedIn={false} />
+}
+
 function renderPublicList(items: PublicListItem[]): void {
-  renderWithQueryClient(
-    <PublicListView list={buildPublicList(items)} occasion={WEDDING} isSignedIn={false} />,
-  )
+  renderWithQueryClient(<WeddingView items={items} />)
 }
 
 function giftCard(name: string): HTMLElement {
   const card = screen.getByText(name, { selector: 'p' }).closest('li')
   if (card === null) throw new Error(`No gift card for ${name}`)
   return card
+}
+
+function shownGiftNames(): (string | undefined)[] {
+  return within(screen.getByRole('list', { name: 'Gifts' }))
+    .getAllByRole('listitem')
+    .map((card) => card.querySelector('p')?.textContent)
 }
 
 beforeEach(() => {
@@ -245,6 +274,20 @@ describe('gift filters', () => {
     ).toEqual([cheapPlant])
   })
 
+  it('keeps the gifts at 50 or more, leaving out those without a comparable price', () => {
+    const atTheLimit = buildListItem({ id: ITEM_ID, name: 'Vase', sources: [buildSource('50')] })
+    const trip = buildListItem({ id: ITEM_ID, name: 'Trip' })
+    const dollarBike = buildListItem({
+      id: ITEM_ID,
+      name: 'Bike',
+      sources: [buildSource('900', 'USD')],
+    })
+
+    expect(
+      filterGifts([TEA_SET, atTheLimit, trip, dollarBike], GiftFilters.FROM_BUDGET, budget),
+    ).toEqual([TEA_SET, atTheLimit])
+  })
+
   it('counts categories, the most used first, and filters on them', () => {
     const categories = countCategories(items)
 
@@ -253,6 +296,66 @@ describe('gift filters', () => {
       { name: 'Home', count: 1 },
     ])
     expect(filterGifts(items, categories[1]?.filter ?? '', budget)).toEqual([LAMP])
+  })
+})
+
+describe('getFilterChoices', () => {
+  it('offers only the price filters that match a gift', () => {
+    const items = [TEA_SET, CASSEROLE, LAMP]
+
+    expect(getFilterChoices([...items, PLANT], getBudget(items))).toEqual(
+      Object.values(GiftFilters),
+    )
+    expect(getFilterChoices([...items, TRIP], getBudget(items))).toEqual([
+      GiftFilters.ALL,
+      GiftFilters.AVAILABLE,
+      GiftFilters.FROM_BUDGET,
+    ])
+  })
+
+  it('offers no filter on a list of three gifts or fewer', () => {
+    const items = [TEA_SET, CASSEROLE, PLANT]
+
+    expect(getFilterChoices(items, getBudget(items))).toEqual([])
+  })
+})
+
+describe('sortGifts', () => {
+  const trip = buildListItem({ id: ITEM_ID, name: 'Trip' })
+  const items = [trip, CASSEROLE, LAMP, TEA_SET]
+  const budget = getBudget(items)
+  const NONE_LAST: ReadonlySet<string> = new Set()
+
+  it('keeps the order of the list by default', () => {
+    expect(sortGifts({ items, sort: GiftSorts.LIST_ORDER, budget, lastIds: NONE_LAST })).toEqual(
+      items,
+    )
+  })
+
+  it('moves the given gifts to the end of the list order only', () => {
+    const lastIds = new Set([CASSEROLE_ID])
+
+    expect(sortGifts({ items, sort: GiftSorts.LIST_ORDER, budget, lastIds })).toEqual([
+      trip,
+      LAMP,
+      TEA_SET,
+      CASSEROLE,
+    ])
+    expect(sortGifts({ items, sort: GiftSorts.PRICE_ASCENDING, budget, lastIds })).toEqual([
+      TEA_SET,
+      CASSEROLE,
+      LAMP,
+      trip,
+    ])
+  })
+
+  it('sorts by price both ways, the gifts without a price always last', () => {
+    expect(
+      sortGifts({ items, sort: GiftSorts.PRICE_ASCENDING, budget, lastIds: NONE_LAST }),
+    ).toEqual([TEA_SET, CASSEROLE, LAMP, trip])
+    expect(
+      sortGifts({ items, sort: GiftSorts.PRICE_DESCENDING, budget, lastIds: NONE_LAST }),
+    ).toEqual([LAMP, CASSEROLE, TEA_SET, trip])
   })
 })
 
@@ -387,41 +490,95 @@ describe('PublicListView', () => {
   it('shows the occasion kicker, the title, the owner, the countdown, the date and the progress', () => {
     renderPublicList([TEA_SET, CASSEROLE, LAMP])
 
+    expect(screen.getByText('Wedding · June 14, 2027')).toBeInTheDocument()
     expect(screen.getByText("we're getting married!")).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 1, name: "Léa & Axel's wedding" })).toBeVisible()
-    expect(screen.getByText('a list by Léa')).toBeInTheDocument()
-    expect(screen.getByText('199 days to go')).toBeInTheDocument()
-    expect(screen.getByText('Wedding · Monday, June 14')).toBeInTheDocument()
-    expect(screen.getByRole('progressbar', { name: 'Gifts reserved' })).toHaveAttribute(
+    const about = within(screen.getByRole('complementary', { name: 'About this list' }))
+    expect(about.getByText('a list by Léa')).toBeInTheDocument()
+    expect(about.getByText('199 days to go')).toBeInTheDocument()
+    expect(about.getByText('Wedding · Monday, June 14')).toBeInTheDocument()
+    expect(about.getByRole('progressbar', { name: 'Gifts reserved' })).toHaveAttribute(
       'aria-valuetext',
       '1 of 3 gifts reserved',
     )
   })
 
-  it('filters the gifts client-side from chips with counts', async () => {
+  it('filters the gifts from the coloured pills', async () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime.bind(vi) })
-    renderPublicList([TEA_SET, CASSEROLE, LAMP])
-    const [filters] = screen.getAllByRole('radiogroup', { name: 'Filter the gifts' })
-    if (filters === undefined) throw new Error('No filters')
+    renderPublicList([TEA_SET, CASSEROLE, LAMP, PLANT])
+    const filters = within(screen.getByRole('group', { name: 'Filter the gifts' }))
+    const selectedFilter = (): string | null =>
+      filters.getByRole('button', { pressed: true }).textContent
 
-    expect(within(filters).getByRole('radio', { name: 'All 3' })).toBeChecked()
-    expect(within(filters).getByRole('radio', { name: 'Available 2' })).toBeInTheDocument()
-    expect(within(filters).getByRole('radio', { name: 'Under €50 0' })).toBeInTheDocument()
-    expect(within(filters).getByRole('radio', { name: 'Kitchen' })).toBeInTheDocument()
+    expect(filters.getAllByRole('button').map(({ textContent }) => textContent)).toEqual([
+      'All',
+      'Available',
+      'Under €50',
+      '€50 and up',
+    ])
+    expect(selectedFilter()).toBe('All')
 
-    await user.click(within(filters).getByRole('radio', { name: 'Available 2' }))
+    await user.click(filters.getByRole('button', { name: 'Available' }))
+    expect(selectedFilter()).toBe('Available')
+    expect(shownGiftNames()).toEqual([
+      'Stoneware tea set for six',
+      'Brass bedside lamp',
+      'Monstera deliciosa',
+    ])
 
-    const gifts = screen.getByRole('list', { name: 'Gifts' })
-    expect(within(gifts).getAllByRole('listitem')).toHaveLength(2)
-    expect(within(gifts).queryByText('Cast-iron casserole, 24 cm')).not.toBeInTheDocument()
+    await user.click(filters.getByRole('button', { name: 'Under €50' }))
+    expect(shownGiftNames()).toEqual(['Monstera deliciosa'])
+  })
 
-    await user.click(within(filters).getByRole('radio', { name: 'Under €50 0' }))
+  it('offers to see every gift again when none is available', async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime.bind(vi) })
+    renderPublicList(
+      [TEA_SET, CASSEROLE, LAMP, PLANT].map((gift) => ({ ...gift, itemStatus: 'reserved' })),
+    )
 
+    await user.click(screen.getByRole('button', { name: 'Available' }))
     expect(screen.getByText('Nothing here for now')).toBeInTheDocument()
+
     await user.click(screen.getByRole('button', { name: 'See all the gifts' }))
-    expect(
-      within(screen.getByRole('list', { name: 'Gifts' })).getAllByRole('listitem'),
-    ).toHaveLength(3)
+    expect(shownGiftNames()).toHaveLength(4)
+  })
+
+  it('leaves the bar out on a short list', () => {
+    renderPublicList([TEA_SET, CASSEROLE, LAMP])
+
+    expect(screen.queryByRole('group', { name: 'Filter the gifts' })).not.toBeInTheDocument()
+    expect(shownGiftNames()).toHaveLength(3)
+  })
+
+  it('shows the gifts reserved before the visit last, without moving one reserved during it', () => {
+    const { rerender } = renderWithQueryClient(<WeddingView items={[TEA_SET, CASSEROLE, LAMP]} />)
+    const order = ['Stoneware tea set for six', 'Brass bedside lamp', 'Cast-iron casserole, 24 cm']
+    expect(shownGiftNames()).toEqual(order)
+
+    rerender(<WeddingView items={[{ ...TEA_SET, itemStatus: 'reserved' }, CASSEROLE, LAMP]} />)
+
+    expect(shownGiftNames()).toEqual(order)
+  })
+
+  it('sorts the gifts by price and keeps the sort when the filter changes', async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime.bind(vi) })
+    renderPublicList([TEA_SET, LAMP, CASSEROLE, PLANT])
+
+    await user.click(screen.getByRole('combobox', { name: 'Sort' }))
+    await user.click(await screen.findByRole('option', { name: 'Price: high to low' }))
+    expect(shownGiftNames()).toEqual([
+      'Brass bedside lamp',
+      'Cast-iron casserole, 24 cm',
+      'Stoneware tea set for six',
+      'Monstera deliciosa',
+    ])
+
+    await user.click(screen.getByRole('button', { name: 'Available' }))
+    expect(shownGiftNames()).toEqual([
+      'Brass bedside lamp',
+      'Stoneware tea set for six',
+      'Monstera deliciosa',
+    ])
   })
 
   it('reads the reservations this device holds', async () => {
@@ -449,6 +606,7 @@ describe('PublicListView', () => {
     renderPublicList([])
 
     expect(screen.getByRole('heading', { name: 'No gifts yet' })).toBeInTheDocument()
-    expect(screen.queryByRole('radiogroup')).not.toBeInTheDocument()
+    expect(screen.queryByRole('group', { name: 'Filter the gifts' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('combobox', { name: 'Sort' })).not.toBeInTheDocument()
   })
 })

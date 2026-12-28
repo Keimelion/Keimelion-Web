@@ -11,9 +11,14 @@
   "public_list.filters.all": "All",
   "public_list.filters.available": "Available",
   "public_list.filters.under_budget": "Under {price}",
+  "public_list.filters.from_budget": "{price} and up",
   "public_list.filters.empty_title": "Nothing here for now",
   "public_list.filters.empty_description": "No gift matches this filter. The others are waiting just next door.",
   "public_list.filters.show_all": "See all the gifts",
+  "public_list.sort.title": "Sort",
+  "public_list.sort.list_order": "List order",
+  "public_list.sort.price_ascending": "Price: low to high",
+  "public_list.sort.price_descending": "Price: high to low",
   "public_list.empty.title": "No gifts yet",
   "public_list.empty.description": "This list is still being wrapped. Come back a little later.",
   "public_list.items.label": "Gifts",
@@ -31,5 +36,7 @@
   "public_list.item.given_short": "{given} of {wanted}",
   "public_list.header.owner": "a list by {name}",
   "public_list.header.date_long": "{date, date, ::EEEEMMMMd}",
+  "public_list.header.date_with_year": "{date, date, ::yMMMMd}",
+  "public_list.header.about": "About this list",
   "public_list.item.per_unit": "{price} each"
 }
