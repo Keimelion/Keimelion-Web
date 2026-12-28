@@ -13,6 +13,13 @@ import {
   MOBILE_VIEWPORT,
   VIEWPORT_BY_THEME,
 } from './support/displays'
+import {
+  expectHeaderContrast,
+  expectNoOverflow,
+  GRADIENT_ID_BY_OCCASION,
+  OCCASIONS,
+  TOP_BAR_LINK_SELECTOR,
+} from './support/landscape-checks'
 import type { MockApi } from './support/mock-api'
 import { expect, expectNoAccessibilityViolations, test } from './support/test'
 
@@ -36,6 +43,11 @@ const CASSEROLE_ID = '10000000-0000-4000-8000-000000000001'
 const PLATES_ID = '10000000-0000-4000-8000-000000000002'
 const MONSTERA_ID = '10000000-0000-4000-8000-000000000003'
 const SORT_ORDER_STEP = 1024
+const LANDSCAPE_WIDTHS = [360, 390, 768, 1024, 1301, 1440, 1920]
+const HEADER_TEXTS = {
+  large: 'main h1, main h1 ~ div > button',
+  small: `main header a, main header p, main header button[aria-haspopup], ${TOP_BAR_LINK_SELECTOR}`,
+}
 
 function member(id: string, username: string): NonNullable<ListFixture['owner']> {
   return { id, email: `${username.toLowerCase()}@example.com`, username, avatar: null }
@@ -195,13 +207,12 @@ for (const colorScheme of COLOR_SCHEMES) {
       await page.goto(`/lists/${LIST_ID}`)
 
       await expect(page.getByRole('heading', { level: 1, name: TITLE })).toBeVisible()
-      await expect(page.getByText('you · owner').locator('visible=true')).toBeVisible()
       await expect(page.getByText('2 editors · 3 items')).toBeVisible()
       await expect(itemsList(page).getByText('Monstera deliciosa', { exact: true })).toBeVisible()
       await expect(page.getByText('the red one!')).toBeVisible()
-      await expect(page.getByRole('link', { name: 'My lists' }).first()).toBeVisible()
-      await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toBeVisible({
-        visible: isDesktop,
+      await expect(page.locator('main').getByRole('link', { name: 'My lists' })).toBeVisible()
+      await expect(page.getByRole('button', { name: 'Share', exact: true })).toBeVisible({
+        visible: !isDesktop,
       })
       await expect(page.getByRole('heading', { name: 'Share' })).toBeVisible({
         visible: isDesktop,
@@ -214,10 +225,7 @@ for (const colorScheme of COLOR_SCHEMES) {
       await expectNoAccessibilityViolations(page)
     })
 
-    test(`the pencil on the header card opens the list details at ${size}`, async ({
-      page,
-      api,
-    }) => {
+    test(`the pencil of the header opens the list details at ${size}`, async ({ page, api }) => {
       await page.setViewportSize(viewport)
       respondWithList(api, ITEMS)
       await page.goto(`/lists/${LIST_ID}`)
@@ -271,6 +279,28 @@ for (const colorScheme of COLOR_SCHEMES) {
       await expect(page.getByRole('button', { name: 'Add a gift', exact: true })).toHaveCount(0)
       await expectNoAccessibilityViolations(page)
     })
+
+    for (const occasion of OCCASIONS) {
+      test(`the ${occasion} landscape leaves the header readable at every width`, async ({
+        page,
+        api,
+      }) => {
+        await page.emulateMedia({ reducedMotion: 'reduce' })
+        respondWithList(api, ITEMS)
+        const occasionTypeId =
+          OCCASION_TYPES_RESPONSE.find(({ label }) => label === occasion)?.id ?? null
+        api.respond(LIST_ROUTE, {
+          status: HTTP_OK,
+          body: { list: { ...LIST, occasionTypeId } } satisfies ListsGetResponseInput,
+        })
+        await page.goto(`/lists/${LIST_ID}`)
+        await expect(
+          page.locator(`#${GRADIENT_ID_BY_OCCASION[colorScheme][occasion]}`),
+        ).toBeAttached()
+        await expectNoOverflow(page, LANDSCAPE_WIDTHS)
+        await expectHeaderContrast(page, HEADER_TEXTS, LANDSCAPE_WIDTHS)
+      })
+    }
 
     test('a failed load shows the error state, then Try again loads the list', async ({
       page,

@@ -1,84 +1,29 @@
 'use client'
 
-import type { OccasionTypeSummaryParsed } from '@keimelion/sdk/schemas'
 import type { UseQueryResult } from '@tanstack/react-query'
 import { useState } from 'react'
-import { PlusIcon } from '@/components/icons'
-import { Button } from '@/components/ui/button'
-import { DEFAULT_ADD_GIFT_INTENT } from '@/features/add-gift/add-gift'
+import { Card } from '@/components/ui/card'
 import type { AddGiftIntent } from '@/features/add-gift/add-gift'
 import { EditGiftDialog } from '@/features/add-gift/components/edit-gift-dialog'
 import { useEditedItem } from '@/features/item-sheet/hooks/use-edited-item'
-import {
-  useRemoveListItem,
-  useVisibleListItems,
-} from '@/features/item-sheet/hooks/use-remove-list-item'
-import { AddGiftFab } from '@/features/list-editor/components/add-gift-fab'
+import { useRemoveListItem } from '@/features/item-sheet/hooks/use-remove-list-item'
 import { EditorEmptyState } from '@/features/list-editor/components/editor-empty-state'
-import { EditorHeader } from '@/features/list-editor/components/editor-header'
 import { ExtensionTip } from '@/features/list-editor/components/extension-tip'
+import { ItemsActions } from '@/features/list-editor/components/items-actions'
 import { ItemsList } from '@/features/list-editor/components/items-list'
 import { ItemsSkeleton } from '@/features/list-editor/components/items-skeleton'
 import { ListEditorLoadError } from '@/features/list-editor/components/list-editor-load-error'
 import { RemoveItemDialog } from '@/features/list-editor/components/remove-item-dialog'
-import { ShowGivenToggle } from '@/features/list-editor/components/show-given-toggle'
 import { useArrivedItemIds } from '@/features/list-editor/hooks/use-arrived-item-ids'
 import { useExtensionTip } from '@/features/list-editor/hooks/use-extension-tip'
 import { useReorderItems } from '@/features/list-editor/hooks/use-reorder-items'
 import { countEditors } from '@/features/collaboration/list-members'
-import type { EditorItems, EditorList, EditorRole } from '@/features/list-editor/list-editor'
+import type { EditorItems, EditorList } from '@/features/list-editor/list-editor'
 import { isAddedByHand } from '@/features/public-list/public-list'
 import type { EditorItem } from '@/features/list-editor/list-editor'
 import { getExtensionStoreUrl } from '@/lib/extension-store'
-import { useTranslate } from '@/lib/i18n/use-translate'
-import { getOccasionPaper } from '@/lib/occasions/occasion-paper'
 import type { OccasionPaper } from '@/lib/occasions/occasion-paper'
 import { useIsDesktopViewport } from '@/lib/use-is-desktop-viewport'
-
-interface EditViewProps {
-  list: EditorList
-  occasion: OccasionTypeSummaryParsed | null
-  role: EditorRole
-  itemsQuery: UseQueryResult<EditorItems>
-  currentUserId: string
-  isUnfolding: boolean
-  onEdit: () => void
-  onAddGift: (intent: AddGiftIntent) => void
-}
-
-export function EditView({
-  list,
-  occasion,
-  role,
-  currentUserId,
-  itemsQuery,
-  isUnfolding,
-  onEdit,
-  onAddGift,
-}: EditViewProps): React.JSX.Element {
-  const items = useVisibleListItems(itemsQuery.data?.items)
-  return (
-    <div className="flex min-w-0 flex-col gap-3 lg:gap-4">
-      <EditorHeader
-        list={list}
-        occasion={occasion}
-        role={role}
-        itemCount={items?.length ?? null}
-        isUnfolding={isUnfolding}
-        onEdit={onEdit}
-      />
-      <EditItems
-        list={list}
-        paper={getOccasionPaper(occasion?.slug ?? null)}
-        occasionSlug={occasion?.slug ?? null}
-        items={items}
-        itemsQuery={itemsQuery}
-        currentUserId={currentUserId}
-        onAddGift={onAddGift}
-      />
-    </div>
-  )
-}
 
 interface EditItemsProps extends FirstGiftContext {
   list: EditorList
@@ -86,6 +31,7 @@ interface EditItemsProps extends FirstGiftContext {
   items: readonly EditorItem[] | undefined
   itemsQuery: UseQueryResult<EditorItems>
   onAddGift: (intent: AddGiftIntent) => void
+  onShare: () => void
 }
 
 interface FirstGiftContext {
@@ -93,7 +39,7 @@ interface FirstGiftContext {
   currentUserId: string
 }
 
-function EditItems({
+export function EditItems({
   list,
   paper,
   items,
@@ -101,6 +47,7 @@ function EditItems({
   currentUserId,
   occasionSlug,
   onAddGift,
+  onShare,
 }: EditItemsProps): React.JSX.Element {
   if (items !== undefined) {
     return (
@@ -111,16 +58,19 @@ function EditItems({
         currentUserId={currentUserId}
         occasionSlug={occasionSlug}
         onAddGift={onAddGift}
+        onShare={onShare}
       />
     )
   }
   if (itemsQuery.isError) {
     return (
-      <ListEditorLoadError
-        error={itemsQuery.error}
-        isRetrying={itemsQuery.isFetching}
-        onRetry={() => void itemsQuery.refetch()}
-      />
+      <Card className="rounded-[28px] p-4 shadow-float">
+        <ListEditorLoadError
+          error={itemsQuery.error}
+          isRetrying={itemsQuery.isFetching}
+          onRetry={() => void itemsQuery.refetch()}
+        />
+      </Card>
     )
   }
   return <ItemsSkeleton />
@@ -131,6 +81,7 @@ interface LoadedItemsProps extends FirstGiftContext {
   paper: OccasionPaper
   items: readonly EditorItem[]
   onAddGift: (intent: AddGiftIntent) => void
+  onShare: () => void
 }
 
 function LoadedItems({
@@ -140,6 +91,7 @@ function LoadedItems({
   currentUserId,
   occasionSlug,
   onAddGift,
+  onShare,
 }: LoadedItemsProps): React.JSX.Element {
   const isDesktop = useIsDesktopViewport()
   const [isGivenShown, setIsGivenShown] = useState(false)
@@ -160,10 +112,11 @@ function LoadedItems({
         />
       ) : (
         <>
-          <ItemsToolbar
+          <ItemsActions
             isGivenShown={isGivenShown}
             onGivenShownChange={setIsGivenShown}
             onAddGift={onAddGift}
+            onShare={onShare}
           />
           <EditableItems
             list={list}
@@ -172,7 +125,6 @@ function LoadedItems({
             isGivenShown={isGivenShown}
             arrivedItemIds={arrivedItemIds}
           />
-          <AddGiftFab onAddGift={onAddGift} />
         </>
       )}
       {storeUrl === null ? null : (
@@ -240,33 +192,5 @@ function EditableItems({
         }}
       />
     </>
-  )
-}
-
-interface ItemsToolbarProps {
-  isGivenShown: boolean
-  onGivenShownChange: (isGivenShown: boolean) => void
-  onAddGift: (intent: AddGiftIntent) => void
-}
-
-function ItemsToolbar({
-  isGivenShown,
-  onGivenShownChange,
-  onAddGift,
-}: ItemsToolbarProps): React.JSX.Element {
-  const t = useTranslate()
-  return (
-    <div className="flex min-w-0 flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-      <Button
-        className="hidden lg:inline-flex"
-        onClick={() => {
-          onAddGift(DEFAULT_ADD_GIFT_INTENT)
-        }}
-      >
-        <PlusIcon />
-        {t('lists.editor.add_gift')}
-      </Button>
-      <ShowGivenToggle isGivenShown={isGivenShown} onGivenShownChange={onGivenShownChange} />
-    </div>
   )
 }

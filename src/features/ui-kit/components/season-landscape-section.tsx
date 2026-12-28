@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { Chip } from '@/components/shared/chip'
-import { SeasonLandscape } from '@/features/lists/components/season-landscape'
+import { OccasionLandscape, SeasonLandscape } from '@/features/lists/components/season-landscape'
 import { OCCASION_SKY_CLASS_NAMES } from '@/features/lists/occasion-sky'
 import { Seasons } from '@/features/lists/season'
 import type { Season } from '@/features/lists/season'
@@ -43,12 +43,7 @@ export function SeasonLandscapeSection(): React.JSX.Element {
                 SKY_CLASS_NAMES[season],
               )}
             >
-              <SeasonLandscape
-                season={season}
-                occasionSlug={null}
-                isMainGroupVisible
-                className="w-full"
-              />
+              <SeasonLandscape season={season} isMainGroupVisible className="w-full" />
             </div>
           </li>
         ))}
@@ -83,12 +78,7 @@ function OccasionLandscapes(): React.JSX.Element {
           OCCASION_SKY_CLASS_NAMES[occasionSlug],
         )}
       >
-        <SeasonLandscape
-          season={Seasons.WINTER}
-          occasionSlug={occasionSlug}
-          isMainGroupVisible
-          className="w-full"
-        />
+        <OccasionLandscape occasionSlug={occasionSlug} className="w-full" />
       </div>
     </div>
   )

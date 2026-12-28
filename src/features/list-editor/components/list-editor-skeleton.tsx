@@ -1,4 +1,9 @@
+import { PageStage, StageTones } from '@/components/shared/page-stage'
 import { Skeleton } from '@/components/ui/skeleton'
+import {
+  EDITOR_COLUMNS_CLASS_NAME,
+  EDITOR_STAGE_CLASS_NAME,
+} from '@/features/list-editor/components/editor-layout'
 import { ItemsSkeleton } from '@/features/list-editor/components/items-skeleton'
 
 interface ListEditorSkeletonProps {
@@ -7,16 +12,26 @@ interface ListEditorSkeletonProps {
 
 export function ListEditorSkeleton({ loadingLabel }: ListEditorSkeletonProps): React.JSX.Element {
   return (
-    <div role="status" className="flex flex-col gap-3 pt-3 lg:gap-[18px] lg:pt-8 xl:px-12">
+    <div role="status" className="flex min-w-0 flex-col">
       <span className="sr-only">{loadingLabel}</span>
-      <Skeleton className="h-9 w-48 rounded-pill" />
-      <div className="grid gap-7 lg:grid-cols-[minmax(0,1fr)_300px] xl:grid-cols-[minmax(0,1fr)_360px]">
-        <div className="flex flex-col gap-3 lg:gap-4">
-          <Skeleton className="h-[140px] w-full rounded-[24px] lg:h-[170px]" />
-          <Skeleton className="h-12 w-full rounded-field lg:h-[52px]" />
+      <PageStage
+        tone={StageTones.CATEGORY}
+        colorClassName="bg-rule"
+        className={EDITOR_STAGE_CLASS_NAME}
+      >
+        <div className="relative flex flex-col gap-3 pt-3.5">
+          <Skeleton className="h-6 w-28 rounded-pill" />
+          <Skeleton className="h-6 w-64 rounded-pill min-[761px]:mt-3" />
+          <Skeleton className="h-11 w-80 max-w-full min-[1301px]:h-14 min-[1301px]:w-[560px]" />
+          <Skeleton className="h-8 w-52 rounded-pill" />
+          <Skeleton className="h-8 w-56 rounded-pill" />
+        </div>
+      </PageStage>
+      <div className={EDITOR_COLUMNS_CLASS_NAME}>
+        <div className="flex min-w-0 flex-col gap-3.5 lg:gap-4">
           <ItemsSkeleton />
         </div>
-        <Skeleton className="hidden h-80 rounded-card lg:block" />
+        <Skeleton className="hidden h-[494px] rounded-[28px] lg:block" />
       </div>
     </div>
   )

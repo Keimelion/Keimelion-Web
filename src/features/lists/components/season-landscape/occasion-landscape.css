@@ -2,7 +2,7 @@
   .sc {
     animation: landscape-occasion-arrival 0.55s ease-out;
     @container season-landscape (width > 760px) {
-      top: -38px;
+      top: var(--landscape-top, -38px);
       bottom: auto;
       height: 456px;
       overflow: visible;

@@ -313,7 +313,6 @@ test.describe('desktop', () => {
       .click({ force: true })
     await expect(page).toHaveURL(`/lists/${BIRTH_LIST_ID}`)
     await expect(page.getByRole('heading', { level: 1, name: BIRTH_TITLE })).toBeVisible()
-    await expect(page.getByText('you · editor').locator('visible=true')).toBeVisible()
   })
 
   test('a list just created unfolds, then the marker leaves the URL', async ({ page, api }) => {
