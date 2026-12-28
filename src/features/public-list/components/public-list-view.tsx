@@ -17,6 +17,7 @@ import { ReserveSheet } from '@/features/reserve/components/reserve-sheet'
 import type { PublicList } from '@/features/public-list/public-list'
 import { getReservedProgress } from '@/features/public-list/reserved-progress'
 import { getOccasionPaper } from '@/lib/occasions/occasion-paper'
+import { useIsScrolledPast } from '@/lib/use-is-scrolled-past'
 import { cn } from '@/lib/utils'
 
 interface PublicListViewProps {
@@ -38,15 +39,17 @@ export function PublicListView({
   const cancelledReservation =
     cancellation.listItem === null ? null : (myReservations.get(cancellation.listItem.id) ?? null)
   const reserving = useReservingGift(list.items)
+  const heroTitle = useIsScrolledPast<HTMLHeadingElement>()
   const paper = getOccasionPaper(occasion?.slug ?? null)
   const isEmpty = list.items.length === 0
   return (
     <div className="flex min-w-0 flex-col">
-      <PublicListHero list={list} occasion={occasion} />
+      <PublicListHero list={list} occasion={occasion} titleRef={heroTitle.ref} />
       <div className="relative grid min-w-0 gap-4 lg:grid-cols-[310px_minmax(0,1fr)] lg:items-start lg:gap-[22px] min-[82rem]:grid-cols-[348px_minmax(0,1fr)] min-[82rem]:gap-7 xl:px-12">
         <PublicListAside
           list={list}
           occasion={occasion}
+          isHeroPassed={heroTitle.isScrolledPast}
           progress={getReservedProgress({
             items: list.items,
             reservedByMeIds,

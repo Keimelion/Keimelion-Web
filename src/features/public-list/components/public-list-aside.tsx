@@ -3,13 +3,12 @@
 import type { OccasionTypeSummaryParsed } from '@keimelion/sdk/schemas'
 import { AvatarStack } from '@/components/shared/avatar-stack'
 import { Countdown } from '@/components/shared/countdown'
-import { OccasionIcon } from '@/components/shared/occasion-icon'
 import { PaperEdge, PaperEdgeVariants } from '@/components/shared/paper-edge'
 import { Progress } from '@/components/shared/progress'
 import { PersonalNote } from '@/features/lists/components/personal-note'
+import { PublicListRecap } from '@/features/public-list/components/public-list-recap'
 import type { PublicList } from '@/features/public-list/public-list'
 import type { ReservedProgress } from '@/features/public-list/reserved-progress'
-import { fromCalendarDate } from '@/lib/calendar-date'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import {
   getOccasionPaper,
@@ -17,30 +16,25 @@ import {
   OCCASION_PAPER_CLASS_NAMES,
 } from '@/lib/occasions/occasion-paper'
 import type { OccasionPaper } from '@/lib/occasions/occasion-paper'
-import { OCCASION_SHAPE_BY_PAPER } from '@/lib/occasions/occasion-shape'
 import { cn } from '@/lib/utils'
 
 interface PublicListAsideProps {
-  list: Pick<PublicList, 'description' | 'personalNote' | 'eventDate' | 'owner'>
+  list: Pick<PublicList, 'title' | 'description' | 'personalNote' | 'eventDate' | 'owner'>
   occasion: OccasionTypeSummaryParsed | null
   progress: ReservedProgress | null
+  isHeroPassed: boolean
 }
 
 export function PublicListAside({
   list,
   occasion,
   progress,
+  isHeroPassed,
 }: PublicListAsideProps): React.JSX.Element {
   const t = useTranslate()
   const occasionSlug = occasion?.slug ?? null
   const paper = getOccasionPaper(occasionSlug)
   const eventDate = list.eventDate === null ? null : new Date(list.eventDate)
-  const labelParts = [
-    occasion?.label ?? null,
-    eventDate === null
-      ? null
-      : t('public_list.header.date_long', { date: fromCalendarDate(eventDate).getTime() }),
-  ].filter((part) => part !== null)
   return (
     <aside
       aria-label={t('public_list.header.about')}
@@ -49,12 +43,7 @@ export function PublicListAside({
         OCCASION_PAPER_CLASS_NAMES[paper].paper,
       )}
     >
-      {labelParts.length === 0 ? null : (
-        <p className="flex items-center gap-2 font-mono text-label uppercase">
-          <OccasionIcon shape={OCCASION_SHAPE_BY_PAPER[paper]} className="size-4 shrink-0" />
-          {labelParts.join(t('common.separator'))}
-        </p>
-      )}
+      <PublicListRecap list={list} occasion={occasion} isShown={isHeroPassed} />
       <Countdown date={eventDate} today={null} occasionKicker={null} aside={null}>
         <ListOwner owner={list.owner} paper={paper} />
       </Countdown>

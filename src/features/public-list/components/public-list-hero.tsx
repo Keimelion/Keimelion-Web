@@ -20,9 +20,14 @@ const NO_OCCASION = ''
 interface PublicListHeroProps {
   list: Pick<PublicList, 'title' | 'eventDate'>
   occasion: OccasionTypeSummaryParsed | null
+  titleRef: React.RefObject<HTMLHeadingElement | null>
 }
 
-export function PublicListHero({ list, occasion }: PublicListHeroProps): React.JSX.Element {
+export function PublicListHero({
+  list,
+  occasion,
+  titleRef,
+}: PublicListHeroProps): React.JSX.Element {
   const t = useTranslate()
   const occasionSlug = toKnownOccasionSlug(occasion?.slug ?? NO_OCCASION)
   const eventDate = list.eventDate === null ? null : new Date(list.eventDate)
@@ -52,7 +57,9 @@ export function PublicListHero({ list, occasion }: PublicListHeroProps): React.J
         occasionKicker={translateListKicker({ isInspiration: false, occasion }, t)}
         className="text-[29px] leading-8 font-bold min-[761px]:text-[34px] min-[761px]:leading-[38px] lg:text-[34px]"
       />
-      <h1 className={STAGE_TITLE_CLASS_NAME}>{list.title}</h1>
+      <h1 ref={titleRef} className={STAGE_TITLE_CLASS_NAME}>
+        {list.title}
+      </h1>
     </OccasionStage>
   )
 }

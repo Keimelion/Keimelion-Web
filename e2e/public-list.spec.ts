@@ -183,6 +183,26 @@ test('the countdown card stays in view while the gifts scroll', async ({ page })
   await expect(about.getByRole('progressbar')).toBeInViewport()
 })
 
+test('the card recalls the title and the date only while the header is out of view', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: DESKTOP_VIEWPORT.width, height: 600 })
+  await page.goto(WEDDING_PATH)
+  const recap = page.getByTestId('public-list-recap')
+  await expect(page.getByRole('heading', { level: 1 })).toBeInViewport()
+  await expect(recap).toBeHidden()
+
+  await page.mouse.wheel(0, STICKY_SCROLL_PX)
+
+  await expect(recap.getByText(WEDDING_TITLE)).toBeInViewport()
+  await expect(recap.getByText(/^Wedding · /)).toBeInViewport()
+  await expectNoAccessibilityViolations(page)
+
+  await page.mouse.wheel(0, -STICKY_SCROLL_PX)
+
+  await expect(recap).toBeHidden()
+})
+
 test('the note of the owner follows the description', async ({ page }) => {
   await page.goto(WEDDING_PATH)
 
