@@ -362,14 +362,13 @@ describe('parseListId', () => {
 })
 
 describe('ListEditor', () => {
-  it('shows the skeleton, then the header with the occasion, the countdown, the role and the people', async () => {
+  it('shows the skeleton, then the header with the occasion, the countdown and the people', async () => {
     renderEditor()
 
     expect(screen.getByRole('status')).toHaveTextContent('Loading your list')
     expect(
       await screen.findByRole('heading', { level: 1, name: "Léa & Axel's wedding" }),
     ).toBeInTheDocument()
-    expect(screen.getAllByText('you · owner')).not.toHaveLength(0)
     const kicker = screen.getByText('in 209 days').parentElement ?? document.body
     expect(kicker).toHaveTextContent(/^Wedding·/)
     expect(within(kicker).getByRole('button', { name: 'June 14, 2027' })).toBeInTheDocument()
@@ -403,7 +402,7 @@ describe('ListEditor', () => {
     expect(router.replace).toHaveBeenCalledWith(`/lists/${WEDDING_LIST_ID}`, { scroll: false })
   })
 
-  it('opens the list form prefilled from the pencil on the header card, and saves', async () => {
+  it('opens the list form prefilled from the pencil of the header, and saves', async () => {
     mockDesktopViewport(true)
     listsApi.updateList.mockResolvedValue({ ...buildEditorList(), title: 'Our wedding' })
     const user = userEvent.setup()
@@ -486,19 +485,20 @@ describe('ListEditor', () => {
     )
   })
 
-  it('shows the visibility as a single Private / Public pill, changed only from the Share panel', async () => {
+  it('shows a public list as such in the Share panel, never as a switch', async () => {
+    listsApi.fetchList.mockResolvedValue(buildEditorList({ visibility: 'public' }))
     renderEditor()
 
-    await screen.findAllByText('you · owner')
+    const panel = await screen.findByRole('complementary', { name: 'Share' })
+    expect(within(panel).getByText('Public')).toBeInTheDocument()
     expect(screen.queryByRole('switch', { name: 'Public' })).not.toBeInTheDocument()
-    expect(screen.getAllByText('Private').length).toBeGreaterThan(0)
   })
 
-  it('keeps the visibility as a tag for an editor', async () => {
+  it('never lets an editor switch the visibility', async () => {
     usersApi.fetchCurrentUser.mockResolvedValue({ ...LEA, id: AXEL_ID, username: 'Axel' })
     renderEditor()
 
-    await screen.findAllByText('you · editor')
+    await screen.findByRole('complementary', { name: 'Share' })
     expect(screen.queryByRole('switch', { name: 'Public' })).not.toBeInTheDocument()
   })
 
@@ -521,11 +521,33 @@ describe('ListEditor', () => {
     ).toBeInTheDocument()
   })
 
-  it('names an editor as such', async () => {
-    usersApi.fetchCurrentUser.mockResolvedValue({ ...LEA, id: AXEL_ID, username: 'Axel' })
+  it('leads back to the lists', async () => {
     renderEditor()
 
-    expect(await screen.findAllByText('you · editor')).not.toHaveLength(0)
+    expect(await screen.findByRole('link', { name: 'My lists' })).toHaveAttribute('href', '/lists')
+  })
+
+  it('opens the share dialog from the actions, once, when the list has gifts', async () => {
+    const user = userEvent.setup()
+    renderEditor()
+
+    await screen.findByRole('list', { name: 'Gifts on this list' })
+    await user.click(screen.getByRole('button', { name: 'Share' }))
+
+    expect(await screen.findByRole('dialog')).toBeInTheDocument()
+  })
+
+  it('keeps a share button in the header of an empty list, which has no actions', async () => {
+    const user = userEvent.setup()
+    listsApi.fetchListItems.mockResolvedValue(buildEditorItems([]))
+    itemsApi.fetchCatalogItems.mockReturnValue(new Promise(() => undefined))
+    categoriesApi.fetchCategories.mockResolvedValue([])
+    renderEditor()
+
+    await screen.findByRole('heading', { name: 'Add your first gift' })
+    await user.click(screen.getByRole('button', { name: 'Share' }))
+
+    expect(await screen.findByRole('dialog')).toBeInTheDocument()
   })
 
   it('lists every item with its cheapest price, shops, quantity and note, in order', async () => {
@@ -615,14 +637,12 @@ describe('ListEditor', () => {
     expect(router.replace).toHaveBeenCalledWith(`/lists/${WEDDING_LIST_ID}`, { scroll: false })
   })
 
-  it('opens the add flow from the floating button', async () => {
+  it('opens the add flow from the actions of the list', async () => {
     const user = userEvent.setup()
     renderEditor()
 
     await screen.findByRole('list', { name: 'Gifts on this list' })
-    const [floatingButton] = screen.getAllByRole('button', { name: 'Add a gift' })
-    if (floatingButton === undefined) throw new Error('No Add a gift button')
-    await user.click(floatingButton)
+    await user.click(screen.getByRole('button', { name: 'Add a gift' }))
 
     expect(await screen.findByRole('dialog', { name: 'Add a gift' })).toBeInTheDocument()
   })

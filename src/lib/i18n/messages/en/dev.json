@@ -364,6 +364,7 @@
   "dev.kit.feedback.detailed_toast_title": "Teacup added",
   "dev.kit.feedback.detailed_toast_description": "Now on Léa turns 30",
   "dev.kit.feedback.detailed_toast_show": "Show the notification",
+  "dev.kit.navigation.back_pill": "Back pill",
   "dev.kit.navigation.breadcrumb": "Breadcrumb",
   "dev.kit.navigation.guest_login": "Guest log in",
   "dev.kit.invitations.title": "Invitations",

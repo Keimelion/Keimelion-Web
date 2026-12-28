@@ -28,10 +28,23 @@ interface DatePickerProps extends Omit<
   label: string
   placeholder: string
   appearance: DatePickerAppearance
+  isClearable?: boolean
 }
 
 export const DatePicker = React.forwardRef<HTMLButtonElement, DatePickerProps>(
-  ({ value, onValueChange, label, placeholder, appearance, className, ...triggerProps }, ref) => {
+  (
+    {
+      value,
+      onValueChange,
+      label,
+      placeholder,
+      appearance,
+      isClearable = true,
+      className,
+      ...triggerProps
+    },
+    ref,
+  ) => {
     const t = useTranslate()
     const isDesktop = useIsDesktopViewport()
     const [isOpen, setIsOpen] = React.useState(false)
@@ -78,7 +91,7 @@ export const DatePicker = React.forwardRef<HTMLButtonElement, DatePickerProps>(
             </BottomSheet>
           </>
         )}
-        {value === null || triggerProps.disabled === true ? null : (
+        {value === null || !isClearable || triggerProps.disabled === true ? null : (
           <button
             type="button"
             onClick={() => {

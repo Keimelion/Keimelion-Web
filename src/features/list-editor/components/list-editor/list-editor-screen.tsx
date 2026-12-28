@@ -8,10 +8,12 @@ import { AddGiftDialog } from '@/features/add-gift/components/add-gift-dialog'
 import { usePasteAnywhere } from '@/features/add-gift/hooks/use-paste-anywhere'
 import { ListCollaboration } from '@/features/collaboration/components/list-collaboration'
 import { EditListDialog } from '@/features/list-editor/components/edit-list-dialog'
-import { EditView } from '@/features/list-editor/components/edit-view'
-import { EditorToolbar } from '@/features/list-editor/components/editor-toolbar'
+import { EditItems } from '@/features/list-editor/components/edit-items'
+import { EditorHeader } from '@/features/list-editor/components/editor-header'
+import { EDITOR_COLUMNS_CLASS_NAME } from '@/features/list-editor/components/editor-layout'
 import { SharePanelSlot } from '@/features/list-editor/components/share-panel-slot'
 import { useListItems } from '@/features/list-editor/hooks/use-list-items'
+import { useVisibleListItems } from '@/features/item-sheet/hooks/use-remove-list-item'
 import { useRememberLastUsedList } from '@/features/lists/hooks/use-remember-last-used-list'
 import { ShareDialogHost, ShareDialogs } from '@/features/share/components/share-dialog-host'
 import type { ShareDialog } from '@/features/share/components/share-dialog-host'
@@ -42,6 +44,7 @@ export function ListEditorScreen({
   const [isEditOpen, setIsEditOpen] = useState(false)
   const [shareDialog, setShareDialog] = useState<ShareDialog | null>(null)
   const itemsQuery = useListItems(list.id)
+  const items = useVisibleListItems(itemsQuery.data?.items)
   const isDesktop = useIsDesktopViewport()
   const paper = getOccasionPaper(occasion?.slug ?? null)
   useRememberLastUsedList(currentUserId, list.id)
@@ -51,27 +54,33 @@ export function ListEditorScreen({
       setAddGiftIntent({ type: AddGiftIntents.LINK, sourceUrl })
     },
   )
+  const openShare = (): void => {
+    setShareDialog(ShareDialogs.LINK)
+  }
   return (
-    <div className="flex min-w-0 flex-col gap-2 pt-2 lg:gap-[18px] lg:pt-8 xl:px-12">
-      <EditorToolbar
-        listTitle={list.title}
-        onShare={() => {
-          setShareDialog(ShareDialogs.LINK)
+    <div className="flex min-w-0 flex-col">
+      <EditorHeader
+        list={list}
+        occasion={occasion}
+        itemCount={items?.length ?? null}
+        isUnfolding={isJustCreated}
+        hasShareButton={items === undefined || items.length === 0}
+        onEdit={() => {
+          setIsEditOpen(true)
         }}
+        onShare={openShare}
       />
-      <div className="grid min-w-0 gap-7 lg:grid-cols-[minmax(0,1fr)_300px] xl:grid-cols-[minmax(0,1fr)_360px]">
-        <div className="min-w-0">
-          <EditView
+      <div className={EDITOR_COLUMNS_CLASS_NAME}>
+        <div className="flex min-w-0 flex-col gap-3.5 lg:gap-4">
+          <EditItems
             list={list}
-            occasion={occasion}
-            role={role}
-            currentUserId={currentUserId}
+            paper={paper}
+            occasionSlug={occasion?.slug ?? null}
+            items={items}
             itemsQuery={itemsQuery}
-            isUnfolding={isJustCreated}
-            onEdit={() => {
-              setIsEditOpen(true)
-            }}
+            currentUserId={currentUserId}
             onAddGift={setAddGiftIntent}
+            onShare={openShare}
           />
         </div>
         <SharePanelSlot

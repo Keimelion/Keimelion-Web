@@ -28,8 +28,8 @@ export function SharePanelSlot({
   const t = useTranslate()
   const titleId = useId()
   return (
-    <aside aria-labelledby={titleId} className="hidden lg:block">
-      <Card className="sticky top-6 flex flex-col gap-4 p-[22px]">
+    <aside aria-labelledby={titleId} className="hidden h-full lg:block">
+      <Card className="sticky top-6 flex flex-col gap-4 rounded-[28px] p-[22px] shadow-float">
         <div className="flex items-center justify-between gap-2">
           <h2 id={titleId} className="text-2xl leading-7">
             {t('lists.editor.share_title')}

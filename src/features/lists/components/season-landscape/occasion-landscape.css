@@ -2,81 +2,11 @@
   .sc {
     animation: landscape-occasion-arrival 0.55s ease-out;
     @container season-landscape (width > 760px) {
-      top: -38px;
+      top: var(--landscape-top, -38px);
       bottom: auto;
       height: 456px;
       overflow: visible;
     }
-  }
-  .volc {
-    animation: landscape-dove-flight 26s linear infinite;
-    animation-delay: -9s;
-  }
-  .ondl {
-    animation: landscape-slow-hover 3.4s ease-in-out infinite alternate;
-  }
-  .cbob {
-    animation: landscape-dove-bob 0.42s ease-in-out infinite alternate;
-  }
-  .wc {
-    animation: landscape-dove-wing 0.42s ease-in-out infinite alternate;
-  }
-  .bal2 {
-    animation: landscape-balance 2.6s ease-in-out infinite alternate;
-  }
-  .mont {
-    animation: landscape-balloon-rise 7s ease-in-out infinite alternate;
-  }
-  .nt {
-    animation: landscape-music-note 4.8s ease-out infinite;
-  }
-  .feu {
-    animation: landscape-firework 6s ease-out infinite;
-  }
-  .roc {
-    animation: landscape-rocking 3s ease-in-out infinite alternate;
-  }
-  .zz {
-    animation: landscape-snore 3.9s ease-out infinite;
-  }
-  .mx {
-    animation: landscape-sheep-walk 7.2s linear infinite;
-  }
-  .my {
-    animation: landscape-sheep-jump 7.2s infinite;
-  }
-  .pat {
-    animation: landscape-leg-swing 0.34s ease-in-out infinite alternate;
-  }
-  .nac {
-    animation: landscape-turn-back 60s linear infinite;
-  }
-  .mb {
-    transform: translate(var(--x), var(--y));
-    opacity: var(--o);
-    animation: landscape-carousel-back 24s linear infinite;
-  }
-  .man {
-    animation: landscape-carousel-horse 2.7s ease-in-out infinite alternate;
-  }
-  .tr {
-    animation: landscape-carousel-trail 24s linear infinite;
-  }
-  .mf {
-    transform: translate(var(--x), var(--y));
-    opacity: var(--o);
-    animation: landscape-carousel-front 24s linear infinite;
-  }
-  .ry {
-    transform: var(--m);
-    opacity: var(--o);
-    animation: landscape-carousel-ray 24s linear infinite;
-  }
-  .fri {
-    animation: landscape-frieze 1.95s linear infinite;
-  }
-  .gde {
-    animation: landscape-turn 60s linear infinite;
   }
   @media (prefers-reduced-motion: reduce) {
     .my {
@@ -89,6 +19,105 @@
     }
   }
 }
+
+.mb,
+.mf {
+  transform: translate(var(--x), var(--y));
+  opacity: var(--o);
+}
+
+.ry {
+  transform: var(--m);
+  opacity: var(--o);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .volc {
+    animation: landscape-dove-flight 26s linear infinite;
+    animation-delay: -9s;
+  }
+
+  .ondl {
+    animation: landscape-slow-hover 3.4s ease-in-out infinite alternate;
+  }
+
+  .cbob {
+    animation: landscape-dove-bob 0.42s ease-in-out infinite alternate;
+  }
+
+  .wc {
+    animation: landscape-dove-wing 0.42s ease-in-out infinite alternate;
+  }
+
+  .bal2 {
+    animation: landscape-balance 2.6s ease-in-out infinite alternate;
+  }
+
+  .mont {
+    animation: landscape-balloon-rise 7s ease-in-out infinite alternate;
+  }
+
+  .nt {
+    animation: landscape-music-note 4.8s ease-out infinite;
+  }
+
+  .feu {
+    animation: landscape-firework 6s ease-out infinite;
+  }
+
+  .roc {
+    animation: landscape-rocking 3s ease-in-out infinite alternate;
+  }
+
+  .zz {
+    animation: landscape-snore 3.9s ease-out infinite;
+  }
+
+  .mx {
+    animation: landscape-sheep-walk 7.2s linear infinite;
+  }
+
+  .my {
+    animation: landscape-sheep-jump 7.2s infinite;
+  }
+
+  .pat {
+    animation: landscape-leg-swing 0.34s ease-in-out infinite alternate;
+  }
+
+  .nac {
+    animation: landscape-turn-back 60s linear infinite;
+  }
+
+  .mb {
+    animation: landscape-carousel-back 24s linear infinite;
+  }
+
+  .man {
+    animation: landscape-carousel-horse 2.7s ease-in-out infinite alternate;
+  }
+
+  .tr {
+    animation: landscape-carousel-trail 24s linear infinite;
+  }
+
+  .mf {
+    animation: landscape-carousel-front 24s linear infinite;
+  }
+
+  .ry {
+    animation: landscape-carousel-ray 24s linear infinite;
+  }
+
+  .fri {
+    animation: landscape-frieze 1.95s linear infinite;
+  }
+
+  .gde {
+    animation: landscape-turn 60s linear infinite;
+  }
+}
+
 @keyframes landscape-occasion-arrival {
   from {
     opacity: 0;
