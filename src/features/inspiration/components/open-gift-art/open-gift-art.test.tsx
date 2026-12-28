@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { renderWithIntl } from '@/test/test-utils'
 import { MainObjects, OpenGiftArt, SmallObjects, TallObjects } from '.'
 import type { GiftContents, GiftObjectName } from '.'
+import { HEART_PATH } from './effects/glyph-paths'
 
 const CONTENTS: GiftContents = {
   tall: [TallObjects.LAMP, TallObjects.PINWHEEL],
@@ -75,5 +76,21 @@ describe('OpenGiftArt', () => {
     wait(3000)
     expect(firstLetter).not.toBeInTheDocument()
     expect(document.querySelector('[data-gift-object="letter"]')).toBeInTheDocument()
+  })
+
+  it('shows the note and the rising heart of the letter above the lamp light', () => {
+    renderWithIntl(<OpenGiftArt className="w-full" contents={CONTENTS} />)
+    tapObject(TallObjects.LAMP)
+    tapObject(SmallObjects.LETTER)
+
+    const lampLight = document.querySelector('radialGradient')
+    const note = screen.getAllByText('love you lots').at(-1)
+    const heart = [...document.querySelectorAll(`path[d="${HEART_PATH}"]`)].at(-1)
+    expect(lampLight?.compareDocumentPosition(note ?? lampLight)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    )
+    expect(lampLight?.compareDocumentPosition(heart ?? lampLight)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    )
   })
 })
