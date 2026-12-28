@@ -5,6 +5,7 @@ import { DatePicker, DatePickerAppearances } from '@/components/shared/date-pick
 import { InlineEdit } from '@/components/shared/inline-edit'
 import { useEditListInline } from '@/features/list-editor/hooks/use-edit-list-inline'
 import type { EditorList } from '@/features/list-editor/list-editor'
+import { LIST_DESCRIPTION_CLASS_NAME } from '@/features/lists/list-description-styles'
 import { listFormInputSchema, toListEventDate } from '@/features/lists/lists.input-schemas'
 import { useTranslate } from '@/lib/i18n/use-translate'
 
@@ -45,7 +46,7 @@ export function DescriptionEdit({ list }: ListInlineEditProps): React.JSX.Elemen
       className={
         list.description === null
           ? 'font-hand text-[29px] leading-[34px] font-bold text-hand-on-paper'
-          : 'text-[17px] leading-6 font-semibold'
+          : LIST_DESCRIPTION_CLASS_NAME
       }
     />
   )

@@ -43,6 +43,7 @@ const CASSEROLE_ID = '10000000-0000-4000-8000-000000000001'
 const PLATES_ID = '10000000-0000-4000-8000-000000000002'
 const MONSTERA_ID = '10000000-0000-4000-8000-000000000003'
 const SORT_ORDER_STEP = 1024
+const LIST_DESCRIPTION = 'Thank you for being part of it. Pick whatever you like.'
 const LANDSCAPE_WIDTHS = [360, 390, 768, 1024, 1301, 1440, 1920]
 const HEADER_TEXTS = {
   large: 'main h1, main h1 ~ div > button',
@@ -291,7 +292,9 @@ for (const colorScheme of COLOR_SCHEMES) {
           OCCASION_TYPES_RESPONSE.find(({ label }) => label === occasion)?.id ?? null
         api.respond(LIST_ROUTE, {
           status: HTTP_OK,
-          body: { list: { ...LIST, occasionTypeId } } satisfies ListsGetResponseInput,
+          body: {
+            list: { ...LIST, occasionTypeId, description: LIST_DESCRIPTION },
+          } satisfies ListsGetResponseInput,
         })
         await page.goto(`/lists/${LIST_ID}`)
         await expect(

@@ -239,7 +239,6 @@ describe('ListForm in edit mode', () => {
         eventDate: '2027-06-14',
         tags: ['kitchen'],
         description: 'Thank you for being part of it.',
-        personalNote: null,
       },
     })
   })
@@ -268,31 +267,11 @@ describe('ListForm in edit mode', () => {
     })
   })
 
-  it('lets the owner write a personal note, counted and limited to 240 characters', async () => {
-    const user = userEvent.setup()
-    const { onSaved } = renderEditForm(true)
-    const note = screen.getByRole('textbox', { name: /^A word about this list/ })
-    expect(screen.getByText('0/240')).toBeInTheDocument()
+  it('offers the description as the only text to write', () => {
+    renderEditForm(true)
 
-    await user.click(note)
-    await user.paste('a'.repeat(241))
-    await user.click(screen.getByRole('button', { name: 'Save' }))
-    expect(await screen.findByText('Keep it to 240 characters at most.')).toBeInTheDocument()
-    expect(listsApi.updateList).not.toHaveBeenCalled()
-
-    await user.clear(note)
-    await user.paste('All I really used')
-    expect(screen.getByText('17/240')).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Save' }))
-
-    await waitFor(() => {
-      expect(onSaved).toHaveBeenCalled()
-    })
-    expect(listsApi.updateList).toHaveBeenCalledWith(
-      expect.objectContaining({
-        changes: expect.objectContaining({ personalNote: 'All I really used' }) as unknown,
-      }),
-    )
+    expect(screen.getByRole('textbox', { name: /^Description/ })).toBeInTheDocument()
+    expect(screen.queryByRole('textbox', { name: /A word about/ })).not.toBeInTheDocument()
   })
 
   it('lets an editor change the name, tags and description only', async () => {

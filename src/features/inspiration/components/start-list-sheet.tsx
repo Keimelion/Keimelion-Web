@@ -80,7 +80,6 @@ function StartForm({ list, occasion, startList }: StartListSheetProps): React.JS
       eventDate: null,
       tags: [],
       description: '',
-      personalNote: '',
     },
   })
   const isBusy = startList.isStarting

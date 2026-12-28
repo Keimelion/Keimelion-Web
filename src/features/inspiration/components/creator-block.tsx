@@ -2,7 +2,7 @@
 
 import { CreatorAvatar } from '@/features/inspiration/components/creator-avatar'
 import type { InspirationCreator } from '@/features/inspiration/inspiration'
-import { PersonalNote } from '@/features/lists/components/personal-note'
+import { PersonalNote } from '@/features/inspiration/components/personal-note'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import type { OccasionPaper } from '@/lib/occasions/occasion-paper'
 
