@@ -1,6 +1,6 @@
 'use client'
 
-import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+import { usePathname, useSearchParams } from 'next/navigation'
 import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { buildBrowseSearch, NO_BROWSE_FILTERS } from '@/features/browse/browse'
 import type { BrowseBudget, BrowseFilters, BrowseSort } from '@/features/browse/browse'
@@ -31,7 +31,6 @@ export interface BrowseFiltersState {
 }
 
 export function useBrowseFilters(): BrowseFiltersState {
-  const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
   const query = parseSearchQueryParam(searchParams.get(BROWSE_QUERY_PARAM))
@@ -59,18 +58,16 @@ export function useBrowseFilters(): BrowseFiltersState {
     (changes: Partial<BrowseFilters>): void => {
       const nextFilters = { ...latestFiltersRef.current, ...changes }
       latestFiltersRef.current = nextFilters
-      router.replace(resolveHref(nextFilters), { scroll: false })
+      window.history.replaceState(null, '', resolveHref(nextFilters))
     },
-    [router, resolveHref],
+    [resolveHref],
   )
 
   const setQuery = useCallback(
     (nextQuery: string): void => {
-      const nextFilters = { ...latestFiltersRef.current, query: nextQuery }
-      latestFiltersRef.current = nextFilters
-      window.history.replaceState(null, '', resolveHref(nextFilters))
+      applyFilters({ query: nextQuery })
     },
-    [resolveHref],
+    [applyFilters],
   )
   const setCategorySlug = useCallback(
     (nextCategorySlug: string | null): void => {
