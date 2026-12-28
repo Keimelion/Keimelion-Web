@@ -1,12 +1,8 @@
 'use client'
 
 import type { OccasionTypeSummaryParsed } from '@keimelion/sdk/schemas'
-import { OccasionIcon } from '@/components/shared/occasion-icon'
+import { ListDetailsLine } from '@/features/public-list/components/list-details-line'
 import type { PublicList } from '@/features/public-list/public-list'
-import { fromCalendarDate } from '@/lib/calendar-date'
-import { useTranslate } from '@/lib/i18n/use-translate'
-import { getOccasionPaper } from '@/lib/occasions/occasion-paper'
-import { OCCASION_SHAPE_BY_PAPER } from '@/lib/occasions/occasion-shape'
 import { cn } from '@/lib/utils'
 
 interface PublicListRecapProps {
@@ -20,15 +16,6 @@ export function PublicListRecap({
   occasion,
   isShown,
 }: PublicListRecapProps): React.JSX.Element {
-  const t = useTranslate()
-  const details = [
-    occasion?.label ?? null,
-    list.eventDate === null
-      ? null
-      : t('public_list.header.date_long', {
-          date: fromCalendarDate(new Date(list.eventDate)).getTime(),
-        }),
-  ].filter((detail) => detail !== null)
   return (
     <div
       aria-hidden="true"
@@ -39,15 +26,12 @@ export function PublicListRecap({
       )}
     >
       <div className="flex min-h-0 flex-col overflow-hidden">
-        {details.length === 0 ? null : (
-          <p className="flex items-center gap-2 pb-2 font-mono text-label uppercase">
-            <OccasionIcon
-              shape={OCCASION_SHAPE_BY_PAPER[getOccasionPaper(occasion?.slug ?? null)]}
-              className="size-4 shrink-0"
-            />
-            {details.join(t('common.separator'))}
-          </p>
-        )}
+        <ListDetailsLine
+          occasion={occasion}
+          eventDate={list.eventDate}
+          dateLabelId="public_list.header.date_long"
+          className="flex items-center gap-2 pb-2 font-mono text-label uppercase [&_svg]:size-4 [&_svg]:shrink-0"
+        />
         <p className="line-clamp-3 font-display text-[26px] leading-[30px] font-extrabold tracking-[-0.035em] wrap-anywhere">
           {list.title}
         </p>

@@ -1,6 +1,11 @@
 'use client'
 
-import { Countdown, forgetCountdownClaims, toCalendarDayKey } from '@/components/shared/countdown'
+import {
+  Countdown,
+  CountdownKicker,
+  forgetCountdownClaims,
+  toCalendarDayKey,
+} from '@/components/shared/countdown'
 import { toCalendarDate } from '@/lib/calendar-date'
 import type { MessageId } from '@/lib/i18n/messages'
 import { useTranslate } from '@/lib/i18n/use-translate'
@@ -53,35 +58,32 @@ interface CountdownCardProps {
 
 function CountdownCard({ sample }: CountdownCardProps): React.JSX.Element {
   const t = useTranslate()
+  const date = sample.daysBeforeEvent === null ? null : toCalendarDate(createEventDate())
+  const today = sample.daysBeforeEvent === null ? null : createEventDate(-sample.daysBeforeEvent)
   const card = (
     <div
       className={cn(
-        'overflow-hidden rounded-[24px] px-[18px] pt-[18px] pb-[34px] text-ink',
+        'flex flex-col gap-2 overflow-hidden rounded-[24px] px-[18px] pt-[18px] pb-[34px] text-ink',
         OCCASION_PAPER_CLASS_NAMES[sample.paper].paper,
       )}
     >
-      <Countdown
-        date={sample.daysBeforeEvent === null ? null : toCalendarDate(createEventDate())}
-        today={sample.daysBeforeEvent === null ? null : createEventDate(-sample.daysBeforeEvent)}
+      <CountdownKicker
+        date={date}
+        today={today}
         occasionKicker={t(
           sample.daysBeforeEvent === null
             ? 'dev.kit.countdown.home_kicker'
             : 'dev.kit.countdown.wedding_kicker',
         )}
-        aside={
-          <span className="font-mono text-label uppercase">
-            {t('dev.kit.countdown.aside', { date: createEventDate().getTime() })}
-          </span>
-        }
-      >
-        <h3 className="text-[28px] leading-[30px]">
-          {t(
-            sample.daysBeforeEvent === null
-              ? 'dev.kit.countdown.home_title'
-              : 'dev.kit.countdown.wedding_title',
-          )}
-        </h3>
-      </Countdown>
+      />
+      <h3 className="text-[28px] leading-[30px]">
+        {t(
+          sample.daysBeforeEvent === null
+            ? 'dev.kit.countdown.home_title'
+            : 'dev.kit.countdown.wedding_title',
+        )}
+      </h3>
+      <Countdown date={date} today={today} />
     </div>
   )
   if (sample.daysBeforeEvent === null || sample.daysBeforeEvent < 0) return card

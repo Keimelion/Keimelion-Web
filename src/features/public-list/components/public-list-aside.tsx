@@ -44,9 +44,8 @@ export function PublicListAside({
       )}
     >
       <PublicListRecap list={list} occasion={occasion} isShown={isHeroPassed} />
-      <Countdown date={eventDate} today={null} occasionKicker={null} aside={null}>
-        <ListOwner owner={list.owner} paper={paper} />
-      </Countdown>
+      <ListOwner owner={list.owner} paper={paper} />
+      <Countdown date={eventDate} today={null} />
       {list.description === null ? null : (
         <p className="text-sm leading-5 wrap-anywhere lg:text-[15px] lg:leading-[22px]">
           {list.description}

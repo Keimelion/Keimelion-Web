@@ -4,6 +4,7 @@ import { toCalendarDate } from '@/lib/calendar-date'
 import { reducedMotionPreference } from '@/test/reduced-motion-mock'
 import { renderWithIntl } from '@/test/test-utils'
 import { Countdown } from './countdown'
+import { CountdownKicker } from './countdown-kicker'
 import { forgetCountdownClaims } from './countdown-memory'
 import { toCalendarDayKey } from './countdown-state'
 
@@ -15,9 +16,7 @@ vi.mock('motion/react', async (importOriginal) => {
 const EVENT_DAY = new Date(2027, 5, 14)
 const EVENT_DATE = toCalendarDate(EVENT_DAY)
 const KICKER = "we're getting married!"
-const TITLE = "Léa & Axel's wedding"
 const ROLL_TIMEOUT_MS = 4000
-const ASIDE = 'SAT JUNE 14'
 
 function daysBefore(days: number): Date {
   return new Date(2027, 5, 14 - days)
@@ -25,9 +24,10 @@ function daysBefore(days: number): Date {
 
 function renderCountdown(date: Date | null, today: Date | null): ReturnType<typeof renderWithIntl> {
   return renderWithIntl(
-    <Countdown date={date} today={today} occasionKicker={KICKER} aside={<span>{ASIDE}</span>}>
-      <h3>{TITLE}</h3>
-    </Countdown>,
+    <>
+      <CountdownKicker date={date} today={today} occasionKicker={KICKER} />
+      <Countdown date={date} today={today} />
+    </>,
   )
 }
 
@@ -48,18 +48,6 @@ describe('Countdown', () => {
     expect(screen.getByText(KICKER)).toBeInTheDocument()
     expect(screen.getByText('209 days to go')).toBeInTheDocument()
     expect(screen.getAllByText('9')).not.toHaveLength(0)
-    expect(screen.getByText(ASIDE)).toBeInTheDocument()
-  })
-
-  it('leaves the kicker out when the page shows it elsewhere', () => {
-    renderWithIntl(
-      <Countdown date={EVENT_DATE} today={daysBefore(3)} occasionKicker={null} aside={null}>
-        {null}
-      </Countdown>,
-    )
-
-    expect(screen.getByText('3 days to go')).toBeInTheDocument()
-    expect(screen.queryByText('almost there!')).not.toBeInTheDocument()
   })
 
   it('switches the kicker to "almost there!" 7 days or less ahead', () => {
@@ -75,7 +63,6 @@ describe('Countdown', () => {
 
     expect(screen.getByText('see you tomorrow!')).toBeInTheDocument()
     expect(screen.getByText('Tomorrow')).toBeInTheDocument()
-    expect(screen.getByText(ASIDE)).toBeInTheDocument()
   })
 
   it('celebrates with confetti once per visit on the day itself', () => {
@@ -83,7 +70,6 @@ describe('Countdown', () => {
 
     expect(screen.getByText("it's the big day!")).toBeInTheDocument()
     expect(screen.getByText('Today, June 14')).toBeInTheDocument()
-    expect(screen.queryByText(ASIDE)).not.toBeInTheDocument()
     expect(screen.getByTestId('confetti')).toBeInTheDocument()
 
     unmount()
@@ -112,7 +98,6 @@ describe('Countdown', () => {
     renderCountdown(null, daysBefore(3))
 
     expect(screen.getByText(KICKER)).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: TITLE })).toBeInTheDocument()
     expect(screen.queryByText(/days to go/)).not.toBeInTheDocument()
   })
 

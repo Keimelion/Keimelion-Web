@@ -10,7 +10,7 @@ import {
 } from '@/components/ui/select'
 import { cn } from '@/lib/utils'
 
-export interface FilterSelectOption<Value extends string> {
+interface FilterSelectOption<Value extends string> {
   value: Value
   label: string
 }

@@ -19,12 +19,12 @@ export const GiftSorts = {
 
 export type GiftSort = (typeof GiftSorts)[keyof typeof GiftSorts]
 
-export const BUDGET_LIMIT = 50
+const BUDGET_LIMIT = 50
 
 const CATEGORY_FILTER_PREFIX = 'category:'
 const MAX_CATEGORY_FILTERS = 5
 
-export interface CategoryCount {
+interface CategoryCount {
   filter: string
   name: string
   count: number

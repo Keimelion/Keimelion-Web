@@ -9,7 +9,6 @@ import { wiggle } from '@/lib/motion'
 import { fromCalendarDate } from '@/lib/calendar-date'
 import { cn } from '@/lib/utils'
 import { claimDailyFlip, claimVisitCelebration } from './countdown-memory'
-import { CountdownKicker } from './countdown-kicker'
 import { CountdownPhases, getCountdownState, toCalendarDayKey } from './countdown-state'
 import type { CountdownState } from './countdown-state'
 import { SplitFlapDigit } from './split-flap-digit'
@@ -19,35 +18,20 @@ import { useClientToday } from './use-client-today'
 interface CountdownProps {
   date: Date | null
   today: Date | null
-  occasionKicker: string | null
-  aside: React.ReactNode
-  children: React.ReactNode
 }
 
-export function Countdown({
-  date,
-  today,
-  occasionKicker,
-  aside,
-  children,
-}: CountdownProps): React.JSX.Element {
+export function Countdown({ date, today }: CountdownProps): React.JSX.Element | null {
   const clientToday = useClientToday(today)
-  const eventDay = date === null ? null : fromCalendarDate(date)
+  if (date === null || clientToday === null) return null
+  const eventDay = fromCalendarDate(date)
   return (
     <div className="relative flex min-w-0 flex-col gap-2">
-      {occasionKicker === null ? null : (
-        <CountdownKicker date={date} today={today} occasionKicker={occasionKicker} />
-      )}
-      {children}
-      {eventDay === null || clientToday === null ? null : (
-        <CountdownValue
-          state={getCountdownState(eventDay, clientToday)}
-          eventDate={eventDay}
-          eventDayKey={toCalendarDayKey(eventDay)}
-          todayKey={toCalendarDayKey(clientToday)}
-          aside={aside}
-        />
-      )}
+      <CountdownValue
+        state={getCountdownState(eventDay, clientToday)}
+        eventDate={eventDay}
+        eventDayKey={toCalendarDayKey(eventDay)}
+        todayKey={toCalendarDayKey(clientToday)}
+      />
     </div>
   )
 }
@@ -57,7 +41,6 @@ interface CountdownValueProps {
   eventDate: Date
   eventDayKey: string
   todayKey: string
-  aside: React.ReactNode
 }
 
 function CountdownValue({
@@ -65,34 +48,29 @@ function CountdownValue({
   eventDate,
   eventDayKey,
   todayKey,
-  aside,
 }: CountdownValueProps): React.JSX.Element {
   const t = useTranslate()
   switch (state.phase) {
     case CountdownPhases.FAR:
     case CountdownPhases.NEAR:
       return (
-        <CountdownRow aside={aside}>
-          <DaysLeft
-            daysLeft={state.daysLeft}
-            isNear={state.phase === CountdownPhases.NEAR}
-            flipKey={`${eventDayKey}:${todayKey}`}
-            claimFlip={() => claimDailyFlip(eventDayKey, todayKey)}
-          />
-        </CountdownRow>
+        <DaysLeft
+          daysLeft={state.daysLeft}
+          isNear={state.phase === CountdownPhases.NEAR}
+          flipKey={`${eventDayKey}:${todayKey}`}
+          claimFlip={() => claimDailyFlip(eventDayKey, todayKey)}
+        />
       )
     case CountdownPhases.TOMORROW:
       return (
-        <CountdownRow aside={aside}>
-          <p className="flex items-center gap-2.5">
-            <motion.span className="inline-flex text-brand" {...wiggle}>
-              <BowIcon className="size-7" />
-            </motion.span>
-            <span className="font-display text-2xl font-extrabold tracking-[-0.035em]">
-              {t('common.countdown.tomorrow')}
-            </span>
-          </p>
-        </CountdownRow>
+        <p className="flex items-center gap-2.5">
+          <motion.span className="inline-flex text-brand" {...wiggle}>
+            <BowIcon className="size-7" />
+          </motion.span>
+          <span className="font-display text-2xl font-extrabold tracking-[-0.035em]">
+            {t('common.countdown.tomorrow')}
+          </span>
+        </p>
       )
     case CountdownPhases.TODAY:
       return <TheDay eventDate={eventDate} eventDayKey={eventDayKey} />
@@ -101,20 +79,6 @@ function CountdownValue({
     default:
       return state.phase satisfies never
   }
-}
-
-interface CountdownRowProps {
-  aside: React.ReactNode
-  children: React.ReactNode
-}
-
-function CountdownRow({ aside, children }: CountdownRowProps): React.JSX.Element {
-  return (
-    <div className="flex min-w-0 items-center justify-between gap-3">
-      {children}
-      {aside}
-    </div>
-  )
 }
 
 interface DaysLeftProps {
