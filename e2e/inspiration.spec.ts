@@ -307,7 +307,7 @@ test('the index leads to the newest list, all the others, the occasions and a bl
   await expect(page.getByRole('link', { name: INSPIRATION_TITLE })).toHaveCount(0)
 
   const pills = page.getByRole('navigation', { name: 'Occasions' })
-  await pills.getByRole('link', { name: 'Birth' }).click()
+  await pills.getByRole('link', { name: 'Birth', exact: true }).click()
   await expect(page).toHaveURL('/fr/inspiration/occasion/birth')
   await expect(
     page.getByRole('heading', { level: 1, name: 'Idées de liste de naissance' }),
