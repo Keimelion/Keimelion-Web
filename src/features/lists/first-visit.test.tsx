@@ -8,13 +8,10 @@ import type {
   ListsListResponseParsed,
   OccasionTypesListResponseParsed,
   UserDetailParsed,
-  UsersListReservationsResponseParsed,
-  UsersListViewedListsResponseParsed,
 } from '@keimelion/sdk/schemas'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { buildEditorList, buildPublicList } from '@/test/list-fixtures'
+import { buildEditorList } from '@/test/list-fixtures'
 import { renderWithQueryClient } from '@/test/test-utils'
-import { ListsAround } from './components/lists-around'
 import { ListsStage } from './components/lists-stage'
 import { MyLists } from './components/my-lists'
 import { resetFirstVisit } from './first-visit-store'
@@ -30,8 +27,6 @@ const occasionTypesApi = vi.hoisted(() => ({
 }))
 const usersApi = vi.hoisted(() => ({
   fetchCurrentUser: vi.fn<() => Promise<UserDetailParsed>>(),
-  fetchMyReservations: vi.fn<() => Promise<UsersListReservationsResponseParsed>>(),
-  fetchViewedLists: vi.fn<() => Promise<UsersListViewedListsResponseParsed>>(),
 }))
 const collaboratorsApi = vi.hoisted(() => ({
   fetchMyListInvites: vi.fn<() => Promise<CollaboratorsListInvitesResponseParsed>>(),
@@ -52,7 +47,6 @@ const WEDDING_TYPE_ID = 'a1a1a1a1-a1a1-4a1a-8a1a-a1a1a1a1a1a1'
 const BIRTH_TYPE_ID = 'b2b2b2b2-b2b2-4b2b-8b2b-b2b2b2b2b2b2'
 const NEW_LIST_ID = 'c3c3c3c3-c3c3-4c3c-8c3c-c3c3c3c3c3c3'
 const EMPTY_PAGE = { items: [], pagination: { page: 1, limit: 20, total: 0, totalPages: 0 } }
-const LATER_MESSAGE = /^Your friends' and family's lists/
 
 const LEA: UserDetailParsed = {
   id: '6f1c2a4e-0b7d-4c35-9e21-3a8f5d6b7c90',
@@ -88,8 +82,6 @@ beforeEach(() => {
     { id: BIRTH_TYPE_ID, slug: 'birth', label: 'Birth', emoji: null },
   ])
   usersApi.fetchCurrentUser.mockResolvedValue(LEA)
-  usersApi.fetchMyReservations.mockResolvedValue(EMPTY_PAGE)
-  usersApi.fetchViewedLists.mockResolvedValue(EMPTY_PAGE)
   collaboratorsApi.fetchMyListInvites.mockResolvedValue(EMPTY_PAGE)
 })
 
@@ -198,25 +190,5 @@ describe('FirstVisit', () => {
     await waitFor(() => {
       expect(container.querySelector('.bg-sky-wedding')).not.toBeInTheDocument()
     })
-  })
-})
-
-describe('ListsAround', () => {
-  it('sums up the other lists in one line while there is nothing to show', async () => {
-    renderWithQueryClient(<ListsAround />)
-
-    expect(await screen.findByText(LATER_MESSAGE)).toBeInTheDocument()
-    expect(screen.queryByRole('region')).not.toBeInTheDocument()
-  })
-
-  it("shows a friend's list already opened, even before a first list", async () => {
-    usersApi.fetchViewedLists.mockResolvedValue({
-      items: [{ ...buildPublicList([]), title: 'Our big day' }],
-      pagination: { page: 1, limit: 12, total: 1, totalPages: 1 },
-    })
-    renderWithQueryClient(<ListsAround />)
-
-    expect(await screen.findByRole('link', { name: 'Our big day' })).toBeInTheDocument()
-    expect(screen.queryByText(LATER_MESSAGE)).not.toBeInTheDocument()
   })
 })
