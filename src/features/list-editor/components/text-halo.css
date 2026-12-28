@@ -2,12 +2,14 @@
   text-shadow:
     0 0 2px var(--text-halo),
     0 0 3px var(--text-halo),
-    0 0 5px var(--text-halo),
-    0 0 5px var(--text-halo),
-    0 0 8px var(--text-halo),
-    0 0 8px var(--text-halo),
-    0 0 12px var(--text-halo),
-    0 0 18px var(--text-halo),
+    0 0 4px var(--text-halo),
+    0 0 4px var(--text-halo),
+    0 0 6px var(--text-halo),
+    0 0 6px var(--text-halo),
+    0 0 9px var(--text-halo),
+    0 0 9px var(--text-halo),
+    0 0 13px var(--text-halo),
+    0 0 19px var(--text-halo),
     0 0 28px var(--text-halo);
 
   & button {
