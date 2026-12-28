@@ -13,6 +13,17 @@ const GRADIENT_ID_BY_LANDSCAPE = {
   light: { winter: 'h-g', spring: 'p-gr', summer: 'e-g', autumn: 'a-g' },
   dark: { winter: 'nh-g', spring: 'np-g', summer: 'ne-g', autumn: 'na-g' },
 } as const
+const GRADIENT_ID_BY_OCCASION = {
+  light: { Wedding: 'm-g', Birth: 'b-g', 'First apartment': 'd-g', Birthday: 'a1-g', Other: 'o-g' },
+  dark: {
+    Wedding: 'mn-g',
+    Birth: 'bn-g',
+    'First apartment': 'dn-g',
+    Birthday: 'an-g',
+    Other: 'on-g',
+  },
+} as const
+const OCCASIONS = ['Wedding', 'Birth', 'First apartment', 'Birthday', 'Other'] as const
 const SEASONS = ['winter', 'spring', 'summer', 'autumn'] as const
 const WIDTHS = [360, 390, 761, 820, 1024, 1081, 1300, 1440, 1920]
 const CONTRAST_WIDTHS = [390, 1440]
@@ -49,28 +60,30 @@ for (const colorScheme of COLOR_SCHEMES) {
         await page.emulateMedia({ reducedMotion: 'reduce' })
         await page.clock.setFixedTime(new Date(DAY_BY_SEASON[season]))
         await page.goto('/lists')
-        await expect(page.getByText('hi Léa!')).toBeVisible()
+        await expect(page.getByText('welcome, Léa!')).toBeVisible()
         await expect(
           page.locator(`#${GRADIENT_ID_BY_LANDSCAPE[colorScheme][season]}`),
         ).toBeAttached()
         await expect(page.locator('.season-landscape .mn').first()).toBeAttached()
 
-        for (const width of WIDTHS) {
-          await resizeTo(page, width)
-          expect(await findElementsBehindTitle(page), `${String(width)} px`).toEqual([])
-          expect(await overflowsSideways(page), `${String(width)} px`).toBe(false)
-        }
-        await page.addStyleTag({ content: '* { transition: none !important; }' })
-        for (const width of CONTRAST_WIDTHS) {
-          await resizeTo(page, width)
-          const contrasts = await measureHeaderContrasts(page, width)
-          expect(contrasts.length).toBeGreaterThan(2)
-          contrasts.forEach(({ text, isTitle, ratio }) => {
-            expect(ratio, `${text} at ${String(width)} px`).toBeGreaterThanOrEqual(
-              isTitle ? LARGE_TEXT_CONTRAST : TEXT_CONTRAST,
-            )
-          })
-        }
+        await expectNothingBehindTitle(page)
+        await expectNoOverflow(page)
+        await expectHeaderContrast(page, CONTRAST_WIDTHS)
+      })
+    }
+
+    for (const occasion of OCCASIONS) {
+      test(`the ${occasion} landscape leaves the header readable at every width`, async ({
+        page,
+      }) => {
+        await page.emulateMedia({ reducedMotion: 'reduce' })
+        await page.goto('/lists')
+        await page.getByRole('button', { name: occasion, exact: true }).click()
+        await expect(
+          page.locator(`#${GRADIENT_ID_BY_OCCASION[colorScheme][occasion]}`),
+        ).toBeAttached()
+        await expectNoOverflow(page)
+        await expectHeaderContrast(page, WIDTHS)
       })
     }
   })
@@ -87,6 +100,34 @@ test('the landscape follows the theme without a reload', async ({ page }) => {
   await expect(page.locator('#nh-g')).toBeAttached()
   await expect(page.locator('#h-g')).toHaveCount(0)
 })
+
+async function expectNothingBehindTitle(page: Page): Promise<void> {
+  for (const width of WIDTHS) {
+    await resizeTo(page, width)
+    expect(await findElementsBehindTitle(page), `${String(width)} px`).toEqual([])
+  }
+}
+
+async function expectNoOverflow(page: Page): Promise<void> {
+  for (const width of WIDTHS) {
+    await resizeTo(page, width)
+    expect(await overflowsSideways(page), `${String(width)} px`).toBe(false)
+  }
+}
+
+async function expectHeaderContrast(page: Page, widths: readonly number[]): Promise<void> {
+  await page.addStyleTag({ content: '* { transition: none !important; }' })
+  for (const width of widths) {
+    await resizeTo(page, width)
+    const contrasts = await measureHeaderContrasts(page, width)
+    expect(contrasts.length).toBeGreaterThan(2)
+    contrasts.forEach(({ text, isTitle, ratio }) => {
+      expect
+        .soft(ratio, `${text} at ${String(width)} px`)
+        .toBeGreaterThanOrEqual(isTitle ? LARGE_TEXT_CONTRAST : TEXT_CONTRAST)
+    })
+  }
+}
 
 async function resizeTo(page: Page, width: number): Promise<void> {
   await page.setViewportSize({ width, height: VIEWPORT_HEIGHT })

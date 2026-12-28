@@ -156,6 +156,16 @@
   --color-sky-spring: var(--sky-spring);
   --color-sky-summer: var(--sky-summer);
   --color-sky-autumn: var(--sky-autumn);
+  --color-sky-wedding: var(--sky-wedding);
+  --color-sky-birth: var(--sky-birth);
+  --color-sky-first-home: var(--sky-first-home);
+  --color-sky-birthday: var(--sky-birthday);
+  --color-sky-other: var(--sky-other);
+  --color-mist-wedding: var(--mist-wedding);
+  --color-mist-birth: var(--mist-birth);
+  --color-mist-first-home: var(--mist-first-home);
+  --color-mist-birthday: var(--mist-birthday);
+  --color-mist-other: var(--mist-other);
   --color-shelf-top: var(--shelf-top);
   --color-shelf-front: var(--shelf-front);
   --color-shelf-label: var(--shelf-label);

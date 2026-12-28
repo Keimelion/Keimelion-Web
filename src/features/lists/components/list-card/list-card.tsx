@@ -46,7 +46,7 @@ export function ListCard({
       corner={<VisibilityTag visibility={list.visibility} variant={VisibilityTagVariants.CARD} />}
       isJustCreated={isJustCreated}
     >
-      <ListCardBody list={list} occasion={occasion} gifts={gifts} />
+      <ListCardBody list={list} occasion={occasion} gifts={gifts} isJustCreated={isJustCreated} />
     </ListCardFrame>
   )
 }
@@ -65,9 +65,15 @@ interface ListCardBodyProps {
   list: MyList
   occasion: OccasionTypeSummaryParsed | null
   gifts: readonly EditorItem[] | null
+  isJustCreated: boolean
 }
 
-function ListCardBody({ list, occasion, gifts }: ListCardBodyProps): React.JSX.Element {
+function ListCardBody({
+  list,
+  occasion,
+  gifts,
+  isJustCreated,
+}: ListCardBodyProps): React.JSX.Element {
   const t = useTranslate()
   const currentUserId = useSignedInUserId()
   const people = getListPeople(list, getOccasionPaper(occasion?.slug ?? null)).map((person) =>
@@ -75,7 +81,7 @@ function ListCardBody({ list, occasion, gifts }: ListCardBodyProps): React.JSX.E
   )
   return (
     <div className="flex min-h-16 items-center gap-3 px-5 pt-3.5 pb-4">
-      {gifts === null ? null : <ListCardGifts gifts={gifts} />}
+      {gifts === null ? null : <ListCardGifts gifts={gifts} isJustCreated={isJustCreated} />}
       <div className="ml-auto">
         <AvatarStack
           people={people}

@@ -5,6 +5,7 @@ import { FirstVisit } from '@/features/lists/components/first-visit'
 import { ListsSkeleton } from '@/features/lists/components/lists-skeleton'
 import { useCurrentUser } from '@/features/auth/hooks/use-current-user'
 import { useCreatedListId } from '@/features/lists/hooks/use-created-list-id'
+import { useIsFirstVisit } from '@/features/lists/hooks/use-is-first-visit'
 import { useMyLists } from '@/features/lists/hooks/use-my-lists'
 import { useOccasionTypes } from '@/features/lists/hooks/use-occasion-types'
 import { isConnectionError } from '@/lib/api-errors'
@@ -19,6 +20,7 @@ export function MyLists(): React.JSX.Element {
   const userQuery = useCurrentUser()
   const occasionTypesQuery = useOccasionTypes()
   const createdListId = useCreatedListId()
+  const isFirstVisit = useIsFirstVisit()
   const lists = listsQuery.data
   const user = userQuery.data
   if (!isHydrated) return <MyListsSkeleton />
@@ -50,8 +52,10 @@ export function MyLists(): React.JSX.Element {
       />
     )
   }
-  if (lists.length === 0) {
-    return <FirstVisit userName={user.username} />
+  if (isFirstVisit) {
+    return (
+      <FirstVisit lists={lists} currentUserId={user.id} occasionTypes={occasionTypesQuery.data} />
+    )
   }
   return (
     <ListsBoard

@@ -373,5 +373,10 @@
   "dev.kit.landscapes.winter": "Hiver",
   "dev.kit.landscapes.spring": "Printemps",
   "dev.kit.landscapes.summer": "Été",
-  "dev.kit.landscapes.autumn": "Automne"
+  "dev.kit.landscapes.autumn": "Automne",
+  "dev.kit.landscapes.wedding": "Mariage",
+  "dev.kit.landscapes.birth": "Naissance",
+  "dev.kit.landscapes.first_home": "Premier appartement",
+  "dev.kit.landscapes.birthday": "Anniversaire",
+  "dev.kit.landscapes.other": "Autre"
 }

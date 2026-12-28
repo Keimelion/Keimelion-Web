@@ -5,6 +5,8 @@ import { useTheme } from 'next-themes'
 import { Seasons } from '@/features/lists/season'
 import type { Season } from '@/features/lists/season'
 import { useIsHydrated } from '@/lib/use-is-hydrated'
+import { OccasionSlugs } from '@/lib/occasions/occasion-paper'
+import type { OccasionSlug } from '@/lib/occasions/occasion-paper'
 import { cn } from '@/lib/utils'
 import type { LandscapeProps } from './landscapes/landscape-props'
 
@@ -42,21 +44,68 @@ const NIGHT_LANDSCAPES: LandscapesBySeason = {
   }),
 }
 
+type OccasionLandscapes = Readonly<Record<OccasionSlug, React.ComponentType>>
+
+const DAY_OCCASION_LANDSCAPES: OccasionLandscapes = {
+  [OccasionSlugs.WEDDING]: dynamic(
+    async () => (await import('./landscapes/wedding-day')).WeddingDay,
+    { ssr: false },
+  ),
+  [OccasionSlugs.BIRTH]: dynamic(async () => (await import('./landscapes/birth-day')).BirthDay, {
+    ssr: false,
+  }),
+  [OccasionSlugs.FIRST_HOME]: dynamic(
+    async () => (await import('./landscapes/first-home-day')).FirstHomeDay,
+    { ssr: false },
+  ),
+  [OccasionSlugs.BIRTHDAY]: dynamic(
+    async () => (await import('./landscapes/birthday-day')).BirthdayDay,
+    { ssr: false },
+  ),
+  [OccasionSlugs.OTHER]: dynamic(async () => (await import('./landscapes/other-day')).OtherDay, {
+    ssr: false,
+  }),
+}
+
+const NIGHT_OCCASION_LANDSCAPES: OccasionLandscapes = {
+  [OccasionSlugs.WEDDING]: dynamic(
+    async () => (await import('./landscapes/wedding-night')).WeddingNight,
+    { ssr: false },
+  ),
+  [OccasionSlugs.BIRTH]: dynamic(
+    async () => (await import('./landscapes/birth-night')).BirthNight,
+    { ssr: false },
+  ),
+  [OccasionSlugs.FIRST_HOME]: dynamic(
+    async () => (await import('./landscapes/first-home-night')).FirstHomeNight,
+    { ssr: false },
+  ),
+  [OccasionSlugs.BIRTHDAY]: dynamic(
+    async () => (await import('./landscapes/birthday-night')).BirthdayNight,
+    { ssr: false },
+  ),
+  [OccasionSlugs.OTHER]: dynamic(
+    async () => (await import('./landscapes/other-night')).OtherNight,
+    { ssr: false },
+  ),
+}
+
 interface SeasonLandscapeProps {
   season: Season
+  occasionSlug: OccasionSlug | null
   isMainGroupVisible: boolean
   className?: string | undefined
 }
 
 export function SeasonLandscape({
   season,
+  occasionSlug,
   isMainGroupVisible,
   className,
 }: SeasonLandscapeProps): React.JSX.Element {
   const isHydrated = useIsHydrated()
   const { resolvedTheme } = useTheme()
-  const landscapes = resolvedTheme === DARK_THEME ? NIGHT_LANDSCAPES : DAY_LANDSCAPES
-  const Landscape = landscapes[season]
+  const isNight = resolvedTheme === DARK_THEME
   return (
     <div
       aria-hidden="true"
@@ -66,7 +115,36 @@ export function SeasonLandscape({
         className,
       )}
     >
-      {isHydrated ? <Landscape isMainGroupVisible={isMainGroupVisible} /> : null}
+      {isHydrated ? (
+        <Landscape
+          season={season}
+          occasionSlug={occasionSlug}
+          isMainGroupVisible={isMainGroupVisible}
+          isNight={isNight}
+        />
+      ) : null}
     </div>
   )
+}
+
+interface LandscapeDrawingProps extends LandscapeProps {
+  season: Season
+  occasionSlug: OccasionSlug | null
+  isNight: boolean
+}
+
+function Landscape({
+  season,
+  occasionSlug,
+  isMainGroupVisible,
+  isNight,
+}: LandscapeDrawingProps): React.JSX.Element {
+  if (occasionSlug !== null) {
+    const landscapes = isNight ? NIGHT_OCCASION_LANDSCAPES : DAY_OCCASION_LANDSCAPES
+    const OccasionLandscape = landscapes[occasionSlug]
+    return <OccasionLandscape />
+  }
+  const landscapes = isNight ? NIGHT_LANDSCAPES : DAY_LANDSCAPES
+  const SeasonalLandscape = landscapes[season]
+  return <SeasonalLandscape isMainGroupVisible={isMainGroupVisible} />
 }
