@@ -81,6 +81,17 @@
   --sky-spring: #c9e6f7;
   --sky-summer: #ffdf8a;
   --sky-autumn: #fbcf9f;
+  --sky-wedding: var(--paper-lilac);
+  --sky-birth: var(--paper-rose);
+  --sky-first-home: var(--paper-sky);
+  --sky-birthday: var(--paper-mustard);
+  --sky-other: var(--paper-mint);
+
+  --mist-wedding: #faf0fc;
+  --mist-birth: #fff1f2;
+  --mist-first-home: #f0f8ff;
+  --mist-birthday: #fff8e0;
+  --mist-other: #f0fcf4;
 
   --shelf-top: #d9a066;
   --shelf-front: #a86d3a;
@@ -204,6 +215,17 @@
   --sky-spring: #15304c;
   --sky-summer: #2a2159;
   --sky-autumn: #38204a;
+  --sky-wedding: #2c2156;
+  --sky-birth: #3b2459;
+  --sky-first-home: #1a2a5e;
+  --sky-birthday: #1f2252;
+  --sky-other: #0f3a3d;
+
+  --mist-wedding: var(--sky-wedding);
+  --mist-birth: var(--sky-birth);
+  --mist-first-home: var(--sky-first-home);
+  --mist-birthday: var(--sky-birthday);
+  --mist-other: var(--sky-other);
 
   --shelf-top: #8f6238;
   --shelf-front: #5d3b1f;

@@ -16,6 +16,7 @@ import '@/features/browse/components/category-shelf/category-shelf.css'
 import '@/features/browse/components/product-grid.css'
 import '@/features/browse/components/promo-card/promo-card.css'
 import '@/features/lists/components/season-landscape/season-landscape.css'
+import '@/features/lists/components/season-landscape/occasion-landscape.css'
 
 const displayFont = Bricolage_Grotesque({
   subsets: ['latin'],

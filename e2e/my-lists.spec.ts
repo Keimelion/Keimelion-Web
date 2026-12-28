@@ -22,7 +22,9 @@ type ListFixture = ListsListResponseInput['items'][number]
 
 const SESSION_COOKIE_NAME = 'keimelion_web_session'
 const HTTP_OK = 200
+const HTTP_CREATED = 201
 const HTTP_NO_CONTENT = 204
+const CREATE_LIST_ROUTE = 'POST /v1/lists'
 const VIEWED_LISTS_PATH = '/v1/users/me/viewed-lists'
 const HTTP_SERVER_ERROR = 500
 const FAILED_RESOURCE_ERROR = 'Failed to load resource: the server responded with a status of'
@@ -181,14 +183,36 @@ for (const colorScheme of COLOR_SCHEMES) {
       await expectNoAccessibilityViolations(page)
     })
 
-    test(`a first visit asks what to celebrate at ${size}`, async ({ page }) => {
+    test(`a first visit creates a list from an occasion at ${size}`, async ({ page, api }) => {
       await page.setViewportSize(viewport)
       await page.emulateMedia({ reducedMotion: 'reduce' })
+      api.respond(CREATE_LIST_ROUTE, {
+        status: HTTP_CREATED,
+        body: { list: { ...WEDDING_LIST, title: 'Our wedding', eventDate: null } },
+      })
       await page.goto('/lists')
 
+      const card = section(page, 'What are we celebrating?')
       await expect(page.getByText('welcome, Léa!')).toBeVisible()
-      await expect(page.getByRole('heading', { name: 'What are we celebrating?' })).toBeVisible()
-      await expect(page.getByText('a wedding?')).toBeVisible()
+      await expect(section(page, "My friends' lists")).toBeVisible()
+      await expect(section(page, "Gifts I'm giving")).toBeVisible()
+      await expect(
+        card.getByRole('link', { name: 'Start from a ready-made list' }),
+      ).toHaveAttribute('href', '/en/inspiration')
+      await expectNoAccessibilityViolations(page)
+
+      await card.getByRole('button', { name: 'Wedding' }).click()
+      await expect(card.getByLabel('The name of your list')).toHaveValue('Our wedding')
+      await expect(card.getByRole('button', { name: 'Create my list' })).toBeInViewport()
+      await expectNoAccessibilityViolations(page)
+
+      await card.getByRole('button', { name: 'Create my list' }).click()
+      const ready = section(page, 'Your list is ready')
+      await expect(ready.getByText('Ready for a first gift')).toBeVisible()
+      await expect(ready.getByRole('link', { name: 'Add a first gift' })).toHaveAttribute(
+        'href',
+        `/lists/${WEDDING_LIST_ID}`,
+      )
       await expectNoAccessibilityViolations(page)
     })
 

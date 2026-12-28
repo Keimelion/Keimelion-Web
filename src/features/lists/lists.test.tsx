@@ -1,4 +1,4 @@
-import { act, screen, waitFor, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { ApiError, ClientErrorCode } from '@keimelion/sdk/client'
 import type {
@@ -90,8 +90,6 @@ const BIRTH_TYPE_ID = 'b2b2b2b2-b2b2-4b2b-8b2b-b2b2b2b2b2b2'
 const WEDDING_LIST_ID = 'c3c3c3c3-c3c3-4c3c-8c3c-c3c3c3c3c3c3'
 const BIRTH_LIST_ID = 'd4d4d4d4-d4d4-4d4d-8d4d-d4d4d4d4d4d4'
 const PARTY_LIST_ID = 'e5e5e5e5-e5e5-4e5e-8e5e-e5e5e5e5e5e5'
-const FLAP_STEP_MS = 1400
-const FLAP_REMAINING_STEPS = ['birthday', 'other', 'wedding']
 const CREATED_AT = new Date('2026-11-01T00:00:00.000Z')
 
 const OCCASION_TYPES: OccasionTypesListResponseParsed = [
@@ -304,45 +302,6 @@ describe('MyLists', () => {
       'href',
       `/lists/${BIRTH_LIST_ID}`,
     )
-  })
-
-  it('welcomes a first visit with the flap card and Create my first list', async () => {
-    reducedMotionPreference.isReduced = true
-    listsApi.fetchLists.mockResolvedValue(listsPage([]))
-    renderWithQueryClient(<MyLists />)
-
-    expect(
-      await screen.findByRole('heading', { name: 'What are we celebrating?' }),
-    ).toBeInTheDocument()
-    expect(screen.getByText('welcome, Léa!')).toBeInTheDocument()
-    expect(screen.getByText('a wedding?')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Create my first list' })).toHaveAttribute(
-      'href',
-      '/lists/new',
-    )
-  })
-
-  it('flips the first-visit card through the occasions, once', async () => {
-    vi.useRealTimers()
-    vi.useFakeTimers({ shouldAdvanceTime: true })
-    listsApi.fetchLists.mockResolvedValue(listsPage([]))
-    renderWithQueryClient(<MyLists />)
-
-    expect(await screen.findByText('a birth?')).toBeInTheDocument()
-    act(() => {
-      vi.advanceTimersByTime(FLAP_STEP_MS)
-    })
-    expect(screen.getByText('a first home?')).toBeInTheDocument()
-    FLAP_REMAINING_STEPS.forEach(() => {
-      act(() => {
-        vi.advanceTimersByTime(FLAP_STEP_MS)
-      })
-    })
-    expect(screen.getByText('a wedding?')).toBeInTheDocument()
-    act(() => {
-      vi.advanceTimersByTime(FLAP_STEP_MS)
-    })
-    expect(screen.getByText('a wedding?')).toBeInTheDocument()
   })
 
   it('says it is only the connection when the API cannot be reached, then retries', async () => {
