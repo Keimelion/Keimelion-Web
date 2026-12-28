@@ -32,7 +32,7 @@ export function GiftThumb({
       pattern={getGiftPattern(listItem.id)}
       mode={wrapMode}
       onDone={onWrapDone ?? ignoreDone}
-      isWideOnDesktop
+      isCard
       className={cn('shrink-0', THUMB_CARD_BOX_CLASS_NAME, className)}
     >
       {thumb}

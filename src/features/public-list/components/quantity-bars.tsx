@@ -26,12 +26,12 @@ export function QuantityBars({
       aria-label={t('public_list.item.given', { given, wanted })}
       className={cn('flex min-w-0 items-center gap-2', className)}
     >
-      <span className="flex shrink-0 gap-[3px]">
+      <span className="flex min-w-0 gap-[3px]">
         {Array.from({ length: barCount }, (_bar, position) => (
           <span
             key={position}
             className={cn(
-              'h-2 w-2 rounded-[4px] lg:w-3.5',
+              'h-2 w-3.5 min-w-1 shrink rounded-[4px]',
               position < filledCount ? 'bg-success' : 'bg-rule',
             )}
           />

@@ -34,7 +34,7 @@ interface WrappedGiftProps {
   pattern?: GiftPattern
   mode: WrappedGiftMode
   onDone: () => void
-  isWideOnDesktop?: boolean
+  isCard?: boolean
   pace?: number
   className?: string | undefined
   children?: React.ReactNode
@@ -45,7 +45,7 @@ export function WrappedGift({
   pattern = GiftPatterns.DOTS,
   mode,
   onDone,
-  isWideOnDesktop = false,
+  isCard = false,
   pace = 1,
   className,
   children,
@@ -72,7 +72,7 @@ export function WrappedGift({
             pattern={pattern}
             timeline={isAnimated ? paceTimeline(resolveTimeline(mode), pace) : NO_MOTION}
             onDone={isAnimated ? onDone : null}
-            isWideOnDesktop={isWideOnDesktop}
+            isCard={isCard}
             isBowLast={mode === WrappedGiftModes.WRAP}
           />
         </PresenceContext>
@@ -97,7 +97,7 @@ interface GiftWrappingProps {
   pattern: GiftPattern
   timeline: GiftTimeline
   onDone: (() => void) | null
-  isWideOnDesktop: boolean
+  isCard: boolean
   isBowLast: boolean
 }
 
@@ -106,12 +106,12 @@ function GiftWrapping({
   pattern,
   timeline,
   onDone,
-  isWideOnDesktop,
+  isCard,
   isBowLast,
 }: GiftWrappingProps): React.JSX.Element {
   const patternId = useId()
   const widePatternId = useId()
-  const wideFill: WideFillStyle | undefined = isWideOnDesktop
+  const wideFill: WideFillStyle | undefined = isCard
     ? { '--wide-fill': `url(#${widePatternId})` }
     : undefined
   const paperCompletion = onDone === null || isBowLast ? {} : { onAnimationComplete: onDone }
@@ -126,7 +126,7 @@ function GiftWrapping({
     >
       <defs>
         <GiftPaperPattern id={patternId} pattern={pattern} paper={paper} />
-        {isWideOnDesktop ? (
+        {isCard ? (
           <GiftPaperPattern
             id={widePatternId}
             pattern={pattern}
@@ -139,7 +139,7 @@ function GiftWrapping({
         width="100"
         height="100"
         fill={`url(#${patternId})`}
-        className={cn(isWideOnDesktop && 'lg:fill-(--wide-fill)')}
+        className={cn(isCard && 'fill-(--wide-fill)')}
         {...timeline.paper}
         {...paperCompletion}
       />
@@ -147,21 +147,22 @@ function GiftWrapping({
         x={RIBBON_OFFSET}
         width={RIBBON_WIDTH}
         height="100"
-        className={cn('fill-gift-ribbon', isWideOnDesktop && 'lg:w-[4px] lg:[x:48px]')}
+        className={cn('fill-gift-ribbon', isCard && 'md:w-[4px] md:[x:48px]')}
         {...timeline.verticalRibbon}
       />
       <motion.rect
         y={RIBBON_OFFSET}
         width="100"
         height={RIBBON_WIDTH}
-        className={cn('fill-gift-ribbon', isWideOnDesktop && 'lg:h-[4px] lg:[y:48px]')}
+        className={cn('fill-gift-ribbon', isCard && 'md:h-[4px] md:[y:48px]')}
         {...timeline.horizontalRibbon}
       />
       <g
         transform="translate(20 18) scale(0.6)"
         className={cn(
           'text-brand',
-          isWideOnDesktop && 'lg:[transform:translate(37.5px,38.5px)_scale(0.25)]',
+          isCard &&
+            '[transform:translate(31px,31px)_scale(0.38)] md:[transform:translate(37.5px,38.5px)_scale(0.25)]',
         )}
       >
         {timeline.bowTieDelay === null ? (
