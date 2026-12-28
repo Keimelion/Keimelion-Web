@@ -5,7 +5,7 @@ import { AvatarStack } from '@/components/shared/avatar-stack'
 import { Countdown } from '@/components/shared/countdown'
 import { PaperEdge, PaperEdgeVariants } from '@/components/shared/paper-edge'
 import { Progress } from '@/components/shared/progress'
-import { PersonalNote } from '@/features/lists/components/personal-note'
+import { ListDescription } from '@/features/lists/components/list-description'
 import { PublicListRecap } from '@/features/public-list/components/public-list-recap'
 import type { PublicList } from '@/features/public-list/public-list'
 import type { ReservedProgress } from '@/features/public-list/reserved-progress'
@@ -19,7 +19,7 @@ import type { OccasionPaper } from '@/lib/occasions/occasion-paper'
 import { cn } from '@/lib/utils'
 
 interface PublicListAsideProps {
-  list: Pick<PublicList, 'title' | 'description' | 'personalNote' | 'eventDate' | 'owner'>
+  list: Pick<PublicList, 'title' | 'description' | 'eventDate' | 'owner'>
   occasion: OccasionTypeSummaryParsed | null
   progress: ReservedProgress | null
   isHeroPassed: boolean
@@ -46,12 +46,7 @@ export function PublicListAside({
       <PublicListRecap list={list} occasion={occasion} isShown={isHeroPassed} />
       <ListOwner owner={list.owner} paper={paper} />
       <Countdown date={eventDate} today={null} />
-      {list.description === null ? null : (
-        <p className="text-sm leading-5 wrap-anywhere lg:text-[15px] lg:leading-[22px]">
-          {list.description}
-        </p>
-      )}
-      {list.personalNote === null ? null : <PersonalNote note={list.personalNote} />}
+      {list.description === null ? null : <ListDescription description={list.description} />}
       {progress === null ? null : (
         <Progress
           isStacked

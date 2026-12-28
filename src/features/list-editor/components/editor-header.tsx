@@ -20,7 +20,6 @@ import {
   STAGE_DETAILS_CLASS_NAME,
   STAGE_TITLE_CLASS_NAME,
 } from '@/features/lists/components/occasion-stage-styles'
-import { PersonalNote } from '@/features/lists/components/personal-note'
 import { shapePop, titleFadeIn, whenUnfolding } from '@/features/lists/list-unfold-motion'
 import { AppPaths } from '@/lib/app-paths'
 import { readEventDay } from '@/lib/calendar-date'
@@ -110,7 +109,6 @@ export function EditorHeader({
       </motion.h1>
       <div className="mt-2 flex min-h-11 flex-col justify-center gap-1">
         <DescriptionEdit list={list} />
-        {list.personalNote === null ? null : <PersonalNote note={list.personalNote} />}
       </div>
       <EditorPeople list={list} paper={paper} itemCount={itemCount} />
     </OccasionStage>

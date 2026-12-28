@@ -6,6 +6,7 @@ import {
   EMPTY_LIST_SLUG,
   TEA_SET_RAW_SHOP_URL,
   TEA_SET_SHOP_SOURCE_ID,
+  WEDDING_LIST_RESPONSE,
   WEDDING_SLUG,
   WEDDING_TITLE,
 } from './support/public-list-fixtures'
@@ -222,10 +223,12 @@ test('on mobile the filters stay at hand and bring back the first results', asyn
   await expect(gifts(page).getByRole('listitem')).toHaveCount(3)
 })
 
-test('the note of the owner follows the description', async ({ page }) => {
+test('the description is the only word of the owner on the page', async ({ page }) => {
   await page.goto(WEDDING_PATH)
 
-  await expect(page.getByText('“Thank you for being there with us.”')).toBeVisible()
+  const about = page.getByRole('complementary', { name: 'About this list' })
+  await expect(about.getByText(WEDDING_LIST_RESPONSE.list.description ?? '')).toBeVisible()
+  await expect(page.getByText('Thank you for being there with us.')).toHaveCount(0)
 })
 
 test('the page is server-rendered, noindex, with an Open Graph image', async ({ page }) => {
