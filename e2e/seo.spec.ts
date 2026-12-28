@@ -93,13 +93,16 @@ for (const locale of LOCALES) {
   })
 }
 
-test('the title of the Explorer holds one gift idea, without the rotating words', async ({
-  request,
-}) => {
-  const html = await fetchHtml(request, '/en/browse')
-  const title = /<h1[^>]*>(.*?)<\/h1>/s.exec(html)?.[1]?.replace(/<[^>]+>/g, '')
+test.describe('without JavaScript', () => {
+  test.use({ javaScriptEnabled: false })
 
-  expect(title).toBe('A gift for a housewarming')
+  test('the title of the Explorer holds one gift idea, without the rotating words', async ({
+    page,
+  }) => {
+    await page.goto('/en/browse')
+
+    await expect(page.locator('h1')).toHaveText('A gift for a housewarming')
+  })
 })
 
 test('a page without a language redirects temporarily, query string kept', async ({ request }) => {
