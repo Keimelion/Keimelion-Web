@@ -3,8 +3,7 @@ import type {
   UserReservationSummaryInput,
   UsersListReservationsResponseInput,
 } from '@keimelion/sdk/schemas'
-import { OWNER_LISTS_RESPONSE } from './support/a11y-fixtures'
-import { calendarDateIn, LISTS_ROUTE, MY_RESERVATIONS_ROUTE } from './support/api-fixtures'
+import { calendarDateIn, MY_RESERVATIONS_ROUTE } from './support/api-fixtures'
 import {
   EMPTY_LIST_RESPONSE,
   EMPTY_LIST_SLUG,
@@ -193,9 +192,8 @@ for (const colorScheme of COLOR_SCHEMES) {
       await expectNoAccessibilityViolations(page)
     })
 
-    test('My lists shows the polka-dot gift when nothing is reserved', async ({ page, api }) => {
+    test('My lists shows the polka-dot gift when nothing is reserved', async ({ page }) => {
       await page.setViewportSize(MOBILE_VIEWPORT)
-      api.respond(LISTS_ROUTE, { status: HTTP_OK, body: OWNER_LISTS_RESPONSE })
       await page.goto('/lists')
 
       await expect(page.getByRole('heading', { name: 'No gift reserved yet' })).toBeVisible()

@@ -139,7 +139,6 @@ for (const colorScheme of COLOR_SCHEMES) {
 
     test(`a friend's list is kept, then removed at ${size}`, async ({ page, api }) => {
       await page.setViewportSize(viewport)
-      api.respond(LISTS_ROUTE, { status: HTTP_OK, body: TWO_LISTS_RESPONSE })
       api.respond(VIEWED_LISTS_ROUTE, { status: HTTP_OK, body: FRIEND_LISTS_RESPONSE })
       await page.goto('/lists')
 
@@ -195,7 +194,8 @@ for (const colorScheme of COLOR_SCHEMES) {
 
       const card = section(page, 'What are we celebrating?')
       await expect(page.getByText('welcome, Léa!')).toBeVisible()
-      await expect(page.getByText(/^Your friends' and family's lists/)).toBeVisible()
+      await expect(section(page, "My friends' lists")).toBeVisible()
+      await expect(section(page, "Gifts I'm giving")).toBeVisible()
       await expect(
         card.getByRole('link', { name: 'Start from a ready-made list' }),
       ).toHaveAttribute('href', '/en/inspiration')
