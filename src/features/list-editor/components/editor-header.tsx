@@ -3,12 +3,12 @@
 import type { OccasionTypeSummaryParsed } from '@keimelion/sdk/schemas'
 import { motion } from 'motion/react'
 import { EditIcon, ShareIcon } from '@/components/icons'
-import { AvatarStack } from '@/components/shared/avatar-stack'
 import { BackPill } from '@/components/shared/back-pill'
 import { OccasionIcon } from '@/components/shared/occasion-icon'
 import { PageStage, StageTones } from '@/components/shared/page-stage'
 import { Button } from '@/components/ui/button'
-import { countEditors } from '@/features/collaboration/list-members'
+import { EDITOR_STAGE_CLASS_NAME } from '@/features/list-editor/components/editor-layout'
+import { EditorPeople } from '@/features/list-editor/components/editor-people'
 import {
   DescriptionEdit,
   EventDateEdit,
@@ -21,19 +21,15 @@ import { PersonalNote } from '@/features/lists/components/personal-note'
 import { OccasionLandscape } from '@/features/lists/components/season-landscape'
 import { SiteHeaderVeil } from '@/features/lists/components/site-header-veil'
 import { shapePop, titleFadeIn, whenUnfolding } from '@/features/lists/list-unfold-motion'
-import { getListPeople } from '@/features/lists/my-lists'
 import { OCCASION_HALO_CLASS_NAMES, OCCASION_SKY_CLASS_NAMES } from '@/features/lists/occasion-sky'
 import { AppPaths } from '@/lib/app-paths'
 import { readEventDay } from '@/lib/calendar-date'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { useShouldReduceMotion } from '@/lib/motion'
 import { getOccasionPaper, toKnownOccasionSlug } from '@/lib/occasions/occasion-paper'
-import type { OccasionPaper } from '@/lib/occasions/occasion-paper'
 import { OCCASION_SHAPE_BY_PAPER } from '@/lib/occasions/occasion-shape'
 import { cn } from '@/lib/utils'
-import { EDITOR_STAGE_CLASS_NAME } from './editor-layout'
 
-const MAX_VISIBLE_PEOPLE = 4
 const NO_OCCASION = ''
 
 interface EditorHeaderProps {
@@ -136,31 +132,5 @@ export function EditorHeader({
         <EditorPeople list={list} paper={paper} itemCount={itemCount} />
       </header>
     </PageStage>
-  )
-}
-
-interface EditorPeopleProps {
-  list: EditorList
-  paper: OccasionPaper
-  itemCount: number | null
-}
-
-function EditorPeople({ list, paper, itemCount }: EditorPeopleProps): React.JSX.Element {
-  const t = useTranslate()
-  return (
-    <div className="flex min-w-0 items-center gap-2.5 min-[761px]:mt-1.5">
-      <AvatarStack
-        people={getListPeople(list, paper)}
-        maxVisible={MAX_VISIBLE_PEOPLE}
-        label={t('lists.editor.people')}
-      />
-      {itemCount === null ? null : (
-        <p className="min-w-0 text-[15px] font-semibold">
-          {itemCount === 0
-            ? t('lists.editor.summary_empty')
-            : t('lists.editor.summary', { editors: countEditors(list), items: itemCount })}
-        </p>
-      )}
-    </div>
   )
 }

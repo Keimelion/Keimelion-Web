@@ -9,6 +9,7 @@ import {
   TrashIcon,
   UserIcon,
 } from '@/components/icons'
+import { BackPill } from '@/components/shared/back-pill'
 import { Breadcrumb } from '@/components/shared/breadcrumb'
 import { CopyField } from '@/components/shared/copy-field'
 import { GuestLoginLink } from '@/components/shared/guest-login-link'
@@ -136,6 +137,9 @@ export function NavigationSection(): React.JSX.Element {
             />
           </RowGroup>
         </div>
+      </KitSpecimen>
+      <KitSpecimen label={t('dev.kit.navigation.back_pill')}>
+        <BackPill href={SAMPLE_ROW_HREF} label={t('dev.kit.navigation.account')} />
       </KitSpecimen>
       <KitSpecimen label={t('dev.kit.navigation.breadcrumb')} className="w-full">
         <Breadcrumb

@@ -20,11 +20,7 @@
   }
 }
 
-.mb {
-  transform: translate(var(--x), var(--y));
-  opacity: var(--o);
-}
-
+.mb,
 .mf {
   transform: translate(var(--x), var(--y));
   opacity: var(--o);
