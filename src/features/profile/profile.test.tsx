@@ -189,8 +189,11 @@ describe('ProfileScreen on mobile', () => {
     const account = screen.getByRole('region', { name: 'Account' })
     expect(
       within(account).getByRole('button', {
-        name: /Personal info\s*Name, language, email, password/,
+        name: /Personal info\s*Name, language$/,
       }),
+    ).toBeInTheDocument()
+    expect(
+      within(account).getByRole('button', { name: /Login and security\s*Email, password$/ }),
     ).toBeInTheDocument()
     expect(within(account).getByRole('button', { name: /Appearance\s*System/ })).toBeInTheDocument()
     expect(
@@ -288,16 +291,20 @@ async function openPersonalInfoSheet(user: UserEvent): Promise<HTMLElement> {
   return screen.findByRole('dialog', { name: 'Personal info' })
 }
 
+async function openSecuritySheet(user: UserEvent): Promise<HTMLElement> {
+  renderWithQueryClient(<ProfileScreen />)
+  await user.click(await screen.findByRole('button', { name: /Login and security/ }))
+  return screen.findByRole('dialog', { name: 'Login and security' })
+}
+
 describe('Personal info sheet on mobile', () => {
-  it('shows the form and the login details, and closes back to the profile', async () => {
+  it('shows the form without the login details, and closes back to the profile', async () => {
     const user = userEvent.setup()
     const sheet = await openPersonalInfoSheet(user)
 
     expect(within(sheet).getByText(/member since/)).toBeInTheDocument()
     expect(within(sheet).getByRole('textbox', { name: 'Display name' })).toHaveValue('Léa')
-    const security = within(sheet).getByRole('region', { name: 'Login and security' })
-    expect(within(security).getByText(LEA.email)).toBeInTheDocument()
-    expect(within(sheet).queryByRole('textbox', { name: /Email/ })).not.toBeInTheDocument()
+    expect(within(sheet).queryByText(LEA.email)).not.toBeInTheDocument()
 
     await user.keyboard('{Escape}')
     await waitFor(() => {
@@ -305,10 +312,12 @@ describe('Personal info sheet on mobile', () => {
     })
     expect(screen.getByRole('button', { name: /Personal info/ })).toHaveFocus()
   })
+})
 
+describe('Login and security sheet on mobile', () => {
   it('offers neither change for an account without a password, and says why', async () => {
     usersApi.fetchCurrentUser.mockResolvedValue({ ...LEA, authProvider: 'google' })
-    const sheet = await openPersonalInfoSheet(userEvent.setup())
+    const sheet = await openSecuritySheet(userEvent.setup())
 
     expect(within(sheet).getByText(LEA.email)).toBeInTheDocument()
     expect(
@@ -323,11 +332,9 @@ describe('Personal info sheet on mobile', () => {
     usersApi.changePassword.mockResolvedValue(undefined)
     authApi.login.mockResolvedValue({ accessToken: 'access', refreshToken: 'refresh', user: LEA })
     const user = userEvent.setup()
-    const personalInfoSheet = await openPersonalInfoSheet(user)
+    const securitySheet = await openSecuritySheet(user)
 
-    await user.click(
-      within(personalInfoSheet).getByRole('button', { name: 'Change your password' }),
-    )
+    await user.click(within(securitySheet).getByRole('button', { name: 'Change your password' }))
     const sheet = await screen.findByRole('dialog', { name: 'Change password' })
     await user.type(within(sheet).getByLabelText('Current password'), 'my-password')
     await user.type(within(sheet).getByLabelText('New password'), NEW_PASSWORD)
@@ -337,7 +344,7 @@ describe('Personal info sheet on mobile', () => {
     await waitFor(() => {
       expect(sheet).not.toBeInTheDocument()
     })
-    expect(personalInfoSheet).toBeInTheDocument()
+    expect(securitySheet).toBeInTheDocument()
   })
 })
 
@@ -408,7 +415,7 @@ describe('Change of the account email', () => {
   })
 
   async function openEmailDialog(user: UserEvent): Promise<HTMLElement> {
-    await openPersonalInfoSheet(user)
+    await openSecuritySheet(user)
     return clickChangeEmail(user)
   }
 
@@ -444,8 +451,8 @@ describe('Change of the account email', () => {
     await waitFor(() => {
       expect(dialog).not.toBeInTheDocument()
     })
-    const security = screen.getByRole('region', { name: 'Login and security' })
-    expect(within(security).getByText(LEA.email)).toBeInTheDocument()
+    const securitySheet = screen.getByRole('dialog', { name: 'Login and security' })
+    expect(within(securitySheet).getByText(LEA.email)).toBeInTheDocument()
   })
 
   it('sends the same request again from the sent message, and warns when it fails', async () => {

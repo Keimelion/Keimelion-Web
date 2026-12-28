@@ -1,7 +1,7 @@
 import { Skeleton } from '@/components/ui/skeleton'
 
 const MOBILE_GROUPS = [
-  { key: 'account', rowKeys: ['first', 'second', 'third'] },
+  { key: 'account', rowKeys: ['first', 'second', 'third', 'fourth'] },
   { key: 'privacy', rowKeys: ['first', 'second', 'third', 'fourth'] },
 ] as const
 const DESKTOP_NAV_KEYS = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth'] as const

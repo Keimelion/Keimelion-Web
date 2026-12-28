@@ -153,7 +153,7 @@ for (const colorScheme of COLOR_SCHEMES) {
       await expectNoAccessibilityViolations(page)
     })
 
-    test('the personal info opens in a sheet on mobile and closes back to the profile', async ({
+    test('the personal info and the login details each open in their own sheet on mobile', async ({
       page,
     }) => {
       await page.setViewportSize(MOBILE_VIEWPORT)
@@ -164,21 +164,29 @@ for (const colorScheme of COLOR_SCHEMES) {
       const sheet = page.getByRole('dialog', { name: 'Personal info' })
       await expect(sheet.getByRole('textbox', { name: 'Display name' })).toHaveValue('Léa')
       await expect(sheet.getByRole('combobox', { name: 'Language' })).toHaveText('English')
-      await expect(sheet.getByText('lea@example.com')).toBeVisible()
       await expect(page).toHaveURL(/\/profile$/)
       await expectNoAccessibilityViolations(page)
 
-      await page.getByRole('button', { name: 'Change your password' }).click()
+      await page.keyboard.press('Escape')
+      await expect(sheet).toBeHidden()
+      await expect(opener).toBeFocused()
+
+      const securityOpener = page.getByRole('button', { name: /Login and security/ })
+      await securityOpener.click()
+      const securitySheet = page.getByRole('dialog', { name: 'Login and security' })
+      await expect(securitySheet.getByText('lea@example.com')).toBeVisible()
+      await expectNoAccessibilityViolations(page)
+      await securitySheet.getByRole('button', { name: 'Change your password' }).click()
       const passwordSheet = page.getByRole('dialog', { name: 'Change password' })
       await expect(passwordSheet.getByLabel('Current password')).toBeVisible()
       await expectNoAccessibilityViolations(page)
       await page.keyboard.press('Escape')
       await expect(passwordSheet).toBeHidden()
 
-      await expect(sheet).toBeVisible()
+      await expect(securitySheet).toBeVisible()
       await page.keyboard.press('Escape')
-      await expect(sheet).toBeHidden()
-      await expect(opener).toBeFocused()
+      await expect(securitySheet).toBeHidden()
+      await expect(securityOpener).toBeFocused()
     })
   })
 }
@@ -191,7 +199,7 @@ for (const colorScheme of COLOR_SCHEMES) {
       api.respond(REQUEST_EMAIL_CHANGE_ROUTE, { status: HTTP_OK, body: { message: 'sent' } })
       await page.goto('/profile')
       if (colorScheme === 'light') {
-        await page.getByRole('button', { name: /Personal info/ }).click()
+        await page.getByRole('button', { name: /Login and security/ }).click()
       }
       const opener = page.getByRole('button', { name: 'Change your email address' })
       await opener.click()

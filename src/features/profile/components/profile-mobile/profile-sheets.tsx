@@ -1,7 +1,6 @@
 'use client'
 
 import type { UserDetailParsed } from '@keimelion/sdk/schemas'
-import { useId } from 'react'
 import { AppearancePicker } from '@/components/shared/appearance-picker'
 import { BottomSheet } from '@/components/shared/bottom-sheet'
 import { DownloadDataButton } from '@/features/privacy/components/download-data'
@@ -10,6 +9,7 @@ import { LoginSecurity } from '@/features/profile/components/login-security'
 import { PersonalInfoForm } from '@/features/profile/components/personal-info-form'
 import { ProfileMobileSheets } from '@/features/profile/profile-mobile-sheets'
 import type { ProfileMobileSheet } from '@/features/profile/profile-mobile-sheets'
+import { hasPassword } from '@/features/profile/profile-user'
 import { useTranslate } from '@/lib/i18n/use-translate'
 
 const SHEET_BODY_CLASS_NAME = 'mt-[18px] flex flex-col gap-4'
@@ -22,7 +22,6 @@ interface ProfileSheetsProps {
 
 export function ProfileSheets({ user, openSheet, onClose }: ProfileSheetsProps): React.JSX.Element {
   const t = useTranslate()
-  const securityTitleId = useId()
   const sheetProps = (sheet: ProfileMobileSheet): Pick<ProfileSheetProps, 'open' | 'onClose'> => ({
     open: openSheet === sheet,
     onClose,
@@ -35,15 +34,13 @@ export function ProfileSheets({ user, openSheet, onClose }: ProfileSheetsProps):
         description={t('profile.personal_info.member_since', { date: user.createdAt.getTime() })}
       >
         <PersonalInfoForm user={user} />
-        <section
-          aria-labelledby={securityTitleId}
-          className="flex flex-col gap-1 border-t border-rule pt-4"
-        >
-          <h3 id={securityTitleId} className="text-lg leading-6">
-            {t('profile.security.title')}
-          </h3>
-          <LoginSecurity user={user} />
-        </section>
+      </ProfileSheet>
+      <ProfileSheet
+        {...sheetProps(ProfileMobileSheets.SECURITY)}
+        title={t('profile.security.title')}
+        description={hasPassword(user) ? t('profile.security.description') : null}
+      >
+        <LoginSecurity user={user} />
       </ProfileSheet>
       <ProfileSheet
         {...sheetProps(ProfileMobileSheets.APPEARANCE)}
