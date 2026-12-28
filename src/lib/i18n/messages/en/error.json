@@ -7,6 +7,7 @@
   "error.not_found.title": "This page doesn't exist",
   "error.not_found.description": "The link may be mistyped, or the page has moved. Looking for someone's list? Ask them to send the link again.",
   "error.not_found.back_home": "Back to home",
+  "error.not_found.back_to_lists": "Back to my lists",
   "error.not_found.stamp": "ADDRESS UNKNOWN",
   "error.not_found.label_to": "TO",
   "error.not_found.label_page": "this-page"

@@ -36,16 +36,20 @@ export async function NotFound({ isSignedIn }: NotFoundProps): Promise<React.JSX
           {t('error.not_found.description')}
         </p>
         <div className="mt-1 flex w-full flex-col gap-3 lg:w-auto lg:flex-row">
-          <Button asChild>
-            <AppLink href={AppPaths.HOME}>{t('error.not_found.back_home')}</AppLink>
-          </Button>
-          <Button asChild variant="ghost">
-            {isSignedIn ? (
-              <AppLink href={AppPaths.LISTS}>{t('common.nav.my_lists')}</AppLink>
-            ) : (
-              <AppLink href={AppPaths.NEW_LIST}>{t('common.nav.create_my_list')}</AppLink>
-            )}
-          </Button>
+          {isSignedIn ? (
+            <Button asChild>
+              <AppLink href={AppPaths.LISTS}>{t('error.not_found.back_to_lists')}</AppLink>
+            </Button>
+          ) : (
+            <>
+              <Button asChild>
+                <AppLink href={AppPaths.HOME}>{t('error.not_found.back_home')}</AppLink>
+              </Button>
+              <Button asChild variant="ghost">
+                <AppLink href={AppPaths.NEW_LIST}>{t('common.nav.create_my_list')}</AppLink>
+              </Button>
+            </>
+          )}
         </div>
         <FeedbackLink
           request={NOT_FOUND_FEEDBACK_REQUEST}

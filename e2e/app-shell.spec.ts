@@ -161,3 +161,19 @@ for (const colorScheme of COLOR_SCHEMES) {
     })
   })
 }
+
+test('a signed-in user goes back to My lists from the 404', async ({
+  page,
+  context,
+  baseURL,
+  consoleErrors,
+}) => {
+  await signIn(context, baseURL)
+  await page.goto('/l/this-list-does-not-exist')
+
+  await expect(page.getByRole('link', { name: 'Back to home' })).toHaveCount(0)
+  await page.getByRole('link', { name: 'Back to my lists' }).click()
+  await expect(page).toHaveURL('/lists')
+  expect(consoleErrors).toEqual([DOCUMENT_NOT_FOUND_ERROR])
+  consoleErrors.length = 0
+})
