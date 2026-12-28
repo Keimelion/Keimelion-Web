@@ -46,7 +46,7 @@ export function ChangeEmailSent({
         <Button
           variant="ghost"
           size="sm"
-          className="px-1 text-brand shadow-none"
+          className="text-brand shadow-none"
           isLoading={isResending}
           onClick={onResend}
         >
