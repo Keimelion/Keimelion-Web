@@ -4,14 +4,14 @@ import { motion } from 'motion/react'
 import { useCallback, useState } from 'react'
 import { BowIcon } from '@/components/icons'
 import { Confetti } from '@/components/shared/confetti'
-import type { MessageId } from '@/lib/i18n/messages'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { wiggle } from '@/lib/motion'
 import { fromCalendarDate } from '@/lib/calendar-date'
 import { cn } from '@/lib/utils'
 import { claimDailyFlip, claimVisitCelebration } from './countdown-memory'
+import { CountdownKicker } from './countdown-kicker'
 import { CountdownPhases, getCountdownState, toCalendarDayKey } from './countdown-state'
-import type { CountdownPhase, CountdownState } from './countdown-state'
+import type { CountdownState } from './countdown-state'
 import { SplitFlapDigit } from './split-flap-digit'
 import { useClaimAfterMount } from './use-claim-after-mount'
 import { useClientToday } from './use-client-today'
@@ -19,16 +19,9 @@ import { useClientToday } from './use-client-today'
 interface CountdownProps {
   date: Date | null
   today: Date | null
-  occasionKicker: string
+  occasionKicker: string | null
   aside: React.ReactNode
   children: React.ReactNode
-}
-
-const PHASE_KICKER_IDS: Readonly<Partial<Record<CountdownPhase, MessageId>>> = {
-  [CountdownPhases.NEAR]: 'common.countdown.near_kicker',
-  [CountdownPhases.TOMORROW]: 'common.countdown.tomorrow_kicker',
-  [CountdownPhases.TODAY]: 'common.countdown.today_kicker',
-  [CountdownPhases.PAST]: 'common.countdown.past_kicker',
 }
 
 export function Countdown({
@@ -38,40 +31,23 @@ export function Countdown({
   aside,
   children,
 }: CountdownProps): React.JSX.Element {
-  const t = useTranslate()
   const clientToday = useClientToday(today)
-  if (date === null || clientToday === null) {
-    return <CountdownFrame kicker={occasionKicker}>{children}</CountdownFrame>
-  }
-  const eventDay = fromCalendarDate(date)
-  const state = getCountdownState(eventDay, clientToday)
-  const kickerId = PHASE_KICKER_IDS[state.phase]
-  return (
-    <CountdownFrame kicker={kickerId === undefined ? occasionKicker : t(kickerId)}>
-      {children}
-      <CountdownValue
-        state={state}
-        eventDate={eventDay}
-        eventDayKey={toCalendarDayKey(eventDay)}
-        todayKey={toCalendarDayKey(clientToday)}
-        aside={aside}
-      />
-    </CountdownFrame>
-  )
-}
-
-interface CountdownFrameProps {
-  kicker: string
-  children: React.ReactNode
-}
-
-function CountdownFrame({ kicker, children }: CountdownFrameProps): React.JSX.Element {
+  const eventDay = date === null ? null : fromCalendarDate(date)
   return (
     <div className="relative flex min-w-0 flex-col gap-2">
-      <p className="font-hand text-[22px] leading-none font-semibold text-hand-on-paper lg:text-[26px]">
-        {kicker}
-      </p>
+      {occasionKicker === null ? null : (
+        <CountdownKicker date={date} today={today} occasionKicker={occasionKicker} />
+      )}
       {children}
+      {eventDay === null || clientToday === null ? null : (
+        <CountdownValue
+          state={getCountdownState(eventDay, clientToday)}
+          eventDate={eventDay}
+          eventDayKey={toCalendarDayKey(eventDay)}
+          todayKey={toCalendarDayKey(clientToday)}
+          aside={aside}
+        />
+      )}
     </div>
   )
 }

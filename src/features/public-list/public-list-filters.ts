@@ -6,7 +6,18 @@ export const GiftFilters = {
   ALL: 'all',
   AVAILABLE: 'available',
   UNDER_BUDGET: 'under-budget',
+  FROM_BUDGET: 'from-budget',
 } as const
+
+export type GiftFilter = (typeof GiftFilters)[keyof typeof GiftFilters]
+
+export const GiftSorts = {
+  LIST_ORDER: 'list-order',
+  PRICE_ASCENDING: 'price-ascending',
+  PRICE_DESCENDING: 'price-descending',
+} as const
+
+export type GiftSort = (typeof GiftSorts)[keyof typeof GiftSorts]
 
 export const BUDGET_LIMIT = 50
 
@@ -54,6 +65,25 @@ export function filterGifts(
   return items.filter((listItem) => matchesFilter(listItem, filter, budget))
 }
 
+export function sortGifts(
+  items: readonly PublicListItem[],
+  sort: GiftSort,
+  budget: Budget,
+): PublicListItem[] {
+  if (sort === GiftSorts.LIST_ORDER) return [...items]
+  const direction = sort === GiftSorts.PRICE_ASCENDING ? 1 : -1
+  const pricedGifts = items.flatMap((listItem) => {
+    const amount = readBudgetAmount(listItem, budget)
+    return amount === null ? [] : [{ listItem, amount }]
+  })
+  return [
+    ...pricedGifts
+      .sort((first, second) => (first.amount - second.amount) * direction)
+      .map(({ listItem }) => listItem),
+    ...items.filter((listItem) => readBudgetAmount(listItem, budget) === null),
+  ]
+}
+
 function matchesFilter(listItem: PublicListItem, filter: string, budget: Budget): boolean {
   switch (filter) {
     case GiftFilters.ALL:
@@ -62,14 +92,26 @@ function matchesFilter(listItem: PublicListItem, filter: string, budget: Budget)
       return !isItemReserved(listItem)
     case GiftFilters.UNDER_BUDGET:
       return isUnderBudget(listItem, budget)
+    case GiftFilters.FROM_BUDGET:
+      return isFromBudget(listItem, budget)
     default:
       return isInCategory(listItem, filter)
   }
 }
 
 function isUnderBudget(listItem: PublicListItem, budget: Budget): boolean {
+  const amount = readBudgetAmount(listItem, budget)
+  return amount !== null && amount < budget.limit
+}
+
+function isFromBudget(listItem: PublicListItem, budget: Budget): boolean {
+  const amount = readBudgetAmount(listItem, budget)
+  return amount !== null && amount >= budget.limit
+}
+
+function readBudgetAmount(listItem: PublicListItem, budget: Budget): number | null {
   const price = getCheapestPrice(listItem)
-  return price !== null && price.currency === budget.currency && price.amount < budget.limit
+  return price?.currency === budget.currency ? price.amount : null
 }
 
 function isInCategory(listItem: PublicListItem, filter: string): boolean {

@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { Chip, ChipLink } from '@/components/shared/chip'
-import { FilterBar, FilterPill, FilterPillRow } from '@/components/shared/filter-bar'
+import { FilterBar, FilterPill, FilterPillRow, FilterSelect } from '@/components/shared/filter-bar'
 import { OccasionIcon } from '@/components/shared/occasion-icon'
 import { Tag, TagTones } from '@/components/shared/tag'
 import { AppPaths } from '@/lib/app-paths'
@@ -13,6 +13,13 @@ import { KitSection } from './kit-section'
 import { KitSpecimen } from './kit-specimen'
 
 const FILTER_IDS = ['all', 'available', 'under_50'] as const
+
+const SORT_LABEL_IDS = {
+  popular: 'browse.sort.popular',
+  newest: 'browse.sort.newest',
+} as const satisfies Record<string, MessageId>
+
+type SortId = keyof typeof SORT_LABEL_IDS
 
 type FilterId = (typeof FILTER_IDS)[number]
 
@@ -31,6 +38,7 @@ const FILTER_COLOR_CLASS_NAMES: Readonly<Record<FilterId, string>> = {
 export function ChipSection(): React.JSX.Element {
   const t = useTranslate()
   const [activeFilter, setActiveFilter] = useState<FilterId>('all')
+  const [sort, setSort] = useState<SortId>('popular')
   const [isWeddingSelected, setIsWeddingSelected] = useState(false)
   return (
     <KitSection title={t('dev.kit.chips.title')} kicker={null}>
@@ -75,6 +83,15 @@ export function ChipSection(): React.JSX.Element {
               </FilterPill>
             ))}
           </FilterPillRow>
+          <FilterSelect<SortId>
+            label={t('browse.sort.title')}
+            value={sort}
+            options={[
+              { value: 'popular', label: t(SORT_LABEL_IDS.popular) },
+              { value: 'newest', label: t(SORT_LABEL_IDS.newest) },
+            ]}
+            onValueChange={setSort}
+          />
         </FilterBar>
       </KitSpecimen>
       <KitSpecimen label={t('dev.kit.chips.page_links')}>

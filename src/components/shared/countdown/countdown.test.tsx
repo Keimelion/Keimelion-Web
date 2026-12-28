@@ -51,6 +51,17 @@ describe('Countdown', () => {
     expect(screen.getByText(ASIDE)).toBeInTheDocument()
   })
 
+  it('leaves the kicker out when the page shows it elsewhere', () => {
+    renderWithIntl(
+      <Countdown date={EVENT_DATE} today={daysBefore(3)} occasionKicker={null} aside={null}>
+        {null}
+      </Countdown>,
+    )
+
+    expect(screen.getByText('3 days to go')).toBeInTheDocument()
+    expect(screen.queryByText('almost there!')).not.toBeInTheDocument()
+  })
+
   it('switches the kicker to "almost there!" 7 days or less ahead', () => {
     renderCountdown(EVENT_DATE, daysBefore(3))
 

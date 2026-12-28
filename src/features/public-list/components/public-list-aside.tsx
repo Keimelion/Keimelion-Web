@@ -20,21 +20,17 @@ import type { OccasionPaper } from '@/lib/occasions/occasion-paper'
 import { OCCASION_SHAPE_BY_PAPER } from '@/lib/occasions/occasion-shape'
 import { cn } from '@/lib/utils'
 
-interface PublicListHeaderProps {
-  list: Pick<PublicList, 'title' | 'description' | 'personalNote' | 'eventDate' | 'owner'>
+interface PublicListAsideProps {
+  list: Pick<PublicList, 'description' | 'personalNote' | 'eventDate' | 'owner'>
   occasion: OccasionTypeSummaryParsed | null
-  kicker: string
   progress: ReservedProgress | null
-  className: string
 }
 
-export function PublicListHeader({
+export function PublicListAside({
   list,
   occasion,
-  kicker,
   progress,
-  className,
-}: PublicListHeaderProps): React.JSX.Element {
+}: PublicListAsideProps): React.JSX.Element {
   const t = useTranslate()
   const occasionSlug = occasion?.slug ?? null
   const paper = getOccasionPaper(occasionSlug)
@@ -46,11 +42,11 @@ export function PublicListHeader({
       : t('public_list.header.date_long', { date: fromCalendarDate(eventDate).getTime() }),
   ].filter((part) => part !== null)
   return (
-    <header
+    <aside
+      aria-label={t('public_list.header.about')}
       className={cn(
-        'relative flex min-w-0 flex-col gap-2 overflow-hidden rounded-[24px] px-[18px] pt-[18px] pb-8 text-ink lg:gap-2.5 lg:rounded-[26px] lg:px-[22px] lg:pt-[22px] lg:pb-9',
+        'relative mx-1 -mt-9 flex min-w-0 flex-col gap-2 overflow-hidden rounded-[24px] px-[18px] pt-[18px] pb-8 text-ink shadow-float ring-5 ring-raised dark:shadow-none min-[761px]:-mt-[90px] lg:sticky lg:top-6 lg:mx-0 lg:-mt-[138px] lg:gap-2.5 lg:rounded-[26px] lg:px-[22px] lg:pt-[22px] lg:pb-9',
         OCCASION_PAPER_CLASS_NAMES[paper].paper,
-        className,
       )}
     >
       {labelParts.length === 0 ? null : (
@@ -59,10 +55,7 @@ export function PublicListHeader({
           {labelParts.join(t('common.separator'))}
         </p>
       )}
-      <Countdown date={eventDate} today={null} occasionKicker={kicker} aside={null}>
-        <h1 className="text-[30px] leading-8 wrap-anywhere lg:text-[38px] lg:leading-10">
-          {list.title}
-        </h1>
+      <Countdown date={eventDate} today={null} occasionKicker={null} aside={null}>
         <ListOwner owner={list.owner} paper={paper} />
       </Countdown>
       {list.description === null ? null : (
@@ -84,7 +77,7 @@ export function PublicListHeader({
         />
       )}
       <PaperEdge occasionSlug={occasionSlug} variant={PaperEdgeVariants.BITES} />
-    </header>
+    </aside>
   )
 }
 

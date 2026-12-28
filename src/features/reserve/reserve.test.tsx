@@ -312,10 +312,8 @@ describe('reserve sheet', () => {
     expect(router.refresh).toHaveBeenCalled()
     await user.click(within(sheet()).getByRole('button', { name: 'See available gifts' }))
 
-    const [filters] = await screen.findAllByRole('radiogroup', { name: 'Filter the gifts' })
-    expect(
-      within(filters ?? document.body).getByRole('radio', { name: /^Available/ }),
-    ).toBeChecked()
+    const filters = await screen.findByRole('group', { name: 'Filter the gifts' })
+    expect(within(filters).getByRole('button', { name: 'Available', pressed: true })).toBeVisible()
   })
 
   it('shows the field the API rejected and asks to wait after too many tries', async () => {

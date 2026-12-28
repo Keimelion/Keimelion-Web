@@ -5,7 +5,6 @@ import { motion } from 'motion/react'
 import { EditIcon, ShareIcon } from '@/components/icons'
 import { BackPill } from '@/components/shared/back-pill'
 import { OccasionIcon } from '@/components/shared/occasion-icon'
-import { PageStage, StageTones } from '@/components/shared/page-stage'
 import { Button } from '@/components/ui/button'
 import { EDITOR_STAGE_CLASS_NAME } from '@/features/list-editor/components/editor-layout'
 import { EditorPeople } from '@/features/list-editor/components/editor-people'
@@ -16,12 +15,13 @@ import {
 } from '@/features/list-editor/components/list-inline-edits'
 import type { EditorList } from '@/features/list-editor/list-editor'
 import { ListCountdown } from '@/features/lists/components/list-countdown'
-import { OccasionMist } from '@/features/lists/components/occasion-mist'
+import { OccasionStage } from '@/features/lists/components/occasion-stage'
+import {
+  STAGE_DETAILS_CLASS_NAME,
+  STAGE_TITLE_CLASS_NAME,
+} from '@/features/lists/components/occasion-stage-styles'
 import { PersonalNote } from '@/features/lists/components/personal-note'
-import { OccasionLandscape } from '@/features/lists/components/season-landscape'
-import { SiteHeaderVeil } from '@/features/lists/components/site-header-veil'
 import { shapePop, titleFadeIn, whenUnfolding } from '@/features/lists/list-unfold-motion'
-import { OCCASION_HALO_CLASS_NAMES, OCCASION_SKY_CLASS_NAMES } from '@/features/lists/occasion-sky'
 import { AppPaths } from '@/lib/app-paths'
 import { readEventDay } from '@/lib/calendar-date'
 import { useTranslate } from '@/lib/i18n/use-translate'
@@ -57,80 +57,62 @@ export function EditorHeader({
   const occasionSlug = toKnownOccasionSlug(occasion?.slug ?? NO_OCCASION)
   const paper = getOccasionPaper(occasionSlug)
   return (
-    <PageStage
-      tone={StageTones.CATEGORY}
-      colorClassName={OCCASION_SKY_CLASS_NAMES[occasionSlug]}
-      className={EDITOR_STAGE_CLASS_NAME}
-    >
-      <OccasionLandscape occasionSlug={occasionSlug} className="[--landscape-top:-23px]" />
-      <SiteHeaderVeil occasionSlug={occasionSlug} />
-      <header
-        data-text-halo=""
-        className={cn(
-          'relative isolate flex min-w-0 flex-col pt-1.5 min-[761px]:pt-4 min-[761px]:max-w-[490px] min-[1301px]:max-w-[690px]',
-          OCCASION_HALO_CLASS_NAMES[occasionSlug],
+    <OccasionStage occasionSlug={occasionSlug} className={EDITOR_STAGE_CLASS_NAME}>
+      <BackPill
+        href={AppPaths.LISTS}
+        label={t('lists.overview.title')}
+        className="my-1 self-start"
+      />
+      <div className={cn(STAGE_DETAILS_CLASS_NAME, 'min-[761px]:mt-2.5')}>
+        <motion.span className="inline-flex shrink-0" {...whenUnfolding(isPlaying, shapePop)}>
+          <OccasionIcon shape={OCCASION_SHAPE_BY_PAPER[paper]} className="size-[22px]" />
+        </motion.span>
+        {occasion === null ? null : (
+          <>
+            <span>{occasion.label}</span>
+            <span aria-hidden="true">{t('common.separator').trim()}</span>
+          </>
         )}
-      >
-        <OccasionMist
-          occasionSlug={occasionSlug}
-          className="min-[761px]:-inset-y-10 min-[761px]:-right-[60px] min-[761px]:-left-[120px] max-[760px]:hidden min-[1081px]:hidden"
+        <EventDateEdit list={list} />
+        <ListCountdown
+          eventDay={readEventDay(list.eventDate)}
+          isDueDate={false}
+          className="text-[26px] leading-[30px] font-bold"
         />
-        <BackPill
-          href={AppPaths.LISTS}
-          label={t('lists.overview.title')}
-          className="my-1 self-start"
-        />
-        <div className="flex min-h-8 flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[15px] leading-6 font-semibold min-[761px]:mt-2.5">
-          <motion.span className="inline-flex shrink-0" {...whenUnfolding(isPlaying, shapePop)}>
-            <OccasionIcon shape={OCCASION_SHAPE_BY_PAPER[paper]} className="size-[22px]" />
-          </motion.span>
-          {occasion === null ? null : (
-            <>
-              <span>{occasion.label}</span>
-              <span aria-hidden="true">{t('common.separator').trim()}</span>
-            </>
-          )}
-          <EventDateEdit list={list} />
-          <ListCountdown
-            eventDay={readEventDay(list.eventDate)}
-            isDueDate={false}
-            className="text-[26px] leading-[30px] font-bold"
-          />
-          <div className="flex items-center gap-2 max-[760px]:absolute max-[760px]:top-1.5 max-[760px]:right-0">
-            {hasShareButton ? (
-              <Button
-                variant="light"
-                size="icon-sm"
-                className="size-11 text-hand-on-paper lg:hidden [&_svg]:size-5"
-                onClick={onShare}
-              >
-                <ShareIcon />
-                <span className="sr-only">{t('share.open')}</span>
-              </Button>
-            ) : null}
+        <div className="flex items-center gap-2 max-[760px]:absolute max-[760px]:top-1.5 max-[760px]:right-0">
+          {hasShareButton ? (
             <Button
               variant="light"
               size="icon-sm"
-              className="size-11 text-hand-on-paper hover:scale-108 hover:-rotate-12 [&_svg]:size-5"
-              onClick={onEdit}
+              className="size-11 text-hand-on-paper lg:hidden [&_svg]:size-5"
+              onClick={onShare}
             >
-              <EditIcon />
-              <span className="sr-only">{t('lists.editor.edit_details')}</span>
+              <ShareIcon />
+              <span className="sr-only">{t('share.open')}</span>
             </Button>
-          </div>
+          ) : null}
+          <Button
+            variant="light"
+            size="icon-sm"
+            className="size-11 text-hand-on-paper hover:scale-108 hover:-rotate-12 [&_svg]:size-5"
+            onClick={onEdit}
+          >
+            <EditIcon />
+            <span className="sr-only">{t('lists.editor.edit_details')}</span>
+          </Button>
         </div>
-        <motion.h1
-          {...whenUnfolding(isPlaying, titleFadeIn)}
-          className="mt-1 text-[40px] leading-[42px] tracking-[-0.04em] text-balance wrap-anywhere min-[761px]:text-[48px] min-[761px]:leading-[50px] min-[1301px]:text-[62px] min-[1301px]:leading-16"
-        >
-          <TitleEdit list={list} />
-        </motion.h1>
-        <div className="mt-2 flex min-h-11 flex-col justify-center gap-1">
-          <DescriptionEdit list={list} />
-          {list.personalNote === null ? null : <PersonalNote note={list.personalNote} />}
-        </div>
-        <EditorPeople list={list} paper={paper} itemCount={itemCount} />
-      </header>
-    </PageStage>
+      </div>
+      <motion.h1
+        {...whenUnfolding(isPlaying, titleFadeIn)}
+        className={cn(STAGE_TITLE_CLASS_NAME, 'mt-1')}
+      >
+        <TitleEdit list={list} />
+      </motion.h1>
+      <div className="mt-2 flex min-h-11 flex-col justify-center gap-1">
+        <DescriptionEdit list={list} />
+        {list.personalNote === null ? null : <PersonalNote note={list.personalNote} />}
+      </div>
+      <EditorPeople list={list} paper={paper} itemCount={itemCount} />
+    </OccasionStage>
   )
 }

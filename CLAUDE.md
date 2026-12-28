@@ -182,7 +182,11 @@ The header (`ListsStage`) lives in the layout of `(overview)`, so the landscape 
 
 ### List detail (`/lists/<id>`)
 
-The header (`EditorHeader`) is a `PageStage` with the landscape of the list's occasion (`OccasionLandscape`, `other` without one); the actions card and the Share panel overlap its bottom edge. `editor-layout.ts` holds the stage and column classes, shared with the skeleton so nothing moves when the list arrives. The texts stay readable on the drawing through `text-halo.css`: a glow in the `mist-<occasion>` colour that follows the letters (`data-text-halo`), plus an `OccasionMist` from 761 to 1080 px, where the drawing passes behind them; checked by `expectHeaderContrast`. Below `lg`, Share sits in the actions card, or next to the pencil while the list has no gifts.
+The header (`EditorHeader`) is an `OccasionStage` (shared with `/l`) with the landscape of the list's occasion (`OccasionLandscape`, `other` without one); the actions card and the Share panel overlap its bottom edge. `editor-layout.ts` holds the stage and column classes, shared with the skeleton so nothing moves when the list arrives. The texts stay readable on the drawing through `text-halo.css`: a glow in the `mist-<occasion>` colour that follows the letters (`data-text-halo`), plus an `OccasionMist` from 761 to 1080 px, where the drawing passes behind them; checked by `expectHeaderContrast`. Below `lg`, Share sits in the actions card, or next to the pencil while the list has no gifts.
+
+### Shared list (`/l/<slug>`)
+
+The header (`PublicListHero`) and the one of `/lists/<id>` are the same `OccasionStage` (`src/features/lists/components/occasion-stage.tsx`): landscape of the occasion, veil, halo and mist, with the classes of the details line and the title in `occasion-stage-styles.ts`. The page only sets the height, the bottom padding and `--landscape-top` through `className`. The title and the handwritten kicker (`CountdownKicker`) are in the hero; `PublicListAside` (owner, date, countdown, description, note, progress) overlaps its bottom edge and is sticky from `lg`. `GiftFilterBar` filters (all, available, under 50, 50 and up) and sorts the gifts in the browser; it goes on one line when its column reaches 760 px (container query). Prices compare in the currency of the first priced gift: the others match no budget and sort last. There is no `loading.tsx`: streaming would answer 200 to an unknown list instead of 404.
 
 ### SEO
 
