@@ -83,9 +83,10 @@ function AccountGroup({ user, onOpenSheet }: AccountGroupProps): React.JSX.Eleme
   const { theme } = useTheme()
   return (
     <RowGroup title={t('profile.groups.account')}>
-      <LinkRow
-        href={AppPaths.PROFILE_PERSONAL_INFO}
-        isSubPage
+      <ButtonRow
+        onClick={() => {
+          onOpenSheet(ProfileMobileSheets.PERSONAL_INFO)
+        }}
         icon={UserIcon}
         label={t('profile.sections.personal_info')}
         detail={t(

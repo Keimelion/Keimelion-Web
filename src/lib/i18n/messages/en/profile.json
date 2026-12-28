@@ -80,7 +80,6 @@
   "profile.identity.title": "Identity",
   "profile.security.title": "Login and security",
   "profile.security.description": "These changes ask for your current password.",
-  "profile.personal_info.back": "Back to your profile",
   "profile.personal_info.name_label": "Display name",
   "profile.personal_info.name_hint": "Your guests and co-authors see it.",
   "profile.personal_info.language_hint": "For the app and your emails.",

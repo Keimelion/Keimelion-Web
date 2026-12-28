@@ -13,7 +13,6 @@ export const AppPaths = {
   LISTS: '/lists',
   NEW_LIST: '/lists/new',
   PROFILE: '/profile',
-  PROFILE_PERSONAL_INFO: '/profile/personal-info',
   GOODBYE: '/goodbye',
   FEEDBACK: '/feedback',
   LEGAL: '/legal',

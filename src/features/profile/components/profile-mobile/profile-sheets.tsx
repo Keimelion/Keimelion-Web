@@ -1,10 +1,13 @@
 'use client'
 
 import type { UserDetailParsed } from '@keimelion/sdk/schemas'
+import { useId } from 'react'
 import { AppearancePicker } from '@/components/shared/appearance-picker'
 import { BottomSheet } from '@/components/shared/bottom-sheet'
 import { DownloadDataButton } from '@/features/privacy/components/download-data'
 import { EmailPreferences } from '@/features/profile/components/email-preferences'
+import { LoginSecurity } from '@/features/profile/components/login-security'
+import { PersonalInfoForm } from '@/features/profile/components/personal-info-form'
 import { ProfileMobileSheets } from '@/features/profile/profile-mobile-sheets'
 import type { ProfileMobileSheet } from '@/features/profile/profile-mobile-sheets'
 import { useTranslate } from '@/lib/i18n/use-translate'
@@ -19,12 +22,29 @@ interface ProfileSheetsProps {
 
 export function ProfileSheets({ user, openSheet, onClose }: ProfileSheetsProps): React.JSX.Element {
   const t = useTranslate()
+  const securityTitleId = useId()
   const sheetProps = (sheet: ProfileMobileSheet): Pick<ProfileSheetProps, 'open' | 'onClose'> => ({
     open: openSheet === sheet,
     onClose,
   })
   return (
     <>
+      <ProfileSheet
+        {...sheetProps(ProfileMobileSheets.PERSONAL_INFO)}
+        title={t('profile.sections.personal_info')}
+        description={t('profile.personal_info.member_since', { date: user.createdAt.getTime() })}
+      >
+        <PersonalInfoForm user={user} />
+        <section
+          aria-labelledby={securityTitleId}
+          className="flex flex-col gap-1 border-t border-rule pt-4"
+        >
+          <h3 id={securityTitleId} className="text-lg leading-6">
+            {t('profile.security.title')}
+          </h3>
+          <LoginSecurity user={user} />
+        </section>
+      </ProfileSheet>
       <ProfileSheet
         {...sheetProps(ProfileMobileSheets.APPEARANCE)}
         title={t('profile.appearance.title')}
