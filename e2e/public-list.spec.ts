@@ -37,6 +37,7 @@ const HEADER_TEXTS = {
   small: `main header p, ${TOP_BAR_LINK_SELECTOR}`,
 }
 const STICKY_SCROLL_PX = 700
+const TWO_COLUMN_WIDTHS = [320, 360, 390, 768]
 
 function gifts(page: Page): ReturnType<Page['getByRole']> {
   return page.getByRole('list', { name: 'Gifts' })
@@ -201,6 +202,33 @@ test('the card recalls the title and the date only while the header is out of vi
   await page.mouse.wheel(0, -STICKY_SCROLL_PX)
 
   await expect(recap).toBeHidden()
+})
+
+test('below desktop the gifts sit two per row, with their shop within reach', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto(WEDDING_PATH)
+  const cards = gifts(page).getByRole('listitem')
+
+  for (const width of TWO_COLUMN_WIDTHS) {
+    await page.setViewportSize({ width, height: 844 })
+    const offsets = await cards.evaluateAll((elements) =>
+      elements.map((element) => {
+        const { left, top } = element.getBoundingClientRect()
+        return { left, top }
+      }),
+    )
+    const [first, second, third] = offsets
+    expect(second?.top).toBe(first?.top)
+    expect(second?.left).toBeGreaterThan(first?.left ?? 0)
+    expect(third?.left).toBe(first?.left)
+  }
+  await expectNoOverflow(page, TWO_COLUMN_WIDTHS)
+
+  await page.getByRole('link', { name: /^Shop/ }).click({ trial: true })
+  await page
+    .getByRole('button', { name: /^Reserve/ })
+    .first()
+    .click({ trial: true })
 })
 
 test('on mobile the filters stay at hand and bring back the first results', async ({ page }) => {

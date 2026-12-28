@@ -5,7 +5,7 @@ import { BowIcon, ExternalIcon } from '@/components/icons'
 import { WrappedGiftModes } from '@/components/shared/wrapped-gift'
 import type { WrappedGiftMode } from '@/components/shared/wrapped-gift'
 import { Button } from '@/components/ui/button'
-import { GiftMeta } from '@/features/public-list/components/gift-meta'
+import { GiftPriceLine } from '@/features/public-list/components/gift-price-line'
 import { GiftThumb } from '@/features/public-list/components/gift-thumb'
 import { QuantityBars } from '@/features/public-list/components/quantity-bars'
 import { GiftStatuses, resolveGiftView } from '@/features/public-list/gift-card-view'
@@ -31,6 +31,8 @@ const JUST_RESERVED_ARRIVAL: MotionPreset = {
   },
 }
 
+const ACTION_CLASS_NAME = 'min-h-11 w-full px-3 text-[15px] lg:w-auto lg:px-4'
+
 interface GiftCardProps {
   listItem: PublicListItem
   paper: OccasionPaper
@@ -42,7 +44,7 @@ export function GiftCard({ listItem, paper, mode }: GiftCardProps): React.JSX.El
   return (
     <li
       className={cn(
-        'relative flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 rounded-[20px] bg-raised py-2.5 pr-3 pl-2.5 lg:flex-col lg:flex-nowrap lg:items-stretch lg:gap-x-2 lg:gap-y-[3px] lg:rounded-card lg:p-2 lg:pb-3.5 lg:shadow-card',
+        'relative flex min-w-0 flex-col rounded-[20px] bg-raised p-2 shadow-card lg:rounded-card',
         view.shopUrl !== null && 'lg:hover:shadow-float',
       )}
     >
@@ -51,24 +53,27 @@ export function GiftCard({ listItem, paper, mode }: GiftCardProps): React.JSX.El
         paper={paper}
         wrapMode={resolveWrapMode(view)}
         onWrapDone={view.isUnwrapping ? mode.onUnwrapped : null}
-        className={cn('lg:mb-[7px]', view.status === GiftStatuses.RESERVED && 'opacity-75')}
+        className={cn(view.status === GiftStatuses.RESERVED && 'opacity-75')}
       />
-      <div className="flex min-w-0 flex-1 flex-col gap-0.5 lg:contents">
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5 px-2 pt-3">
         <GiftDetails listItem={listItem} view={view} />
       </div>
-      {view.shopUrl !== null ? (
-        <a
-          href={view.shopUrl}
-          target={NEW_TAB_TARGET}
-          rel={SHOP_LINK_REL}
-          tabIndex={-1}
-          aria-hidden="true"
-          className="absolute inset-0 rounded-[inherit]"
-        />
-      ) : null}
-      <div className="relative flex w-full items-center justify-between gap-2 lg:order-5 lg:mt-auto lg:pt-1.5 lg:px-1.5">
-        {view.shopUrl === null ? null : <ShopButton listItem={listItem} shopUrl={view.shopUrl} />}
-        <div className="ml-auto">
+      {view.shopUrl === null ? null : (
+        <>
+          <a
+            href={view.shopUrl}
+            target={NEW_TAB_TARGET}
+            rel={SHOP_LINK_REL}
+            tabIndex={-1}
+            aria-hidden="true"
+            className="absolute inset-0 rounded-[inherit]"
+          />
+          <ShopButton listItem={listItem} shopUrl={view.shopUrl} />
+        </>
+      )}
+      <div className="flex flex-col gap-2.5 px-2 pt-2.5 pb-2 lg:flex-row lg:items-end lg:justify-between lg:gap-2 lg:pt-3">
+        <GiftPriceLine listItem={listItem} />
+        <div className="shrink-0 lg:ml-auto">
           <GiftAction listItem={listItem} view={view} mode={mode} />
         </div>
       </div>
@@ -92,14 +97,14 @@ function GiftDetails({ listItem, view }: GiftDetailsProps): React.JSX.Element {
     <>
       <p
         className={cn(
-          'text-[15px] leading-[19px] font-bold wrap-anywhere lg:order-1 lg:px-1.5 lg:text-base lg:leading-6',
+          'text-[15.5px] leading-5 font-bold wrap-anywhere lg:text-[17px] lg:leading-[22px]',
           view.status === GiftStatuses.RESERVED && 'text-muted-foreground',
         )}
       >
         {listItem.name}
       </p>
       {listItem.creatorNote === null ? null : (
-        <p className="font-hand text-[19px] leading-[18px] font-semibold text-hand wrap-anywhere lg:order-2 lg:px-1.5 lg:leading-5">
+        <p className="font-hand text-[21px] leading-6 font-semibold text-hand wrap-anywhere lg:text-[23px] lg:leading-[26px]">
           {listItem.creatorNote}
         </p>
       )}
@@ -110,10 +115,9 @@ function GiftDetails({ listItem, view }: GiftDetailsProps): React.JSX.Element {
         <QuantityBars
           wanted={listItem.quantityDesired}
           remaining={view.remaining}
-          className="mt-1 lg:order-3 lg:mt-0 lg:px-1.5"
+          className="mt-1"
         />
       ) : null}
-      <GiftMeta listItem={listItem} hasQuantity={false} className="lg:order-4 lg:px-1.5" />
     </>
   )
 }
@@ -127,7 +131,7 @@ function YoursLine({ isJustReserved }: YoursLineProps): React.JSX.Element {
   const shouldReduceMotion = useShouldReduceMotion()
   return (
     <motion.p
-      className="font-hand text-[19px] leading-5 font-semibold text-success lg:order-2 lg:px-1.5"
+      className="font-hand text-[21px] leading-6 font-semibold text-success lg:text-[23px] lg:leading-[26px]"
       {...(isJustReserved && !shouldReduceMotion ? JUST_RESERVED_ARRIVAL : {})}
     >
       {t('public_list.item.you_reserved')}
@@ -146,7 +150,7 @@ function GiftAction({ listItem, view, mode }: GiftActionProps): React.JSX.Elemen
   switch (view.status) {
     case GiftStatuses.RESERVED:
       return (
-        <p className="text-[13px] font-bold text-muted-foreground">
+        <p className="text-center text-[14.5px] leading-11 font-semibold text-muted-foreground">
           {t('public_list.item.already_reserved')}
         </p>
       )
@@ -159,7 +163,7 @@ function GiftAction({ listItem, view, mode }: GiftActionProps): React.JSX.Elemen
           onClick={() => {
             mode.onReserve(listItem)
           }}
-          className="px-3"
+          className={ACTION_CLASS_NAME}
         >
           <BowIcon />
           {t('public_list.item.reserve')}
@@ -179,12 +183,10 @@ interface ShopButtonProps {
 function ShopButton({ listItem, shopUrl }: ShopButtonProps): React.JSX.Element {
   const t = useTranslate()
   return (
-    <Button variant="ghost" size="sm" className="px-3" asChild>
+    <Button variant="ghost" size="icon-sm" className="absolute top-3.5 right-3.5 bg-raised" asChild>
       <a href={shopUrl} target={NEW_TAB_TARGET} rel={SHOP_LINK_REL}>
-        {t('public_list.item.shop')}
         <span className="sr-only">
-          {' '}
-          {listItem.name} {t('public_list.item.opens_in_new_tab')}
+          {t('public_list.item.shop')} {listItem.name} {t('public_list.item.opens_in_new_tab')}
         </span>
         <ExternalIcon />
       </a>
@@ -203,7 +205,7 @@ function CancelButton({ listItem, mode }: CancelButtonProps): React.JSX.Element 
     <Button
       variant="ghost"
       size="sm"
-      className="px-3 text-danger shadow-[inset_0_0_0_1.5px_var(--rule)]"
+      className={cn(ACTION_CLASS_NAME, 'text-danger shadow-[inset_0_0_0_1.5px_var(--rule)]')}
       onClick={() => {
         mode.onCancel(listItem)
       }}

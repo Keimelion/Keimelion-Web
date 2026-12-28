@@ -34,7 +34,7 @@ export function InspirationGiftCard({
       <div className="flex min-w-0 items-center gap-1.5 px-1 lg:px-1.5">
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <GiftName listItem={listItem} />
-          <GiftMeta listItem={listItem} hasQuantity className="lg:text-[13px]" />
+          <GiftMeta listItem={listItem} className="lg:text-[13px]" />
         </div>
         <AddButton listItem={listItem} mode={mode} />
       </div>
