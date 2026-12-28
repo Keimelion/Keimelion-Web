@@ -127,7 +127,6 @@
   "lists.editor.edit_details": "Edit the list details",
   "lists.form.leave_hint": "You stop editing it. The gifts you added stay on the list.",
   "lists.overview.greeting": "hi {name}!",
-  "lists.card.add_date": "Add a date",
   "lists.card.owner": "List owner",
   "lists.card.for_owner": "for {name}",
   "lists.overview.invitations_error": "We couldn't load your invitations.",

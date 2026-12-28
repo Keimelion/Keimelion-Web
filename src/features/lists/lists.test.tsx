@@ -292,7 +292,7 @@ describe('MyLists', () => {
 
     await screen.findByRole('link', { name: 'Just because' })
     expect(card('Just because')).not.toHaveTextContent(/\bin \d+ (days|months)\b/)
-    expect(within(card('Just because')).getByText('Add a date')).toBeInTheDocument()
+    expect(within(card('Just because')).queryByText('Add a date')).not.toBeInTheDocument()
   })
 
   it('opens the list editor from a card', async () => {
