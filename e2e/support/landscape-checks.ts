@@ -16,15 +16,17 @@ export const TOP_BAR_LINK_SELECTOR = '[data-site-header] a:not([href="/profile"]
 const VIEWPORT_HEIGHT = 900
 const TEXT_CONTRAST = 4.5
 const LARGE_TEXT_CONTRAST = 3
+const COMFORTABLE_CONTRAST = 6
 
 interface HeaderTexts {
   large: string
   small: string
+  comfortable?: string
 }
 
 interface TextContrast {
   text: string
-  isLarge: boolean
+  minimum: number
   ratio: number
 }
 
@@ -45,10 +47,8 @@ export async function expectHeaderContrast(
     await resizeTo(page, width)
     const contrasts = await measureHeaderContrasts(page, texts)
     expect(contrasts.length).toBeGreaterThan(2)
-    contrasts.forEach(({ text, isLarge, ratio }) => {
-      expect
-        .soft(ratio, `${text} at ${String(width)} px`)
-        .toBeGreaterThanOrEqual(isLarge ? LARGE_TEXT_CONTRAST : TEXT_CONTRAST)
+    contrasts.forEach(({ text, minimum, ratio }) => {
+      expect.soft(ratio, `${text} at ${String(width)} px`).toBeGreaterThanOrEqual(minimum)
     })
   }
 }
@@ -77,11 +77,11 @@ function overflowsSideways(page: Page): Promise<boolean> {
 
 async function measureHeaderContrasts(
   page: Page,
-  { large, small }: HeaderTexts,
+  { large, small, comfortable }: HeaderTexts,
 ): Promise<TextContrast[]> {
   const textSelector = `${large}, ${small}`
   const texts = await page.evaluate(
-    ([allTexts, largeSelector]) =>
+    ({ allTexts, minimums }) =>
       [...document.querySelectorAll<HTMLElement>(allTexts)]
         .filter((element) => element.checkVisibility())
         .map((element) => {
@@ -98,29 +98,52 @@ async function measureHeaderContrasts(
           const height = Math.max(...rects.map(({ bottom }) => bottom)) - y
           return {
             text: element.innerText,
-            isLarge: element.matches(largeSelector),
+            minimum: minimums.find(({ selector }) => element.matches(selector))?.contrast ?? 0,
             color: getComputedStyle(element.querySelector('svg') ?? element).color,
             box: { x, y, width: boxWidth, height },
           }
         }),
-    [textSelector, large] as const,
+    {
+      allTexts: textSelector,
+      minimums: [
+        ...(comfortable === undefined
+          ? []
+          : [{ selector: comfortable, contrast: COMFORTABLE_CONTRAST }]),
+        { selector: large, contrast: LARGE_TEXT_CONTRAST },
+        { selector: small, contrast: TEXT_CONTRAST },
+      ],
+    },
   )
+  const shownScreenshot = await page.screenshot({})
   const hiddenText = await page.addStyleTag({
-    content: `:is(${textSelector}), :is(${textSelector}) * { visibility: hidden !important; }`,
+    content: `
+      :is(${textSelector}), :is(${textSelector}) * {
+        color: transparent !important;
+        text-decoration-color: transparent !important;
+      }
+      :is(${textSelector}) svg { visibility: hidden !important; }
+    `,
   })
   const screenshot = await page.screenshot({})
   await hiddenText.evaluate((style) => {
     style.parentNode?.removeChild(style)
   })
   return page.evaluate(
-    async ({ image, measuredTexts }) => {
+    async ({ image, shownImage, measuredTexts }) => {
       const IGNORED_SPECKS_SHARE = 0.03
-      const bytes = Uint8Array.from(atob(image), (character) => character.charCodeAt(0))
-      const bitmap = await createImageBitmap(new Blob([bytes], { type: 'image/png' }))
-      const context = new OffscreenCanvas(bitmap.width, bitmap.height).getContext('2d')
+      const LETTER_EDGE_WIDTH = 2
+      const LETTER_DIFFERENCE = 24
+      const draw = async (source: string): Promise<OffscreenCanvasRenderingContext2D | null> => {
+        const bytes = Uint8Array.from(atob(source), (character) => character.charCodeAt(0))
+        const bitmap = await createImageBitmap(new Blob([bytes], { type: 'image/png' }))
+        const canvas = new OffscreenCanvas(bitmap.width, bitmap.height).getContext('2d')
+        canvas?.drawImage(bitmap, 0, 0)
+        return canvas
+      }
+      const [context, shownContext] = await Promise.all([draw(image), draw(shownImage)])
       const swatch = new OffscreenCanvas(1, 1).getContext('2d')
-      if (context === null || swatch === null) throw new Error('No 2D canvas')
-      context.drawImage(bitmap, 0, 0)
+      if (context === null || shownContext === null || swatch === null)
+        throw new Error('No 2D canvas')
 
       const linearize = (value: number): number => {
         const channel = value / 255
@@ -132,12 +155,30 @@ async function measureHeaderContrasts(
           return 0.2126 * linearize(red) + 0.7152 * linearize(green) + 0.0722 * linearize(blue)
         })
 
-      return measuredTexts.map(({ text, isLarge, color, box }) => {
+      return measuredTexts.map(({ text, minimum, color, box }) => {
         swatch.fillStyle = color
         swatch.fillRect(0, 0, 1, 1)
         const [textLuminance = 0] = readLuminances(swatch.getImageData(0, 0, 1, 1).data)
-        const background = context.getImageData(box.x, box.y, box.width, box.height).data
+        const [x, y] = [Math.floor(box.x), Math.floor(box.y)]
+        const [width, height] = [Math.ceil(box.width), Math.ceil(box.height)]
+        const background = context.getImageData(x, y, width, height).data
+        const shown = shownContext.getImageData(x, y, width, height).data
+        const aroundLetters = new Set<number>()
+        for (let pixel = 0; pixel < width * height; pixel += 1) {
+          const isLetter = [0, 1, 2].some(
+            (channel) =>
+              Math.abs((shown[pixel * 4 + channel] ?? 0) - (background[pixel * 4 + channel] ?? 0)) >
+              LETTER_DIFFERENCE,
+          )
+          if (!isLetter) continue
+          for (let row = -LETTER_EDGE_WIDTH; row <= LETTER_EDGE_WIDTH; row += 1) {
+            for (let column = -LETTER_EDGE_WIDTH; column <= LETTER_EDGE_WIDTH; column += 1) {
+              aroundLetters.add(pixel + row * width + column)
+            }
+          }
+        }
         const ratios = readLuminances(background)
+          .filter((_, pixel) => aroundLetters.has(pixel))
           .map(
             (luminance) =>
               (Math.max(luminance, textLuminance) + 0.05) /
@@ -146,11 +187,15 @@ async function measureHeaderContrasts(
           .sort((left, right) => left - right)
         return {
           text,
-          isLarge,
+          minimum,
           ratio: ratios[Math.floor(ratios.length * IGNORED_SPECKS_SHARE)] ?? 0,
         }
       })
     },
-    { image: screenshot.toString('base64'), measuredTexts: texts },
+    {
+      image: screenshot.toString('base64'),
+      shownImage: shownScreenshot.toString('base64'),
+      measuredTexts: texts,
+    },
   )
 }

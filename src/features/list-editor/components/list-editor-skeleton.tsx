@@ -19,8 +19,8 @@ export function ListEditorSkeleton({ loadingLabel }: ListEditorSkeletonProps): R
         colorClassName="bg-rule"
         className={EDITOR_STAGE_CLASS_NAME}
       >
-        <div className="relative flex flex-col gap-3 pt-3.5">
-          <Skeleton className="h-6 w-28 rounded-pill" />
+        <div className="relative flex flex-col gap-3 pt-2.5 min-[761px]:pt-5">
+          <Skeleton className="h-9 w-28 rounded-pill" />
           <Skeleton className="h-6 w-64 rounded-pill min-[761px]:mt-3" />
           <Skeleton className="h-11 w-80 max-w-full min-[1301px]:h-14 min-[1301px]:w-[560px]" />
           <Skeleton className="h-8 w-52 rounded-pill" />

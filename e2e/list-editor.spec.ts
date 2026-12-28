@@ -298,7 +298,13 @@ for (const colorScheme of COLOR_SCHEMES) {
           page.locator(`#${GRADIENT_ID_BY_OCCASION[colorScheme][occasion]}`),
         ).toBeAttached()
         await expectNoOverflow(page, LANDSCAPE_WIDTHS)
-        await expectHeaderContrast(page, HEADER_TEXTS, LANDSCAPE_WIDTHS)
+        await expectHeaderContrast(
+          page,
+          colorScheme === 'light'
+            ? { ...HEADER_TEXTS, comfortable: 'main header :is(h1, a, p, button)' }
+            : HEADER_TEXTS,
+          LANDSCAPE_WIDTHS,
+        )
       })
     }
 

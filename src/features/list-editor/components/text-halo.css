@@ -1,0 +1,18 @@
+[data-text-halo] {
+  text-shadow:
+    0 0 2px var(--text-halo),
+    0 0 4px var(--text-halo),
+    0 0 7px var(--text-halo),
+    0 0 10px var(--text-halo),
+    0 0 14px var(--text-halo),
+    0 0 20px var(--text-halo),
+    0 0 30px var(--text-halo);
+
+  & button {
+    text-shadow: inherit;
+  }
+
+  & :is(a, ul, [role='img']) {
+    text-shadow: none;
+  }
+}

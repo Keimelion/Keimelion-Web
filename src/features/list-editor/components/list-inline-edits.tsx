@@ -45,7 +45,7 @@ export function DescriptionEdit({ list }: ListInlineEditProps): React.JSX.Elemen
       className={
         list.description === null
           ? 'font-hand text-[29px] leading-[34px] font-bold text-hand-on-paper'
-          : 'text-[15px] leading-[22px]'
+          : 'text-[17px] leading-6 font-semibold'
       }
     />
   )

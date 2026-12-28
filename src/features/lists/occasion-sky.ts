@@ -16,3 +16,11 @@ export const OCCASION_MIST_CLASS_NAMES: Readonly<Record<OccasionSlug, string>> =
   [OccasionSlugs.BIRTHDAY]: 'text-mist-birthday',
   [OccasionSlugs.OTHER]: 'text-mist-other',
 }
+
+export const OCCASION_HALO_CLASS_NAMES: Readonly<Record<OccasionSlug, string>> = {
+  [OccasionSlugs.WEDDING]: '[--text-halo:var(--mist-wedding)]',
+  [OccasionSlugs.BIRTH]: '[--text-halo:var(--mist-birth)]',
+  [OccasionSlugs.FIRST_HOME]: '[--text-halo:var(--mist-first-home)]',
+  [OccasionSlugs.BIRTHDAY]: '[--text-halo:var(--mist-birthday)]',
+  [OccasionSlugs.OTHER]: '[--text-halo:var(--mist-other)]',
+}

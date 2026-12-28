@@ -2,9 +2,9 @@
 
 import type { OccasionTypeSummaryParsed } from '@keimelion/sdk/schemas'
 import { motion } from 'motion/react'
-import Link from 'next/link'
-import { ChevronLeftIcon, EditIcon, ShareIcon } from '@/components/icons'
+import { EditIcon, ShareIcon } from '@/components/icons'
 import { AvatarStack } from '@/components/shared/avatar-stack'
+import { BackPill } from '@/components/shared/back-pill'
 import { OccasionIcon } from '@/components/shared/occasion-icon'
 import { PageStage, StageTones } from '@/components/shared/page-stage'
 import { Button } from '@/components/ui/button'
@@ -16,13 +16,12 @@ import {
 } from '@/features/list-editor/components/list-inline-edits'
 import type { EditorList } from '@/features/list-editor/list-editor'
 import { ListCountdown } from '@/features/lists/components/list-countdown'
-import { OccasionMist } from '@/features/lists/components/occasion-mist'
 import { PersonalNote } from '@/features/lists/components/personal-note'
 import { OccasionLandscape } from '@/features/lists/components/season-landscape'
 import { SiteHeaderVeil } from '@/features/lists/components/site-header-veil'
 import { shapePop, titleFadeIn, whenUnfolding } from '@/features/lists/list-unfold-motion'
 import { getListPeople } from '@/features/lists/my-lists'
-import { OCCASION_SKY_CLASS_NAMES } from '@/features/lists/occasion-sky'
+import { OCCASION_HALO_CLASS_NAMES, OCCASION_SKY_CLASS_NAMES } from '@/features/lists/occasion-sky'
 import { AppPaths } from '@/lib/app-paths'
 import { readEventDay } from '@/lib/calendar-date'
 import { useTranslate } from '@/lib/i18n/use-translate'
@@ -30,6 +29,7 @@ import { useShouldReduceMotion } from '@/lib/motion'
 import { getOccasionPaper, toKnownOccasionSlug } from '@/lib/occasions/occasion-paper'
 import type { OccasionPaper } from '@/lib/occasions/occasion-paper'
 import { OCCASION_SHAPE_BY_PAPER } from '@/lib/occasions/occasion-shape'
+import { cn } from '@/lib/utils'
 import { EDITOR_STAGE_CLASS_NAME } from './editor-layout'
 
 const MAX_VISIBLE_PEOPLE = 4
@@ -65,20 +65,20 @@ export function EditorHeader({
       colorClassName={OCCASION_SKY_CLASS_NAMES[occasionSlug]}
       className={EDITOR_STAGE_CLASS_NAME}
     >
-      <OccasionLandscape occasionSlug={occasionSlug} className="[--landscape-top:1px]" />
+      <OccasionLandscape occasionSlug={occasionSlug} className="[--landscape-top:-23px]" />
       <SiteHeaderVeil occasionSlug={occasionSlug} />
-      <header className="relative isolate flex min-w-0 flex-col pt-1.5 min-[761px]:max-w-[490px] min-[1301px]:max-w-[690px]">
-        <OccasionMist
-          occasionSlug={occasionSlug}
-          className="-top-[30px] -bottom-[26px] min-[761px]:-top-[90px] min-[1081px]:-top-[34px] min-[761px]:-right-[120px] min-[761px]:-bottom-[72px] min-[1301px]:-right-[150px]"
-        />
-        <Link
+      <header
+        data-text-halo=""
+        className={cn(
+          'relative flex min-w-0 flex-col pt-1.5 min-[761px]:pt-4 min-[761px]:max-w-[490px] min-[1301px]:max-w-[690px]',
+          OCCASION_HALO_CLASS_NAMES[occasionSlug],
+        )}
+      >
+        <BackPill
           href={AppPaths.LISTS}
-          className="-ml-1 inline-flex h-11 items-center gap-1.5 self-start rounded-lg pr-2 text-[15px] font-bold underline-offset-4 outline-none hover:underline focus-ring"
-        >
-          <ChevronLeftIcon className="size-[18px]" />
-          {t('lists.overview.title')}
-        </Link>
+          label={t('lists.overview.title')}
+          className="my-1 self-start"
+        />
         <div className="flex min-h-8 flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[15px] leading-6 font-semibold min-[761px]:mt-2.5">
           <motion.span className="inline-flex shrink-0" {...whenUnfolding(isPlaying, shapePop)}>
             <OccasionIcon shape={OCCASION_SHAPE_BY_PAPER[paper]} className="size-[22px]" />
