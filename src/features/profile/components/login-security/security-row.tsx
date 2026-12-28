@@ -31,7 +31,7 @@ export function SecurityRow({
         <Button
           variant="ghost"
           size="sm"
-          className="shrink-0 max-lg:px-0 max-lg:text-brand max-lg:shadow-none"
+          className="shrink-0 max-lg:-mr-3.5 max-lg:text-brand max-lg:shadow-none"
           onClick={onAction}
         >
           <span>{actionLabel}</span>
