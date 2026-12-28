@@ -21,6 +21,13 @@ export type GiftSort = (typeof GiftSorts)[keyof typeof GiftSorts]
 
 const BUDGET_LIMIT = 50
 
+const MIN_FILTERED_GIFTS = 4
+
+const PRICE_FILTERS: ReadonlySet<GiftFilter> = new Set([
+  GiftFilters.UNDER_BUDGET,
+  GiftFilters.FROM_BUDGET,
+])
+
 const CATEGORY_FILTER_PREFIX = 'category:'
 const MAX_CATEGORY_FILTERS = 5
 
@@ -65,12 +72,27 @@ export function filterGifts(
   return items.filter((listItem) => matchesFilter(listItem, filter, budget))
 }
 
-export function sortGifts(
-  items: readonly PublicListItem[],
-  sort: GiftSort,
-  budget: Budget,
-): PublicListItem[] {
-  if (sort === GiftSorts.LIST_ORDER) return [...items]
+export function getFilterChoices(items: readonly PublicListItem[], budget: Budget): GiftFilter[] {
+  if (items.length < MIN_FILTERED_GIFTS) return []
+  return Object.values(GiftFilters).filter(
+    (filter) => !PRICE_FILTERS.has(filter) || filterGifts(items, filter, budget).length > 0,
+  )
+}
+
+interface SortGiftsInput {
+  items: readonly PublicListItem[]
+  sort: GiftSort
+  budget: Budget
+  lastIds: ReadonlySet<string>
+}
+
+export function sortGifts({ items, sort, budget, lastIds }: SortGiftsInput): PublicListItem[] {
+  if (sort === GiftSorts.LIST_ORDER) {
+    return [
+      ...items.filter(({ id }) => !lastIds.has(id)),
+      ...items.filter(({ id }) => lastIds.has(id)),
+    ]
+  }
   const direction = sort === GiftSorts.PRICE_ASCENDING ? 1 : -1
   const pricedGifts = items.flatMap((listItem) => {
     const amount = readBudgetAmount(listItem, budget)

@@ -203,6 +203,25 @@ test('the card recalls the title and the date only while the header is out of vi
   await expect(recap).toBeHidden()
 })
 
+test('on mobile the filters stay at hand and bring back the first results', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 600 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto(WEDDING_PATH)
+  await expect(filters(page)).toHaveCount(1)
+
+  await page.getByRole('contentinfo').scrollIntoViewIfNeeded()
+  const compactFilters = filters(page).last()
+  await expect(filters(page)).toHaveCount(2)
+  await expect(compactFilters).toBeInViewport()
+  await expectNoAccessibilityViolations(page)
+
+  await compactFilters.getByRole('button', { name: 'Available' }).click()
+
+  await expect(filters(page)).toHaveCount(1)
+  await expect(filters(page)).toBeInViewport()
+  await expect(gifts(page).getByRole('listitem')).toHaveCount(3)
+})
+
 test('the note of the owner follows the description', async ({ page }) => {
   await page.goto(WEDDING_PATH)
 

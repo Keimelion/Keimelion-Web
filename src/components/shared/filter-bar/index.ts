@@ -1,3 +1,4 @@
+export * from './compact-filter-bar'
 export { FilterBar } from './filter-bar'
 export { FilterPill } from './filter-pill'
 export { FilterPillLink } from './filter-pill-link'

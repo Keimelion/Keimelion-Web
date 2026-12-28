@@ -11,8 +11,9 @@ import { useMyGiftReservations } from '@/features/public-list/hooks/use-my-gift-
 import { useGiftCancellation } from '@/features/public-list/hooks/use-gift-cancellation'
 import { useGiftFilter } from '@/features/public-list/hooks/use-gift-filter'
 import { useGiftSort } from '@/features/public-list/hooks/use-gift-sort'
+import { useReservedOnArrival } from '@/features/public-list/hooks/use-reserved-on-arrival'
 import { useReservingGift } from '@/features/public-list/hooks/use-reserving-gift'
-import { GiftFilters } from '@/features/public-list/public-list-filters'
+import { getFilterChoices, GiftFilters } from '@/features/public-list/public-list-filters'
 import { ReserveSheet } from '@/features/reserve/components/reserve-sheet'
 import type { PublicList } from '@/features/public-list/public-list'
 import { getReservedProgress } from '@/features/public-list/reserved-progress'
@@ -32,7 +33,12 @@ export function PublicListView({
   isSignedIn,
 }: PublicListViewProps): React.JSX.Element {
   const giftFilter = useGiftFilter(list.items)
-  const giftSort = useGiftSort(giftFilter.visibleItems, giftFilter.budget)
+  const giftSort = useGiftSort({
+    items: giftFilter.visibleItems,
+    budget: giftFilter.budget,
+    lastIds: useReservedOnArrival(list.items),
+  })
+  const filterChoices = getFilterChoices(list.items, giftFilter.budget)
   const myReservations = useMyGiftReservations(list.slug, isSignedIn)
   const reservedByMeIds = useMemo(() => new Set(myReservations.keys()), [myReservations])
   const cancellation = useGiftCancellation(list.items)
@@ -41,7 +47,7 @@ export function PublicListView({
   const reserving = useReservingGift(list.items)
   const heroTitle = useIsScrolledPast<HTMLHeadingElement>()
   const paper = getOccasionPaper(occasion?.slug ?? null)
-  const isEmpty = list.items.length === 0
+  const hasFilterBar = filterChoices.length > 0
   return (
     <div className="flex min-w-0 flex-col">
       <PublicListHero list={list} occasion={occasion} titleRef={heroTitle.ref} />
@@ -56,16 +62,19 @@ export function PublicListView({
             releasedId: cancellation.releasedId,
           })}
         />
-        <div className={cn('flex min-w-0 flex-col gap-3 lg:gap-[18px]', isEmpty && 'lg:pt-6')}>
-          {isEmpty ? null : (
+        <div
+          className={cn('flex min-w-0 flex-col gap-3 lg:gap-[18px]', !hasFilterBar && 'lg:pt-14')}
+        >
+          {hasFilterBar ? (
             <GiftFilterBar
               budget={giftFilter.budget}
+              choices={filterChoices}
               filter={giftFilter.filter}
               sort={giftSort.sort}
               onFilterChange={giftFilter.selectFilter}
               onSortChange={giftSort.selectSort}
             />
-          )}
+          ) : null}
           <PublicGifts
             list={list}
             paper={paper}
@@ -105,7 +114,7 @@ export function PublicListView({
           onCancelled={cancellation.markCancelled}
           onShowAvailable={() => {
             reserving.setIsOpen(false)
-            giftFilter.selectFilter(GiftFilters.AVAILABLE)
+            if (hasFilterBar) giftFilter.selectFilter(GiftFilters.AVAILABLE)
           }}
         />
       )}

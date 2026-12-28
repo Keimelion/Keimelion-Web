@@ -1,37 +1,13 @@
 'use client'
 
-import { FilterBar, FilterPill, FilterPillRow, FilterSelect } from '@/components/shared/filter-bar'
-import { GiftFilters, GiftSorts } from '@/features/public-list/public-list-filters'
+import { CompactFilterBar, FilterBar, FilterSelect } from '@/components/shared/filter-bar'
+import { GiftFilterPills } from '@/features/public-list/components/gift-filter-pills'
+import { GiftSorts } from '@/features/public-list/public-list-filters'
 import type { Budget, GiftFilter, GiftSort } from '@/features/public-list/public-list-filters'
 import type { MessageId } from '@/lib/i18n/messages'
-import { useFormatPrice } from '@/lib/i18n/use-format-price'
 import { useTranslate } from '@/lib/i18n/use-translate'
-
-interface FilterStyle {
-  labelId: MessageId
-  colorClassName: string
-}
-
-const FILTER_CHOICES: readonly GiftFilter[] = Object.values(GiftFilters)
-
-const FILTER_STYLES: Readonly<Record<GiftFilter, FilterStyle>> = {
-  [GiftFilters.ALL]: {
-    labelId: 'public_list.filters.all',
-    colorClassName: 'bg-surface dark:bg-sunken',
-  },
-  [GiftFilters.AVAILABLE]: {
-    labelId: 'public_list.filters.available',
-    colorClassName: 'bg-paper-mint',
-  },
-  [GiftFilters.UNDER_BUDGET]: {
-    labelId: 'public_list.filters.under_budget',
-    colorClassName: 'bg-paper-lilac',
-  },
-  [GiftFilters.FROM_BUDGET]: {
-    labelId: 'public_list.filters.from_budget',
-    colorClassName: 'bg-paper-mustard',
-  },
-}
+import { useShouldReduceMotion } from '@/lib/motion'
+import { useIsScrolledPast } from '@/lib/use-is-scrolled-past'
 
 const SORT_CHOICES: readonly GiftSort[] = Object.values(GiftSorts)
 
@@ -43,6 +19,7 @@ const SORT_LABEL_IDS: Readonly<Record<GiftSort, MessageId>> = {
 
 interface GiftFilterBarProps {
   budget: Budget
+  choices: readonly GiftFilter[]
   filter: string
   sort: GiftSort
   onFilterChange: (filter: GiftFilter) => void
@@ -51,42 +28,56 @@ interface GiftFilterBarProps {
 
 export function GiftFilterBar({
   budget,
+  choices,
   filter,
   sort,
   onFilterChange,
   onSortChange,
 }: GiftFilterBarProps): React.JSX.Element {
   const t = useTranslate()
-  const formatPrice = useFormatPrice()
-  const price = formatPrice(budget.limit, budget.currency)
+  const shouldReduceMotion = useShouldReduceMotion()
+  const { ref, isScrolledPast } = useIsScrolledPast<HTMLDivElement>()
+  const filterFromCompactBar = (choice: GiftFilter): void => {
+    onFilterChange(choice)
+    ref.current?.scrollIntoView({
+      block: 'start',
+      behavior: shouldReduceMotion ? 'instant' : 'smooth',
+    })
+  }
   return (
-    <div className="@container min-w-0">
-      <FilterBar className="mt-0 @min-[760px]:flex-row @min-[760px]:items-center @min-[760px]:gap-4 @min-[760px]:pr-2.5">
-        <FilterPillRow label={t('public_list.filters.label')} selectionKey={filter}>
-          {FILTER_CHOICES.map((choice) => (
-            <FilterPill
-              key={choice}
-              isSelected={choice === filter}
-              colorClassName={FILTER_STYLES[choice].colorClassName}
-              onClick={() => {
-                onFilterChange(choice)
-              }}
-            >
-              {t(FILTER_STYLES[choice].labelId, { price })}
-            </FilterPill>
-          ))}
-        </FilterPillRow>
-        <FilterSelect
-          label={t('public_list.sort.title')}
-          value={sort}
-          options={SORT_CHOICES.map((choice) => ({
-            value: choice,
-            label: t(SORT_LABEL_IDS[choice]),
-          }))}
-          onValueChange={onSortChange}
-          className="@min-[760px]:ml-auto @min-[760px]:pl-0"
-        />
-      </FilterBar>
-    </div>
+    <>
+      <div ref={ref} className="@container min-w-0 scroll-mt-3">
+        <FilterBar className="mt-0 @min-[760px]:flex-row @min-[760px]:items-center @min-[760px]:gap-4 @min-[760px]:pr-2.5">
+          <GiftFilterPills
+            budget={budget}
+            choices={choices}
+            filter={filter}
+            isCompact={false}
+            onFilterChange={onFilterChange}
+          />
+          <FilterSelect
+            label={t('public_list.sort.title')}
+            value={sort}
+            options={SORT_CHOICES.map((choice) => ({
+              value: choice,
+              label: t(SORT_LABEL_IDS[choice]),
+            }))}
+            onValueChange={onSortChange}
+            className="@min-[760px]:ml-auto @min-[760px]:pl-0"
+          />
+        </FilterBar>
+      </div>
+      {isScrolledPast ? (
+        <CompactFilterBar>
+          <GiftFilterPills
+            budget={budget}
+            choices={choices}
+            filter={filter}
+            isCompact
+            onFilterChange={filterFromCompactBar}
+          />
+        </CompactFilterBar>
+      ) : null}
+    </>
   )
 }
