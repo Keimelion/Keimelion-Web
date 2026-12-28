@@ -88,9 +88,7 @@ function resolveTimeline(mode: WrappedGiftMode): GiftTimeline {
 const RIBBON_WIDTH = 9
 const RIBBON_OFFSET = 50 - RIBBON_WIDTH / 2
 
-const WIDE_PATTERN_SCALE = 0.4
-
-type WideFillStyle = React.CSSProperties & Record<'--wide-fill', string>
+const CARD_PATTERN_SCALE = 0.4
 
 interface GiftWrappingProps {
   paper: OccasionPaper
@@ -110,10 +108,6 @@ function GiftWrapping({
   isBowLast,
 }: GiftWrappingProps): React.JSX.Element {
   const patternId = useId()
-  const widePatternId = useId()
-  const wideFill: WideFillStyle | undefined = isCard
-    ? { '--wide-fill': `url(#${widePatternId})` }
-    : undefined
   const paperCompletion = onDone === null || isBowLast ? {} : { onAnimationComplete: onDone }
   const bowCompletion = onDone === null || !isBowLast ? {} : { onAnimationComplete: onDone }
   return (
@@ -121,25 +115,20 @@ function GiftWrapping({
       aria-hidden="true"
       viewBox="0 0 100 100"
       preserveAspectRatio="xMidYMid slice"
-      style={wideFill}
       className="absolute inset-0 size-full"
     >
       <defs>
-        <GiftPaperPattern id={patternId} pattern={pattern} paper={paper} />
-        {isCard ? (
-          <GiftPaperPattern
-            id={widePatternId}
-            pattern={pattern}
-            paper={paper}
-            scale={WIDE_PATTERN_SCALE}
-          />
-        ) : null}
+        <GiftPaperPattern
+          id={patternId}
+          pattern={pattern}
+          paper={paper}
+          scale={isCard ? CARD_PATTERN_SCALE : 1}
+        />
       </defs>
       <motion.rect
         width="100"
         height="100"
         fill={`url(#${patternId})`}
-        className={cn(isCard && 'fill-(--wide-fill)')}
         {...timeline.paper}
         {...paperCompletion}
       />

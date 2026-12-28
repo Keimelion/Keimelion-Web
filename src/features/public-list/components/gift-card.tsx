@@ -58,17 +58,19 @@ export function GiftCard({ listItem, paper, mode }: GiftCardProps): React.JSX.El
       <div className="flex min-w-0 flex-1 flex-col gap-0.5 px-2 pt-3">
         <GiftDetails listItem={listItem} view={view} />
       </div>
-      {view.shopUrl !== null ? (
-        <a
-          href={view.shopUrl}
-          target={NEW_TAB_TARGET}
-          rel={SHOP_LINK_REL}
-          tabIndex={-1}
-          aria-hidden="true"
-          className="absolute inset-0 rounded-[inherit]"
-        />
-      ) : null}
-      {view.shopUrl === null ? null : <ShopButton listItem={listItem} shopUrl={view.shopUrl} />}
+      {view.shopUrl === null ? null : (
+        <>
+          <a
+            href={view.shopUrl}
+            target={NEW_TAB_TARGET}
+            rel={SHOP_LINK_REL}
+            tabIndex={-1}
+            aria-hidden="true"
+            className="absolute inset-0 rounded-[inherit]"
+          />
+          <ShopButton listItem={listItem} shopUrl={view.shopUrl} />
+        </>
+      )}
       <div className="flex flex-col gap-2.5 px-2 pt-2.5 pb-2 lg:flex-row lg:items-end lg:justify-between lg:gap-2 lg:pt-3">
         <GiftPriceLine listItem={listItem} />
         <div className="shrink-0 lg:ml-auto">
