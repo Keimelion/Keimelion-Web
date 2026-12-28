@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 import { COLOR_SCHEMES } from './support/displays'
 import {
   expectHeaderContrast,
@@ -8,7 +8,7 @@ import {
   resizeTo,
   TOP_BAR_LINK_SELECTOR,
 } from './support/landscape-checks'
-import { expect, test } from './support/test'
+import { expect, test, waitForCssAnimationsToSettle } from './support/test'
 
 const SESSION_COOKIE_NAME = 'keimelion_web_session'
 const DAY_BY_SEASON = {
@@ -89,6 +89,22 @@ test('the landscape follows the theme without a reload', async ({ page }) => {
   await expect(page.locator('#nh-g')).toBeAttached()
   await expect(page.locator('#h-g')).toHaveCount(0)
 })
+
+test('the big wheel of the birthday night turns', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await page.goto('/lists')
+  await page.getByRole('button', { name: 'Birthday', exact: true }).click()
+  const wheel = page.locator('.season-landscape use[href="#an-r"]')
+  await expect(wheel).toBeVisible()
+  await waitForCssAnimationsToSettle(page)
+  const initialWidth = await measureWidth(wheel)
+
+  await expect.poll(() => measureWidth(wheel)).not.toBe(initialWidth)
+})
+
+function measureWidth(locator: Locator): Promise<number> {
+  return locator.evaluate((element) => element.getBoundingClientRect().width)
+}
 
 async function expectNothingBehindTitle(page: Page): Promise<void> {
   for (const width of WIDTHS) {
