@@ -1,7 +1,6 @@
 'use client'
 
 import type { OccasionTypeSummaryParsed } from '@keimelion/sdk/schemas'
-import { CalendarIcon } from '@/components/icons'
 import { AvatarStack, AvatarStackSizes } from '@/components/shared/avatar-stack'
 import { useSignedInUserId } from '@/features/auth/hooks/use-signed-in-user-id'
 import type { EditorItem } from '@/features/list-editor/list-editor'
@@ -41,23 +40,12 @@ export function ListCard({
       href={buildListPath(list.id)}
       occasion={occasion}
       eventDay={readEventDay(list.eventDate)}
-      undatedHint={<AddDateHint />}
       owner={owner}
       corner={<VisibilityTag visibility={list.visibility} variant={VisibilityTagVariants.CARD} />}
       isJustCreated={isJustCreated}
     >
       <ListCardBody list={list} occasion={occasion} gifts={gifts} isJustCreated={isJustCreated} />
     </ListCardFrame>
-  )
-}
-
-function AddDateHint(): React.JSX.Element {
-  const t = useTranslate()
-  return (
-    <p className="flex items-center gap-[5px] text-[13px] leading-6 font-bold text-ink/80 dark:text-ink">
-      <CalendarIcon className="size-3.5" />
-      {t('lists.card.add_date')}
-    </p>
   )
 }
 

@@ -132,7 +132,6 @@
   "lists.editor.edit_details": "Modifier les infos de la liste",
   "lists.form.leave_hint": "Vous ne pourrez plus la modifier. Vos cadeaux restent sur la liste.",
   "lists.overview.greeting": "coucou {name} !",
-  "lists.card.add_date": "Ajouter une date",
   "lists.card.owner": "Propriétaire de la liste",
   "lists.card.for_owner": "pour {name}",
   "lists.overview.invitations_error": "Impossible de charger vos invitations.",

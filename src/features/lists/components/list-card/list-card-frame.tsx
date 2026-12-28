@@ -25,7 +25,6 @@ interface ListCardFrameProps {
   href: string
   occasion: OccasionTypeSummaryParsed | null
   eventDay: Date | null
-  undatedHint: React.ReactNode
   owner: AvatarPerson | null
   corner: React.ReactNode
   isJustCreated: boolean
@@ -37,7 +36,6 @@ export function ListCardFrame({
   href,
   occasion,
   eventDay,
-  undatedHint,
   owner,
   corner,
   isJustCreated,
@@ -78,9 +76,7 @@ export function ListCardFrame({
             </Link>
           </motion.h3>
           {owner === null ? null : <ListCardOwner owner={owner} />}
-          {eventDay === null ? (
-            undatedHint
-          ) : (
+          {eventDay === null ? null : (
             <ListCountdown
               eventDay={eventDay}
               isDueDate={occasionSlug === OccasionSlugs.BIRTH}
