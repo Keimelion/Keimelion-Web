@@ -314,6 +314,8 @@ function holdHeadphonesIn(...holdingListIds: string[]): void {
   )
 }
 
+const replaceState = vi.spyOn(window.history, 'replaceState')
+
 beforeEach(() => {
   mockDesktopViewport(false)
   navigation.search = ''
@@ -467,7 +469,7 @@ describe('Browse filters', () => {
     expect(screen.getByRole('searchbox', { name: 'Search gifts' })).toHaveValue('lamp')
     expect(screen.getByRole('button', { name: 'Outdoors', pressed: true })).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'All' }))
-    expect(router.replace).toHaveBeenCalledWith('/browse?q=lamp', { scroll: false })
+    expect(replaceState).toHaveBeenLastCalledWith(null, '', '/browse?q=lamp')
   })
 
   it('names the page after a subcategory opened from a link', async () => {
@@ -485,7 +487,7 @@ describe('Browse filters', () => {
     await user.keyboard('{Enter}')
     await user.click(await screen.findByRole('option', { name: 'New arrivals' }))
 
-    expect(router.replace).toHaveBeenCalledWith('/browse?sort=newest', { scroll: false })
+    expect(replaceState).toHaveBeenLastCalledWith(null, '', '/browse?sort=newest')
   })
 
   it('asks for the newest gifts first when the URL says so', async () => {
@@ -502,9 +504,7 @@ describe('Browse filters', () => {
     const budgets = screen.getByRole('group', { name: 'Budget' })
     expect(within(budgets).getByRole('button', { name: 'Any price', pressed: true })).toBeVisible()
     await userEvent.click(within(budgets).getByRole('button', { name: '€20 to €50' }))
-    expect(router.replace).toHaveBeenCalledWith('/browse?category=kitchen&budget=20-50', {
-      scroll: false,
-    })
+    expect(replaceState).toHaveBeenLastCalledWith(null, '', '/browse?category=kitchen&budget=20-50')
   })
 
   it.each([
@@ -538,7 +538,7 @@ describe('Browse filters', () => {
     navigation.search = 'category=kitchen&tag=Cosy'
     renderBrowse()
     await userEvent.click(await screen.findByRole('button', { name: 'Remove filter cosy' }))
-    expect(router.replace).toHaveBeenCalledWith('/browse?category=kitchen', { scroll: false })
+    expect(replaceState).toHaveBeenLastCalledWith(null, '', '/browse?category=kitchen')
     expect(itemsApi.fetchCatalogItems).toHaveBeenCalledWith({
       page: 1,
       limit: 12,
@@ -558,7 +558,7 @@ describe('Browse filters', () => {
     navigation.search = 'q=lamp&category=outdoors&tag=cosy&budget=20-50&sort=newest'
     renderBrowse()
     await userEvent.click(await screen.findByRole('button', { name: 'Clear all' }))
-    expect(router.replace).toHaveBeenCalledWith('/browse?sort=newest', { scroll: false })
+    expect(replaceState).toHaveBeenLastCalledWith(null, '', '/browse?sort=newest')
   })
 
   it('has nothing to clear on arrival', async () => {
@@ -597,7 +597,6 @@ describe('Browse filters', () => {
   })
 
   it('searches the typed words and writes them to the URL', async () => {
-    const replaceState = vi.spyOn(window.history, 'replaceState')
     const user = userEvent.setup()
     renderBrowse()
 
@@ -607,7 +606,6 @@ describe('Browse filters', () => {
   })
 
   it('searches while the visitor types, without Enter', async () => {
-    const replaceState = vi.spyOn(window.history, 'replaceState')
     const user = userEvent.setup()
     renderBrowse()
 
@@ -621,8 +619,6 @@ describe('Browse filters', () => {
   })
 
   it('does not search for a pasted product link', async () => {
-    const replaceState = vi.spyOn(window.history, 'replaceState')
-    replaceState.mockClear()
     const user = userEvent.setup()
     renderBrowse()
 
