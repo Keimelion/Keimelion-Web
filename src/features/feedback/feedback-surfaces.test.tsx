@@ -15,14 +15,16 @@ import {
   openFeedback,
   useFeedbackLauncher,
 } from '@/lib/feedback'
+import type { FeedbackMoment } from '@/lib/feedback'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { reducedMotionPreference } from '@/test/reduced-motion-mock'
 import { renderWithQueryClient } from '@/test/test-utils'
 import { mockDesktopViewport } from '@/test/viewport-mock'
 import { FeedbackHost } from './components/feedback-host'
 import { FeedbackTab } from './components/feedback-tab'
-import { FeedbackMomentCard } from './components/feedback-moment-card'
+import { FeedbackMomentCard, MOMENT_THANKS_MS } from './components/feedback-moment-card'
 import { askAboutMoment, clearPendingMoment } from './feedback-moments'
+import { MOMENT_PROMPT_DELAY_MS } from './hooks/use-moment-prompt'
 
 const feedbackApi = vi.hoisted(() => ({
   sendFeedback:
@@ -380,21 +382,29 @@ describe('feedback while sending', () => {
 })
 
 describe('one-tap faces', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  async function askAndWait(moment: FeedbackMoment): Promise<void> {
+    await act(async () => {
+      askAboutMoment(moment)
+      await vi.advanceTimersByTimeAsync(0)
+    })
+    await act(() => vi.advanceTimersByTimeAsync(MOMENT_PROMPT_DELAY_MS))
+  }
+
   it('asks after a first time, sends the mood with one tap, thanks and leaves', async () => {
     signInAsNewLea()
-    const user = userEvent.setup()
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
     renderWithQueryClient(<FeedbackMomentCard />)
 
-    act(() => {
-      askAboutMoment('first_list')
-    })
-    const card = await screen.findByRole(
-      'region',
-      { name: 'How was creating your list?' },
-      {
-        timeout: 3000,
-      },
-    )
+    await askAndWait('first_list')
+    const card = await screen.findByRole('region', { name: 'How was creating your list?' })
     await user.click(within(card).getByRole('button', { name: 'Happy face' }))
 
     expect(within(card).getByRole('status')).toHaveTextContent('thanks, noted!')
@@ -402,17 +412,15 @@ describe('one-tap faces', () => {
       title: 'Happy · First list',
       context: { type: 'other', mood: 'happy', moment: 'first_list' },
     })
-    await waitFor(
-      () => {
-        expect(screen.queryByRole('region')).not.toBeInTheDocument()
-      },
-      { timeout: 3000 },
-    )
+    await act(() => vi.advanceTimersByTimeAsync(MOMENT_THANKS_MS))
+    await waitFor(() => {
+      expect(screen.queryByRole('region')).not.toBeInTheDocument()
+    })
   })
 
   it('opens the sheet on Frustration after a sad face', async () => {
     signInAsNewLea()
-    const user = userEvent.setup()
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
     renderWithQueryClient(
       <>
         <FeedbackMomentCard />
@@ -420,16 +428,8 @@ describe('one-tap faces', () => {
       </>,
     )
 
-    act(() => {
-      askAboutMoment('first_share')
-    })
-    const card = await screen.findByRole(
-      'region',
-      { name: 'How was sharing your list?' },
-      {
-        timeout: 3000,
-      },
-    )
+    await askAndWait('first_share')
+    const card = await screen.findByRole('region', { name: 'How was sharing your list?' })
     await user.click(within(card).getByRole('button', { name: 'Sad face' }))
 
     const sheet = await screen.findByRole('dialog')

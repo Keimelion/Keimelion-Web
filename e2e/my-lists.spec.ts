@@ -1,4 +1,4 @@
-import type { BrowserContext, Page } from '@playwright/test'
+import type { Page } from '@playwright/test'
 import type {
   ApiErrorBodyInput,
   ListsGetItemsResponseInput,
@@ -9,18 +9,17 @@ import { OWNER_LIST_ITEMS_RESPONSE } from './support/a11y-fixtures'
 import {
   calendarDateIn,
   CURRENT_USER_ID,
-  CURRENT_USER_RESPONSE,
   LISTS_ROUTE,
   OCCASION_TYPES_RESPONSE,
   VIEWED_LISTS_ROUTE,
 } from './support/api-fixtures'
 import { WEDDING_LIST_RESPONSE } from './support/public-list-fixtures'
 import { COLOR_SCHEMES, DESKTOP_VIEWPORT, VIEWPORT_BY_THEME } from './support/displays'
+import { signInWithStoredSession } from './support/sign-in'
 import { expect, expectNoAccessibilityViolations, test } from './support/test'
 
 type ListFixture = ListsListResponseInput['items'][number]
 
-const SESSION_COOKIE_NAME = 'keimelion_web_session'
 const HTTP_OK = 200
 const HTTP_CREATED = 201
 const HTTP_NO_CONTENT = 204
@@ -113,21 +112,12 @@ const SERVER_ERROR_BODY: ApiErrorBodyInput = {
   metadata: {},
 }
 
-async function signIn(context: BrowserContext, baseURL: string | undefined): Promise<void> {
-  await context.addCookies([{ name: SESSION_COOKIE_NAME, value: 'user', url: baseURL ?? '' }])
-  await context.addInitScript((user) => {
-    localStorage.setItem('keimelion_access_token', 'e2e-access')
-    localStorage.setItem('keimelion_refresh_token', 'e2e-refresh')
-    localStorage.setItem('keimelion_user', JSON.stringify(user))
-  }, CURRENT_USER_RESPONSE.user)
-}
-
 function section(page: Page, name: string): ReturnType<Page['getByRole']> {
   return page.getByRole('region', { name })
 }
 
 test.beforeEach(async ({ context, baseURL }) => {
-  await signIn(context, baseURL)
+  await signInWithStoredSession(context, baseURL)
 })
 
 for (const colorScheme of COLOR_SCHEMES) {

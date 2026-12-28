@@ -14,6 +14,7 @@ import { COLOR_SCHEMES, DESKTOP_VIEWPORT, VIEWPORT_BY_THEME } from './support/di
 import {
   expectHeaderContrast,
   expectNoOverflow,
+  forEachWidth,
   GRADIENT_ID_BY_OCCASION,
   OCCASIONS,
   TOP_BAR_LINK_SELECTOR,
@@ -107,14 +108,14 @@ for (const colorScheme of COLOR_SCHEMES) {
         await expect(
           page.locator(`#${GRADIENT_ID_BY_OCCASION[colorScheme][occasion]}`),
         ).toBeAttached()
-        await expectNoOverflow(page, LANDSCAPE_WIDTHS)
-        await expectHeaderContrast(
-          page,
+        const texts =
           colorScheme === 'light'
             ? { ...HEADER_TEXTS, comfortable: 'main header :is(h1, p)' }
-            : HEADER_TEXTS,
-          LANDSCAPE_WIDTHS,
-        )
+            : HEADER_TEXTS
+        await forEachWidth(page, LANDSCAPE_WIDTHS, async (width) => {
+          await expectNoOverflow(page, width)
+          await expectHeaderContrast(page, texts, width)
+        })
       })
     }
 
@@ -223,7 +224,7 @@ test('below desktop the gifts sit two per row, with their shop within reach', as
     expect(second?.left).toBeGreaterThan(first?.left ?? 0)
     expect(third?.left).toBe(first?.left)
   }
-  await expectNoOverflow(page, TWO_COLUMN_WIDTHS)
+  await forEachWidth(page, TWO_COLUMN_WIDTHS, (width) => expectNoOverflow(page, width))
 
   await page.getByRole('link', { name: /^Shop/ }).click({ trial: true })
   await page

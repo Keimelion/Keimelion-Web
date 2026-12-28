@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { buildLocalizedAlternates } from '@/features/seo/alternates'
+import { buildShareMetadata } from '@/features/seo/share-metadata'
 import type { Locale } from '@/lib/i18n/locale'
-import { localizePath } from '@/lib/i18n/localized-path'
 
 const NOINDEX: Metadata['robots'] = { index: false, follow: true }
 
@@ -24,7 +24,7 @@ export function buildListingMetadata({
     title,
     description,
     alternates: buildLocalizedAlternates(path, locale, availableLocales),
-    openGraph: { type: 'website', url: localizePath(path, locale), title, description },
+    openGraph: buildShareMetadata({ path, locale, title, description }),
     ...(availableLocales.includes(locale) ? {} : { robots: NOINDEX }),
   }
 }

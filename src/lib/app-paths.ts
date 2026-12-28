@@ -26,6 +26,7 @@ export const AppPaths = {
   INSPIRATION: '/inspiration',
   INSPIRATION_OCCASION: '/inspiration/occasion',
   MANAGE_RESERVATION: '/r',
+  SHARE_IMAGE: '/share-image',
   DEV_TOKENS: '/dev/tokens',
 } as const
 

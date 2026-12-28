@@ -7,6 +7,7 @@ const LOCALIZED_STATIC_PATHS: readonly string[] = [
   AppPaths.BROWSE,
   AppPaths.LEGAL,
   AppPaths.INSPIRATION,
+  AppPaths.SHARE_IMAGE,
 ]
 const INSPIRATION_PAGE_PATTERN = new RegExp(`^${AppPaths.INSPIRATION}/(occasion/)?[^/]+$`)
 const SEARCH_OR_HASH_START = /[?#]/

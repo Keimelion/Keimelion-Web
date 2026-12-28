@@ -3,14 +3,14 @@ import { COLOR_SCHEMES } from './support/displays'
 import {
   expectHeaderContrast,
   expectNoOverflow,
+  forEachWidth,
   GRADIENT_ID_BY_OCCASION,
   OCCASIONS,
-  resizeTo,
   TOP_BAR_LINK_SELECTOR,
 } from './support/landscape-checks'
+import { signIn } from './support/sign-in'
 import { expect, test, waitForCssAnimationsToSettle } from './support/test'
 
-const SESSION_COOKIE_NAME = 'keimelion_web_session'
 const DAY_BY_SEASON = {
   winter: '2027-01-15T12:00:00',
   spring: '2027-04-15T12:00:00',
@@ -35,7 +35,7 @@ const MAIN_ELEMENTS_SELECTOR = ['.h', '.mn > *', '.md > g', '.lt > g', '.xt > g'
   .join(', ')
 
 test.beforeEach(async ({ context, baseURL }) => {
-  await context.addCookies([{ name: SESSION_COOKIE_NAME, value: 'user', url: baseURL ?? '' }])
+  await signIn(context, baseURL)
 })
 
 for (const colorScheme of COLOR_SCHEMES) {
@@ -55,9 +55,11 @@ for (const colorScheme of COLOR_SCHEMES) {
         ).toBeAttached()
         await expect(page.locator('.season-landscape .mn').first()).toBeAttached()
 
-        await expectNothingBehindTitle(page)
-        await expectNoOverflow(page, WIDTHS)
-        await expectHeaderContrast(page, HEADER_TEXTS, CONTRAST_WIDTHS)
+        await forEachWidth(page, WIDTHS, async (width) => {
+          await expectNoOverflow(page, width)
+          await expectNothingBehindTitle(page, width)
+          if (CONTRAST_WIDTHS.includes(width)) await expectHeaderContrast(page, HEADER_TEXTS, width)
+        })
       })
     }
 
@@ -71,8 +73,10 @@ for (const colorScheme of COLOR_SCHEMES) {
         await expect(
           page.locator(`#${GRADIENT_ID_BY_OCCASION[colorScheme][occasion]}`),
         ).toBeAttached()
-        await expectNoOverflow(page, WIDTHS)
-        await expectHeaderContrast(page, HEADER_TEXTS, WIDTHS)
+        await forEachWidth(page, WIDTHS, async (width) => {
+          await expectNoOverflow(page, width)
+          await expectHeaderContrast(page, HEADER_TEXTS, width)
+        })
       })
     }
   })
@@ -106,13 +110,10 @@ function measureWidth(locator: Locator): Promise<number> {
   return locator.evaluate((element) => element.getBoundingClientRect().width)
 }
 
-async function expectNothingBehindTitle(page: Page): Promise<void> {
-  for (const width of WIDTHS) {
-    await resizeTo(page, width)
-    await expect
-      .poll(() => findElementsBehindTitle(page), { message: `${String(width)} px` })
-      .toEqual([])
-  }
+async function expectNothingBehindTitle(page: Page, width: number): Promise<void> {
+  await expect
+    .poll(() => findElementsBehindTitle(page), { message: `${String(width)} px` })
+    .toEqual([])
 }
 
 function findElementsBehindTitle(page: Page): Promise<string[]> {

@@ -1,4 +1,4 @@
-import type { BrowserContext, Page } from '@playwright/test'
+import type { Page } from '@playwright/test'
 import type {
   ApiErrorBodyInput,
   CollaboratorsPreviewInviteResponseInput,
@@ -6,13 +6,13 @@ import type {
   UserDetailInput,
 } from '@keimelion/sdk/schemas'
 import { COLOR_SCHEMES, VIEWPORT_BY_THEME } from './support/displays'
+import { signInWithStoredSession } from './support/sign-in'
 import { expect, expectNoAccessibilityViolations, test } from './support/test'
 
 const CURRENT_USER_ROUTE = 'GET /v1/users/me'
 const RESEND_VERIFICATION_ROUTE = 'POST /v1/auth/resend-verification'
 const ACCEPT_INVITE_ROUTE = 'POST /v1/collaborators/invites/accept'
 const PREVIEW_INVITE_ROUTE = 'POST /v1/collaborators/invites/preview'
-const SESSION_COOKIE_NAME = 'keimelion_web_session'
 const INVITE_TOKEN = 'b'.repeat(64)
 const HTTP_OK = 200
 const HTTP_FORBIDDEN = 403
@@ -62,18 +62,6 @@ function errorBody(code: string): ApiErrorBodyInput {
   return { message: code, code, metadata: {} }
 }
 
-async function storeGraceSession(
-  context: BrowserContext,
-  baseURL: string | undefined,
-): Promise<void> {
-  await context.addCookies([{ name: SESSION_COOKIE_NAME, value: 'user', url: baseURL ?? '' }])
-  await context.addInitScript((user) => {
-    localStorage.setItem('keimelion_access_token', 'grace-access')
-    localStorage.setItem('keimelion_refresh_token', 'grace-refresh')
-    localStorage.setItem('keimelion_user', JSON.stringify(user))
-  }, GRACE_USER)
-}
-
 function banner(page: Page): ReturnType<Page['getByRole']> {
   return page.getByRole('complementary', { name: BANNER_TITLE })
 }
@@ -92,7 +80,7 @@ for (const colorScheme of COLOR_SCHEMES) {
       api,
     }) => {
       await page.setViewportSize(viewport)
-      await storeGraceSession(context, baseURL)
+      await signInWithStoredSession(context, baseURL, GRACE_USER)
       api.respond(CURRENT_USER_ROUTE, { status: HTTP_OK, body: { user: GRACE_USER } })
       api.respond(RESEND_VERIFICATION_ROUTE, { status: HTTP_OK, body: GENERIC_RESEND_RESPONSE })
       await page.goto('/lists')
@@ -114,7 +102,7 @@ for (const colorScheme of COLOR_SCHEMES) {
       consoleErrors,
     }) => {
       await page.setViewportSize(viewport)
-      await storeGraceSession(context, baseURL)
+      await signInWithStoredSession(context, baseURL, GRACE_USER)
       api.respond(ACCEPT_INVITE_ROUTE, {
         status: HTTP_FORBIDDEN,
         body: errorBody('EMAIL_NOT_VERIFIED'),
@@ -140,7 +128,7 @@ test('a dismissed reminder stays hidden for the session and comes back on the ne
   baseURL,
   api,
 }) => {
-  await storeGraceSession(context, baseURL)
+  await signInWithStoredSession(context, baseURL, GRACE_USER)
   api.respond(CURRENT_USER_ROUTE, { status: HTTP_OK, body: { user: GRACE_USER } })
   await page.goto('/lists')
 
@@ -167,7 +155,7 @@ test.describe('reduced motion', () => {
     baseURL,
     api,
   }) => {
-    await storeGraceSession(context, baseURL)
+    await signInWithStoredSession(context, baseURL, GRACE_USER)
     api.respond(CURRENT_USER_ROUTE, { status: HTTP_OK, body: { user: GRACE_USER } })
     await page.goto('/lists')
 

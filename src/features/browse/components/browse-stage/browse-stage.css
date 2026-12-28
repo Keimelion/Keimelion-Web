@@ -18,6 +18,10 @@
     white-space: nowrap;
   }
 
+  & [data-word]::before {
+    content: attr(data-word);
+  }
+
   @media (width >= 64rem) {
     --line-height: 104px;
 

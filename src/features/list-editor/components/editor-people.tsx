@@ -18,7 +18,7 @@ interface EditorPeopleProps {
 export function EditorPeople({ list, paper, itemCount }: EditorPeopleProps): React.JSX.Element {
   const t = useTranslate()
   return (
-    <div className="flex min-w-0 items-center gap-2.5 min-[761px]:mt-1.5">
+    <div className="flex min-w-0 items-center gap-2.5 mt-1.5">
       <AvatarStack
         people={getListPeople(list, paper)}
         maxVisible={MAX_VISIBLE_PEOPLE}

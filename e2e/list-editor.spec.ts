@@ -16,18 +16,19 @@ import {
 import {
   expectHeaderContrast,
   expectNoOverflow,
+  forEachWidth,
   GRADIENT_ID_BY_OCCASION,
   OCCASIONS,
   TOP_BAR_LINK_SELECTOR,
 } from './support/landscape-checks'
 import type { MockApi } from './support/mock-api'
+import { signIn } from './support/sign-in'
 import { expect, expectNoAccessibilityViolations, test } from './support/test'
 
 type ListFixture = ListsGetResponseInput['list']
 type PublicListFixture = PublicListsGetResponseInput['list']
 type PublicItemFixture = PublicListFixture['items'][number]
 
-const SESSION_COOKIE_NAME = 'keimelion_web_session'
 const HTTP_OK = 200
 const HTTP_SERVER_ERROR = 500
 const FAILED_RESOURCE_ERROR = 'Failed to load resource: the server responded with a status of'
@@ -191,7 +192,7 @@ function itemsList(page: Page): ReturnType<Page['getByRole']> {
 }
 
 test.beforeEach(async ({ context, baseURL }) => {
-  await context.addCookies([{ name: SESSION_COOKIE_NAME, value: 'user', url: baseURL ?? '' }])
+  await signIn(context, baseURL)
 })
 
 for (const colorScheme of COLOR_SCHEMES) {
@@ -300,14 +301,14 @@ for (const colorScheme of COLOR_SCHEMES) {
         await expect(
           page.locator(`#${GRADIENT_ID_BY_OCCASION[colorScheme][occasion]}`),
         ).toBeAttached()
-        await expectNoOverflow(page, LANDSCAPE_WIDTHS)
-        await expectHeaderContrast(
-          page,
+        const texts =
           colorScheme === 'light'
             ? { ...HEADER_TEXTS, comfortable: 'main header :is(h1, a, p, button)' }
-            : HEADER_TEXTS,
-          LANDSCAPE_WIDTHS,
-        )
+            : HEADER_TEXTS
+        await forEachWidth(page, LANDSCAPE_WIDTHS, async (width) => {
+          await expectNoOverflow(page, width)
+          await expectHeaderContrast(page, texts, width)
+        })
       })
     }
 

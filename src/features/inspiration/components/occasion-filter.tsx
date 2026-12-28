@@ -1,7 +1,6 @@
 import type { OccasionTypesListResponseParsed } from '@keimelion/sdk/schemas'
 import { FilterBar, FilterPillLink, FilterPillRow } from '@/components/shared/filter-bar'
 import { OccasionIcon } from '@/components/shared/occasion-icon'
-import { toOccasionCopyValues } from '@/features/inspiration/inspiration'
 import { AppPaths, buildInspirationOccasionPath } from '@/lib/app-paths'
 import { getServerTranslate } from '@/lib/i18n/server-translate'
 import { getOccasionPaper, OCCASION_PAPER_CLASS_NAMES } from '@/lib/occasions/occasion-paper'
@@ -43,7 +42,7 @@ export async function OccasionFilter({
               colorClassName={OCCASION_PAPER_CLASS_NAMES[paper].paper}
             >
               <OccasionIcon shape={OCCASION_SHAPE_BY_PAPER[paper]} />
-              {t('inspiration.occasion.name', toOccasionCopyValues(occasion))}
+              {occasion.label}
             </FilterPillLink>
           )
         })}
