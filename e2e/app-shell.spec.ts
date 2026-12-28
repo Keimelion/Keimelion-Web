@@ -177,3 +177,31 @@ test('a signed-in user goes back to My lists from the 404', async ({
   expect(consoleErrors).toEqual([DOCUMENT_NOT_FOUND_ERROR])
   consoleErrors.length = 0
 })
+
+const NOT_FOUND_PATHS = [
+  '/nope',
+  '/xx/browse',
+  '/lists/not-a-list-id',
+  '/l/nope',
+  '/unknown/deep/path',
+]
+
+for (const path of NOT_FOUND_PATHS) {
+  test(`the 404 at ${path} shows the site header once`, async ({
+    page,
+    context,
+    baseURL,
+    consoleErrors,
+  }) => {
+    await signIn(context, baseURL)
+    await page.goto(path)
+
+    await expect(
+      page.getByRole('heading', { level: 1, name: "This page doesn't exist" }),
+    ).toBeVisible()
+    await expect(page.locator('[data-site-header]:visible')).toHaveCount(1)
+    await expect(page.getByRole('button', { name: 'Feedback' })).toHaveCount(1)
+    expect(consoleErrors.filter((error) => error !== DOCUMENT_NOT_FOUND_ERROR)).toEqual([])
+    consoleErrors.length = 0
+  })
+}
