@@ -23,7 +23,7 @@ export const ThumbSizes = {
 export type ThumbSize = (typeof ThumbSizes)[keyof typeof ThumbSizes]
 
 export const THUMB_CARD_BOX_CLASS_NAME =
-  'h-[136px] w-full rounded-[15px] lg:h-[170px] lg:rounded-thumb'
+  'h-[136px] w-full rounded-[15px] lg:h-[190px] lg:rounded-thumb'
 
 export const THUMB_PREVIEW_BOX_CLASS_NAME =
   'size-24 rounded-[14px] lg:h-[200px] lg:w-[220px] lg:rounded-[18px]'
