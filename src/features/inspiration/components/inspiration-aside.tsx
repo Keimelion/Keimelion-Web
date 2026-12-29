@@ -5,7 +5,8 @@ import { CreatorAvatar } from '@/features/inspiration/components/creator-avatar'
 import { PersonalNote } from '@/features/inspiration/components/personal-note'
 import { StartListButton } from '@/features/inspiration/components/start-list-button'
 import type { StartListAction } from '@/features/inspiration/components/start-list-button'
-import type { InspirationCreator } from '@/features/inspiration/inspiration'
+import type { InspirationCreator, InspirationOccasion } from '@/features/inspiration/inspiration'
+import { PublicListRecap } from '@/features/public-list/components/public-list-recap'
 import type { PublicList } from '@/features/public-list/public-list'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { getOccasionPaper, OCCASION_PAPER_CLASS_NAMES } from '@/lib/occasions/occasion-paper'
@@ -13,19 +14,22 @@ import type { OccasionPaper } from '@/lib/occasions/occasion-paper'
 import { cn } from '@/lib/utils'
 
 interface InspirationAsideProps {
-  list: Pick<PublicList, 'creator' | 'personalNote'>
-  occasionSlug: string | null
+  list: Pick<PublicList, 'title' | 'creator' | 'personalNote'>
+  occasion: InspirationOccasion | null
   summary: string
   action: StartListAction
+  isHeroPassed: boolean
 }
 
 export function InspirationAside({
   list,
-  occasionSlug,
+  occasion,
   summary,
   action,
+  isHeroPassed,
 }: InspirationAsideProps): React.JSX.Element {
   const t = useTranslate()
+  const occasionSlug = occasion?.slug ?? null
   const paper = getOccasionPaper(occasionSlug)
   return (
     <aside
@@ -35,6 +39,12 @@ export function InspirationAside({
         OCCASION_PAPER_CLASS_NAMES[paper].paper,
       )}
     >
+      <PublicListRecap
+        list={{ title: list.title, eventDate: null }}
+        occasion={occasion}
+        isShown={isHeroPassed}
+        className="-mb-3.5"
+      />
       <ListCreator creator={list.creator} paper={paper} />
       {list.personalNote === null ? null : (
         <PersonalNote

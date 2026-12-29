@@ -61,6 +61,7 @@ const LISTINGS = [
   '/fr/inspiration/occasion/wedding',
 ]
 const HEADER_WIDTHS = [360, 390, 768, 1024, 1301, 1440, 1920]
+const RECAP_SCROLL_PX = 500
 const HEADER_TEXTS = {
   large: 'main header h1',
   small: `main header p, main header li + li a, ${TOP_BAR_LINK_SELECTOR}`,
@@ -449,15 +450,35 @@ test('the creator, their note and the category filter are on the list page', asy
   await expect(page.getByRole('button', { name: /^Ajouter / })).toHaveCount(5)
 })
 
-test('the invitation to create a list is for visitors only', async ({ page, baseURL }) => {
-  const banner = page.getByRole('heading', { name: 'How about making your own?' })
+test('the invitation to create a list closes the page, signed in or not', async ({
+  page,
+  baseURL,
+}) => {
+  const banner = page.getByRole('region', { name: 'How about making your own?' })
+  const create = banner.getByRole('link')
   await page.goto(INSPIRATION_PATH)
-  await expect(banner).toBeVisible()
+  await expect(create).toHaveAttribute('href', /^\/auth\//)
 
   await signInWithStoredSession(page.context(), baseURL)
   await page.reload()
-  await expect(page.getByRole('heading', { level: 1, name: INSPIRATION_TITLE })).toBeVisible()
-  await expect(banner).toHaveCount(0)
+  await expect(create).toHaveAttribute('href', /^\/lists\/new/)
+})
+
+test('the card recalls the title only while the header is out of view', async ({ page }) => {
+  await page.setViewportSize({ width: DESKTOP_VIEWPORT.width, height: 600 })
+  await page.goto(INSPIRATION_PATH)
+  const recap = page.getByTestId('public-list-recap')
+  await expect(page.getByRole('heading', { level: 1 })).toBeInViewport()
+  await expect(recap).toBeHidden()
+
+  await page.mouse.wheel(0, RECAP_SCROLL_PX)
+
+  await expect(recap.getByText(INSPIRATION_TITLE)).toBeInViewport()
+  await expectNoAccessibilityViolations(page)
+
+  await page.mouse.wheel(0, -RECAP_SCROLL_PX)
+
+  await expect(recap).toBeHidden()
 })
 
 test('a signed-in user finds Inspiration in the navigation and at the start of the breadcrumb', async ({

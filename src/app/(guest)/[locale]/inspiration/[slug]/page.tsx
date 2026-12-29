@@ -2,7 +2,6 @@ import type { Metadata } from 'next'
 import { notFound, permanentRedirect } from 'next/navigation'
 import { hasServerSession } from '@/data-access/_shared/auth-storage/server-session'
 import { buildBreadcrumbLinks } from '@/features/inspiration/breadcrumb-links'
-import { InspirationHero } from '@/features/inspiration/components/inspiration-hero'
 import { InspirationListView } from '@/features/inspiration/components/inspiration-list-view'
 import { RelatedLists } from '@/features/inspiration/components/related-lists'
 import { StartBanner } from '@/features/inspiration/components/start-banner'
@@ -86,33 +85,23 @@ export default async function InspirationPage({
           list,
         })}
       />
-      <InspirationHero
-        title={list.title}
-        occasionSlug={occasionSlug}
+      <InspirationListView
+        list={list}
+        occasion={occasion}
+        summary={t('inspiration.list.summary', {
+          count: list.items.length,
+          date: list.updatedAt.getTime(),
+        })}
         breadcrumbLinks={breadcrumbLinks}
+        relatedLists={<RelatedLists title={t('inspiration.related.title')} lists={relatedLists} />}
       />
-      <div className="flex min-w-0 flex-col pb-8 lg:pb-14 xl:px-12">
-        <InspirationListView
-          list={list}
-          occasion={occasion}
-          summary={t('inspiration.list.summary', {
-            count: list.items.length,
-            date: list.updatedAt.getTime(),
-          })}
-          relatedLists={
-            <RelatedLists title={t('inspiration.related.title')} lists={relatedLists} />
-          }
+      <div className="xl:px-12">
+        <StartBanner
+          title={t('inspiration.cta.title')}
+          occasionTypeId={list.occasionTypeId}
+          isSignedIn={isSignedIn}
         />
       </div>
-      {isSignedIn ? null : (
-        <div className="xl:px-12">
-          <StartBanner
-            title={t('inspiration.cta.title')}
-            occasionTypeId={list.occasionTypeId}
-            isSignedIn={false}
-          />
-        </div>
-      )}
     </div>
   )
 }

@@ -190,7 +190,7 @@ The header (`PublicListHero`) and the one of `/lists/<id>` are the same `Occasio
 
 ### Inspiration list (`/inspiration/<slug>`)
 
-Same bones as `/l`: `InspirationHero` is an `OccasionStage` (back pill, link to the occasion, kicker, title, never a date) and `InspirationAside` (creator, their note, start button, summary) overlaps its bottom edge, sticky from `lg`. `ListStory` opens on the first paragraph of the description; the folded ones stay in the HTML. `GiftFilterBar` is shared with `/l`: each page passes its own pills (`useBudgetOptions` there, `useCategoryOptions` here). Below 761 px the start button leaves the card for `MobileStartBar`, stuck to the bottom of the screen. The cover photo only shows on the cards of the index, and the closing banner only to visitors.
+Same bones as `/l`: `InspirationHero` is an `OccasionStage` (back pill, link to the occasion, kicker, title, never a date) and `InspirationAside` (creator, their note, start button, summary) overlaps its bottom edge, sticky from `lg`. `ListStory` opens on the first paragraph of the description; the folded ones stay in the HTML. `GiftFilterBar` is shared with `/l`: each page passes its own pills (`useBudgetOptions` there, `useCategoryOptions` here). Below 761 px the start button leaves the card for `MobileStartBar`, stuck to the bottom of the screen. The cover photo only shows on the cards of the index. `PublicListRecap` recalls the occasion and the title in the card while the hero title is out of view, as on `/l`. The banner that invites to create a list closes the page for everyone, signed in or not.
 
 ### SEO
 

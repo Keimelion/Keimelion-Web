@@ -119,6 +119,7 @@ function renderList(items: PublicList['items'] = [STROLLER, TEA_SET]): void {
         occasion={WEDDING}
         summary="2 gifts, updated on November 1, 2026"
         relatedLists={null}
+        breadcrumbLinks={[{ href: '/en/inspiration', label: 'Inspiration' }]}
       />
     </>,
   )

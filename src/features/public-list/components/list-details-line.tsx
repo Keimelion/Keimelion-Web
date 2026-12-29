@@ -10,7 +10,7 @@ import { getOccasionPaper } from '@/lib/occasions/occasion-paper'
 import { OCCASION_SHAPE_BY_PAPER } from '@/lib/occasions/occasion-shape'
 
 interface ListDetailsLineProps {
-  occasion: OccasionTypeSummaryParsed | null
+  occasion: Pick<OccasionTypeSummaryParsed, 'slug' | 'label'> | null
   eventDate: PublicList['eventDate']
   dateLabelId: Extract<MessageId, `public_list.header.date_${string}`>
   className: string

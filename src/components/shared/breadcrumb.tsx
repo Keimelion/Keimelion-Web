@@ -1,5 +1,5 @@
+import { ChevronLeftIcon } from '@/components/icons'
 import { AppLink } from '@/components/shared/app-link'
-import { BackPill } from '@/components/shared/back-pill'
 import { cn } from '@/lib/utils'
 
 export interface BreadcrumbLink {
@@ -14,28 +14,39 @@ interface BreadcrumbProps {
   className?: string | undefined
 }
 
+const SEGMENT_CLASS_NAME =
+  'touch-target inline-flex h-11 min-w-0 items-center gap-2 rounded-pill text-[15px] text-ink transition-press outline-none hover:bg-surface focus-ring lg:text-base'
+
 export function Breadcrumb({ label, links, icon, className }: BreadcrumbProps): React.JSX.Element {
   const [parentLink, ...otherLinks] = links
   return (
-    <nav aria-label={label} className={cn('min-w-0', className)}>
-      <ol className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2 text-[15px]">
+    <nav aria-label={label} className={cn('flex min-w-0', className)}>
+      <ol className="inline-flex max-w-full min-w-0 items-center rounded-pill bg-raised shadow-card [text-shadow:none]">
         {parentLink === undefined ? null : (
-          <li className="shrink-0">
-            <BackPill
+          <li className="flex shrink-0">
+            <AppLink
               href={parentLink.href}
-              label={parentLink.label}
-              className="h-11 gap-2 pr-4.5 pl-3 text-base"
-            />
+              className={cn(
+                SEGMENT_CLASS_NAME,
+                'pl-3',
+                otherLinks.length === 0 ? 'pr-4.5 font-bold' : 'pr-3.5 font-medium',
+              )}
+            >
+              <ChevronLeftIcon className="size-3.5 shrink-0" />
+              {parentLink.label}
+            </AppLink>
           </li>
         )}
         {otherLinks.map((link) => (
-          <li key={link.href} className="flex min-w-0">
-            <AppLink
-              href={link.href}
-              className="touch-target inline-flex items-center gap-2 rounded-sm font-semibold underline-offset-4 outline-none [text-shadow:inherit]! hover:underline focus-ring [&_svg]:size-[22px] [&_svg]:shrink-0"
-            >
-              {icon}
-              {link.label}
+          <li
+            key={link.href}
+            className="flex min-w-0 items-center before:h-5 before:w-px before:shrink-0 before:bg-rule-strong"
+          >
+            <AppLink href={link.href} className={cn(SEGMENT_CLASS_NAME, 'pr-4.5 pl-3.5 font-bold')}>
+              <span aria-hidden="true" className="flex shrink-0 [&_svg]:size-5">
+                {icon}
+              </span>
+              <span className="truncate">{link.label}</span>
             </AppLink>
           </li>
         ))}

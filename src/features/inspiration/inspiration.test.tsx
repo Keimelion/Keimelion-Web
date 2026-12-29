@@ -256,10 +256,11 @@ describe('InspirationAside', () => {
   it('shows the creator, their note and the summary of the list', () => {
     renderWithIntl(
       <InspirationAside
-        list={{ creator: CREATOR, personalNote: 'All I used' }}
-        occasionSlug="birth"
+        list={{ title: 'First year', creator: CREATOR, personalNote: 'All I used' }}
+        occasion={{ slug: 'birth', label: 'Birth' }}
         summary="3 gifts"
         action={action}
+        isHeroPassed={false}
       />,
     )
 
@@ -272,10 +273,11 @@ describe('InspirationAside', () => {
   it('leaves no trace of a missing creator or note', () => {
     renderWithIntl(
       <InspirationAside
-        list={{ creator: null, personalNote: null }}
-        occasionSlug={null}
+        list={{ title: 'First year', creator: null, personalNote: null }}
+        occasion={null}
         summary="3 gifts"
         action={action}
+        isHeroPassed={false}
       />,
     )
 
