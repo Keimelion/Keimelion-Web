@@ -5,7 +5,11 @@ import { buildBreadcrumbLinks } from '@/features/inspiration/breadcrumb-links'
 import { InspirationListView } from '@/features/inspiration/components/inspiration-list-view'
 import { RelatedLists } from '@/features/inspiration/components/related-lists'
 import { StartBanner } from '@/features/inspiration/components/start-banner'
-import { filterByLocale, pickRelatedLists } from '@/features/inspiration/inspiration'
+import {
+  filterByLocale,
+  pickRelatedLists,
+  splitParagraphs,
+} from '@/features/inspiration/inspiration'
 import { loadInspirationListsOrNone } from '@/features/inspiration/load-inspiration'
 import { loadPublicListPage } from '@/features/public-list/load-public-list-page'
 import { buildSingleLanguageAlternates } from '@/features/seo/alternates'
@@ -39,7 +43,8 @@ export async function generateMetadata({ params }: InspirationPageProps): Promis
   const t = await getServerTranslate()
   const listPath = buildInspirationPath(slug)
   const language = page.list.language ?? locale
-  const description = page.list.description ?? t('inspiration.metadata.description')
+  const description =
+    splitParagraphs(page.list.description)[0] ?? t('inspiration.metadata.description')
   return {
     title: page.list.title,
     description,

@@ -464,6 +464,24 @@ test('the invitation to create a list closes the page, signed in or not', async 
   await expect(create).toHaveAttribute('href', /^\/lists\/new/)
 })
 
+test('a shared link shows the picture of the list and the start of its description', async ({
+  page,
+}) => {
+  await page.goto(FRENCH_LIST_PATH)
+  const readMeta = (selector: string): Promise<string | null> =>
+    page.locator(selector).getAttribute('content')
+
+  const imageUrl = new URL((await readMeta('meta[property="og:image"]')) ?? '')
+  expect(imageUrl.pathname).toContain(`${FRENCH_LIST_PATH}/opengraph-image`)
+  const image = await page.request.get(imageUrl.pathname)
+  expect(image.status()).toBe(HTTP_OK)
+  expect(image.headers()['content-type']).toBe('image/png')
+  expect(await readMeta('meta[name="twitter:card"]')).toBe('summary_large_image')
+  const description = (await readMeta('meta[name="description"]')) ?? ''
+  expect(description).toMatch(/^Pendre la crémaillère/)
+  expect(description).not.toContain('\n')
+})
+
 test('the card recalls the title only while the header is out of view', async ({ page }) => {
   await page.setViewportSize({ width: DESKTOP_VIEWPORT.width, height: 600 })
   await page.goto(INSPIRATION_PATH)

@@ -15,7 +15,7 @@ interface BreadcrumbProps {
 }
 
 const SEGMENT_CLASS_NAME =
-  'touch-target inline-flex h-11 min-w-0 items-center gap-2 rounded-pill text-[15px] text-ink transition-press outline-none hover:bg-surface focus-ring lg:text-base'
+  'touch-target inline-flex h-11 min-w-0 items-center gap-2 text-[15px] text-ink transition-press outline-none hover:bg-surface focus-ring lg:text-base'
 
 export function Breadcrumb({ label, links, icon, className }: BreadcrumbProps): React.JSX.Element {
   const [parentLink, ...otherLinks] = links
@@ -29,7 +29,9 @@ export function Breadcrumb({ label, links, icon, className }: BreadcrumbProps): 
               className={cn(
                 SEGMENT_CLASS_NAME,
                 'pl-3',
-                otherLinks.length === 0 ? 'pr-4.5 font-bold' : 'pr-3.5 font-medium',
+                otherLinks.length === 0
+                  ? 'rounded-pill pr-4.5 font-bold'
+                  : 'rounded-l-pill pr-3.5 font-medium',
               )}
             >
               <ChevronLeftIcon className="size-3.5 shrink-0" />
@@ -40,9 +42,15 @@ export function Breadcrumb({ label, links, icon, className }: BreadcrumbProps): 
         {otherLinks.map((link) => (
           <li
             key={link.href}
-            className="flex min-w-0 items-center before:h-5 before:w-px before:shrink-0 before:bg-rule-strong"
+            className="group flex min-w-0 items-center before:h-5 before:w-px before:shrink-0 before:bg-rule-strong"
           >
-            <AppLink href={link.href} className={cn(SEGMENT_CLASS_NAME, 'pr-4.5 pl-3.5 font-bold')}>
+            <AppLink
+              href={link.href}
+              className={cn(
+                SEGMENT_CLASS_NAME,
+                'pr-4.5 pl-3.5 font-bold group-last:rounded-r-pill',
+              )}
+            >
               <span aria-hidden="true" className="flex shrink-0 [&_svg]:size-5">
                 {icon}
               </span>
