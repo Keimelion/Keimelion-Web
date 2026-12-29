@@ -9,9 +9,14 @@ import { cn } from '@/lib/utils'
 interface GiftMetaProps {
   listItem: PublicListItem
   className: string
+  shopsClassName?: string | undefined
 }
 
-export function GiftMeta({ listItem, className }: GiftMetaProps): React.JSX.Element | null {
+export function GiftMeta({
+  listItem,
+  className,
+  shopsClassName,
+}: GiftMetaProps): React.JSX.Element | null {
   const t = useTranslate()
   const priceLabel = usePriceLabel(listItem)
   const shopCount = countShops(listItem)
@@ -20,12 +25,17 @@ export function GiftMeta({ listItem, className }: GiftMetaProps): React.JSX.Elem
     listItem.quantityDesired > 1
       ? t('public_list.item.quantity_label', { count: listItem.quantityDesired })
       : null,
-    shopCount === 0 ? null : t('browse.card.shops', { count: shopCount }),
   ].filter((part) => part !== null)
-  if (parts.length === 0) return null
+  if (parts.length === 0 && shopCount === 0) return null
   return (
     <p className={cn('min-w-0 font-mono text-xs text-muted-foreground', className)}>
       {parts.join(t('common.separator'))}
+      {shopCount === 0 ? null : (
+        <span className={shopsClassName}>
+          {parts.length === 0 ? null : t('common.separator')}
+          {t('browse.card.shops', { count: shopCount })}
+        </span>
+      )}
     </p>
   )
 }

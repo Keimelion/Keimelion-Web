@@ -148,7 +148,7 @@ export function NavigationSection(): React.JSX.Element {
             { href: SAMPLE_ROW_HREF, label: t('dev.kit.navigation.account') },
             { href: SAMPLE_SECTION_HREF, label: t('dev.kit.navigation.appearance') },
           ]}
-          currentLabel={t('dev.kit.navigation.privacy')}
+          icon={<UserIcon />}
         />
       </KitSpecimen>
       <ScrollSpyDemo />

@@ -1,90 +1,83 @@
 'use client'
 
+import type { BreadcrumbLink } from '@/components/shared/breadcrumb'
 import { AddAccesses, useAddAccess } from '@/features/browse/hooks/use-add-access'
 import { GiftAddSheet } from '@/features/inspiration/components/gift-add-sheet'
+import { InspirationAside } from '@/features/inspiration/components/inspiration-aside'
 import { InspirationGifts } from '@/features/inspiration/components/inspiration-gifts'
-import { ListActions } from '@/features/inspiration/components/list-actions'
-import type { ListActionsState } from '@/features/inspiration/components/list-actions'
-import { ListBar } from '@/features/inspiration/components/list-bar'
-import { ListSummaryCard } from '@/features/inspiration/components/list-summary-card'
+import { InspirationHero } from '@/features/inspiration/components/inspiration-hero'
+import { ListStory } from '@/features/inspiration/components/list-story'
+import { MobileStartBar } from '@/features/inspiration/components/mobile-start-bar'
+import type { StartListAction } from '@/features/inspiration/components/start-list-button'
 import { StartListSheet } from '@/features/inspiration/components/start-list-sheet'
 import { useGiftAdd } from '@/features/inspiration/hooks/use-gift-add'
 import { useStartList } from '@/features/inspiration/hooks/use-start-list'
+import { splitParagraphs } from '@/features/inspiration/inspiration'
 import type { InspirationOccasion } from '@/features/inspiration/inspiration'
 import { useMyListsLibrary } from '@/features/lists/hooks/use-my-lists-library'
 import type { PublicList } from '@/features/public-list/public-list'
+import { OccasionSlugs } from '@/lib/occasions/occasion-paper'
 import { useIsScrolledPast } from '@/lib/use-is-scrolled-past'
+import { cn } from '@/lib/utils'
 
 interface InspirationListViewProps {
   list: PublicList
   occasion: InspirationOccasion | null
-  cover: React.ReactNode
-  heading: React.ReactNode
-  description: React.ReactNode
+  summary: string
+  relatedLists: React.ReactNode
+  breadcrumbLinks: readonly BreadcrumbLink[]
 }
 
 export function InspirationListView({
   list,
   occasion,
-  cover,
-  heading,
-  description,
+  summary,
+  relatedLists,
+  breadcrumbLinks,
 }: InspirationListViewProps): React.JSX.Element {
   const isSignedIn = useAddAccess() !== AddAccesses.SIGNUP_GATE
   const { listIdsByItemId } = useMyListsLibrary()
   const giftAdd = useGiftAdd(list.items)
   const startList = useStartList(list.id)
-  const actionsPosition = useIsScrolledPast<HTMLDivElement>()
-  const giftsPosition = useIsScrolledPast<HTMLElement>()
-  const actions: ListActionsState = {
-    isStarting: startList.isStarting,
-    onStart: startList.open,
-  }
+  const heroTitle = useIsScrolledPast<HTMLHeadingElement>()
+  const paragraphs = splitParagraphs(list.description)
+  const action: StartListAction = { isStarting: startList.isStarting, onStart: startList.open }
   return (
     <>
-      <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,560fr)_minmax(0,248fr)_minmax(0,400fr)] lg:grid-rows-[3fr_1fr_auto] lg:gap-x-10 lg:gap-y-5">
-        <div className="lg:row-span-2 lg:row-start-1">{cover}</div>
-        <div className="min-w-0 lg:col-span-2 lg:col-start-2 lg:row-start-1 lg:self-end">
-          {heading}
-        </div>
-        {description === null ? null : (
-          <div className="min-w-0 lg:col-span-2 lg:row-start-3 lg:max-w-tablet lg:pt-4">
-            {description}
+      <InspirationHero
+        title={list.title}
+        occasionSlug={occasion?.slug ?? OccasionSlugs.OTHER}
+        breadcrumbLinks={breadcrumbLinks}
+        titleRef={heroTitle.ref}
+      />
+      <div className="flex min-w-0 flex-col pb-8 lg:pb-14 xl:px-12">
+        <div className="relative grid min-w-0 gap-4 lg:grid-cols-[310px_minmax(0,1fr)] lg:items-start lg:gap-[22px] min-[82rem]:grid-cols-[348px_minmax(0,1fr)] min-[82rem]:gap-7">
+          <InspirationAside
+            list={list}
+            occasion={occasion}
+            summary={summary}
+            action={action}
+            isHeroPassed={heroTitle.isScrolledPast}
+          />
+          <div
+            className={cn(
+              'flex min-w-0 flex-col gap-3 lg:gap-[22px]',
+              paragraphs.length === 0 && 'lg:pt-6',
+            )}
+          >
+            <ListStory paragraphs={paragraphs} />
+            <InspirationGifts
+              items={list.items}
+              mode={{
+                isInMyLists: ({ itemId }) => listIdsByItemId.has(itemId),
+                onAdd: giftAdd.open,
+              }}
+            />
           </div>
-        )}
-        <div
-          ref={actionsPosition.ref}
-          className="min-w-0 lg:col-span-2 lg:col-start-2 lg:row-start-2 lg:self-start"
-        >
-          <ListActions actions={actions} />
         </div>
-        <div className="hidden min-w-0 lg:col-start-3 lg:row-start-3 lg:block lg:pt-4">
-          <ListSummaryCard items={list.items} />
-        </div>
+        {relatedLists}
+        <MobileStartBar isSignedIn={isSignedIn} action={action} />
       </div>
-      <section
-        ref={giftsPosition.ref}
-        className="flex scroll-mt-4 min-w-0 flex-col gap-4 lg:scroll-mt-24"
-      >
-        <InspirationGifts
-          items={list.items}
-          mode={{
-            isInMyLists: ({ itemId }) => listIdsByItemId.has(itemId),
-            onAdd: giftAdd.open,
-          }}
-        />
-      </section>
-      <div className="lg:hidden">
-        <ListSummaryCard items={list.items} />
-      </div>
-      {actionsPosition.isScrolledPast ? (
-        <ListBar
-          title={list.title}
-          isSignedIn={isSignedIn}
-          isHiddenOnMobile={giftsPosition.isScrolledPast}
-          actions={actions}
-        />
-      ) : null}
       {giftAdd.listItem === null ? null : (
         <GiftAddSheet listItem={giftAdd.listItem} slug={list.slug} onClose={giftAdd.close} />
       )}

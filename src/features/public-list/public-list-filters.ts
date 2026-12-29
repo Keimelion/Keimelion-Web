@@ -19,6 +19,8 @@ export const GiftSorts = {
 
 export type GiftSort = (typeof GiftSorts)[keyof typeof GiftSorts]
 
+export const ALL_GIFTS_COLOR_CLASS_NAME = 'bg-surface dark:bg-sunken'
+
 const BUDGET_LIMIT = 50
 
 const MIN_FILTERED_GIFTS = 4

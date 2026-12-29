@@ -1,6 +1,6 @@
 'use client'
 
-import { BowIcon, CheckIcon, PlusIcon } from '@/components/icons'
+import { CheckIcon, PlusIcon } from '@/components/icons'
 import { ThumbSizes } from '@/components/shared/thumb'
 import { InMyListTag } from '@/features/browse/components/in-my-list-tag'
 import { GiftMeta } from '@/features/public-list/components/gift-meta'
@@ -26,15 +26,28 @@ export function InspirationGiftCard({
   mode,
 }: InspirationGiftCardProps): React.JSX.Element {
   return (
-    <li className="relative flex min-w-0 flex-col gap-2 rounded-[18px] bg-raised p-1.5 pb-2.5 shadow-card lg:gap-2.5 lg:rounded-card lg:p-2">
-      <ItemThumb listItem={listItem} size={ThumbSizes.CATALOG} />
+    <li
+      className={cn(
+        'relative flex min-w-0 flex-col rounded-[20px] bg-raised p-1.5 shadow-card lg:rounded-[26px] lg:p-[9px]',
+        getShopUrl(listItem) !== null && 'lg:hover:shadow-float',
+      )}
+    >
+      <ItemThumb
+        listItem={listItem}
+        size={ThumbSizes.CARD}
+        className="grow max-lg:max-h-60 lg:max-h-80"
+      />
       {mode.isInMyLists(listItem) ? (
         <InMyListTag className="absolute top-3 right-3 lg:top-4 lg:right-4" />
       ) : null}
-      <div className="flex min-w-0 items-center gap-1.5 px-1 lg:px-1.5">
+      <div className="flex min-w-0 items-start gap-1.5 px-[5px] pt-2.5 pb-[5px] lg:items-center lg:gap-2.5 lg:px-2 lg:pt-3 lg:pb-1.5">
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <GiftName listItem={listItem} />
-          <GiftMeta listItem={listItem} className="lg:text-[13px]" />
+          <GiftMeta
+            listItem={listItem}
+            className="font-sans text-sm"
+            shopsClassName="max-[760px]:hidden"
+          />
         </div>
         <AddButton listItem={listItem} mode={mode} />
       </div>
@@ -51,7 +64,7 @@ function GiftName({ listItem }: GiftNameProps): React.JSX.Element {
   const t = useTranslate()
   const shopUrl = getShopUrl(listItem)
   return (
-    <h3 className="font-sans text-[13px] leading-[18px] font-bold tracking-normal wrap-anywhere lg:text-base lg:leading-6">
+    <h3 className="font-sans text-[15px] leading-[19px] font-bold tracking-normal wrap-anywhere lg:text-[16.5px] lg:leading-[21px]">
       {shopUrl === null ? (
         listItem.name
       ) : (
@@ -59,7 +72,7 @@ function GiftName({ listItem }: GiftNameProps): React.JSX.Element {
           href={shopUrl}
           target={NEW_TAB_TARGET}
           rel={SHOP_LINK_REL}
-          className="touch-target rounded-sm underline-offset-4 outline-none hover:underline focus-ring"
+          className="outline-none after:absolute after:inset-0 after:rounded-[20px] focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-focus lg:after:rounded-[26px]"
         >
           {listItem.name}
           <span className="sr-only"> {t('public_list.item.opens_in_new_tab')}</span>
@@ -84,13 +97,13 @@ function AddButton({ listItem, mode }: AddButtonProps): React.JSX.Element {
         mode.onAdd(listItem)
       }}
       className={cn(
-        'touch-target inline-flex size-[30px] shrink-0 cursor-pointer items-center justify-center rounded-pill transition-press outline-none focus-ring active:scale-95 lg:size-9',
+        'relative z-10 inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-pill transition-press outline-none focus-ring active:scale-95 lg:size-[46px]',
         isInMyLists
           ? 'bg-inverse text-on-inverse'
           : 'bg-brand text-on-brand hover:bg-brand-deep dark:hover:bg-brand dark:hover:brightness-110',
       )}
     >
-      {isInMyLists ? <CheckIcon className="size-4" /> : <PlusIcon className="size-4" />}
+      {isInMyLists ? <CheckIcon className="size-5" /> : <PlusIcon className="size-5" />}
       <span className="sr-only">
         {t('inspiration.gift.add')} {listItem.name}
       </span>
@@ -105,12 +118,9 @@ interface CreatorNoteProps {
 function CreatorNote({ note }: CreatorNoteProps): React.JSX.Element {
   const t = useTranslate()
   return (
-    <div className="flex min-w-0 flex-col gap-1 rounded-xl bg-brand-soft px-2.5 py-2 text-on-brand-soft lg:rounded-[14px] lg:px-3 lg:py-2.5">
-      <p className="flex items-center gap-1.5 text-[10px] leading-4 font-bold tracking-wide uppercase lg:text-[11px]">
-        <BowIcon className="hidden size-3.5 lg:block" />
-        {t('inspiration.gift.why')}
-      </p>
-      <p className="font-hand text-lg leading-5 font-semibold wrap-anywhere lg:text-xl lg:leading-[22px]">
+    <div className="mt-1 flex min-w-0 flex-col rounded-[15px] bg-brand-soft px-2.5 py-2 text-on-brand-soft lg:rounded-[17px] lg:px-[13px] lg:py-2.5">
+      <p className="text-[12.5px] leading-[17px] font-bold">{t('inspiration.gift.why')}</p>
+      <p className="font-hand text-xl leading-[22px] font-bold wrap-anywhere lg:text-[22px] lg:leading-6">
         {note}
       </p>
     </div>
