@@ -1,3 +1,29 @@
+## [1.2.0](https://github.com/Keimelion/Keimelion-Web/compare/v1.1.0...v1.2.0) (2026-12-29)
+
+### Features
+
+* /browse category shelf, visible budget and sort (KEI-300) ([#140](https://github.com/Keimelion/Keimelion-Web/issues/140)) ([0dd4c7b](https://github.com/Keimelion/Keimelion-Web/commit/0dd4c7b2ad0540e92d70245a58811995f41270c1))
+* /inspiration coloured header, shared filter bar and newest lists first (KEI-302) ([#142](https://github.com/Keimelion/Keimelion-Web/issues/142)) ([c57d293](https://github.com/Keimelion/Keimelion-Web/commit/c57d29311e8e2a76128290c5f0a59f34338a0f31))
+* /inspiration gift objects dedicated to each occasion (KEI-303) ([#144](https://github.com/Keimelion/Keimelion-Web/issues/144)) ([2294e42](https://github.com/Keimelion/Keimelion-Web/commit/2294e42fab39d3f68a52f7669d7da15fef8a6e83))
+* /inspiration play with the objects of the gift illustration ([#139](https://github.com/Keimelion/Keimelion-Web/issues/139)) ([06a5339](https://github.com/Keimelion/Keimelion-Web/commit/06a53391bd55df47e36c4015b67035461f5616c5))
+* /l gift cards redesign on mobile and desktop (KEI-313) ([#154](https://github.com/Keimelion/Keimelion-Web/issues/154)) ([479b04d](https://github.com/Keimelion/Keimelion-Web/commit/479b04d12f81ebb02ce175d5baf8c79b743c7303))
+* /l occasion landscape header and shared filter bar (KEI-310) ([#151](https://github.com/Keimelion/Keimelion-Web/issues/151)) ([839fa03](https://github.com/Keimelion/Keimelion-Web/commit/839fa0382a6a9f61e44b9264cfc8dea08963da92))
+* /lists create the first list from its occasion (KEI-308) ([#147](https://github.com/Keimelion/Keimelion-Web/issues/147)) ([69c2562](https://github.com/Keimelion/Keimelion-Web/commit/69c2562a9e96a8507cd48ae3ad011a02977ab7a8))
+* /lists seasonal landscape header and new page layout (KEI-304) ([#145](https://github.com/Keimelion/Keimelion-Web/issues/145)) ([4781190](https://github.com/Keimelion/Keimelion-Web/commit/47811909551a65987a999f781ce55b7d3168813d))
+* /lists/[listId] occasion landscape header and new layout (KEI-309) ([#148](https://github.com/Keimelion/Keimelion-Web/issues/148)) ([0c8771a](https://github.com/Keimelion/Keimelion-Web/commit/0c8771a302ce5f26c65e4a8a55dfeadddee55d0d))
+
+### Bug Fixes
+
+* /browse keep the page title while filters change ([#153](https://github.com/Keimelion/Keimelion-Web/issues/153)) ([191b8f7](https://github.com/Keimelion/Keimelion-Web/commit/191b8f71b9f7485c565f934ffa24fcdb2cd02a69))
+* /inspiration keep the letter note and heart clear of the lamp light (KEI-307) ([#146](https://github.com/Keimelion/Keimelion-Web/issues/146)) ([48e3348](https://github.com/Keimelion/Keimelion-Web/commit/48e33485903254a56358fcd7a43436211a3172aa))
+* /inspiration keep the open book clear of the lamp light ([#141](https://github.com/Keimelion/Keimelion-Web/issues/141)) ([251e8b7](https://github.com/Keimelion/Keimelion-Web/commit/251e8b70a65b8d5c96766f61a7c9fa16d05258da))
+* /lists remove the add-a-date prompt from the list cards (KEI-315) ([#156](https://github.com/Keimelion/Keimelion-Web/issues/156)) ([a0aee72](https://github.com/Keimelion/Keimelion-Web/commit/a0aee72a0a75501fe844539fd4e362efec38f656))
+* /lists/[listId] keep only the description, in handwriting (KEI-314) ([#155](https://github.com/Keimelion/Keimelion-Web/issues/155)) ([b1dea90](https://github.com/Keimelion/Keimelion-Web/commit/b1dea908589fbd7ef2f61ebdd1f80659f1460c85))
+* /profile open personal info in a sheet on mobile (KEI-312) ([#152](https://github.com/Keimelion/Keimelion-Web/issues/152)) ([2f412d3](https://github.com/Keimelion/Keimelion-Web/commit/2f412d38a8aa67cbb6796e34398c5b6a0a58a4e6))
+* clean up before 1.2: /browse title, share previews, occasion names and slow tests ([#157](https://github.com/Keimelion/Keimelion-Web/issues/157)) ([a121124](https://github.com/Keimelion/Keimelion-Web/commit/a121124dfabbd4463dbe84ff3204cead37ca81e8))
+* error-state reuse the sad gift empty state (KEI-305) ([#143](https://github.com/Keimelion/Keimelion-Web/issues/143)) ([b36aeda](https://github.com/Keimelion/Keimelion-Web/commit/b36aedab6069e17916ed7640caa2145f03ffccb4))
+* not-found send signed-in users back to their lists (KEI-311) ([#150](https://github.com/Keimelion/Keimelion-Web/issues/150)) ([f0c2fd6](https://github.com/Keimelion/Keimelion-Web/commit/f0c2fd61fa8c2227b32baac100424a94bbcca68f))
+
 ## [1.1.0](https://github.com/Keimelion/Keimelion-Web/compare/v1.0.0...v1.1.0) (2026-12-26)
 
 ### Features
