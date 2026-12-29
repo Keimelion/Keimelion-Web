@@ -9,7 +9,7 @@ import {
   TOP_BAR_LINK_SELECTOR,
 } from './support/landscape-checks'
 import { signIn } from './support/sign-in'
-import { expect, test, waitForCssAnimationsToSettle } from './support/test'
+import { expect, test, waitForAnimationsToSettle } from './support/test'
 
 const DAY_BY_SEASON = {
   winter: '2027-01-15T12:00:00',
@@ -100,7 +100,7 @@ test('the big wheel of the birthday night turns', async ({ page }) => {
   await page.getByRole('button', { name: 'Birthday', exact: true }).click()
   const wheel = page.locator('.season-landscape use[href="#an-r"]')
   await expect(wheel).toBeVisible()
-  await waitForCssAnimationsToSettle(page)
+  await waitForAnimationsToSettle(page)
   const initialWidth = await measureWidth(wheel)
 
   await expect.poll(() => measureWidth(wheel)).not.toBe(initialWidth)

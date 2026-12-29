@@ -9,9 +9,16 @@ interface SmokeFixtures {
   consoleErrors: string[]
 }
 
+const APP_SCRIPT_SELECTOR = 'script[src*="/_next/"]'
+const CONTROL_SELECTOR = 'a[href], button, input, select, textarea'
+const HYDRATED_KEY_PREFIX = '__reactProps$'
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']
 
 export const test = base.extend<SmokeFixtures>({
+  page: async ({ page, javaScriptEnabled }, use): Promise<void> => {
+    if (javaScriptEnabled) waitForHydrationOnLoad(page)
+    await use(page)
+  },
   api: [
     async ({ page }, use): Promise<void> => {
       const api = await mockApi(page)
@@ -44,6 +51,37 @@ export function acknowledgeConsoleErrors(
   consoleErrors.splice(0)
 }
 
+function waitForHydrationOnLoad(page: Page): void {
+  const goto = page.goto.bind(page)
+  const reload = page.reload.bind(page)
+  page.goto = async (url, options) => {
+    const response = await goto(url, options)
+    await waitForHydration(page)
+    return response
+  }
+  page.reload = async (options) => {
+    const response = await reload(options)
+    await waitForHydration(page)
+    return response
+  }
+}
+
+async function waitForHydration(page: Page): Promise<void> {
+  await page.waitForFunction(
+    ({ appScriptSelector, controlSelector, hydratedKeyPrefix }) => {
+      if (document.querySelector(appScriptSelector) === null) return true
+      return [document.body, ...document.querySelectorAll(controlSelector)].every((element) =>
+        Object.keys(element).some((key) => key.startsWith(hydratedKeyPrefix)),
+      )
+    },
+    {
+      appScriptSelector: APP_SCRIPT_SELECTOR,
+      controlSelector: CONTROL_SELECTOR,
+      hydratedKeyPrefix: HYDRATED_KEY_PREFIX,
+    },
+  )
+}
+
 const LONGEST_ENTRANCE_MS = 1000
 const LOOPING_ILLUSTRATION_SELECTOR = '[data-looping-illustration]'
 
@@ -51,7 +89,7 @@ export async function expectNoAccessibilityViolations(
   page: Page,
   includedSelector: string | null = null,
 ): Promise<void> {
-  await waitForCssAnimationsToSettle(page)
+  await waitForAnimationsToSettle(page)
   const builder = new AxeBuilder({ page })
     .withTags(WCAG_TAGS)
     .exclude(LOOPING_ILLUSTRATION_SELECTOR)
@@ -61,13 +99,12 @@ export async function expectNoAccessibilityViolations(
   expect(results.violations).toEqual([])
 }
 
-export async function waitForCssAnimationsToSettle(page: Page): Promise<void> {
+export async function waitForAnimationsToSettle(page: Page): Promise<void> {
   await page.waitForFunction(
     (longestEntranceMs) =>
       document.getAnimations().every((animation) => {
         if (animation.playState !== 'running') return true
         if (animation instanceof CSSTransition) return false
-        if (!(animation instanceof CSSAnimation)) return true
         return Number(animation.effect?.getComputedTiming().endTime) > longestEntranceMs
       }),
     LONGEST_ENTRANCE_MS,
