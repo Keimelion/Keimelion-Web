@@ -52,7 +52,7 @@ export function InspirationGifts({ items, mode }: InspirationGiftsProps): React.
       <h2 className="sr-only">{t('inspiration.list.gifts_title', { count: items.length })}</h2>
       <ul
         aria-label={t('public_list.items.label')}
-        className="grid min-w-0 grid-cols-2 items-start gap-2.5 lg:gap-5 min-[82rem]:grid-cols-3"
+        className="grid min-w-0 grid-cols-2 gap-2.5 lg:gap-5 min-[82rem]:grid-cols-3"
       >
         {sortedItems.map((listItem) => (
           <InspirationGiftCard key={listItem.id} listItem={listItem} mode={mode} />

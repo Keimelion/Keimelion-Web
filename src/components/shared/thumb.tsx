@@ -80,6 +80,7 @@ const THUMB_SIZE_STYLES: Readonly<Record<ThumbSize, ThumbSizeStyle>> = {
 interface DrawingThumbProps {
   kind: 'drawing'
   size: ThumbSize
+  className?: string | undefined
   paper: OccasionPaper
   icon: React.ComponentType<LineIconProps>
 }
@@ -87,6 +88,7 @@ interface DrawingThumbProps {
 interface PhotoThumbProps {
   kind: 'photo'
   size: ThumbSize
+  className?: string | undefined
   src: string
   alt: string
 }
@@ -101,6 +103,7 @@ export function Thumb(props: ThumbProps): React.JSX.Element {
         className={cn(
           'relative block shrink-0 overflow-hidden bg-photo-surface brightness-(--photo-brightness)',
           sizeStyle.box,
+          props.className,
         )}
       >
         <Image
@@ -121,6 +124,7 @@ export function Thumb(props: ThumbProps): React.JSX.Element {
         'flex shrink-0 items-center justify-center text-ink',
         OCCASION_PAPER_CLASS_NAMES[props.paper].paper,
         sizeStyle.box,
+        props.className,
       )}
     >
       <Icon className={sizeStyle.icon} {...sizeStyle.iconProps} />

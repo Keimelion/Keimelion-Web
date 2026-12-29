@@ -32,7 +32,11 @@ export function InspirationGiftCard({
         getShopUrl(listItem) !== null && 'lg:hover:shadow-float',
       )}
     >
-      <ItemThumb listItem={listItem} size={ThumbSizes.CARD} />
+      <ItemThumb
+        listItem={listItem}
+        size={ThumbSizes.CARD}
+        className="grow max-lg:max-h-60 lg:max-h-80"
+      />
       {mode.isInMyLists(listItem) ? (
         <InMyListTag className="absolute top-3 right-3 lg:top-4 lg:right-4" />
       ) : null}
