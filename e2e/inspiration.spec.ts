@@ -405,6 +405,9 @@ for (const viewport of [MOBILE_VIEWPORT, DESKTOP_VIEWPORT]) {
     await page.getByRole('button', { name: 'Lire la suite' }).click()
     await expect(ending).toBeVisible()
 
+    await page.getByRole('button', { name: 'Réduire' }).click()
+    await expect(ending).toBeHidden()
+
     await page.goto(INSPIRATION_PATH)
     await expect(page.getByRole('button', { name: 'Read more' })).toHaveCount(0)
   })
