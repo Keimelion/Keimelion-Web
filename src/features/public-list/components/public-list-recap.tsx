@@ -7,14 +7,16 @@ import { cn } from '@/lib/utils'
 
 interface PublicListRecapProps {
   list: Pick<PublicList, 'title' | 'eventDate'>
-  occasion: OccasionTypeSummaryParsed | null
+  occasion: Pick<OccasionTypeSummaryParsed, 'slug' | 'label'> | null
   isShown: boolean
+  className?: string | undefined
 }
 
 export function PublicListRecap({
   list,
   occasion,
   isShown,
+  className,
 }: PublicListRecapProps): React.JSX.Element {
   return (
     <div
@@ -23,6 +25,7 @@ export function PublicListRecap({
       className={cn(
         '-mb-2.5 hidden transition-[grid-template-rows,opacity,visibility] duration-400 ease-soft-out lg:grid',
         isShown ? 'visible grid-rows-[1fr] opacity-100' : 'invisible grid-rows-[0fr] opacity-0',
+        className,
       )}
     >
       <div className="flex min-h-0 flex-col overflow-hidden">

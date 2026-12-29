@@ -1,21 +1,27 @@
 'use client'
 
 import { useTheme } from 'next-themes'
-import { useIsHydrated } from '@/lib/use-is-hydrated'
+import { useLoadedLandscape } from '@/features/lists/components/season-landscape/use-loaded-landscape'
+import type { LandscapeLoader } from '@/features/lists/components/season-landscape/use-loaded-landscape'
 import { cn } from '@/lib/utils'
 
 const DARK_THEME = 'dark'
 
-interface LandscapeFrameProps {
-  day: React.ReactNode
-  night: React.ReactNode
+interface LandscapeFrameProps<TProps> {
+  day: LandscapeLoader<TProps>
+  night: LandscapeLoader<TProps>
+  drawingProps: TProps
   className?: string | undefined
 }
 
-export function LandscapeFrame({ day, night, className }: LandscapeFrameProps): React.JSX.Element {
-  const isHydrated = useIsHydrated()
+export function LandscapeFrame<TProps extends object>({
+  day,
+  night,
+  drawingProps,
+  className,
+}: LandscapeFrameProps<TProps>): React.JSX.Element {
   const { resolvedTheme } = useTheme()
-  const drawing = resolvedTheme === DARK_THEME ? night : day
+  const Landscape = useLoadedLandscape(resolvedTheme === DARK_THEME ? night : day)
   return (
     <div
       aria-hidden="true"
@@ -25,7 +31,7 @@ export function LandscapeFrame({ day, night, className }: LandscapeFrameProps): 
         className,
       )}
     >
-      {isHydrated ? drawing : null}
+      {Landscape === null ? null : <Landscape {...drawingProps} />}
     </div>
   )
 }

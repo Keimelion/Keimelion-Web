@@ -1,41 +1,25 @@
 'use client'
 
-import dynamic from 'next/dynamic'
 import { Seasons } from '@/features/lists/season'
 import type { Season } from '@/features/lists/season'
 import { LandscapeFrame } from './landscape-frame'
+import type { LandscapeLoader } from './use-loaded-landscape'
 import type { LandscapeProps } from './landscapes/landscape-props'
 
-type LandscapesBySeason = Readonly<Record<Season, React.ComponentType<LandscapeProps>>>
+type LandscapesBySeason = Readonly<Record<Season, LandscapeLoader<LandscapeProps>>>
 
 const DAY_LANDSCAPES: LandscapesBySeason = {
-  [Seasons.WINTER]: dynamic(async () => (await import('./landscapes/winter-day')).WinterDay, {
-    ssr: false,
-  }),
-  [Seasons.SPRING]: dynamic(async () => (await import('./landscapes/spring-day')).SpringDay, {
-    ssr: false,
-  }),
-  [Seasons.SUMMER]: dynamic(async () => (await import('./landscapes/summer-day')).SummerDay, {
-    ssr: false,
-  }),
-  [Seasons.AUTUMN]: dynamic(async () => (await import('./landscapes/autumn-day')).AutumnDay, {
-    ssr: false,
-  }),
+  [Seasons.WINTER]: async () => (await import('./landscapes/winter-day')).WinterDay,
+  [Seasons.SPRING]: async () => (await import('./landscapes/spring-day')).SpringDay,
+  [Seasons.SUMMER]: async () => (await import('./landscapes/summer-day')).SummerDay,
+  [Seasons.AUTUMN]: async () => (await import('./landscapes/autumn-day')).AutumnDay,
 }
 
 const NIGHT_LANDSCAPES: LandscapesBySeason = {
-  [Seasons.WINTER]: dynamic(async () => (await import('./landscapes/winter-night')).WinterNight, {
-    ssr: false,
-  }),
-  [Seasons.SPRING]: dynamic(async () => (await import('./landscapes/spring-night')).SpringNight, {
-    ssr: false,
-  }),
-  [Seasons.SUMMER]: dynamic(async () => (await import('./landscapes/summer-night')).SummerNight, {
-    ssr: false,
-  }),
-  [Seasons.AUTUMN]: dynamic(async () => (await import('./landscapes/autumn-night')).AutumnNight, {
-    ssr: false,
-  }),
+  [Seasons.WINTER]: async () => (await import('./landscapes/winter-night')).WinterNight,
+  [Seasons.SPRING]: async () => (await import('./landscapes/spring-night')).SpringNight,
+  [Seasons.SUMMER]: async () => (await import('./landscapes/summer-night')).SummerNight,
+  [Seasons.AUTUMN]: async () => (await import('./landscapes/autumn-night')).AutumnNight,
 }
 
 interface SeasonLandscapeProps {
@@ -49,12 +33,11 @@ export function SeasonLandscape({
   isMainGroupVisible,
   className,
 }: SeasonLandscapeProps): React.JSX.Element {
-  const DayLandscape = DAY_LANDSCAPES[season]
-  const NightLandscape = NIGHT_LANDSCAPES[season]
   return (
     <LandscapeFrame
-      day={<DayLandscape isMainGroupVisible={isMainGroupVisible} />}
-      night={<NightLandscape isMainGroupVisible={isMainGroupVisible} />}
+      day={DAY_LANDSCAPES[season]}
+      night={NIGHT_LANDSCAPES[season]}
+      drawingProps={{ isMainGroupVisible }}
       className={className}
     />
   )

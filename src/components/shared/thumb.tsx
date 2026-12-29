@@ -16,7 +16,6 @@ export const ThumbSizes = {
   PREVIEW: 'preview',
   PRODUCT: 'product',
   IDEA: 'idea',
-  CATALOG: 'catalog',
   PRODUCT_DETAIL: 'product-detail',
 } as const
 
@@ -71,11 +70,6 @@ const THUMB_SIZE_STYLES: Readonly<Record<ThumbSize, ThumbSizeStyle>> = {
     icon: 'size-16 lg:size-20',
     sizes: '(min-width: 1024px) 220px, 50vw',
   },
-  [ThumbSizes.CATALOG]: {
-    box: 'h-[104px] w-full rounded-xl lg:h-[170px] lg:rounded-thumb',
-    icon: 'size-14 lg:size-20',
-    sizes: '(min-width: 1024px) 320px, 50vw',
-  },
   [ThumbSizes.PRODUCT_DETAIL]: {
     box: 'h-[170px] w-full rounded-[20px] lg:h-[300px] lg:w-[300px] lg:rounded-card',
     icon: 'size-24 lg:size-36',
@@ -86,6 +80,7 @@ const THUMB_SIZE_STYLES: Readonly<Record<ThumbSize, ThumbSizeStyle>> = {
 interface DrawingThumbProps {
   kind: 'drawing'
   size: ThumbSize
+  className?: string | undefined
   paper: OccasionPaper
   icon: React.ComponentType<LineIconProps>
 }
@@ -93,6 +88,7 @@ interface DrawingThumbProps {
 interface PhotoThumbProps {
   kind: 'photo'
   size: ThumbSize
+  className?: string | undefined
   src: string
   alt: string
 }
@@ -107,6 +103,7 @@ export function Thumb(props: ThumbProps): React.JSX.Element {
         className={cn(
           'relative block shrink-0 overflow-hidden bg-photo-surface brightness-(--photo-brightness)',
           sizeStyle.box,
+          props.className,
         )}
       >
         <Image
@@ -127,6 +124,7 @@ export function Thumb(props: ThumbProps): React.JSX.Element {
         'flex shrink-0 items-center justify-center text-ink',
         OCCASION_PAPER_CLASS_NAMES[props.paper].paper,
         sizeStyle.box,
+        props.className,
       )}
     >
       <Icon className={sizeStyle.icon} {...sizeStyle.iconProps} />

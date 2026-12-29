@@ -117,12 +117,17 @@ function renderList(items: PublicList['items'] = [STROLLER, TEA_SET]): void {
           language: 'en',
         }}
         occasion={WEDDING}
-        cover={null}
-        heading={<h1>The first-year essentials</h1>}
-        description={<p>What a new home really needs.</p>}
+        summary="2 gifts, updated on November 1, 2026"
+        relatedLists={null}
+        breadcrumbLinks={[{ href: '/en/inspiration', label: 'Inspiration' }]}
       />
     </>,
   )
+}
+
+async function openStartSheet(): Promise<void> {
+  const aside = within(screen.getByRole('complementary', { name: 'About this list' }))
+  await userEvent.click(aside.getByRole('button', { name: 'Start my list with these ideas' }))
 }
 
 function signIn(): void {
@@ -173,9 +178,9 @@ describe('InspirationListView', () => {
       { ...TEA_SET, item: { ...TEA_SET.item, categories: [buildCategory(KITCHEN_ID, 'Kitchen')] } },
     ])
 
-    const filters = screen.getByRole('radiogroup', { name: 'Filter the gifts by category' })
-    expect(within(filters).getByRole('radio', { name: 'All 2' })).toBeChecked()
-    await userEvent.click(within(filters).getByRole('radio', { name: 'Kitchen 1' }))
+    const filters = screen.getByRole('group', { name: 'Filter the gifts by category' })
+    expect(within(filters).getByRole('button', { name: 'All', pressed: true })).toBeInTheDocument()
+    await userEvent.click(within(filters).getByRole('button', { name: 'Kitchen, 1' }))
 
     expect(screen.queryByRole('button', { name: ADD_STROLLER })).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Stoneware/ })).toBeInTheDocument()
@@ -184,20 +189,23 @@ describe('InspirationListView', () => {
   it('offers no filter when the gifts share one category', () => {
     renderList()
 
-    expect(screen.queryByRole('radiogroup')).not.toBeInTheDocument()
+    expect(screen.queryByRole('group')).not.toBeInTheDocument()
   })
 
-  it('keeps every gift in the page and reveals those after the eighth on demand', async () => {
-    renderList(
-      Array.from({ length: 10 }, (_, position) =>
-        buildListItem({ id: `gift-${String(position)}`, name: `Gift ${String(position)}` }),
-      ),
-    )
+  it('sorts the gifts by price', async () => {
+    renderList([
+      { ...STROLLER, item: { ...STROLLER.item, categories: [buildCategory(BABY_ID, 'Baby')] } },
+      { ...TEA_SET, item: { ...TEA_SET.item, categories: [buildCategory(KITCHEN_ID, 'Kitchen')] } },
+    ])
 
-    expect(screen.getAllByRole('button', { name: /^Add/ })).toHaveLength(10)
-    const showOthers = screen.getByRole('button', { name: 'Show the other 2 gifts' })
-    await userEvent.click(showOthers)
-    expect(showOthers).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('combobox', { name: 'Sort' }))
+    await userEvent.click(await screen.findByRole('option', { name: 'Price: low to high' }))
+
+    expect(
+      within(screen.getByRole('list', { name: 'Gifts' }))
+        .getAllByRole('heading', { level: 3 })
+        .map(({ textContent }) => textContent),
+    ).toEqual([expect.stringContaining('tea set'), expect.stringContaining('stroller')])
   })
 
   it('says so when the list has no gift', () => {
@@ -270,7 +278,7 @@ describe('InspirationListView', () => {
   it('opens the sign-up gate for a visitor who wants to start from the list', async () => {
     renderList()
 
-    await userEvent.click(screen.getByRole('button', { name: 'Start my list with these ideas' }))
+    await openStartSheet()
 
     const dialog = await screen.findByRole('dialog')
     expect(within(dialog).getByRole('link', { name: 'Sign up with email' })).toHaveAttribute(
@@ -285,7 +293,7 @@ describe('InspirationListView', () => {
     listsApi.duplicateList.mockResolvedValue(buildEditorList({ id: COPY_ID }))
     renderList()
 
-    await userEvent.click(screen.getByRole('button', { name: 'Start my list with these ideas' }))
+    await openStartSheet()
     const dialog = await screen.findByRole('dialog', { name: 'Start your list from this one?' })
     expect(within(dialog).getByRole('switch', { name: 'Take the 2 gifts' })).toBeChecked()
     const title = within(dialog).getByRole('textbox', { name: /Name/ })
@@ -309,7 +317,7 @@ describe('InspirationListView', () => {
     listsApi.createList.mockResolvedValue(buildEditorList({ id: COPY_ID }))
     renderList()
 
-    await userEvent.click(screen.getByRole('button', { name: 'Start my list with these ideas' }))
+    await openStartSheet()
     const dialog = await screen.findByRole('dialog', { name: 'Start your list from this one?' })
     await userEvent.click(within(dialog).getByRole('switch', { name: 'Take the 2 gifts' }))
     await userEvent.click(within(dialog).getByRole('button', { name: 'Create my list' }))
@@ -340,7 +348,7 @@ describe('InspirationListView', () => {
     )
     renderList()
 
-    await userEvent.click(screen.getByRole('button', { name: 'Start my list with these ideas' }))
+    await openStartSheet()
     const dialog = await screen.findByRole('dialog')
     await userEvent.click(within(dialog).getByRole('button', { name: 'Create my list' }))
 

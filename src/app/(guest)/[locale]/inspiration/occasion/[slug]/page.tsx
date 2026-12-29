@@ -114,7 +114,6 @@ export default async function OccasionPage({
             />
             <RelatedLists
               title={t('inspiration.empty.others_title')}
-              kicker={null}
               lists={pickSuggestedLists(localeLists)}
             />
           </>

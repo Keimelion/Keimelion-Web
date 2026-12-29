@@ -68,7 +68,7 @@ export function ReservationRow({
   return (
     <div
       className={cn(
-        'flex flex-wrap items-center gap-x-3 gap-y-2 py-2.5 lg:flex-nowrap',
+        'relative flex flex-wrap items-center gap-x-3 gap-y-2 py-2.5 lg:flex-nowrap',
         isSection
           ? 'border-b border-rule/60 px-1 lg:gap-x-3.5'
           : 'rounded-[18px] bg-raised pr-3 pl-2.5',
@@ -86,13 +86,13 @@ export function ReservationRow({
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <Link
           href={buildReservationPath(myReservation.reservation.id)}
-          className="w-fit max-w-full truncate rounded-sm text-[15px] leading-5 font-bold text-ink outline-none hover:underline focus-ring"
+          className="w-fit max-w-full truncate rounded-sm text-[15px] leading-5 font-bold text-ink outline-none after:absolute after:inset-0 after:rounded-[18px] hover:underline focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-focus"
         >
           {giftName}
         </Link>
         <ReservationMeta myReservation={myReservation} now={now} />
       </div>
-      <div className="flex w-full items-center justify-end gap-2 lg:w-auto lg:shrink-0">
+      <div className="flex w-full items-center justify-end gap-2 *:relative *:z-10 lg:w-auto lg:shrink-0">
         <ShopLink myReservation={myReservation} />
         <Button
           variant="light"

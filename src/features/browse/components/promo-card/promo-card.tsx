@@ -27,7 +27,7 @@ export function PromoCard({ storeUrl, columnSpan }: PromoCardProps): React.JSX.E
     <li
       ref={ref}
       className={cn(
-        '@container overflow-hidden rounded-[24px] bg-object-ink text-object-cream dark:bg-sunken',
+        '@container relative overflow-hidden rounded-[24px] bg-object-ink text-object-cream dark:bg-sunken',
         COLUMN_SPAN_CLASS_NAMES.get(columnSpan),
       )}
     >
@@ -43,7 +43,7 @@ export function PromoCard({ storeUrl, columnSpan }: PromoCardProps): React.JSX.E
           <Button
             asChild
             variant="light"
-            className="mt-1 max-w-full bg-object-cream text-object-ink hover:bg-object-cream/90"
+            className="static mt-1 max-w-full bg-object-cream text-object-ink hover:bg-object-cream/90 after:absolute after:inset-0 after:z-10"
           >
             <ExtensionStoreLink storeUrl={storeUrl}>
               {t('browse.promo.extension_action')}

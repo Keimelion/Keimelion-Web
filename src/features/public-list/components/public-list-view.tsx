@@ -7,16 +7,18 @@ import { GiftFilterBar } from '@/features/public-list/components/gift-filter-bar
 import { PublicGifts } from '@/features/public-list/components/public-gifts'
 import { PublicListAside } from '@/features/public-list/components/public-list-aside'
 import { PublicListHero } from '@/features/public-list/components/public-list-hero'
+import { useBudgetOptions } from '@/features/public-list/hooks/use-budget-options'
 import { useMyGiftReservations } from '@/features/public-list/hooks/use-my-gift-reservations'
 import { useGiftCancellation } from '@/features/public-list/hooks/use-gift-cancellation'
 import { useGiftFilter } from '@/features/public-list/hooks/use-gift-filter'
 import { useGiftSort } from '@/features/public-list/hooks/use-gift-sort'
 import { useReservedOnArrival } from '@/features/public-list/hooks/use-reserved-on-arrival'
 import { useReservingGift } from '@/features/public-list/hooks/use-reserving-gift'
-import { getFilterChoices, GiftFilters } from '@/features/public-list/public-list-filters'
+import { GiftFilters } from '@/features/public-list/public-list-filters'
 import { ReserveSheet } from '@/features/reserve/components/reserve-sheet'
 import type { PublicList } from '@/features/public-list/public-list'
 import { getReservedProgress } from '@/features/public-list/reserved-progress'
+import { useTranslate } from '@/lib/i18n/use-translate'
 import { getOccasionPaper } from '@/lib/occasions/occasion-paper'
 import { useIsScrolledPast } from '@/lib/use-is-scrolled-past'
 import { cn } from '@/lib/utils'
@@ -32,13 +34,14 @@ export function PublicListView({
   occasion,
   isSignedIn,
 }: PublicListViewProps): React.JSX.Element {
+  const t = useTranslate()
   const giftFilter = useGiftFilter(list.items)
   const giftSort = useGiftSort({
     items: giftFilter.visibleItems,
     budget: giftFilter.budget,
     lastIds: useReservedOnArrival(list.items),
   })
-  const filterChoices = getFilterChoices(list.items, giftFilter.budget)
+  const filterOptions = useBudgetOptions(list.items, giftFilter.budget)
   const myReservations = useMyGiftReservations(list.slug, isSignedIn)
   const reservedByMeIds = useMemo(() => new Set(myReservations.keys()), [myReservations])
   const cancellation = useGiftCancellation(list.items)
@@ -47,7 +50,7 @@ export function PublicListView({
   const reserving = useReservingGift(list.items)
   const heroTitle = useIsScrolledPast<HTMLHeadingElement>()
   const paper = getOccasionPaper(occasion?.slug ?? null)
-  const hasFilterBar = filterChoices.length > 0
+  const hasFilterBar = filterOptions.length > 0
   return (
     <div className="flex min-w-0 flex-col">
       <PublicListHero list={list} occasion={occasion} titleRef={heroTitle.ref} />
@@ -67,8 +70,8 @@ export function PublicListView({
         >
           {hasFilterBar ? (
             <GiftFilterBar
-              budget={giftFilter.budget}
-              choices={filterChoices}
+              label={t('public_list.filters.label')}
+              options={filterOptions}
               filter={giftFilter.filter}
               sort={giftSort.sort}
               onFilterChange={giftFilter.selectFilter}
