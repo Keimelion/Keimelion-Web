@@ -26,7 +26,12 @@ export function InspirationGiftCard({
   mode,
 }: InspirationGiftCardProps): React.JSX.Element {
   return (
-    <li className="relative flex min-w-0 flex-col rounded-[20px] bg-raised p-1.5 shadow-card lg:rounded-[26px] lg:p-[9px]">
+    <li
+      className={cn(
+        'relative flex min-w-0 flex-col rounded-[20px] bg-raised p-1.5 shadow-card lg:rounded-[26px] lg:p-[9px]',
+        getShopUrl(listItem) !== null && 'lg:hover:shadow-float',
+      )}
+    >
       <ItemThumb listItem={listItem} size={ThumbSizes.CARD} />
       {mode.isInMyLists(listItem) ? (
         <InMyListTag className="absolute top-3 right-3 lg:top-4 lg:right-4" />
@@ -63,7 +68,7 @@ function GiftName({ listItem }: GiftNameProps): React.JSX.Element {
           href={shopUrl}
           target={NEW_TAB_TARGET}
           rel={SHOP_LINK_REL}
-          className="touch-target rounded-sm underline-offset-4 outline-none hover:underline focus-ring"
+          className="outline-none after:absolute after:inset-0 after:rounded-[20px] focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-focus lg:after:rounded-[26px]"
         >
           {listItem.name}
           <span className="sr-only"> {t('public_list.item.opens_in_new_tab')}</span>
@@ -88,7 +93,7 @@ function AddButton({ listItem, mode }: AddButtonProps): React.JSX.Element {
         mode.onAdd(listItem)
       }}
       className={cn(
-        'inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-pill transition-press outline-none focus-ring active:scale-95 lg:size-[46px]',
+        'relative z-10 inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-pill transition-press outline-none focus-ring active:scale-95 lg:size-[46px]',
         isInMyLists
           ? 'bg-inverse text-on-inverse'
           : 'bg-brand text-on-brand hover:bg-brand-deep dark:hover:bg-brand dark:hover:brightness-110',

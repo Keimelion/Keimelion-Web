@@ -14,6 +14,7 @@ import {
   WEDDING_SLUG,
   WEDDING_TITLE,
 } from './support/public-list-fixtures'
+import { expectWholeCardOpens } from './support/card-checks'
 import { signIn } from './support/sign-in'
 import { expect, expectNoAccessibilityViolations, test } from './support/test'
 
@@ -131,6 +132,10 @@ for (const colorScheme of COLOR_SCHEMES) {
       ).toHaveCount(0)
       await expect(page.getByRole('link', { name: TEA_SET_NAME, exact: true })).toHaveAttribute(
         'href',
+        `/r/${TEA_SET_RESERVATION_ID}`,
+      )
+      await expectWholeCardOpens(
+        wedding.getByRole('listitem').filter({ hasText: TEA_SET_NAME }),
         `/r/${TEA_SET_RESERVATION_ID}`,
       )
       await expect(page.getByText('€64 · reserved 2 days ago')).toBeVisible()

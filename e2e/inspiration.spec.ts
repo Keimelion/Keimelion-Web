@@ -32,6 +32,7 @@ import {
   MOBILE_VIEWPORT,
   VIEWPORT_BY_THEME,
 } from './support/displays'
+import { expectWholeCardOpens } from './support/card-checks'
 import { signInWithStoredSession } from './support/sign-in'
 import {
   expectHeaderContrast,
@@ -462,6 +463,19 @@ test('the invitation to create a list closes the page, signed in or not', async 
   await signInWithStoredSession(page.context(), baseURL)
   await page.reload()
   await expect(create).toHaveAttribute('href', /^\/lists\/new/)
+})
+
+test('the whole gift card opens the shop', async ({ page }) => {
+  await page.goto(FRENCH_LIST_PATH)
+  const card = page.getByRole('list', { name: 'Cadeaux' }).getByRole('listitem').first()
+  const shop = card.getByRole('link')
+
+  for (const viewport of [DESKTOP_VIEWPORT, MOBILE_VIEWPORT]) {
+    await page.setViewportSize(viewport)
+    await expectWholeCardOpens(card, (await shop.getAttribute('href')) ?? '')
+  }
+  await card.getByRole('button', { name: /^Ajouter / }).click()
+  await expect(page.getByRole('dialog')).toBeVisible()
 })
 
 test('a shared link shows the picture of the list and the start of its description', async ({
