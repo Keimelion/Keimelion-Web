@@ -26,9 +26,9 @@ import {
   WEDDING_LIST_RESPONSE,
   WEDDING_SLUG,
 } from './support/public-list-fixtures'
+import { signIn } from './support/sign-in'
 import { acknowledgeConsoleErrors, expect, test } from './support/test'
 
-const SESSION_COOKIE_NAME = 'keimelion_web_session'
 const MOBILE_VIEWPORT = { width: 390, height: 844 }
 const DESKTOP_VIEWPORT = { width: 1440, height: 900 }
 const VIEWPORTS = [MOBILE_VIEWPORT, DESKTOP_VIEWPORT]
@@ -219,12 +219,6 @@ async function openListEditor(page: Page, api: MockApi): Promise<void> {
   await expect(page.getByRole('list', { name: 'Gifts on this list' })).toBeVisible()
 }
 
-async function signIn(page: Page, baseURL: string | undefined): Promise<void> {
-  await page
-    .context()
-    .addCookies([{ name: SESSION_COOKIE_NAME, value: 'user', url: baseURL ?? '' }])
-}
-
 async function tabThroughPage(page: Page, remainingStops: number): Promise<string[]> {
   if (remainingStops === 0) return []
   await page.keyboard.press('Tab')
@@ -255,7 +249,7 @@ test.describe('touch targets at 390 px', () => {
       api,
       baseURL,
     }) => {
-      if (screen.isSignedIn) await signIn(page, baseURL)
+      if (screen.isSignedIn) await signIn(page.context(), baseURL)
       await screen.open({ page, api })
 
       await expectTouchTargetsOfAtLeast44Px(page)
@@ -273,7 +267,7 @@ test.describe('touch targets at 390 px', () => {
 
   for (const path of SIGNED_IN_PAGES) {
     test(`${path} keeps every control at 44 × 44 px or more`, async ({ page, baseURL }) => {
-      await signIn(page, baseURL)
+      await signIn(page.context(), baseURL)
       await page.goto(path)
       await expect(page.getByRole('heading').first()).toBeVisible()
 
@@ -286,7 +280,7 @@ test.describe('keyboard', () => {
   for (const screen of SCREENS) {
     test(`every stop on ${screen.name} shows the focus ring`, async ({ page, api, baseURL }) => {
       await page.setViewportSize(DESKTOP_VIEWPORT)
-      if (screen.isSignedIn) await signIn(page, baseURL)
+      if (screen.isSignedIn) await signIn(page.context(), baseURL)
       await screen.open({ page, api })
 
       expect((await tabThroughPage(page, MAX_TAB_STOPS)).length).toBeGreaterThan(0)
@@ -336,7 +330,7 @@ test.describe('keyboard', () => {
       baseURL,
     }) => {
       await page.setViewportSize(viewport)
-      await signIn(page, baseURL)
+      await signIn(page.context(), baseURL)
       await openListEditor(page, api)
 
       const trigger = addGiftTrigger(page)
@@ -419,7 +413,7 @@ test.describe('reduced motion', () => {
   }
 
   test('a list just created is unfolded at once', async ({ page, api, baseURL }) => {
-    await signIn(page, baseURL)
+    await signIn(page.context(), baseURL)
     api.respond(LISTS_ROUTE, { status: HTTP_OK, body: OWNER_LISTS_RESPONSE })
     await page.goto(`/lists?created=${OWNER_LIST_ID}`)
 

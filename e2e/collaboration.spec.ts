@@ -1,4 +1,4 @@
-import type { BrowserContext, Locator, Page, ViewportSize } from '@playwright/test'
+import type { Locator, Page, ViewportSize } from '@playwright/test'
 import type {
   ApiErrorBodyInput,
   CollaboratorsAcceptInviteResponseInput,
@@ -17,13 +17,13 @@ import {
   VIEWPORT_BY_THEME,
 } from './support/displays'
 import type { MockApi } from './support/mock-api'
+import { signIn } from './support/sign-in'
 import { expect, expectNoAccessibilityViolations, test } from './support/test'
 
 type ListFixture = ListsGetResponseInput['list']
 type ReceivedInviteFixture = CollaboratorsPreviewInviteResponseInput['invite']
 type CollaboratorFixture = CollaboratorsCreateInviteResponseInput['invite']
 
-const SESSION_COOKIE_NAME = 'keimelion_web_session'
 const HTTP_OK = 200
 const HTTP_NO_CONTENT = 204
 const HTTP_CONFLICT = 409
@@ -171,10 +171,6 @@ function respondWithInvites(api: MockApi, invites: ReceivedInviteFixture[]): voi
       pagination: { page: 1, limit: 20, total: invites.length, totalPages: 1 },
     } satisfies CollaboratorsListInvitesResponseInput,
   })
-}
-
-async function signIn(context: BrowserContext, baseURL: string | undefined): Promise<void> {
-  await context.addCookies([{ name: SESSION_COOKIE_NAME, value: 'user', url: baseURL ?? '' }])
 }
 
 async function openSharePanel(page: Page, viewport: ViewportSize): Promise<Locator> {
@@ -376,10 +372,7 @@ for (const colorScheme of COLOR_SCHEMES) {
       respondWithInvites(api, [RECEIVED_INVITE])
       await page.goto('/lists')
 
-      const card = page
-        .getByRole('region', { name: 'Shared with me' })
-        .getByRole('article')
-        .filter({ hasText: TITLE })
+      const card = page.getByRole('main').getByRole('article').filter({ hasText: TITLE })
       await expect(card).toContainText("you're invited!")
       await expect(card).toContainText('Axel would like to prepare it with you')
       await expect(card.getByText(/RSVP by/)).toBeHidden()
@@ -412,16 +405,22 @@ test('My lists › Invitations declines an invitation at 1440 px', async ({
   respondWithInvites(api, [RECEIVED_INVITE])
   await page.goto('/lists')
 
-  const section = page.getByRole('region', { name: 'Shared with me' })
-  const card = section.getByRole('article').filter({ hasText: TITLE })
+  const card = page.getByRole('main').getByRole('article').filter({ hasText: TITLE })
   await expect(card).toContainText("you're invited!")
+  const landscapeMainGroup = page.locator('.season-landscape .mn')
+  await expect(page.locator('.season-landscape svg')).toBeVisible()
+  await expect(landscapeMainGroup).toHaveCount(0)
   api.respond(DECLINE_BY_ID_ROUTE, { status: HTTP_NO_CONTENT, body: null })
   respondWithInvites(api, [])
-  await card.getByRole('button', { name: 'Later' }).click()
-  await page.getByRole('menuitem', { name: 'Decline' }).click()
+  await card.getByRole('button', { name: 'Decline' }).click()
+  const dialog = page.getByRole('alertdialog', { name: 'Decline the invitation?' })
+  await expect(dialog).toBeVisible()
+  await expectNoAccessibilityViolations(page, '[role="alertdialog"]')
+  await dialog.getByRole('button', { name: 'Decline' }).click()
 
   await expect(page.getByText(`Invitation to “${TITLE}” declined`)).toBeVisible()
   await expect(card).toHaveCount(0)
+  await expect(landscapeMainGroup.first()).toBeAttached()
   await expectNoAccessibilityViolations(page)
 })
 
@@ -522,9 +521,9 @@ test.describe('in French', () => {
     await signIn(context, baseURL)
     respondWithInvites(api, [RECEIVED_INVITE])
     await page.goto('/lists')
-    await expect(
-      page.getByRole('region', { name: 'Partagées avec moi' }).getByRole('article'),
-    ).toContainText('Axel aimerait la préparer avec vous')
+    await expect(page.getByRole('main').getByRole('article')).toContainText(
+      'Axel aimerait la préparer avec vous',
+    )
     await expectNoAccessibilityViolations(page)
   })
 })

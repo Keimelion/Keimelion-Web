@@ -1,10 +1,11 @@
 'use client'
 
-import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+import { usePathname, useSearchParams } from 'next/navigation'
 import { useCallback, useEffect, useMemo, useRef } from 'react'
-import { buildBrowseSearch } from '@/features/browse/browse'
-import type { BrowseFilters, BrowseSort } from '@/features/browse/browse'
+import { buildBrowseSearch, NO_BROWSE_FILTERS } from '@/features/browse/browse'
+import type { BrowseBudget, BrowseFilters, BrowseSort } from '@/features/browse/browse'
 import {
+  parseBudgetParam,
   parseCategoryParam,
   parseSearchQueryParam,
   parseSortParam,
@@ -12,6 +13,7 @@ import {
 } from '@/features/browse/browse.input-schemas'
 import { appendSearch } from '@/lib/append-search'
 import {
+  BROWSE_BUDGET_PARAM,
   BROWSE_CATEGORY_PARAM,
   BROWSE_QUERY_PARAM,
   BROWSE_SORT_PARAM,
@@ -23,23 +25,22 @@ export interface BrowseFiltersState {
   setQuery: (query: string) => void
   setCategorySlug: (categorySlug: string | null) => void
   setSort: (sort: BrowseSort) => void
-  setFilters: (filters: Pick<BrowseFilters, 'categorySlug' | 'tagSlug'>) => void
-  setTagSlug: (tagSlug: string | null) => void
-  clearQuery: () => void
+  setBudget: (budget: BrowseBudget) => void
+  clearTag: () => void
   clearFilters: () => void
 }
 
 export function useBrowseFilters(): BrowseFiltersState {
-  const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
   const query = parseSearchQueryParam(searchParams.get(BROWSE_QUERY_PARAM))
   const categorySlug = parseCategoryParam(searchParams.get(BROWSE_CATEGORY_PARAM))
   const tagSlug = parseTagParam(searchParams.get(BROWSE_TAG_PARAM))
+  const budget = parseBudgetParam(searchParams.get(BROWSE_BUDGET_PARAM))
   const sort = parseSortParam(searchParams.get(BROWSE_SORT_PARAM))
   const filters = useMemo(
-    () => ({ query, categorySlug, tagSlug, sort }),
-    [query, categorySlug, tagSlug, sort],
+    () => ({ query, categorySlug, tagSlug, budget, sort }),
+    [query, categorySlug, tagSlug, budget, sort],
   )
   const latestFiltersRef = useRef<BrowseFilters>(filters)
 
@@ -57,18 +58,16 @@ export function useBrowseFilters(): BrowseFiltersState {
     (changes: Partial<BrowseFilters>): void => {
       const nextFilters = { ...latestFiltersRef.current, ...changes }
       latestFiltersRef.current = nextFilters
-      router.replace(resolveHref(nextFilters), { scroll: false })
+      window.history.replaceState(null, '', resolveHref(nextFilters))
     },
-    [router, resolveHref],
+    [resolveHref],
   )
 
   const setQuery = useCallback(
     (nextQuery: string): void => {
-      const nextFilters = { ...latestFiltersRef.current, query: nextQuery }
-      latestFiltersRef.current = nextFilters
-      window.history.replaceState(null, '', resolveHref(nextFilters))
+      applyFilters({ query: nextQuery })
     },
-    [resolveHref],
+    [applyFilters],
   )
   const setCategorySlug = useCallback(
     (nextCategorySlug: string | null): void => {
@@ -76,9 +75,9 @@ export function useBrowseFilters(): BrowseFiltersState {
     },
     [applyFilters],
   )
-  const setTagSlug = useCallback(
-    (nextTagSlug: string | null): void => {
-      applyFilters({ tagSlug: nextTagSlug })
+  const setBudget = useCallback(
+    (nextBudget: BrowseBudget): void => {
+      applyFilters({ budget: nextBudget })
     },
     [applyFilters],
   )
@@ -88,21 +87,20 @@ export function useBrowseFilters(): BrowseFiltersState {
     },
     [applyFilters],
   )
-  const clearQuery = useCallback((): void => {
-    applyFilters({ query: '' })
+  const clearTag = useCallback((): void => {
+    applyFilters({ tagSlug: null })
   }, [applyFilters])
   const clearFilters = useCallback((): void => {
-    applyFilters({ categorySlug: null, tagSlug: null })
+    applyFilters({ ...NO_BROWSE_FILTERS, sort: latestFiltersRef.current.sort })
   }, [applyFilters])
 
   return {
     filters,
     setQuery,
     setCategorySlug,
-    setTagSlug,
+    setBudget,
     setSort,
-    setFilters: applyFilters,
-    clearQuery,
+    clearTag,
     clearFilters,
   }
 }

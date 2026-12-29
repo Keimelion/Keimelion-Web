@@ -1,6 +1,6 @@
 {
   "reserve.sheet.title": "Réserver ce cadeau",
-  "reserve.sheet.reassurance": "Réservez-le pour que personne d'autre ne l'achète. <b>{owner} ne saura pas que c'est vous.</b>",
+  "reserve.sheet.reassurance": "Réservez-le pour que personne d'autre ne l'achète. <b>Votre nom ne sera pas communiqué à {owner}.</b>",
   "reserve.sheet.reassurance_no_owner": "Réservez-le pour que personne d'autre ne l'achète. <b>La personne qui a créé la liste ne saura pas que c'est vous.</b>",
   "reserve.sheet.shops": "{count, plural, one {# boutique} other {# boutiques}}",
   "reserve.sheet.submit": "Réserver ce cadeau",

@@ -28,7 +28,6 @@ export function FriendListCard({
       href={buildPublicListPath(list.slug)}
       occasion={occasion}
       eventDay={readEventDay(list.eventDate)}
-      undatedHint={null}
       owner={getViewedListOwner(list, getOccasionPaper(occasion?.slug ?? null))}
       corner={
         <CloseButton
@@ -42,7 +41,7 @@ export function FriendListCard({
       isJustCreated={false}
     >
       <div className="flex min-h-16 items-center px-5 pt-3.5 pb-4">
-        <ListCardGifts gifts={list.items} />
+        <ListCardGifts gifts={list.items} isJustCreated={false} />
       </div>
     </ListCardFrame>
   )

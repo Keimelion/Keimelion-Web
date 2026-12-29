@@ -1,4 +1,5 @@
 export * from './countdown'
+export { CountdownKicker } from './countdown-kicker'
 export { getCountdownLabel } from './countdown-label'
 export type { CountdownLabel } from './countdown-label'
 export { forgetCountdownClaims } from './countdown-memory'

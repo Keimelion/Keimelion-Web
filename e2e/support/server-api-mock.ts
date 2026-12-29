@@ -11,6 +11,7 @@ import {
   INSPIRATION_LIST_RESPONSE,
   INSPIRATION_LISTS_RESPONSE,
   INSPIRATION_SLUG,
+  OCCASION_LIST_RESPONSES,
   WEDDING_LIST_RESPONSE,
   WEDDING_SLUG,
 } from './public-list-fixtures'
@@ -32,6 +33,10 @@ const NOT_FOUND_RESPONSE: MockResponse = {
 }
 
 const SERVER_RESPONSES: ReadonlyMap<string, MockResponse> = new Map([
+  ...[...OCCASION_LIST_RESPONSES].map(([slug, body]): [string, MockResponse] => [
+    `GET /v1/public/lists/${slug}`,
+    { status: HTTP_OK, body },
+  ]),
   ['GET /v1/occasion-types', { status: HTTP_OK, body: OCCASION_TYPES_RESPONSE }],
   [`GET /v1/public/lists/${WEDDING_SLUG}`, { status: HTTP_OK, body: WEDDING_LIST_RESPONSE }],
   [`GET /v1/public/lists/${EMPTY_LIST_SLUG}`, { status: HTTP_OK, body: EMPTY_LIST_RESPONSE }],

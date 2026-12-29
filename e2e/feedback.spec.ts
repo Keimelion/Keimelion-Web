@@ -1,4 +1,4 @@
-import type { BrowserContext, Page, Request } from '@playwright/test'
+import type { Page, Request } from '@playwright/test'
 import type { ListsGetItemsResponseInput, ListsGetResponseInput } from '@keimelion/sdk/schemas'
 import {
   CURRENT_USER_ID,
@@ -7,6 +7,7 @@ import {
   OCCASION_TYPES_RESPONSE,
   SEND_FEEDBACK_ROUTE,
 } from './support/api-fixtures'
+import { signInWithStoredSession } from './support/sign-in'
 import {
   acknowledgeConsoleErrors,
   expect,
@@ -14,7 +15,6 @@ import {
   test,
 } from './support/test'
 
-const SESSION_COOKIE_NAME = 'keimelion_web_session'
 const MOBILE_VIEWPORT = { width: 390, height: 844 }
 const DESKTOP_VIEWPORT = { width: 1440, height: 900 }
 const COLOR_SCHEMES = ['light', 'dark'] as const
@@ -44,15 +44,6 @@ const PUBLIC_LIST: ListsGetResponseInput['list'] = {
   updatedAt: FIXTURE_TIMESTAMP,
 }
 
-async function signIn(context: BrowserContext, baseURL: string | undefined): Promise<void> {
-  await context.addCookies([{ name: SESSION_COOKIE_NAME, value: 'user', url: baseURL ?? '' }])
-  await context.addInitScript((user) => {
-    localStorage.setItem('keimelion_access_token', 'e2e-access')
-    localStorage.setItem('keimelion_refresh_token', 'e2e-refresh')
-    localStorage.setItem('keimelion_user', JSON.stringify(user))
-  }, CURRENT_USER_RESPONSE.user)
-}
-
 function isFeedbackRequest(request: Request): boolean {
   return `${request.method()} ${new URL(request.url()).pathname}` === SEND_FEEDBACK_ROUTE
 }
@@ -72,7 +63,7 @@ for (const colorScheme of COLOR_SCHEMES) {
       context,
       baseURL,
     }) => {
-      await signIn(context, baseURL)
+      await signInWithStoredSession(context, baseURL)
       await page.setViewportSize(DESKTOP_VIEWPORT)
       await page.emulateMedia({ reducedMotion: 'reduce' })
       await page.goto('/lists')
@@ -112,7 +103,7 @@ for (const colorScheme of COLOR_SCHEMES) {
       context,
       baseURL,
     }) => {
-      await signIn(context, baseURL)
+      await signInWithStoredSession(context, baseURL)
       await page.setViewportSize(MOBILE_VIEWPORT)
       await page.goto('/profile')
 
@@ -177,7 +168,7 @@ test('a first share asks how it went, one tap sends the mood', async ({
   baseURL,
   api,
 }) => {
-  await signIn(context, baseURL)
+  await signInWithStoredSession(context, baseURL)
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await page.setViewportSize(MOBILE_VIEWPORT)
   api.respond(CURRENT_USER_ROUTE, {

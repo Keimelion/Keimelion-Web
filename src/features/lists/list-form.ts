@@ -37,14 +37,7 @@ interface EditListFormMode {
 
 export type ListFormMode = CreateListFormMode | EditListFormMode
 
-const LIST_FORM_FIELDS = [
-  'title',
-  'occasionTypeId',
-  'eventDate',
-  'tags',
-  'description',
-  'personalNote',
-] as const
+const LIST_FORM_FIELDS = ['title', 'occasionTypeId', 'eventDate', 'tags', 'description'] as const
 
 type ListFormField = (typeof LIST_FORM_FIELDS)[number]
 
@@ -54,7 +47,6 @@ const REJECTED_FIELD_MESSAGE_IDS: Readonly<Record<ListFormField, MessageId>> = {
   eventDate: 'lists.form.date_out_of_range',
   tags: 'lists.form.tags_invalid',
   description: 'lists.form.description_invalid',
-  personalNote: 'lists.form.personal_note_invalid',
 }
 
 const EMPTY_LIST_FORM: ListFormInput = {
@@ -63,7 +55,6 @@ const EMPTY_LIST_FORM: ListFormInput = {
   eventDate: null,
   tags: [],
   description: '',
-  personalNote: '',
 }
 
 export function buildListFormDefaults(mode: ListFormMode): ListFormInput {
@@ -77,7 +68,6 @@ export function buildListFormDefaults(mode: ListFormMode): ListFormInput {
     eventDate: list.eventDate === null ? null : new Date(list.eventDate),
     tags: list.tags.map(({ name }) => name),
     description: list.description ?? '',
-    personalNote: list.personalNote ?? '',
   }
 }
 
@@ -97,8 +87,7 @@ export function toUpdateListRequest(
 ): ListsUpdateRequestInput {
   const { occasionTypeId, eventDate, ...editorChanges } = toCreateListRequest(values)
   if (!isOwner) return editorChanges
-  const personalNote = values.personalNote === '' ? null : values.personalNote
-  return { ...editorChanges, occasionTypeId, eventDate, personalNote }
+  return { ...editorChanges, occasionTypeId, eventDate }
 }
 
 export function resolveListFormError(error: unknown): AuthFormError<ListFormField> {

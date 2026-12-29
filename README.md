@@ -1,6 +1,6 @@
 # Keimelion Web
 
-**The public web app of [Keimelion](https://keimelion.com)** — collaborative wishlists for owners, editors and guests.
+**The public web app of [Keimelion](https://keimelion.app)** — collaborative wishlists for owners, editors and guests.
 
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=next.js&logoColor=white)

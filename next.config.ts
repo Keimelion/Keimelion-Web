@@ -15,6 +15,8 @@ const SECURITY_HEADERS = [
 
 const RETIRED_PROFILE_PATHS = ['/profile/reservations', '/profile/invitations'] as const
 const MY_SPACE_PATH = '/lists'
+const RETIRED_PERSONAL_INFO_PATH = '/profile/personal-info'
+const PROFILE_PATH = '/profile'
 
 const nextConfig: NextConfig = {
   output: 'standalone',
@@ -30,6 +32,7 @@ const nextConfig: NextConfig = {
         destination: MY_SPACE_PATH,
         permanent: true,
       })),
+      { source: RETIRED_PERSONAL_INFO_PATH, destination: PROFILE_PATH, permanent: true },
     ]
   },
   async headers() {

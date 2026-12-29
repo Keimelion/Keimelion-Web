@@ -2,12 +2,10 @@
 
 import { AnimatePresence, motion } from 'motion/react'
 import { BowIcon } from '@/components/icons'
+import { ExtensionStoreLink } from '@/components/shared/extension-store-link'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { bob, notificationIn } from '@/lib/motion'
-
-const NEW_TAB_TARGET = '_blank'
-const NEW_TAB_REL = 'noopener noreferrer'
 
 interface ExtensionTipProps {
   storeUrl: string
@@ -38,9 +36,9 @@ export function ExtensionTip({ storeUrl, isOpen, onClose }: ExtensionTipProps): 
           </div>
           <div className="flex shrink-0 flex-col items-end gap-1.5">
             <Button asChild variant="light" size="sm" className="text-ink">
-              <a href={storeUrl} target={NEW_TAB_TARGET} rel={NEW_TAB_REL}>
+              <ExtensionStoreLink storeUrl={storeUrl}>
                 {t('lists.editor.tip_get_it')}
-              </a>
+              </ExtensionStoreLink>
             </Button>
             <button
               type="button"

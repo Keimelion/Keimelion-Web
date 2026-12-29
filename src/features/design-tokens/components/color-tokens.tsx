@@ -1,12 +1,12 @@
 import { cn } from '@/lib/utils'
-import { COLOR_PAIRINGS, COLOR_TOKENS } from '../design-tokens'
+import { CATEGORY_TOKENS, COLOR_PAIRINGS, COLOR_TOKENS } from '../design-tokens'
 import { TokenName } from './token-name'
 
 export function ColorTokens(): React.JSX.Element {
   return (
     <div className="flex flex-col gap-4">
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        {COLOR_TOKENS.map(({ name, utility, swatchClassName }) => (
+        {[...COLOR_TOKENS, ...CATEGORY_TOKENS].map(({ name, utility, swatchClassName }) => (
           <li key={name} className="flex flex-col gap-2 rounded-field bg-raised p-2">
             <span
               aria-hidden="true"

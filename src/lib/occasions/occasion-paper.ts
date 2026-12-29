@@ -10,6 +10,12 @@ export const OccasionSlugs = {
 
 export type OccasionSlug = (typeof OccasionSlugs)[keyof typeof OccasionSlugs]
 
+const KNOWN_OCCASION_SLUGS: readonly OccasionSlug[] = Object.values(OccasionSlugs)
+
+export function toKnownOccasionSlug(slug: string): OccasionSlug {
+  return KNOWN_OCCASION_SLUGS.find((knownSlug) => knownSlug === slug) ?? OccasionSlugs.OTHER
+}
+
 export const OccasionPapers = {
   LILAC: 'lilac',
   ROSE: 'rose',

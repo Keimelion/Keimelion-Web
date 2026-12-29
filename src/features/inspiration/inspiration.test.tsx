@@ -19,6 +19,7 @@ import {
   findLocalesWithLists,
   groupByOccasion,
   pickRelatedLists,
+  sortByNewest,
   splitParagraphs,
   toOccasionCopyValues,
 } from './inspiration'
@@ -93,6 +94,19 @@ describe('inspiration lists', () => {
     expect(toSlugs(filterByLocale(lists, 'en'))).toEqual(['en'])
     expect(findLocalesWithLists(lists)).toEqual(expect.arrayContaining(['fr', 'en']))
     expect(findLocalesWithLists([buildList('fr')])).toEqual(['fr'])
+  })
+
+  it('puts the newest list first, whatever its occasion', () => {
+    const lists = [
+      buildList('oldest', { createdAt: new Date('2026-10-01T00:00:00.000Z') }),
+      buildList('newest', { createdAt: new Date('2026-12-01T00:00:00.000Z') }),
+      buildList('wedding', {
+        occasionType: WEDDING,
+        createdAt: new Date('2026-11-15T00:00:00.000Z'),
+      }),
+    ]
+
+    expect(toSlugs(sortByNewest(lists))).toEqual(['newest', 'wedding', 'oldest'])
   })
 
   it('groups lists by occasion in the API order, without empty occasions', () => {
@@ -172,7 +186,7 @@ describe('buildBreadcrumbLinks', () => {
   it('starts at Inspiration, then the occasion of the list', () => {
     expect(buildBreadcrumbLinks({ occasion: BIRTH, t })).toEqual([
       { href: '/inspiration', label: 'Inspiration' },
-      { href: '/inspiration/occasion/birth', label: 'New baby' },
+      { href: '/inspiration/occasion/birth', label: 'Birth' },
     ])
     expect(buildBreadcrumbLinks({ occasion: null, t })).toEqual([
       { href: '/inspiration', label: 'Inspiration' },

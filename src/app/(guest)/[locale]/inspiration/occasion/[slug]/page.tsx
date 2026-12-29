@@ -3,12 +3,14 @@ import { notFound } from 'next/navigation'
 import { hasServerSession } from '@/data-access/_shared/auth-storage/server-session'
 import { fetchOccasionTypesOnServer } from '@/data-access/occasion-types/occasion-types.server-api'
 import { fetchInspirationListsOnServer } from '@/data-access/public-lists/public-lists.server-api'
-import { buildBreadcrumbLinks } from '@/features/inspiration/breadcrumb-links'
+import { ClampSizes } from '@/features/inspiration/clamp-sizes'
+import { ClampedText } from '@/features/inspiration/components/clamped-text'
 import { GoodToKnow } from '@/features/inspiration/components/good-to-know'
 import { InspirationEmptyState } from '@/features/inspiration/components/inspiration-empty-state'
-import { OccasionHeader } from '@/features/inspiration/components/occasion-header'
-import { OccasionLists } from '@/features/inspiration/components/occasion-lists'
-import { OccasionPills } from '@/features/inspiration/components/occasion-pills'
+import { InspirationStage } from '@/features/inspiration/components/inspiration-stage'
+import { ListGrid } from '@/features/inspiration/components/list-grid'
+import { OccasionFilter } from '@/features/inspiration/components/occasion-filter'
+import { OccasionMeta } from '@/features/inspiration/components/occasion-meta'
 import { OtherOccasions } from '@/features/inspiration/components/other-occasions'
 import { RelatedLists } from '@/features/inspiration/components/related-lists'
 import { StartBanner } from '@/features/inspiration/components/start-banner'
@@ -19,6 +21,7 @@ import {
   findLocalesWithLists,
   groupByOccasion,
   pickSuggestedLists,
+  sortByNewest,
   toOccasionCopyValues,
 } from '@/features/inspiration/inspiration'
 import { JsonLd } from '@/features/seo/components/json-ld'
@@ -71,22 +74,35 @@ export default async function OccasionPage({
   const occasion = occasionTypes.find((occasionType) => occasionType.slug === slug)
   if (occasion === undefined) notFound()
   const copyValues = toOccasionCopyValues(occasion)
-  const localeLists = filterByLocale(allLists, locale)
+  const localeLists = sortByNewest(filterByLocale(allLists, locale))
   const lists = filterByOccasion(localeLists, slug)
   const otherOccasions = groupByOccasion(localeLists, occasionTypes)
     .map((group) => group.occasion)
     .filter((otherOccasion) => otherOccasion.slug !== slug)
   const questions = buildFrequentQuestions(occasion, t)
   return (
-    <div className="flex min-w-0 flex-col gap-3 xl:px-12">
+    <div className="flex min-w-0 flex-col">
       <JsonLd data={buildFrequentQuestionsStructuredData(questions)} />
-      <OccasionHeader
-        occasion={occasion}
-        lists={lists}
-        breadcrumbLinks={buildBreadcrumbLinks({ occasion: null, t })}
-      />
-      <OccasionPills occasionTypes={occasionTypes} currentSlug={slug} />
-      <div className="flex min-w-0 flex-col gap-9 pb-10 lg:gap-12 lg:pb-14">
+      <InspirationStage
+        occasionSlug={slug}
+        occasionTypeId={occasion.id}
+        isSignedIn={isSignedIn}
+        kicker={t('inspiration.occasion.kicker', copyValues)}
+        title={t('inspiration.occasion.title', copyValues)}
+      >
+        <ClampedText
+          lines={ClampSizes.TWO_LINES}
+          paragraphs={[
+            t('inspiration.occasion.intro', copyValues),
+            t('inspiration.occasion.intro_more'),
+          ]}
+          className="text-base leading-6 lg:text-[17px] lg:leading-[27px]"
+          buttonClassName="text-hand-on-paper dark:text-hand-on-paper"
+        />
+        <OccasionMeta lists={lists} />
+      </InspirationStage>
+      <OccasionFilter occasionTypes={occasionTypes} currentSlug={slug} />
+      <div className="flex min-w-0 flex-col gap-9 pt-6 pb-10 lg:gap-12 lg:pt-10 lg:pb-14">
         {lists.length === 0 ? (
           <>
             <InspirationEmptyState
@@ -103,7 +119,12 @@ export default async function OccasionPage({
             />
           </>
         ) : (
-          <OccasionLists occasion={occasion} lists={lists} />
+          <ListGrid
+            title={t('inspiration.occasion.lists_title', { ...copyValues, count: lists.length })}
+            lists={lists}
+            hasOccasion={false}
+            hasPriorityCover
+          />
         )}
         <GoodToKnow questions={questions} />
         <OtherOccasions occasions={otherOccasions} />

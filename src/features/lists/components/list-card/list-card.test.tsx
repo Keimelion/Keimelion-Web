@@ -127,15 +127,13 @@ describe('ListCard', () => {
 
     expect(container).toHaveTextContent('Wedding · June 14, 2027')
     expect(screen.getByText('in 209 days')).toHaveClass('font-hand')
-    expect(screen.queryByText('Add a date')).not.toBeInTheDocument()
   })
 
-  it('invites to add a date, in plain text with a calendar, when there is none', () => {
-    renderCard({ list: buildMyList({ eventDate: null }) })
+  it('shows neither a countdown nor an add-a-date prompt when there is no date', () => {
+    const container = renderCard({ list: buildMyList({ eventDate: null }) })
 
-    const addDate = screen.getByText('Add a date')
-    expect(addDate).not.toHaveClass('font-hand')
-    expect(addDate.querySelector('svg')).toBeInTheDocument()
+    expect(container.querySelector('.font-hand')).not.toBeInTheDocument()
+    expect(screen.queryByText('Add a date')).not.toBeInTheDocument()
   })
 
   it('shows three thumbs at most next to the gift count', () => {

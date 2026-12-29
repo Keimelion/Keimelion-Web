@@ -1,11 +1,16 @@
 'use client'
 
+import { OccasionIcon } from '@/components/shared/occasion-icon'
 import { InvitationTile } from '@/features/collaboration/components/invitation-tile'
 import type { ReceivedInvite } from '@/features/collaboration/collaboration'
-import { SharedQuietPlaceholder } from '@/features/lists/components/shared-quiet-placeholder'
+import {
+  QUIET_ICON_CLASS_NAME,
+  QuietPlaceholder,
+} from '@/features/lists/components/quiet-placeholder'
 import { useTranslate } from '@/lib/i18n/use-translate'
-import { OccasionSlugs } from '@/lib/occasions/occasion-paper'
+import { OccasionPapers, OccasionSlugs } from '@/lib/occasions/occasion-paper'
 import type { OccasionSlug } from '@/lib/occasions/occasion-paper'
+import { OccasionShapes } from '@/lib/occasions/occasion-shape'
 import { KitSection } from './kit-section'
 import { ReplayStage } from './replay-stage'
 
@@ -35,9 +40,12 @@ export function InvitationSection(): React.JSX.Element {
           </li>
         ))}
       </ul>
-      <ul>
-        <SharedQuietPlaceholder />
-      </ul>
+      <QuietPlaceholder
+        paper={OccasionPapers.ROSE}
+        icon={<OccasionIcon shape={OccasionShapes.CLOUD} className={QUIET_ICON_CLASS_NAME} />}
+        title={t('lists.overview.friends_quiet_title')}
+        body={t('lists.overview.friends_quiet_body')}
+      />
     </KitSection>
   )
 }

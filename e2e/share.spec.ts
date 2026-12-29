@@ -6,11 +6,11 @@ import type {
 } from '@keimelion/sdk/schemas'
 import { CURRENT_USER_ID, OCCASION_TYPES_RESPONSE } from './support/api-fixtures'
 import type { MockApi } from './support/mock-api'
+import { signIn } from './support/sign-in'
 import { expect, expectNoAccessibilityViolations, test } from './support/test'
 
 type ListFixture = ListsGetResponseInput['list']
 
-const SESSION_COOKIE_NAME = 'keimelion_web_session'
 const MOBILE_VIEWPORT = { width: 390, height: 844 }
 const DESKTOP_VIEWPORT = { width: 1440, height: 900 }
 const COLOR_SCHEMES = ['light', 'dark'] as const
@@ -99,7 +99,7 @@ async function readClipboard(page: Page): Promise<string> {
 }
 
 test.beforeEach(async ({ context, baseURL }) => {
-  await context.addCookies([{ name: SESSION_COOKIE_NAME, value: 'user', url: baseURL ?? '' }])
+  await signIn(context, baseURL)
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
 })
 

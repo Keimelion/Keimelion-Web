@@ -57,7 +57,6 @@ export function ListForm({ mode, onClose }: ListFormProps): React.JSX.Element {
           <ListFormFields
             control={form.control}
             isOwner={!isEdit || mode.isOwner}
-            hasPersonalNote={isEdit && mode.isOwner}
             isDisabled={isPending}
           />
           {isEdit ? null : <PrivacyNote />}
@@ -153,9 +152,9 @@ interface LivePreviewProps {
 
 function LivePreview({ control, isPrivate }: LivePreviewProps): React.JSX.Element {
   const occasionTypesQuery = useOccasionTypes()
-  const [title, occasionTypeId, eventDate, description, personalNote] = useWatch({
+  const [title, occasionTypeId, eventDate, description] = useWatch({
     control,
-    name: ['title', 'occasionTypeId', 'eventDate', 'description', 'personalNote'],
+    name: ['title', 'occasionTypeId', 'eventDate', 'description'],
   })
   const occasion = occasionTypesQuery.data?.find(({ id }) => id === occasionTypeId) ?? null
   return (
@@ -164,7 +163,6 @@ function LivePreview({ control, isPrivate }: LivePreviewProps): React.JSX.Elemen
       occasion={occasion}
       eventDate={eventDate}
       description={description}
-      personalNote={personalNote}
       isPrivate={isPrivate}
     />
   )

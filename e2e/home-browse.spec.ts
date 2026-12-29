@@ -1,4 +1,4 @@
-import type { BrowserContext, Page } from '@playwright/test'
+import type { Page } from '@playwright/test'
 import type {
   ApiErrorBodyInput,
   ListsAddItemResponseInput,
@@ -10,21 +10,22 @@ import {
   CURRENT_USER_ROUTE,
   CATALOG_RESPONSE,
   CATALOG_ROUTE,
+  CATEGORIES_ROUTE,
   CURRENT_USER_ID,
-  CURRENT_USER_RESPONSE,
   HEADPHONES_ITEM,
   HEADPHONES_ITEM_ID,
   LISTS_ROUTE,
-  MUSIC_TAG,
   OCCASION_TYPES_RESPONSE,
   OUTDOORS_CATEGORY,
 } from './support/api-fixtures'
+import { FULL_GRID_RESPONSE, ROOT_CATEGORIES_RESPONSE } from './support/catalog-fixtures'
 import { COLOR_SCHEMES, VIEWPORT_BY_THEME } from './support/displays'
+import { signInWithStoredSession } from './support/sign-in'
 import { expect, expectNoAccessibilityViolations, test } from './support/test'
 
 type ListFixture = ListsListResponseInput['items'][number]
 
-const SESSION_COOKIE_NAME = 'keimelion_web_session'
+const LONG_CATEGORY_NAME = 'Fashion & Accessories'
 const HTTP_OK = 200
 const HTTP_CREATED = 201
 const HTTP_SERVER_ERROR = 500
@@ -117,15 +118,6 @@ function addedTo(listId: string): ListsAddItemResponseInput {
   }
 }
 
-async function signIn(context: BrowserContext, baseURL: string | undefined): Promise<void> {
-  await context.addCookies([{ name: SESSION_COOKIE_NAME, value: 'user', url: baseURL ?? '' }])
-  await context.addInitScript((user) => {
-    localStorage.setItem('keimelion_access_token', 'e2e-access')
-    localStorage.setItem('keimelion_refresh_token', 'e2e-refresh')
-    localStorage.setItem('keimelion_user', JSON.stringify(user))
-  }, CURRENT_USER_RESPONSE.user)
-}
-
 function addButton(page: Page): ReturnType<Page['getByRole']> {
   return page.getByRole('button', { name: `Add ${HEADPHONES_NAME} to a list` })
 }
@@ -173,35 +165,48 @@ for (const colorScheme of COLOR_SCHEMES) {
       await expectNoAccessibilityViolations(page)
     })
 
-    test(`browse puts the search first and narrows the gifts by category at ${size}`, async ({
+    test(`browse combines a category, a budget and a sort, restored on reload at ${size}`, async ({
       page,
     }) => {
       await page.setViewportSize(viewport)
       await page.goto('/browse')
 
+      await expect(page.getByRole('heading', { level: 1, name: /A gift for/ })).toBeVisible()
+      await expect(page.getByRole('heading', { name: 'Popular right now' })).toBeVisible()
       await expect(page.getByRole('button', { name: CANDLES_NAME, exact: true })).toBeVisible()
-      await expect(page.getByRole('searchbox', { name: 'Search gifts' })).toBeVisible()
-      await expect(page.getByRole('heading', { name: /Popular gifts/ })).toBeAttached()
-      await page.getByRole('radio', { name: 'Tech' }).click()
-      await expect(page).toHaveURL('/en/browse?category=tech')
-      await expect(page.getByRole('button', { name: HEADPHONES_NAME, exact: true })).toBeVisible()
-      await expect(page.getByRole('button', { name: CANDLES_NAME, exact: true })).toBeHidden()
       await expectNoAccessibilityViolations(page)
+
+      await page.getByRole('button', { name: 'Tech', exact: true }).click()
+      await expect(page).toHaveURL('/en/browse?category=tech')
+      await expect(page.getByRole('heading', { level: 1, name: 'Tech' })).toBeVisible()
+      await expect(page.getByRole('button', { name: CANDLES_NAME, exact: true })).toBeHidden()
+      await page.getByRole('button', { name: '€100 and up' }).click()
+      await expect(page).toHaveURL('/en/browse?category=tech&budget=over-100')
+      await page.getByRole('combobox', { name: 'Sort' }).click()
+      await page.getByRole('option', { name: 'New arrivals' }).click()
+      await expect(page).toHaveURL('/en/browse?category=tech&budget=over-100&sort=newest')
+
+      await page.reload()
+      await expect(page.getByRole('button', { name: 'Tech', pressed: true })).toBeInViewport()
+      await expect(
+        page.getByRole('button', { name: '€100 and up', pressed: true }),
+      ).toBeInViewport()
+      await expect(page.getByRole('button', { name: HEADPHONES_NAME, exact: true })).toBeVisible()
+      await expectNoAccessibilityViolations(page)
+
+      await page.getByRole('button', { name: 'Clear all' }).click()
+      await expect(page).toHaveURL('/en/browse?sort=newest')
     })
 
-    test(`browse narrows the gifts by tag, under Filters at ${size}`, async ({ page }) => {
+    test(`a category header stays readable at ${size}`, async ({ page, api }) => {
       await page.setViewportSize(viewport)
-      await page.goto('/browse?category=tech')
+      await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' })
+      api.respond(CATEGORIES_ROUTE, { status: HTTP_OK, body: ROOT_CATEGORIES_RESPONSE })
+      api.respond(CATALOG_ROUTE, { status: HTTP_OK, body: FULL_GRID_RESPONSE })
+      await page.goto('/browse')
 
-      await page.getByRole('button', { name: 'Filters' }).click()
-      const tags = page.getByRole('radiogroup', { name: 'Tags' })
-      await expect(tags.getByRole('radio', { name: 'Any' })).toBeChecked()
-      await tags.getByRole('radio', { name: MUSIC_TAG.name }).click()
-      await expectNoAccessibilityViolations(page)
-      await page.getByRole('button', { name: /^See \d+ gift/ }).click()
-      await expect(page).toHaveURL(`/en/browse?category=tech&tag=${MUSIC_TAG.slug}`)
-      await expect(page.getByRole('button', { name: HEADPHONES_NAME, exact: true })).toBeVisible()
-      await expect(page.getByRole('button', { name: CANDLES_NAME, exact: true })).toBeHidden()
+      await page.getByRole('button', { name: LONG_CATEGORY_NAME, exact: true }).click()
+      await expect(page.getByRole('heading', { level: 1, name: LONG_CATEGORY_NAME })).toBeVisible()
       await expectNoAccessibilityViolations(page)
     })
 
@@ -211,7 +216,7 @@ for (const colorScheme of COLOR_SCHEMES) {
       baseURL,
       api,
     }) => {
-      await signIn(context, baseURL)
+      await signInWithStoredSession(context, baseURL)
       await page.setViewportSize(viewport)
       api.respond(LISTS_ROUTE, { status: HTTP_OK, body: TWO_LISTS_RESPONSE })
       api.respond(WEDDING_ITEMS_ROUTE, { status: HTTP_OK, body: HEADPHONES_IN_WEDDING })
@@ -238,15 +243,14 @@ for (const colorScheme of COLOR_SCHEMES) {
       await page.setViewportSize(viewport)
       await page.goto('/browse?q=purple%20yak')
 
-      await expect(
-        page.getByRole('heading', { name: 'No “purple yak” in the catalog… yet' }),
-      ).toBeVisible()
+      await expect(page.getByRole('heading', { name: '“purple yak”' })).toBeVisible()
+      await expect(page.getByRole('heading', { name: 'Sorry, we found nothing' })).toBeVisible()
       await expect(
         page.getByRole('link', { name: "Can't find it? Tell us what you were looking for" }),
       ).toHaveAttribute('href', '/feedback?type=idea&query=purple+yak')
       await expectNoAccessibilityViolations(page)
 
-      await page.getByRole('button', { name: 'Clear search' }).click()
+      await page.getByRole('button', { name: 'Clear all' }).click()
       await expect(page).toHaveURL('/en/browse')
       await expect(page.getByRole('button', { name: HEADPHONES_NAME, exact: true })).toBeVisible()
     })
@@ -257,7 +261,7 @@ for (const colorScheme of COLOR_SCHEMES) {
       baseURL,
       api,
     }) => {
-      await signIn(context, baseURL)
+      await signInWithStoredSession(context, baseURL)
       await context.addInitScript(
         ({ userId, listId }) => {
           localStorage.setItem(`keimelion_last_used_list:${userId}`, listId)
@@ -286,7 +290,7 @@ test('a signed-in home goes straight to the list cards', async ({
   baseURL,
   api,
 }) => {
-  await signIn(context, baseURL)
+  await signInWithStoredSession(context, baseURL)
   await context.addInitScript(
     ({ userId, listId }) => {
       localStorage.setItem(`keimelion_last_used_list:${userId}`, listId)
@@ -308,7 +312,7 @@ test('a gift added from Browse is marked at once, only its list being loaded aga
   baseURL,
   api,
 }) => {
-  await signIn(context, baseURL)
+  await signInWithStoredSession(context, baseURL)
   api.respond(LISTS_ROUTE, { status: HTTP_OK, body: TWO_LISTS_RESPONSE })
   api.respond(ADD_ITEM_ROUTE, { status: HTTP_CREATED, body: addedTo(WEDDING_LIST_ID) })
   await page.goto('/browse')
@@ -362,7 +366,7 @@ test('after sign-up the picker reopens and the add ends with a notification', as
   baseURL,
   api,
 }) => {
-  await signIn(context, baseURL)
+  await signInWithStoredSession(context, baseURL)
   api.respond(LISTS_ROUTE, { status: HTTP_OK, body: TWO_LISTS_RESPONSE })
   api.respond(`GET /v1/items/${HEADPHONES_ITEM_ID}`, {
     status: HTTP_OK,
@@ -384,7 +388,7 @@ test('a user without a list creates one inline, then the gift is added', async (
   baseURL,
   api,
 }) => {
-  await signIn(context, baseURL)
+  await signInWithStoredSession(context, baseURL)
   api.respond('POST /v1/lists', { status: HTTP_CREATED, body: { list: WEDDING_LIST } })
   api.respond(ADD_ITEM_ROUTE, { status: HTTP_CREATED, body: addedTo(WEDDING_LIST_ID) })
   await page.goto('/browse')
@@ -397,14 +401,40 @@ test('a user without a list creates one inline, then the gift is added', async (
   await expect(page.getByText(`Added to ${WEDDING_TITLE}`)).toBeVisible()
 })
 
-test('an empty category offers the way back to every category', async ({ page }) => {
+test('an empty category keeps the shelf as the way back to everything', async ({ page }) => {
   await page.goto(`/browse?category=${OUTDOORS_CATEGORY.slug}`)
 
-  await expect(page.getByRole('heading', { name: 'Nothing in this category yet' })).toBeVisible()
-  await expect(page.getByRole('radio', { name: OUTDOORS_CATEGORY.name })).toBeChecked()
-  await page.getByRole('button', { name: 'See every category' }).click()
+  await expect(page.getByRole('heading', { name: 'Sorry, we found nothing' })).toBeVisible()
+  await page.getByRole('button', { name: 'All', exact: true }).click()
   await expect(page).toHaveURL('/en/browse')
-  await expect(page.getByRole('radio', { name: 'All' })).toBeChecked()
+  await expect(page.getByRole('button', { name: 'All', exact: true, pressed: true })).toBeVisible()
+})
+
+test('scrolling the gifts on a phone keeps the budget at hand', async ({ page, api }) => {
+  await page.setViewportSize(VIEWPORT_BY_THEME.light)
+  api.respond(CATALOG_ROUTE, { status: HTTP_OK, body: FULL_GRID_RESPONSE })
+  await page.goto('/browse')
+  await expect(page.getByRole('button', { name: 'Travel gift', exact: true })).toBeVisible()
+
+  await page.mouse.wheel(0, 1500)
+  const budgets = page.getByRole('group', { name: 'Budget' })
+  await expect(budgets).toHaveCount(2)
+  await budgets.last().getByRole('button', { name: 'under €20' }).click()
+  await expect(page).toHaveURL('/en/browse?budget=under-20')
+})
+
+test('nothing moves by itself with reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/browse')
+  await expect(page.getByRole('button', { name: HEADPHONES_NAME, exact: true })).toBeVisible()
+
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () => document.getAnimations().filter(({ playState }) => playState === 'running').length,
+      ),
+    )
+    .toBe(0)
 })
 
 test('a failed catalog shows the error state, then Try again loads the gifts', async ({

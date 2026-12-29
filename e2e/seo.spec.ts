@@ -8,6 +8,7 @@ import {
 } from './support/public-list-fixtures'
 import { expect, test } from './support/test'
 
+const HTTP_OK = 200
 const HTTP_TEMPORARY_REDIRECT = 307
 const HTTP_NOT_FOUND = 404
 const LOCALE_COOKIE_NAME = 'keimelion_locale'
@@ -75,6 +76,34 @@ for (const { path, titles } of PAGES) {
     })
   }
 }
+
+for (const locale of LOCALES) {
+  test(`the ${locale} pages share a picture in their language`, async ({ request, baseURL }) => {
+    const imagePath = `/${locale}/share-image`
+    for (const path of ['', '/browse', '/legal', '/inspiration', '/inspiration/occasion/birth']) {
+      const html = await fetchHtml(request, `/${locale}${path}`)
+      const imageUrl = /<meta property="og:image" content="([^"]+)"/.exec(html)?.[1] ?? ''
+      expect(new URL(imageUrl, baseURL).pathname).toBe(imagePath)
+      expect(html).toContain('<meta name="twitter:card" content="summary_large_image"/>')
+    }
+
+    const image = await request.get(imagePath)
+    expect(image.status()).toBe(HTTP_OK)
+    expect(image.headers()['content-type']).toBe('image/png')
+  })
+}
+
+test.describe('without JavaScript', () => {
+  test.use({ javaScriptEnabled: false })
+
+  test('the title of the Explorer holds one gift idea, without the rotating words', async ({
+    page,
+  }) => {
+    await page.goto('/en/browse')
+
+    await expect(page.locator('h1')).toHaveText('A gift for a housewarming')
+  })
+})
 
 test('a page without a language redirects temporarily, query string kept', async ({ request }) => {
   const response = await request.get('/browse?q=lamp&category=tech', {

@@ -14,6 +14,7 @@ import {
   MOBILE_VIEWPORT,
   VIEWPORT_BY_THEME,
 } from './support/displays'
+import { signIn } from './support/sign-in'
 import {
   acknowledgeConsoleErrors,
   expect,
@@ -140,7 +141,7 @@ for (const viewport of [MOBILE_VIEWPORT, DESKTOP_VIEWPORT]) {
     baseURL,
   }) => {
     await page.setViewportSize(viewport)
-    await context.addCookies([{ name: 'keimelion_web_session', value: 'user', url: baseURL ?? '' }])
+    await signIn(context, baseURL)
     api.respond(RESERVATION_ROUTE, { status: HTTP_OK, body: RESERVATION })
     api.respond(PUBLIC_LIST_ROUTE, { status: HTTP_OK, body: WEDDING_LIST_RESPONSE })
 

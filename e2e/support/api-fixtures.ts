@@ -220,13 +220,23 @@ function searchCatalog(url: URL): ItemsListResponseInput {
   const query = url.searchParams.get('query')?.trim().toLowerCase() ?? ''
   const category = url.searchParams.get('category')?.toLowerCase() ?? null
   const tag = url.searchParams.get('tag')?.toLowerCase() ?? null
+  const minPrice = Number(url.searchParams.get('minPrice') ?? 0)
+  const maxPrice = Number(url.searchParams.get('maxPrice') ?? Infinity)
   return catalogResponse(
     CATALOG_ITEMS.filter(
       (item) =>
         item.name.toLowerCase().includes(query) &&
         matchesFilter(item.categories, category) &&
-        matchesFilter(item.tags, tag),
+        matchesFilter(item.tags, tag) &&
+        matchesPrice(item, minPrice, maxPrice),
     ),
+  )
+}
+
+function matchesPrice(item: CatalogItemFixture, minPrice: number, maxPrice: number): boolean {
+  if (minPrice === 0 && maxPrice === Infinity) return true
+  return item.sources.some(
+    ({ price }) => price !== null && Number(price) >= minPrice && Number(price) <= maxPrice,
   )
 }
 

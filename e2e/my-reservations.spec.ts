@@ -1,4 +1,4 @@
-import type { BrowserContext, Request } from '@playwright/test'
+import type { Request } from '@playwright/test'
 import type {
   UserReservationSummaryInput,
   UsersListReservationsResponseInput,
@@ -14,9 +14,9 @@ import {
   WEDDING_SLUG,
   WEDDING_TITLE,
 } from './support/public-list-fixtures'
+import { signIn } from './support/sign-in'
 import { expect, expectNoAccessibilityViolations, test } from './support/test'
 
-const SESSION_COOKIE_NAME = 'keimelion_web_session'
 const MOBILE_VIEWPORT = { width: 390, height: 844 }
 const DESKTOP_VIEWPORT = { width: 1440, height: 900 }
 const COLOR_SCHEMES = ['light', 'dark'] as const
@@ -95,10 +95,6 @@ const TWO_RESERVATIONS_LEFT = reservationsResponse(
   THREE_RESERVATIONS.items.filter(({ reservation: { id } }) => id !== TEA_SET_RESERVATION_ID),
 )
 
-async function signIn(context: BrowserContext, baseURL: string | undefined): Promise<void> {
-  await context.addCookies([{ name: SESSION_COOKIE_NAME, value: 'user', url: baseURL ?? '' }])
-}
-
 function isTeaSetCancel(request: Request): boolean {
   return (
     request.method() === 'DELETE' &&
@@ -123,7 +119,7 @@ for (const colorScheme of COLOR_SCHEMES) {
       api.respond(MY_RESERVATIONS_ROUTE, { status: HTTP_OK, body: THREE_RESERVATIONS })
       await page.goto('/lists')
 
-      await expect(page.getByRole('heading', { level: 2, name: 'My reservations' })).toBeVisible()
+      await expect(page.getByRole('heading', { level: 2, name: "Gifts I'm giving" })).toBeVisible()
       const wedding = page.getByRole('region', { name: WEDDING_TITLE })
       await expect(wedding.getByRole('listitem')).toHaveCount(2)
       await expect(wedding.getByText(/^in \d+ days$/)).toBeVisible()
@@ -131,7 +127,7 @@ for (const colorScheme of COLOR_SCHEMES) {
       await expect(flat).toBeVisible()
       await expect(flat.getByText(/^in \d+ (days|months)$/)).toHaveCount(0)
       await expect(
-        page.getByRole('region', { name: 'My reservations', exact: true }).getByText('Add a date'),
+        page.getByRole('region', { name: "Gifts I'm giving", exact: true }).getByText('Add a date'),
       ).toHaveCount(0)
       await expect(page.getByRole('link', { name: TEA_SET_NAME, exact: true })).toHaveAttribute(
         'href',
@@ -178,9 +174,9 @@ for (const colorScheme of COLOR_SCHEMES) {
       api.respond(MY_RESERVATIONS_ROUTE, { status: HTTP_OK, body: THREE_RESERVATIONS })
       await page.goto('/lists')
 
-      const section = page.getByRole('region', { name: 'My reservations', exact: true })
+      const section = page.getByRole('region', { name: "Gifts I'm giving", exact: true })
       await expect(
-        section.getByRole('heading', { level: 2, name: 'My reservations' }),
+        section.getByRole('heading', { level: 2, name: "Gifts I'm giving" }),
       ).toBeVisible()
       const wedding = section.getByRole('region', { name: WEDDING_TITLE })
       const flat = section.getByRole('region', { name: FLAT_TITLE })

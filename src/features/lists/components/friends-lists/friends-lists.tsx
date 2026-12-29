@@ -3,7 +3,7 @@
 import { HeartIcon } from '@/components/icons'
 import { ErrorState } from '@/components/shared/error-state'
 import { Button } from '@/components/ui/button'
-import { LISTS_GRID_CLASS_NAME } from '@/features/lists/components/lists-section'
+import { LISTS_GRID_CLASS_NAME } from '@/features/lists/components/lists-grid'
 import { ListsSkeleton } from '@/features/lists/components/lists-skeleton'
 import {
   QUIET_ICON_CLASS_NAME,

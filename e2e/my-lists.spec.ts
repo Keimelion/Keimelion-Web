@@ -1,4 +1,4 @@
-import type { BrowserContext, Page } from '@playwright/test'
+import type { Page } from '@playwright/test'
 import type {
   ApiErrorBodyInput,
   ListsGetItemsResponseInput,
@@ -9,20 +9,21 @@ import { OWNER_LIST_ITEMS_RESPONSE } from './support/a11y-fixtures'
 import {
   calendarDateIn,
   CURRENT_USER_ID,
-  CURRENT_USER_RESPONSE,
   LISTS_ROUTE,
   OCCASION_TYPES_RESPONSE,
   VIEWED_LISTS_ROUTE,
 } from './support/api-fixtures'
 import { WEDDING_LIST_RESPONSE } from './support/public-list-fixtures'
 import { COLOR_SCHEMES, DESKTOP_VIEWPORT, VIEWPORT_BY_THEME } from './support/displays'
+import { signInWithStoredSession } from './support/sign-in'
 import { expect, expectNoAccessibilityViolations, test } from './support/test'
 
 type ListFixture = ListsListResponseInput['items'][number]
 
-const SESSION_COOKIE_NAME = 'keimelion_web_session'
 const HTTP_OK = 200
+const HTTP_CREATED = 201
 const HTTP_NO_CONTENT = 204
+const CREATE_LIST_ROUTE = 'POST /v1/lists'
 const VIEWED_LISTS_PATH = '/v1/users/me/viewed-lists'
 const HTTP_SERVER_ERROR = 500
 const FAILED_RESOURCE_ERROR = 'Failed to load resource: the server responded with a status of'
@@ -31,6 +32,7 @@ const BIRTH_IN_DAYS = 120
 const FIXTURE_TIMESTAMP = '2026-11-01T00:00:00.000Z'
 const WEDDING_LIST_ID = 'c3c3c3c3-c3c3-4c3c-8c3c-c3c3c3c3c3c3'
 const BIRTH_LIST_ID = 'd4d4d4d4-d4d4-4d4d-8d4d-d4d4d4d4d4d4'
+const THIRD_LIST_ID = 'e5e5e5e5-e5e5-4e5e-8e5e-e5e5e5e5e5e5'
 const SAM_ID = '0d9e8f7a-6b5c-4d3e-8f2a-1b0c9d8e7f6a'
 const WEDDING_TITLE = "Léa & Axel's wedding"
 const BIRTH_TITLE = 'Baby Nour'
@@ -110,21 +112,12 @@ const SERVER_ERROR_BODY: ApiErrorBodyInput = {
   metadata: {},
 }
 
-async function signIn(context: BrowserContext, baseURL: string | undefined): Promise<void> {
-  await context.addCookies([{ name: SESSION_COOKIE_NAME, value: 'user', url: baseURL ?? '' }])
-  await context.addInitScript((user) => {
-    localStorage.setItem('keimelion_access_token', 'e2e-access')
-    localStorage.setItem('keimelion_refresh_token', 'e2e-refresh')
-    localStorage.setItem('keimelion_user', JSON.stringify(user))
-  }, CURRENT_USER_RESPONSE.user)
-}
-
 function section(page: Page, name: string): ReturnType<Page['getByRole']> {
   return page.getByRole('region', { name })
 }
 
 test.beforeEach(async ({ context, baseURL }) => {
-  await signIn(context, baseURL)
+  await signInWithStoredSession(context, baseURL)
 })
 
 for (const colorScheme of COLOR_SCHEMES) {
@@ -158,7 +151,7 @@ for (const colorScheme of COLOR_SCHEMES) {
       await expect(friends.getByRole('heading', { name: "No friend's list yet" })).toBeVisible()
     })
 
-    test(`my lists and the lists shared with me at ${size}`, async ({ page, api }) => {
+    test(`the lists I own and co-edit share one group at ${size}`, async ({ page, api }) => {
       await page.setViewportSize(viewport)
       api.respond(LISTS_ROUTE, { status: HTTP_OK, body: TWO_LISTS_RESPONSE })
       api.respond(`GET /v1/lists/${WEDDING_LIST_ID}/items`, {
@@ -167,34 +160,49 @@ for (const colorScheme of COLOR_SCHEMES) {
       })
       await page.goto('/lists')
 
-      await expect(
-        section(page, 'My lists').getByRole('link', { name: WEDDING_TITLE }),
-      ).toBeVisible()
-      await expect(
-        section(page, 'Shared with me').getByRole('link', { name: BIRTH_TITLE }),
-      ).toBeVisible()
-      await expect(section(page, 'My lists').getByText(/^in \d+ days$/)).toBeVisible()
-      await expect(section(page, 'Shared with me').getByText(/^due in \w+$/)).toBeVisible()
-      const weddingCard = section(page, 'My lists')
-        .getByRole('listitem')
-        .filter({ hasText: WEDDING_TITLE })
+      const myLists = section(page, 'My lists')
+      const weddingCard = myLists.getByRole('listitem').filter({ hasText: WEDDING_TITLE })
+      const birthCard = myLists.getByRole('listitem').filter({ hasText: BIRTH_TITLE })
+      await expect(weddingCard.getByRole('link', { name: WEDDING_TITLE })).toBeVisible()
+      await expect(birthCard.getByRole('link', { name: BIRTH_TITLE })).toBeVisible()
+      await expect(weddingCard.getByText(/^in \d+ days$/)).toBeVisible()
+      await expect(birthCard.getByText(/^due in \w+$/)).toBeVisible()
       await expect(weddingCard.getByText('4 gifts')).toBeVisible()
       await expect(weddingCard).not.toContainText(/given|reserved/i)
-      await expect(section(page, 'Shared with me').getByText('0 gifts')).toBeVisible()
-      await expect(page.getByRole('link', { name: 'Get it' })).toBeVisible({
-        visible: viewport === DESKTOP_VIEWPORT,
-      })
+      await expect(birthCard.getByText('0 gifts')).toBeVisible()
       await expectNoAccessibilityViolations(page)
     })
 
-    test(`a first visit asks what to celebrate at ${size}`, async ({ page }) => {
+    test(`a first visit creates a list from an occasion at ${size}`, async ({ page, api }) => {
       await page.setViewportSize(viewport)
       await page.emulateMedia({ reducedMotion: 'reduce' })
+      api.respond(CREATE_LIST_ROUTE, {
+        status: HTTP_CREATED,
+        body: { list: { ...WEDDING_LIST, title: 'Our wedding', eventDate: null } },
+      })
       await page.goto('/lists')
 
+      const card = section(page, 'What are we celebrating?')
       await expect(page.getByText('welcome, Léa!')).toBeVisible()
-      await expect(page.getByRole('heading', { name: 'What are we celebrating?' })).toBeVisible()
-      await expect(page.getByText('a wedding?')).toBeVisible()
+      await expect(section(page, "My friends' lists")).toBeVisible()
+      await expect(section(page, "Gifts I'm giving")).toBeVisible()
+      await expect(
+        card.getByRole('link', { name: 'Start from a ready-made list' }),
+      ).toHaveAttribute('href', '/en/inspiration')
+      await expectNoAccessibilityViolations(page)
+
+      await card.getByRole('button', { name: 'Wedding' }).click()
+      await expect(card.getByLabel('The name of your list')).toHaveValue('Our wedding')
+      await expect(card.getByRole('button', { name: 'Create my list' })).toBeInViewport()
+      await expectNoAccessibilityViolations(page)
+
+      await card.getByRole('button', { name: 'Create my list' }).click()
+      const ready = section(page, 'Your list is ready')
+      await expect(ready.getByText('Ready for a first gift')).toBeVisible()
+      await expect(ready.getByRole('link', { name: 'Add a first gift' })).toHaveAttribute(
+        'href',
+        `/lists/${WEDDING_LIST_ID}`,
+      )
       await expectNoAccessibilityViolations(page)
     })
 
@@ -227,7 +235,7 @@ test('a list whose gifts cannot load keeps its card, without a count or a notifi
   api.respond(weddingItemsRoute, { status: HTTP_SERVER_ERROR, body: SERVER_ERROR_BODY })
   await page.goto('/lists')
 
-  await expect(section(page, 'Shared with me').getByText('0 gifts')).toBeVisible()
+  await expect(section(page, 'My lists').getByText('0 gifts')).toBeVisible()
   await expect
     .poll(() => api.handledRequests.filter((route) => route === weddingItemsRoute).length)
     .toBeGreaterThan(1)
@@ -242,17 +250,6 @@ test('a list whose gifts cannot load keeps its card, without a count or a notifi
 test.describe('desktop', () => {
   test.use({ viewport: DESKTOP_VIEWPORT })
 
-  test('the extension tile stays closed once dismissed', async ({ page, api }) => {
-    api.respond(LISTS_ROUTE, { status: HTTP_OK, body: TWO_LISTS_RESPONSE })
-    await page.goto('/lists')
-
-    await page.getByRole('button', { name: 'Hide the extension tile' }).click()
-    await expect(page.getByRole('link', { name: 'Get it' })).toBeHidden()
-    await page.reload()
-    await expect(page.getByRole('link', { name: WEDDING_TITLE })).toBeVisible()
-    await expect(page.getByRole('link', { name: 'Get it' })).toBeHidden()
-  })
-
   test('the cards and the New list tile share the height of their row', async ({ page, api }) => {
     api.respond(LISTS_ROUTE, { status: HTTP_OK, body: TWO_LISTS_RESPONSE })
     await page.goto('/lists')
@@ -266,6 +263,30 @@ test.describe('desktop', () => {
     expect(tileBox?.height).toBe(cardBox?.height)
   })
 
+  test('New list becomes a low bar over the full width when the last row is full', async ({
+    page,
+    api,
+  }) => {
+    const thirdList = { ...WEDDING_LIST, id: THIRD_LIST_ID, title: 'Kim turns 40' }
+    api.respond(LISTS_ROUTE, {
+      status: HTTP_OK,
+      body: { ...TWO_LISTS_RESPONSE, items: [WEDDING_LIST, BIRTH_LIST, thirdList] },
+    })
+    await page.goto('/lists')
+
+    const myLists = section(page, 'My lists')
+    const card = myLists.getByRole('listitem').filter({ hasText: WEDDING_TITLE })
+    const bar = myLists.getByRole('link', { name: 'New list Wedding, birth, birthday…' })
+    await expect(card).toBeVisible()
+    const [gridBox, cardBox, barBox] = await Promise.all([
+      myLists.boundingBox(),
+      card.boundingBox(),
+      bar.boundingBox(),
+    ])
+    expect(barBox?.width).toBeCloseTo(gridBox?.width ?? 0, 0)
+    expect(barBox?.height ?? 0).toBeLessThan((cardBox?.height ?? 0) / 2)
+  })
+
   test('a card opens the list editor', async ({ page, api }) => {
     api.respond(LISTS_ROUTE, { status: HTTP_OK, body: TWO_LISTS_RESPONSE })
     await page.goto('/lists')
@@ -275,10 +296,13 @@ test.describe('desktop', () => {
       status: HTTP_OK,
       body: { items: [] } satisfies ListsGetItemsResponseInput,
     })
-    await section(page, 'Shared with me').getByText('0 gifts').click({ force: true })
+    await section(page, 'My lists')
+      .getByRole('listitem')
+      .filter({ hasText: BIRTH_TITLE })
+      .getByText('0 gifts')
+      .click({ force: true })
     await expect(page).toHaveURL(`/lists/${BIRTH_LIST_ID}`)
     await expect(page.getByRole('heading', { level: 1, name: BIRTH_TITLE })).toBeVisible()
-    await expect(page.getByText('you · editor').locator('visible=true')).toBeVisible()
   })
 
   test('a list just created unfolds, then the marker leaves the URL', async ({ page, api }) => {

@@ -179,6 +179,23 @@ export const WEDDING_LIST_RESPONSE = publicList({
   ],
 })
 
+export const OCCASION_LIST_RESPONSES: ReadonlyMap<string, PublicListsGetResponseInput> = new Map(
+  OCCASION_TYPES_RESPONSE.map(({ id, label }) => [
+    buildOccasionListSlug(label),
+    {
+      list: {
+        ...WEDDING_LIST_RESPONSE.list,
+        slug: buildOccasionListSlug(label),
+        occasionTypeId: id,
+      },
+    },
+  ]),
+)
+
+export function buildOccasionListSlug(occasionLabel: string): string {
+  return `list-for-${occasionLabel.toLowerCase().replaceAll(' ', '-')}`
+}
+
 export const EMPTY_LIST_RESPONSE = publicList({
   slug: EMPTY_LIST_SLUG,
   title: 'Our first flat',

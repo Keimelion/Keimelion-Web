@@ -1,0 +1,62 @@
+.rotating-words {
+  --line-height: 60px;
+
+  display: block;
+  height: var(--line-height);
+  margin-block: -6px;
+  overflow: hidden;
+  line-height: var(--line-height);
+
+  & > span {
+    display: block;
+    animation: rotating-words 12s cubic-bezier(0.7, 0, 0.2, 1) infinite;
+  }
+
+  & > span > span {
+    display: block;
+    height: var(--line-height);
+    white-space: nowrap;
+  }
+
+  & [data-word]::before {
+    content: attr(data-word);
+  }
+
+  @media (width >= 64rem) {
+    --line-height: 104px;
+
+    margin-block: -12px;
+  }
+}
+
+.category-badge {
+  animation: category-badge 0.5s cubic-bezier(0.3, 1.7, 0.5, 1) backwards;
+}
+
+@keyframes rotating-words {
+  0%,
+  20% {
+    transform: translateY(0);
+  }
+  25%,
+  45% {
+    transform: translateY(calc(-1 * var(--line-height)));
+  }
+  50%,
+  70% {
+    transform: translateY(calc(-2 * var(--line-height)));
+  }
+  75%,
+  95% {
+    transform: translateY(calc(-3 * var(--line-height)));
+  }
+  100% {
+    transform: translateY(calc(-4 * var(--line-height)));
+  }
+}
+
+@keyframes category-badge {
+  from {
+    transform: scale(0.5) rotate(-14deg);
+  }
+}

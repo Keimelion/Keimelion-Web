@@ -9,6 +9,7 @@ import { CountdownSection } from './countdown-section'
 import { FeedbackSection } from './feedback-section'
 import { FieldSection } from './field-section'
 import { FormControlSection } from './form-control-section'
+import { GiftObjectSection } from './gift-object-section'
 import { GiftPaperSection } from './gift-paper-section'
 import { GiftSection } from './gift-section'
 import { IconSection } from './icon-section'
@@ -19,6 +20,7 @@ import { MotionSection } from './motion-section'
 import { NavigationSection } from './navigation-section'
 import { OccasionSection } from './occasion-section'
 import { OverlaySection } from './overlay-section'
+import { SeasonLandscapeSection } from './season-landscape-section'
 import { StatesSection } from './states-section'
 
 export function UiKitBoard(): React.JSX.Element {
@@ -36,12 +38,14 @@ export function UiKitBoard(): React.JSX.Element {
       <CardSection />
       <ListCardSection />
       <InvitationSection />
+      <SeasonLandscapeSection />
       <OverlaySection />
       <NavigationSection />
       <AuthShellSection />
       <MotionSection />
       <GiftSection />
       <GiftPaperSection />
+      <GiftObjectSection />
       <CountdownSection />
       <FeedbackSection />
       <StatesSection />

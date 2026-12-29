@@ -13,7 +13,6 @@ export const AppPaths = {
   LISTS: '/lists',
   NEW_LIST: '/lists/new',
   PROFILE: '/profile',
-  PROFILE_PERSONAL_INFO: '/profile/personal-info',
   GOODBYE: '/goodbye',
   FEEDBACK: '/feedback',
   LEGAL: '/legal',
@@ -27,6 +26,7 @@ export const AppPaths = {
   INSPIRATION: '/inspiration',
   INSPIRATION_OCCASION: '/inspiration/occasion',
   MANAGE_RESERVATION: '/r',
+  SHARE_IMAGE: '/share-image',
   DEV_TOKENS: '/dev/tokens',
 } as const
 
@@ -49,6 +49,8 @@ export const BROWSE_QUERY_PARAM = 'q'
 export const BROWSE_CATEGORY_PARAM = 'category'
 
 export const BROWSE_TAG_PARAM = 'tag'
+
+export const BROWSE_BUDGET_PARAM = 'budget'
 
 export const BROWSE_SORT_PARAM = 'sort'
 

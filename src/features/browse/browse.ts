@@ -1,4 +1,4 @@
-import { ErrorCode } from '@keimelion/sdk/enums'
+import { ErrorCode, SupportedCurrencies } from '@keimelion/sdk/enums'
 import type {
   CategoryTreeNodeParsed,
   ItemsListQueryInput,
@@ -11,6 +11,7 @@ import { getEditorRole } from '@/features/list-editor/list-editor'
 import type { MyList } from '@/features/lists/my-lists'
 import { hasErrorCode, isConnectionError } from '@/lib/api-errors'
 import {
+  BROWSE_BUDGET_PARAM,
   BROWSE_CATEGORY_PARAM,
   BROWSE_QUERY_PARAM,
   BROWSE_SORT_PARAM,
@@ -51,10 +52,43 @@ const SORT_LABEL_IDS: Readonly<Record<BrowseSort, MessageId>> = {
 
 const TRENDING_SORT = 'trending:desc'
 
+export const BrowseBudgets = {
+  ALL: 'all',
+  UNDER_20: 'under-20',
+  FROM_20_TO_50: '20-50',
+  FROM_50_TO_100: '50-100',
+  OVER_100: 'over-100',
+} as const
+
+export type BrowseBudget = (typeof BrowseBudgets)[keyof typeof BrowseBudgets]
+
+export const BROWSE_BUDGET_CHOICES: readonly BrowseBudget[] = Object.values(BrowseBudgets)
+
+const BUDGET_CURRENCY = SupportedCurrencies.EUR
+
+const BUDGET_PRICE_BOUNDS: Readonly<
+  Record<BrowseBudget, Pick<ItemsListQueryInput, 'minPrice' | 'maxPrice' | 'currency'>>
+> = {
+  [BrowseBudgets.ALL]: {},
+  [BrowseBudgets.UNDER_20]: { maxPrice: '19.99', currency: BUDGET_CURRENCY },
+  [BrowseBudgets.FROM_20_TO_50]: {
+    minPrice: '20.00',
+    maxPrice: '49.99',
+    currency: BUDGET_CURRENCY,
+  },
+  [BrowseBudgets.FROM_50_TO_100]: {
+    minPrice: '50.00',
+    maxPrice: '99.99',
+    currency: BUDGET_CURRENCY,
+  },
+  [BrowseBudgets.OVER_100]: { minPrice: '100.00', currency: BUDGET_CURRENCY },
+}
+
 export interface BrowseFilters {
   query: string
   categorySlug: string | null
   tagSlug: string | null
+  budget: BrowseBudget
   sort: BrowseSort
 }
 
@@ -62,6 +96,7 @@ export const NO_BROWSE_FILTERS: BrowseFilters = {
   query: '',
   categorySlug: null,
   tagSlug: null,
+  budget: BrowseBudgets.ALL,
   sort: BrowseSorts.POPULAR,
 }
 
@@ -145,16 +180,18 @@ export function buildCatalogListQuery(
     ...(filters.query === '' ? {} : { query: filters.query }),
     ...(filters.categorySlug === null ? {} : { category: filters.categorySlug }),
     ...(filters.tagSlug === null ? {} : { tag: filters.tagSlug }),
+    ...BUDGET_PRICE_BOUNDS[filters.budget],
     ...(filters.sort === BrowseSorts.POPULAR ? { sort: TRENDING_SORT } : {}),
   }
 }
 
 export function hasActiveFilters(filters: BrowseFilters): boolean {
-  return filters.query !== '' || filters.categorySlug !== null || filters.tagSlug !== null
-}
-
-export function countActiveFilters(filters: BrowseFilters): number {
-  return [filters.categorySlug, filters.tagSlug].filter((slug) => slug !== null).length
+  return (
+    filters.query !== '' ||
+    filters.categorySlug !== null ||
+    filters.tagSlug !== null ||
+    filters.budget !== BrowseBudgets.ALL
+  )
 }
 
 export function resolveSortLabelId(sort: BrowseSort): MessageId {
@@ -166,6 +203,11 @@ export function buildBrowseSearch(current: URLSearchParams, filters: BrowseFilte
   setOrDeleteParam(next, BROWSE_QUERY_PARAM, filters.query === '' ? null : filters.query)
   setOrDeleteParam(next, BROWSE_CATEGORY_PARAM, filters.categorySlug)
   setOrDeleteParam(next, BROWSE_TAG_PARAM, filters.tagSlug)
+  setOrDeleteParam(
+    next,
+    BROWSE_BUDGET_PARAM,
+    filters.budget === NO_BROWSE_FILTERS.budget ? null : filters.budget,
+  )
   setOrDeleteParam(
     next,
     BROWSE_SORT_PARAM,
@@ -180,6 +222,35 @@ export function listTopLevelCategories(
   return categories
     .filter((category) => category.depth === TOP_LEVEL_CATEGORY_DEPTH)
     .map(({ slug, name }) => ({ slug, name }))
+}
+
+export function findCategoryName(
+  categories: readonly CategoryTreeNodeParsed[],
+  slug: string,
+): string | null {
+  const name = categories.find((category) => category.slug === slug)?.name
+  if (name !== undefined) return name
+  return categories.reduce<string | null>(
+    (found, { children }) => found ?? findCategoryName(children, slug),
+    null,
+  )
+}
+
+const PROMO_CARD_POSITION = 6
+const GRID_COLUMN_COUNT = 4
+const SHORT_GRID_LIMIT = 8
+const PROMO_SPAN_IN_LONG_GRID = 2
+
+export interface PromoCardSlot {
+  position: number
+  columnSpan: number
+}
+
+export function resolvePromoCardSlot(itemCount: number): PromoCardSlot {
+  if (itemCount >= SHORT_GRID_LIMIT) {
+    return { position: PROMO_CARD_POSITION, columnSpan: PROMO_SPAN_IN_LONG_GRID }
+  }
+  return { position: itemCount, columnSpan: GRID_COLUMN_COUNT - (itemCount % GRID_COLUMN_COUNT) }
 }
 
 function setOrDeleteParam(params: URLSearchParams, name: string, value: string | null): void {

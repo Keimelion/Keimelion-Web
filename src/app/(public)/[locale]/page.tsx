@@ -9,6 +9,7 @@ import { HomeShelf } from '@/features/home/components/home-shelf'
 import { buildLocalizedAlternates } from '@/features/seo/alternates'
 import { JsonLd } from '@/features/seo/components/json-ld'
 import { buildHomeStructuredData } from '@/features/seo/structured-data'
+import { buildShareMetadata } from '@/features/seo/share-metadata'
 import { AppPaths } from '@/lib/app-paths'
 import { requireLocale } from '@/lib/i18n/require-locale'
 import type { LocaleParams } from '@/lib/i18n/require-locale'
@@ -23,10 +24,13 @@ interface HomePageProps {
 export async function generateMetadata({ params }: HomePageProps): Promise<Metadata> {
   const locale = requireLocale(await params)
   const t = await getServerTranslate()
+  const title = t('home.metadata.title')
+  const description = t('home.metadata.description')
   return {
-    title: { absolute: t('home.metadata.title') },
-    description: t('home.metadata.description'),
+    title: { absolute: title },
+    description,
     alternates: buildLocalizedAlternates(AppPaths.HOME, locale),
+    openGraph: buildShareMetadata({ path: AppPaths.HOME, locale, title, description }),
   }
 }
 

@@ -17,7 +17,7 @@ export function RouteErrorState({ error, retry }: RouteErrorStateProps): React.J
   }, [error])
 
   return (
-    <div className="flex flex-1 flex-col items-center justify-center py-10">
+    <div className="mx-auto flex w-full max-w-tablet flex-1 flex-col justify-center py-10">
       <ErrorState
         title={t('error.title')}
         description={t('error.description')}

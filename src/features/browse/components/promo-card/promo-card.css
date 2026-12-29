@@ -1,0 +1,88 @@
+.promo-card {
+  --scene-width: 460px;
+  --scene-height: 370px;
+  --scene-scale: 0.42;
+
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  height: 100%;
+  padding: 16px;
+
+  & .promo-card-text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    width: 100%;
+    min-width: 0;
+  }
+
+  & .promo-card-title {
+    font-size: 20px;
+    line-height: 24px;
+  }
+
+  & .promo-card-kicker,
+  & .promo-card-description {
+    display: none;
+  }
+
+  & .promo-card-scene {
+    flex-shrink: 0;
+    width: calc(var(--scene-width) * var(--scene-scale));
+    height: calc(var(--scene-height) * var(--scene-scale));
+
+    & > div {
+      width: var(--scene-width);
+      transform: scale(var(--scene-scale));
+      transform-origin: 0 0;
+    }
+  }
+
+  & .promo-card-external {
+    display: none;
+  }
+
+  @container (width >= 280px) {
+    --scene-scale: 0.56;
+  }
+
+  @container (width >= 400px) {
+    --scene-scale: 0.42;
+
+    flex-direction: row;
+    gap: 20px;
+    padding: 24px;
+
+    & .promo-card-text {
+      flex: 1;
+      max-width: 330px;
+    }
+  }
+
+  @container (width >= 560px) {
+    --scene-scale: 0.68;
+
+    padding: 28px;
+
+    & .promo-card-title {
+      font-size: 28px;
+      line-height: 31px;
+    }
+
+    & .promo-card-kicker,
+    & .promo-card-description,
+    & .promo-card-external {
+      display: block;
+    }
+  }
+
+  @container (width >= 800px) {
+    --scene-scale: 0.8;
+
+    gap: 72px;
+  }
+}

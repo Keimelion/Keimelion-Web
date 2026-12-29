@@ -3,20 +3,23 @@
 import { useMemo } from 'react'
 import type { OccasionTypeSummaryParsed } from '@keimelion/sdk/schemas'
 import { CancelGiftSheet } from '@/features/public-list/components/cancel-gift-sheet'
-import { GiftFilterChips } from '@/features/public-list/components/gift-filter-chips'
+import { GiftFilterBar } from '@/features/public-list/components/gift-filter-bar'
 import { PublicGifts } from '@/features/public-list/components/public-gifts'
-import { PublicListHeader } from '@/features/public-list/components/public-list-header'
+import { PublicListAside } from '@/features/public-list/components/public-list-aside'
+import { PublicListHero } from '@/features/public-list/components/public-list-hero'
 import { useMyGiftReservations } from '@/features/public-list/hooks/use-my-gift-reservations'
 import { useGiftCancellation } from '@/features/public-list/hooks/use-gift-cancellation'
 import { useGiftFilter } from '@/features/public-list/hooks/use-gift-filter'
+import { useGiftSort } from '@/features/public-list/hooks/use-gift-sort'
+import { useReservedOnArrival } from '@/features/public-list/hooks/use-reserved-on-arrival'
 import { useReservingGift } from '@/features/public-list/hooks/use-reserving-gift'
-import { GiftFilters } from '@/features/public-list/public-list-filters'
+import { getFilterChoices, GiftFilters } from '@/features/public-list/public-list-filters'
 import { ReserveSheet } from '@/features/reserve/components/reserve-sheet'
-import { translateListKicker } from '@/features/public-list/public-list'
 import type { PublicList } from '@/features/public-list/public-list'
 import { getReservedProgress } from '@/features/public-list/reserved-progress'
-import { useTranslate } from '@/lib/i18n/use-translate'
 import { getOccasionPaper } from '@/lib/occasions/occasion-paper'
+import { useIsScrolledPast } from '@/lib/use-is-scrolled-past'
+import { cn } from '@/lib/utils'
 
 interface PublicListViewProps {
   list: PublicList
@@ -29,52 +32,65 @@ export function PublicListView({
   occasion,
   isSignedIn,
 }: PublicListViewProps): React.JSX.Element {
-  const t = useTranslate()
   const giftFilter = useGiftFilter(list.items)
+  const giftSort = useGiftSort({
+    items: giftFilter.visibleItems,
+    budget: giftFilter.budget,
+    lastIds: useReservedOnArrival(list.items),
+  })
+  const filterChoices = getFilterChoices(list.items, giftFilter.budget)
   const myReservations = useMyGiftReservations(list.slug, isSignedIn)
   const reservedByMeIds = useMemo(() => new Set(myReservations.keys()), [myReservations])
   const cancellation = useGiftCancellation(list.items)
   const cancelledReservation =
     cancellation.listItem === null ? null : (myReservations.get(cancellation.listItem.id) ?? null)
   const reserving = useReservingGift(list.items)
+  const heroTitle = useIsScrolledPast<HTMLHeadingElement>()
   const paper = getOccasionPaper(occasion?.slug ?? null)
+  const hasFilterBar = filterChoices.length > 0
   return (
-    <div className="grid min-w-0 gap-3 pt-1 lg:grid-cols-[340px_minmax(0,1fr)] lg:items-start lg:gap-8 lg:pt-8 xl:grid-cols-[400px_minmax(0,1fr)] xl:px-12">
-      <PublicListHeader
-        list={list}
-        occasion={occasion}
-        kicker={translateListKicker({ isInspiration: false, occasion }, t)}
-        progress={getReservedProgress({
-          items: list.items,
-          reservedByMeIds,
-          releasedId: cancellation.releasedId,
-        })}
-        className="lg:sticky lg:top-6"
-      />
-      <div className="flex min-w-0 flex-col gap-3 lg:gap-[18px]">
-        {list.items.length === 0 ? null : (
-          <GiftFilterChips
-            items={list.items}
-            budget={giftFilter.budget}
-            value={giftFilter.filter}
-            onValueChange={giftFilter.selectFilter}
-          />
-        )}
-        <PublicGifts
+    <div className="flex min-w-0 flex-col">
+      <PublicListHero list={list} occasion={occasion} titleRef={heroTitle.ref} />
+      <div className="relative grid min-w-0 gap-4 lg:grid-cols-[310px_minmax(0,1fr)] lg:items-start lg:gap-[22px] min-[82rem]:grid-cols-[348px_minmax(0,1fr)] min-[82rem]:gap-7 xl:px-12">
+        <PublicListAside
           list={list}
-          paper={paper}
-          visibleItems={giftFilter.visibleItems}
-          mode={{
+          occasion={occasion}
+          isHeroPassed={heroTitle.isScrolledPast}
+          progress={getReservedProgress({
+            items: list.items,
             reservedByMeIds,
-            justReservedIds: reserving.justReservedIds,
-            onReserve: reserving.open,
-            unwrappingId: cancellation.unwrappingId,
             releasedId: cancellation.releasedId,
-            onUnwrapped: cancellation.markUnwrapped,
-            onCancel: cancellation.open,
-          }}
-          onShowAll={giftFilter.showAll}
+          })}
         />
+        <div
+          className={cn('flex min-w-0 flex-col gap-3 lg:gap-[18px]', !hasFilterBar && 'lg:pt-14')}
+        >
+          {hasFilterBar ? (
+            <GiftFilterBar
+              budget={giftFilter.budget}
+              choices={filterChoices}
+              filter={giftFilter.filter}
+              sort={giftSort.sort}
+              onFilterChange={giftFilter.selectFilter}
+              onSortChange={giftSort.selectSort}
+            />
+          ) : null}
+          <PublicGifts
+            list={list}
+            paper={paper}
+            visibleItems={giftSort.sortedItems}
+            mode={{
+              reservedByMeIds,
+              justReservedIds: reserving.justReservedIds,
+              onReserve: reserving.open,
+              unwrappingId: cancellation.unwrappingId,
+              releasedId: cancellation.releasedId,
+              onUnwrapped: cancellation.markUnwrapped,
+              onCancel: cancellation.open,
+            }}
+            onShowAll={giftFilter.showAll}
+          />
+        </div>
       </div>
       {cancellation.listItem === null || cancelledReservation === null ? null : (
         <CancelGiftSheet
@@ -98,7 +114,7 @@ export function PublicListView({
           onCancelled={cancellation.markCancelled}
           onShowAvailable={() => {
             reserving.setIsOpen(false)
-            giftFilter.selectFilter(GiftFilters.AVAILABLE)
+            if (hasFilterBar) giftFilter.selectFilter(GiftFilters.AVAILABLE)
           }}
         />
       )}

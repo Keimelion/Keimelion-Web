@@ -11,9 +11,14 @@
   "public_list.filters.all": "Tous",
   "public_list.filters.available": "Disponibles",
   "public_list.filters.under_budget": "Moins de {price}",
+  "public_list.filters.from_budget": "{price} et plus",
   "public_list.filters.empty_title": "Rien par ici pour l'instant",
   "public_list.filters.empty_description": "Aucun cadeau ne correspond à ce filtre. Essayez-en un autre, ou affichez toute la liste.",
   "public_list.filters.show_all": "Voir tous les cadeaux",
+  "public_list.sort.title": "Trier",
+  "public_list.sort.list_order": "Ordre de la liste",
+  "public_list.sort.price_ascending": "Prix croissant",
+  "public_list.sort.price_descending": "Prix décroissant",
   "public_list.empty.title": "Pas encore de cadeaux",
   "public_list.empty.description": "Cette liste est encore en cours d'emballage. Repassez un peu plus tard.",
   "public_list.items.label": "Cadeaux",
@@ -31,5 +36,7 @@
   "public_list.item.given_short": "{given} sur {wanted}",
   "public_list.header.owner": "une liste de {name}",
   "public_list.header.date_long": "{date, date, ::EEEEdMMMM}",
+  "public_list.header.date_with_year": "{date, date, ::yMMMMd}",
+  "public_list.header.about": "À propos de la liste",
   "public_list.item.per_unit": "{price} l'unité"
 }

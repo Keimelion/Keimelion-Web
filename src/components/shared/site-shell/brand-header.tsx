@@ -18,8 +18,9 @@ export async function BrandHeader({
   const t = await getServerTranslate()
   return (
     <header
+      data-site-header=""
       className={cn(
-        'mx-auto grid h-13 w-full items-center gap-4 px-4 md:max-w-tablet lg:h-top-nav lg:max-w-desktop lg:px-12',
+        'relative z-10 mx-auto grid h-13 w-full items-center gap-4 px-4 md:max-w-tablet lg:h-top-nav lg:max-w-desktop lg:px-12',
         isLogoCentered ? 'grid-cols-[1fr_auto_1fr]' : 'grid-cols-[auto_1fr]',
         className,
       )}

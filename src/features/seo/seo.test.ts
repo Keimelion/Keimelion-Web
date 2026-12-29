@@ -167,6 +167,10 @@ describe('buildListingMetadata', () => {
       fr: '/fr/inspiration',
       en: '/en/inspiration',
     })
+    expect(metadata.openGraph).toMatchObject({
+      url: '/fr/inspiration',
+      images: [{ url: '/fr/share-image' }],
+    })
   })
 
   it('is indexed without hreflang when it is the only language with lists', () => {

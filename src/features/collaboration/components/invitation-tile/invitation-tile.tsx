@@ -1,8 +1,9 @@
 'use client'
 
 import { motion } from 'motion/react'
+import { useState } from 'react'
+import { ConfirmDialog, ConfirmTones } from '@/components/shared/confirm-dialog'
 import { OccasionIcon } from '@/components/shared/occasion-icon'
-import { MoreMenu, MoreMenuTones } from '@/components/shared/more-menu'
 import { PersonAvatar } from '@/components/shared/person-avatar'
 import { Button } from '@/components/ui/button'
 import { getInviterName } from '@/features/collaboration/collaboration'
@@ -36,6 +37,7 @@ export function InvitationTile({
 }: InvitationTileProps): React.JSX.Element {
   const t = useTranslate()
   const shouldReduceMotion = useShouldReduceMotion()
+  const [isConfirmingDecline, setIsConfirmingDecline] = useState(false)
   const paper = getOccasionPaper(occasionSlug)
   const paperClassNames = OCCASION_PAPER_CLASS_NAMES[paper]
   return (
@@ -78,26 +80,19 @@ export function InvitationTile({
                   {t('collaboration.invitations.answer_details', { list: invite.list.title })}
                 </span>
               </Button>
-              <MoreMenu
-                label={t('collaboration.invitation_tile.later_label', { list: invite.list.title })}
-                trigger={
-                  <Button variant="ghost" size="sm" disabled={isAnswerLocked}>
-                    {t('collaboration.invitation_tile.later')}
-                  </Button>
-                }
-                items={[
-                  {
-                    id: 'decline',
-                    label: t('collaboration.invitations.decline'),
-                    icon: null,
-                    tone: MoreMenuTones.DANGER,
-                    onSelect: () => {
-                      onDecline(invite)
-                    },
-                  },
-                ]}
-                footerItem={null}
-              />
+              <Button
+                variant="ghost"
+                size="sm"
+                disabled={isAnswerLocked}
+                onClick={() => {
+                  setIsConfirmingDecline(true)
+                }}
+              >
+                {t('collaboration.invitations.decline')}{' '}
+                <span className="sr-only">
+                  {t('collaboration.invitations.answer_details', { list: invite.list.title })}
+                </span>
+              </Button>
             </div>
             <p className="hidden font-mono text-[10px] text-muted-foreground lg:block">
               {t('collaboration.invitation_tile.rsvp_by', { date: invite.expiresAt.getTime() })}
@@ -105,6 +100,20 @@ export function InvitationTile({
           </InvitationFrame>
         </div>
       </motion.div>
+      <ConfirmDialog
+        open={isConfirmingDecline}
+        onOpenChange={setIsConfirmingDecline}
+        title={t('invites.accept.decline_title')}
+        description={t('invites.accept.decline_description', { list: invite.list.title })}
+        confirmLabel={t('invites.accept.decline_confirm')}
+        cancelLabel={null}
+        tone={ConfirmTones.DANGER}
+        isPending={false}
+        onConfirm={() => {
+          setIsConfirmingDecline(false)
+          onDecline(invite)
+        }}
+      />
     </article>
   )
 }

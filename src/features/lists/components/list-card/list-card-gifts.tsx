@@ -7,16 +7,25 @@ const MAX_VISIBLE_GIFTS = 3
 
 interface ListCardGiftsProps {
   gifts: readonly PublicListItem[]
+  isJustCreated: boolean
 }
 
-export function ListCardGifts({ gifts }: ListCardGiftsProps): React.JSX.Element {
+export function ListCardGifts({ gifts, isJustCreated }: ListCardGiftsProps): React.JSX.Element {
   const t = useTranslate()
+  if (isJustCreated && gifts.length === 0) {
+    return <p className="text-sm font-semibold">{t('lists.card.ready_for_first_gift')}</p>
+  }
   return (
     <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1">
       {gifts.length === 0 ? null : (
         <div aria-hidden="true" className="flex gap-1">
           {gifts.slice(0, MAX_VISIBLE_GIFTS).map((gift) => (
-            <ItemThumb key={gift.id} listItem={gift} size={ThumbSizes.XS} />
+            <span
+              key={gift.id}
+              className="transition-[translate] duration-400 ease-spring nth-2:delay-50 nth-3:delay-100 motion-safe:group-hover/card:-translate-y-[5px]"
+            >
+              <ItemThumb listItem={gift} size={ThumbSizes.XS} />
+            </span>
           ))}
         </div>
       )}

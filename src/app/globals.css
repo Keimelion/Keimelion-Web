@@ -3,6 +3,22 @@
 
 @custom-variant dark (&:is(.dark *));
 
+@custom-variant alone-in-row {
+  @media (width < 761px) {
+    @slot;
+  }
+  @media (761px <= width < 1081px) {
+    &:nth-child(2n + 1) {
+      @slot;
+    }
+  }
+  @media (width >= 1081px) {
+    &:nth-child(3n + 1) {
+      @slot;
+    }
+  }
+}
+
 @theme inline {
   --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-bricolage-grotesque), var(--font-dm-sans), sans-serif;
@@ -112,6 +128,60 @@
   --color-on-footer: var(--on-footer);
   --color-on-footer-muted: var(--on-footer-muted);
   --color-footer-logo: var(--footer-logo);
+
+  --color-category-all: var(--category-all);
+  --color-category-home: var(--category-home);
+  --color-category-kitchen: var(--category-kitchen);
+  --color-category-games: var(--category-games);
+  --color-category-electronics: var(--category-electronics);
+  --color-category-books: var(--category-books);
+  --color-category-fashion: var(--category-fashion);
+  --color-category-beauty: var(--category-beauty);
+  --color-category-sport: var(--category-sport);
+  --color-category-travel: var(--category-travel);
+  --color-category-neutral: var(--category-neutral);
+  --color-category-all-stage: var(--category-all-stage);
+  --color-category-home-stage: var(--category-home-stage);
+  --color-category-kitchen-stage: var(--category-kitchen-stage);
+  --color-category-games-stage: var(--category-games-stage);
+  --color-category-electronics-stage: var(--category-electronics-stage);
+  --color-category-books-stage: var(--category-books-stage);
+  --color-category-fashion-stage: var(--category-fashion-stage);
+  --color-category-beauty-stage: var(--category-beauty-stage);
+  --color-category-sport-stage: var(--category-sport-stage);
+  --color-category-travel-stage: var(--category-travel-stage);
+  --color-category-neutral-stage: var(--category-neutral-stage);
+  --color-category-accent: var(--category-accent);
+  --color-sky-winter: var(--sky-winter);
+  --color-sky-spring: var(--sky-spring);
+  --color-sky-summer: var(--sky-summer);
+  --color-sky-autumn: var(--sky-autumn);
+  --color-sky-wedding: var(--sky-wedding);
+  --color-sky-birth: var(--sky-birth);
+  --color-sky-first-home: var(--sky-first-home);
+  --color-sky-birthday: var(--sky-birthday);
+  --color-sky-other: var(--sky-other);
+  --color-mist-wedding: var(--mist-wedding);
+  --color-mist-birth: var(--mist-birth);
+  --color-mist-first-home: var(--mist-first-home);
+  --color-mist-birthday: var(--mist-birthday);
+  --color-mist-other: var(--mist-other);
+  --color-shelf-top: var(--shelf-top);
+  --color-shelf-front: var(--shelf-front);
+  --color-shelf-label: var(--shelf-label);
+  --color-object-ink: var(--object-ink);
+  --color-object-cream: var(--object-cream);
+  --color-object-raspberry: var(--object-raspberry);
+  --color-object-wine: var(--object-wine);
+  --color-object-pink: var(--object-pink);
+  --color-object-blue: var(--object-blue);
+  --color-object-yellow: var(--object-yellow);
+  --color-object-green: var(--object-green);
+  --color-object-lilac: var(--object-lilac);
+  --color-object-blush: var(--object-blush);
+  --color-object-wicker: var(--object-wicker);
+  --color-object-kraft: var(--object-kraft);
+  --color-object-kraft-shade: var(--object-kraft-shade);
 
   --color-parcel-top: var(--parcel-top);
   --color-parcel-left: var(--parcel-left);

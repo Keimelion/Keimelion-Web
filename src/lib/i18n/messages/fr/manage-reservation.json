@@ -7,7 +7,7 @@
   "manage_reservation.card.list_label": "La liste",
   "manage_reservation.card.see_list": "Voir toute la liste",
   "manage_reservation.card.plans_changed_title": "Vos plans ont changé ?",
-  "manage_reservation.card.plans_changed_description": "Si vous annulez, « {gift} » redevient disponible pour les autres invités. {owner} n'en saura rien.",
+  "manage_reservation.card.plans_changed_description": "Si vous annulez, « {gift} » redevient disponible pour les autres invités. Nous n'en dirons rien à {owner}.",
   "manage_reservation.card.plans_changed_description_no_owner": "Si vous annulez, « {gift} » redevient disponible pour les autres invités. La personne qui a créé la liste n'en saura rien.",
   "manage_reservation.card.cancel": "Annuler ma réservation",
   "manage_reservation.card.private_note": "Cette page est rien que pour vous. Toute personne qui a ce lien peut annuler : gardez-le pour vous.",

@@ -1,23 +1,16 @@
-import type { BrowserContext, Page } from '@playwright/test'
+import type { Page } from '@playwright/test'
 import {
   COLOR_SCHEMES,
   DESKTOP_VIEWPORT,
   MOBILE_VIEWPORT,
   VIEWPORT_BY_THEME,
 } from './support/displays'
+import { signIn } from './support/sign-in'
 import { expect, expectNoAccessibilityViolations, test } from './support/test'
 
-const SESSION_COOKIE_NAME = 'keimelion_web_session'
-const SIGNED_IN_ROLE = 'user'
 const HTTP_NOT_FOUND = 404
 const DOCUMENT_NOT_FOUND_ERROR =
   'Failed to load resource: the server responded with a status of 404 (Not Found)'
-
-async function signIn(context: BrowserContext, baseURL: string | undefined): Promise<void> {
-  await context.addCookies([
-    { name: SESSION_COOKIE_NAME, value: SIGNED_IN_ROLE, url: baseURL ?? '' },
-  ])
-}
 
 async function mainNavigationLinks(page: Page): Promise<string[]> {
   return page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link').allInnerTexts()
@@ -159,5 +152,49 @@ for (const colorScheme of COLOR_SCHEMES) {
       expect(consoleErrors).toEqual([DOCUMENT_NOT_FOUND_ERROR])
       consoleErrors.length = 0
     })
+  })
+}
+
+test('a signed-in user goes back to My lists from the 404', async ({
+  page,
+  context,
+  baseURL,
+  consoleErrors,
+}) => {
+  await signIn(context, baseURL)
+  await page.goto('/l/this-list-does-not-exist')
+
+  await expect(page.getByRole('link', { name: 'Back to home' })).toHaveCount(0)
+  await page.getByRole('link', { name: 'Back to my lists' }).click()
+  await expect(page).toHaveURL('/lists')
+  expect(consoleErrors).toEqual([DOCUMENT_NOT_FOUND_ERROR])
+  consoleErrors.length = 0
+})
+
+const NOT_FOUND_PATHS = [
+  '/nope',
+  '/xx/browse',
+  '/lists/not-a-list-id',
+  '/l/nope',
+  '/unknown/deep/path',
+]
+
+for (const path of NOT_FOUND_PATHS) {
+  test(`the 404 at ${path} shows the site header once`, async ({
+    page,
+    context,
+    baseURL,
+    consoleErrors,
+  }) => {
+    await signIn(context, baseURL)
+    await page.goto(path)
+
+    await expect(
+      page.getByRole('heading', { level: 1, name: "This page doesn't exist" }),
+    ).toBeVisible()
+    await expect(page.locator('[data-site-header]:visible')).toHaveCount(1)
+    await expect(page.getByRole('button', { name: 'Feedback' })).toHaveCount(1)
+    expect(consoleErrors.filter((error) => error !== DOCUMENT_NOT_FOUND_ERROR)).toEqual([])
+    consoleErrors.length = 0
   })
 }

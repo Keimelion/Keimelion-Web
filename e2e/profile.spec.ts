@@ -1,9 +1,8 @@
-import type { BrowserContext } from '@playwright/test'
 import type { ApiErrorBodyInput, UsersUpdateProfileResponseInput } from '@keimelion/sdk/schemas'
 import { CURRENT_USER_RESPONSE, CURRENT_USER_ROUTE } from './support/api-fixtures'
+import { signIn } from './support/sign-in'
 import { expect, expectNoAccessibilityViolations, test } from './support/test'
 
-const SESSION_COOKIE_NAME = 'keimelion_web_session'
 const MOBILE_VIEWPORT = { width: 390, height: 844 }
 const DESKTOP_VIEWPORT = { width: 1440, height: 900 }
 const COLOR_SCHEMES = ['light', 'dark'] as const
@@ -71,10 +70,6 @@ const UNAUTHORIZED_BODY: ApiErrorBodyInput = {
   message: 'Unauthorized',
   code: 'UNAUTHORIZED',
   metadata: {},
-}
-
-async function signIn(context: BrowserContext, baseURL: string | undefined): Promise<void> {
-  await context.addCookies([{ name: SESSION_COOKIE_NAME, value: 'user', url: baseURL ?? '' }])
 }
 
 function expectOnlyFailedResourceErrors(consoleErrors: string[]): void {
@@ -153,28 +148,40 @@ for (const colorScheme of COLOR_SCHEMES) {
       await expectNoAccessibilityViolations(page)
     })
 
-    test('the personal info page opens from the mobile profile and goes back to it', async ({
+    test('the personal info and the login details each open in their own sheet on mobile', async ({
       page,
     }) => {
       await page.setViewportSize(MOBILE_VIEWPORT)
       await page.goto('/profile')
-      await page.getByRole('link', { name: /Personal info/ }).click()
+      const opener = page.getByRole('button', { name: /Personal info/ })
+      await opener.click()
 
-      await expect(page.getByRole('heading', { level: 1, name: 'Personal info' })).toBeVisible()
-      await expect(page.getByRole('textbox', { name: 'Display name' })).toHaveValue('Léa')
-      await expect(page.getByRole('combobox', { name: 'Language' })).toHaveText('English')
-      await expect(page.getByText('lea@example.com')).toBeVisible()
+      const sheet = page.getByRole('dialog', { name: 'Personal info' })
+      await expect(sheet.getByRole('textbox', { name: 'Display name' })).toHaveValue('Léa')
+      await expect(sheet.getByRole('combobox', { name: 'Language' })).toHaveText('English')
+      await expect(page).toHaveURL(/\/profile$/)
       await expectNoAccessibilityViolations(page)
 
-      await page.getByRole('button', { name: 'Change your password' }).click()
+      await page.keyboard.press('Escape')
+      await expect(sheet).toBeHidden()
+      await expect(opener).toBeFocused()
+
+      const securityOpener = page.getByRole('button', { name: /Login and security/ })
+      await securityOpener.click()
+      const securitySheet = page.getByRole('dialog', { name: 'Login and security' })
+      await expect(securitySheet.getByText('lea@example.com')).toBeVisible()
+      await expectNoAccessibilityViolations(page)
+      await securitySheet.getByRole('button', { name: 'Change your password' }).click()
       const passwordSheet = page.getByRole('dialog', { name: 'Change password' })
       await expect(passwordSheet.getByLabel('Current password')).toBeVisible()
       await expectNoAccessibilityViolations(page)
       await page.keyboard.press('Escape')
       await expect(passwordSheet).toBeHidden()
 
-      await page.getByRole('link', { name: 'Back to your profile' }).click()
-      await expect(page.getByRole('heading', { level: 1, name: 'Léa' })).toBeVisible()
+      await expect(securitySheet).toBeVisible()
+      await page.keyboard.press('Escape')
+      await expect(securitySheet).toBeHidden()
+      await expect(securityOpener).toBeFocused()
     })
   })
 }
@@ -185,11 +192,15 @@ for (const colorScheme of COLOR_SCHEMES) {
 
     test('a new email address is requested and the link sent again', async ({ page, api }) => {
       api.respond(REQUEST_EMAIL_CHANGE_ROUTE, { status: HTTP_OK, body: { message: 'sent' } })
-      await page.goto('/profile/personal-info')
+      await page.goto('/profile')
+      if (colorScheme === 'light') {
+        await page.getByRole('button', { name: /Login and security/ }).click()
+      }
       const opener = page.getByRole('button', { name: 'Change your email address' })
       await opener.click()
-      const dialog = page.getByRole('dialog')
-      await expect(dialog).toHaveAccessibleName('Change your email address')
+      const dialog = page.getByRole('dialog', {
+        name: /Change your email address|Check your new inbox/,
+      })
       await dialog.getByLabel('New email address').fill('lea.martin@example.com')
       await dialog.getByLabel('Current password').fill('my-password')
       await expectNoAccessibilityViolations(page)
@@ -334,7 +345,7 @@ test('saving another language stores it on the account and switches the app', as
   await page.setViewportSize(MOBILE_VIEWPORT)
   api.respond(UPDATE_PROFILE_ROUTE, { status: HTTP_OK, body: FRENCH_ACCOUNT_RESPONSE })
   await page.goto('/profile')
-  await page.getByRole('link', { name: /Personal info/ }).click()
+  await page.getByRole('button', { name: /Personal info/ }).click()
 
   await page.getByRole('combobox', { name: 'Language' }).click()
   await page.getByRole('option', { name: 'Français' }).click()
@@ -343,6 +354,12 @@ test('saving another language stores it on the account and switches the app', as
   await expect(page.getByRole('combobox', { name: 'Langue' })).toHaveText('Français')
   await expect(page.locator('html')).toHaveAttribute('lang', 'fr')
   expect(api.handledRequests).toContain(UPDATE_PROFILE_ROUTE)
+})
+
+test('the retired personal info address leads to the profile', async ({ page }) => {
+  await page.goto('/profile/personal-info')
+
+  await expect(page).toHaveURL(/\/profile$/)
 })
 
 test('a failed load shows the error state, then Try again loads the profile', async ({

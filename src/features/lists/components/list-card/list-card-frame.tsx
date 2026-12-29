@@ -25,7 +25,6 @@ interface ListCardFrameProps {
   href: string
   occasion: OccasionTypeSummaryParsed | null
   eventDay: Date | null
-  undatedHint: React.ReactNode
   owner: AvatarPerson | null
   corner: React.ReactNode
   isJustCreated: boolean
@@ -37,7 +36,6 @@ export function ListCardFrame({
   href,
   occasion,
   eventDay,
-  undatedHint,
   owner,
   corner,
   isJustCreated,
@@ -50,7 +48,7 @@ export function ListCardFrame({
   return (
     <motion.li
       {...whenUnfolding(isUnfolding, unfold)}
-      className="relative isolate flex min-w-0 flex-col overflow-hidden rounded-[24px] bg-raised text-ink shadow-card"
+      className="group/card relative isolate flex min-w-0 flex-col overflow-hidden rounded-[24px] bg-raised text-ink shadow-card transition-[translate,box-shadow,filter] duration-300 ease-soft-out hover:shadow-float hover:brightness-106 motion-safe:hover:-translate-y-1.5 dark:hover:brightness-125"
     >
       <div className={cn('flex grow flex-col', OCCASION_PAPER_CLASS_NAMES[paper].paper)}>
         <div className="flex min-w-0 grow flex-col gap-1.5 px-5 pt-[18px] pb-4">
@@ -78,9 +76,7 @@ export function ListCardFrame({
             </Link>
           </motion.h3>
           {owner === null ? null : <ListCardOwner owner={owner} />}
-          {eventDay === null ? (
-            undatedHint
-          ) : (
+          {eventDay === null ? null : (
             <ListCountdown
               eventDay={eventDay}
               isDueDate={occasionSlug === OccasionSlugs.BIRTH}

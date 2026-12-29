@@ -27,7 +27,6 @@ import { mockImageLoading } from '@/test/image-mock'
 import { mockDesktopViewport } from '@/test/viewport-mock'
 import { ChangePasswordForm } from './components/change-password'
 import { PersonalInfoForm } from './components/personal-info-form'
-import { PersonalInfoScreen } from './components/personal-info-screen'
 import { ProfileScreen } from './components/profile-screen'
 
 const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }))
@@ -189,10 +188,13 @@ describe('ProfileScreen on mobile', () => {
     expect(screen.queryByLabelText(/Current password/)).not.toBeInTheDocument()
     const account = screen.getByRole('region', { name: 'Account' })
     expect(
-      within(account).getByRole('link', {
-        name: /Personal info\s*Name, language, email, password/,
+      within(account).getByRole('button', {
+        name: /Personal info\s*Name, language$/,
       }),
-    ).toHaveAttribute('href', AppPaths.PROFILE_PERSONAL_INFO)
+    ).toBeInTheDocument()
+    expect(
+      within(account).getByRole('button', { name: /Login and security\s*Email, password$/ }),
+    ).toBeInTheDocument()
     expect(within(account).getByRole('button', { name: /Appearance\s*System/ })).toBeInTheDocument()
     expect(
       within(account).getByRole('button', {
@@ -283,40 +285,56 @@ describe('ProfileScreen on mobile', () => {
   })
 })
 
-describe('PersonalInfoScreen on mobile', () => {
-  it('shows the identity, the login details and a way back to the profile', async () => {
-    renderWithQueryClient(<PersonalInfoScreen />)
+async function openPersonalInfoSheet(user: UserEvent): Promise<HTMLElement> {
+  renderWithQueryClient(<ProfileScreen />)
+  await user.click(await screen.findByRole('button', { name: /Personal info/ }))
+  return screen.findByRole('dialog', { name: 'Personal info' })
+}
 
-    expect(
-      await screen.findByRole('heading', { level: 1, name: 'Personal info' }),
-    ).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Back to your profile' })).toHaveAttribute(
-      'href',
-      AppPaths.PROFILE,
-    )
-    expect(screen.getByRole('textbox', { name: 'Display name' })).toHaveValue('Léa')
-    expect(screen.getByText(LEA.email)).toBeVisible()
-    expect(screen.queryByRole('textbox', { name: /Email/ })).not.toBeInTheDocument()
+async function openSecuritySheet(user: UserEvent): Promise<HTMLElement> {
+  renderWithQueryClient(<ProfileScreen />)
+  await user.click(await screen.findByRole('button', { name: /Login and security/ }))
+  return screen.findByRole('dialog', { name: 'Login and security' })
+}
+
+describe('Personal info sheet on mobile', () => {
+  it('shows the form without the login details, and closes back to the profile', async () => {
+    const user = userEvent.setup()
+    const sheet = await openPersonalInfoSheet(user)
+
+    expect(within(sheet).getByText(/member since/)).toBeInTheDocument()
+    expect(within(sheet).getByRole('textbox', { name: 'Display name' })).toHaveValue('Léa')
+    expect(within(sheet).queryByText(LEA.email)).not.toBeInTheDocument()
+
+    await user.keyboard('{Escape}')
+    await waitFor(() => {
+      expect(sheet).not.toBeInTheDocument()
+    })
+    expect(screen.getByRole('button', { name: /Personal info/ })).toHaveFocus()
   })
+})
 
+describe('Login and security sheet on mobile', () => {
   it('offers neither change for an account without a password, and says why', async () => {
     usersApi.fetchCurrentUser.mockResolvedValue({ ...LEA, authProvider: 'google' })
-    renderWithQueryClient(<PersonalInfoScreen />)
+    const sheet = await openSecuritySheet(userEvent.setup())
 
-    expect(await screen.findByText(LEA.email)).toBeVisible()
+    expect(within(sheet).getByText(LEA.email)).toBeInTheDocument()
     expect(
-      screen.getByText("You log in with Google, so your email address can't be changed here."),
-    ).toBeVisible()
-    expect(screen.queryByRole('button', { name: /^Change/ })).not.toBeInTheDocument()
+      within(sheet).getByText(
+        "You log in with Google, so your email address can't be changed here.",
+      ),
+    ).toBeInTheDocument()
+    expect(within(sheet).queryByRole('button', { name: /^Change/ })).not.toBeInTheDocument()
   })
 
-  it('opens the password form in a sheet, and closes it once saved', async () => {
+  it('opens the password form over the sheet, and comes back to it once saved', async () => {
     usersApi.changePassword.mockResolvedValue(undefined)
     authApi.login.mockResolvedValue({ accessToken: 'access', refreshToken: 'refresh', user: LEA })
     const user = userEvent.setup()
-    renderWithQueryClient(<PersonalInfoScreen />)
+    const securitySheet = await openSecuritySheet(user)
 
-    await user.click(await screen.findByRole('button', { name: 'Change your password' }))
+    await user.click(within(securitySheet).getByRole('button', { name: 'Change your password' }))
     const sheet = await screen.findByRole('dialog', { name: 'Change password' })
     await user.type(within(sheet).getByLabelText('Current password'), 'my-password')
     await user.type(within(sheet).getByLabelText('New password'), NEW_PASSWORD)
@@ -326,6 +344,7 @@ describe('PersonalInfoScreen on mobile', () => {
     await waitFor(() => {
       expect(sheet).not.toBeInTheDocument()
     })
+    expect(securitySheet).toBeInTheDocument()
   })
 })
 
@@ -396,7 +415,11 @@ describe('Change of the account email', () => {
   })
 
   async function openEmailDialog(user: UserEvent): Promise<HTMLElement> {
-    renderWithQueryClient(<PersonalInfoScreen />)
+    await openSecuritySheet(user)
+    return clickChangeEmail(user)
+  }
+
+  async function clickChangeEmail(user: UserEvent): Promise<HTMLElement> {
     await user.click(await screen.findByRole('button', { name: 'Change your email address' }))
     return screen.findByRole('dialog', { name: 'Change your email address' })
   }
@@ -428,7 +451,8 @@ describe('Change of the account email', () => {
     await waitFor(() => {
       expect(dialog).not.toBeInTheDocument()
     })
-    expect(screen.getByText(LEA.email)).toBeVisible()
+    const securitySheet = screen.getByRole('dialog', { name: 'Login and security' })
+    expect(within(securitySheet).getByText(LEA.email)).toBeInTheDocument()
   })
 
   it('sends the same request again from the sent message, and warns when it fails', async () => {
@@ -513,7 +537,8 @@ describe('Change of the account email', () => {
   it('closes from Cancel on desktop without calling the API', async () => {
     mockDesktopViewport(true)
     const user = userEvent.setup()
-    const dialog = await openEmailDialog(user)
+    renderWithQueryClient(<ProfileScreen />)
+    const dialog = await clickChangeEmail(user)
     await user.click(within(dialog).getByRole('button', { name: 'Cancel' }))
 
     await waitFor(() => {

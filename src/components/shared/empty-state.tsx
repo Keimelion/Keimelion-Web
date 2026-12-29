@@ -1,62 +1,42 @@
 'use client'
 
 import { motion } from 'motion/react'
-import { OccasionIcon } from '@/components/shared/occasion-icon'
 import { bob } from '@/lib/motion'
-import { OCCASION_PAPER_CLASS_NAMES } from '@/lib/occasions/occasion-paper'
-import type { OccasionPaper } from '@/lib/occasions/occasion-paper'
-import { OCCASION_SHAPE_BY_PAPER } from '@/lib/occasions/occasion-shape'
-import { cn } from '@/lib/utils'
+import { SadGift } from './sad-gift'
 
-interface EmptyStateBaseProps {
+interface EmptyStateProps {
   title: string
   description: string
   action: React.ReactNode
+  art?: React.ReactNode
+  kicker?: string
+  titleId?: string
 }
 
-interface OccasionEmptyStateProps extends EmptyStateBaseProps {
-  paper: OccasionPaper
-}
-
-interface ArtEmptyStateProps extends EmptyStateBaseProps {
-  art: React.ReactNode
-}
-
-type EmptyStateProps = OccasionEmptyStateProps | ArtEmptyStateProps
-
-export function EmptyState(props: EmptyStateProps): React.JSX.Element {
-  const { title, description, action } = props
+export function EmptyState({
+  title,
+  description,
+  action,
+  art = <SadGift />,
+  kicker,
+  titleId,
+}: EmptyStateProps): React.JSX.Element {
   return (
-    <section className="flex min-w-0 flex-col items-center gap-3 px-6 py-10 text-center">
-      {'art' in props ? (
-        <motion.span aria-hidden="true" className="mb-2 inline-flex" {...bob}>
-          {props.art}
-        </motion.span>
-      ) : (
-        <OccasionArt paper={props.paper} />
+    <section
+      aria-labelledby={titleId}
+      className="flex w-full min-w-0 flex-col items-center gap-3 rounded-[28px] border-2 border-dashed border-rule-strong/50 px-5 py-8 text-center lg:py-14"
+    >
+      <motion.span aria-hidden="true" className="mb-2 inline-flex" {...bob}>
+        {art}
+      </motion.span>
+      {kicker === undefined ? null : (
+        <p className="font-hand text-2xl leading-6 font-semibold text-hand">{kicker}</p>
       )}
-      <h2 className="text-title">{title}</h2>
+      <h2 id={titleId} className="text-title text-balance">
+        {title}
+      </h2>
       <p className="max-w-sm text-body text-muted-foreground">{description}</p>
       {action}
     </section>
-  )
-}
-
-interface OccasionArtProps {
-  paper: OccasionPaper
-}
-
-function OccasionArt({ paper }: OccasionArtProps): React.JSX.Element {
-  return (
-    <span
-      className={cn(
-        'mb-2 flex size-28 items-center justify-center rounded-pill text-ink',
-        OCCASION_PAPER_CLASS_NAMES[paper].paper,
-      )}
-    >
-      <motion.span className="inline-flex" {...bob}>
-        <OccasionIcon shape={OCCASION_SHAPE_BY_PAPER[paper]} className="size-14" />
-      </motion.span>
-    </span>
   )
 }

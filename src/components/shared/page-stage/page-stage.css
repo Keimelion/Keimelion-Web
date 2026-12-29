@@ -1,0 +1,11 @@
+body:has([data-page-stage]) [data-site-header] {
+  --brand: var(--category-accent);
+  --brand-deep: var(--category-accent);
+  --muted: var(--ink);
+  --rule: transparent;
+}
+
+body:has([data-page-stage='paper']) [data-site-header] {
+  --brand: var(--hand-on-paper);
+  --brand-deep: var(--hand-on-paper);
+}
