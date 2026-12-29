@@ -1,3 +1,9 @@
+## [1.3.0](https://github.com/Keimelion/Keimelion-Web/compare/v1.2.0...v1.3.0) (2026-12-29)
+
+### Features
+
+* /inspiration/[slug] reuse the occasion header and redesign the page (KEI-316) ([#159](https://github.com/Keimelion/Keimelion-Web/issues/159)) ([6387e32](https://github.com/Keimelion/Keimelion-Web/commit/6387e32de780838a2dd3ecc6082a3e4934a99464)), closes [#160](https://github.com/Keimelion/Keimelion-Web/issues/160)
+
 ## [1.2.0](https://github.com/Keimelion/Keimelion-Web/compare/v1.1.0...v1.2.0) (2026-12-29)
 
 ### Features
