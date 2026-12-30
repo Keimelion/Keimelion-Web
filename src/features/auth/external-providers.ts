@@ -1,12 +1,16 @@
-import { EXTERNAL_PROVIDER_VALUES } from '@keimelion/sdk/enums'
 import type { ExternalProvider } from '@keimelion/sdk/enums'
 import type { Locale } from '@/lib/i18n/locale'
+
+interface AuthorizationContext {
+  locale: Locale
+  hasChosenAccount: boolean
+}
 
 interface ExternalProviderDetails {
   name: string
   logoPath: string
   authorizationUrl: string
-  buildAuthorizationQuery: (locale: Locale) => Record<string, string>
+  buildAuthorizationQuery: (context: AuthorizationContext) => Record<string, string>
 }
 
 export const EXTERNAL_PROVIDER_DETAILS: Record<ExternalProvider, ExternalProviderDetails> = {
@@ -14,14 +18,10 @@ export const EXTERNAL_PROVIDER_DETAILS: Record<ExternalProvider, ExternalProvide
     name: 'Google',
     logoPath: '/google-logo.png',
     authorizationUrl: 'https://accounts.google.com/o/oauth2/v2/auth',
-    buildAuthorizationQuery: (locale) => ({
+    buildAuthorizationQuery: ({ locale, hasChosenAccount }) => ({
       scope: 'openid email profile',
-      prompt: 'select_account',
       hl: locale,
+      ...(hasChosenAccount ? {} : { prompt: 'select_account' }),
     }),
   },
-}
-
-export function parseExternalProvider(value: string): ExternalProvider | null {
-  return EXTERNAL_PROVIDER_VALUES.find((provider) => provider === value) ?? null
 }

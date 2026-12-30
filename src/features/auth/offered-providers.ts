@@ -15,3 +15,7 @@ export function listOfferedProviders(): OfferedProvider[] {
     return clientId === '' ? [] : [{ provider, clientId }]
   })
 }
+
+export function findOfferedProvider(slug: string): OfferedProvider | null {
+  return listOfferedProviders().find(({ provider }) => provider === slug) ?? null
+}

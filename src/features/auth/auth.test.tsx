@@ -682,12 +682,7 @@ describe('VerifyEmailScreen', () => {
 describe('LoginScreen', () => {
   function renderLogin(): void {
     renderWithQueryClient(
-      <LoginScreen
-        returnPath="/lists/42"
-        signupHref="/auth/signup"
-        legalDocuments={{ terms: null, privacy: null }}
-        offeredProviders={[]}
-      />,
+      <LoginScreen returnPath="/lists/42" signupHref="/auth/signup" offeredProviders={[]} />,
     )
   }
 

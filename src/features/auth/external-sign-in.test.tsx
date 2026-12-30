@@ -12,12 +12,12 @@ import { ExternalCallbackScreen } from './components/external-callback-screen'
 import { ForgotPasswordScreen } from './components/forgot-password-screen'
 import { LoginScreen } from './components/login-screen'
 import { SignupScreen } from './components/signup-screen'
-import { listOfferedProviders } from './offered-providers'
+import { findOfferedProvider, listOfferedProviders } from './offered-providers'
 import type { OfferedProvider } from './offered-providers'
 
 const WEB_APP_URL = 'https://app.example.com'
 const CLIENT_ID = 'client-id.apps.googleusercontent.com'
-const OFFERED_PROVIDERS: OfferedProvider[] = [{ provider: 'google', clientId: CLIENT_ID }]
+const GOOGLE: OfferedProvider = { provider: 'google', clientId: CLIENT_ID }
 const PENDING_SIGN_IN_KEY = 'keimelion_external_sign_in'
 const CODE = '4/0AfgeXvu-code'
 const STATE = 'state-of-this-tab'
@@ -55,6 +55,7 @@ interface PendingSignIn {
   state: string
   codeVerifier: string
   returnPath: string | null
+  acceptsTerms: boolean
 }
 
 function readPendingSignIn(): PendingSignIn {
@@ -72,6 +73,7 @@ function storePendingSignIn(provider: string, returnPath: string | null): void {
     state: STATE,
     codeVerifier: CODE_VERIFIER,
     returnPath,
+    acceptsTerms: false,
   }
   sessionStorage.setItem(PENDING_SIGN_IN_KEY, JSON.stringify(pendingSignIn))
 }
@@ -99,6 +101,15 @@ async function hashToBase64Url(value: string): Promise<string> {
   return Buffer.from(digest).toString('base64url')
 }
 
+async function leaveThrough(buttonName: string): Promise<URL> {
+  fullPageNavigation.navigateWithFullReload.mockClear()
+  await userEvent.click(screen.getByRole('button', { name: buttonName }))
+  await waitFor(() => {
+    expect(fullPageNavigation.navigateWithFullReload).toHaveBeenCalled()
+  })
+  return new URL(fullPageNavigation.navigateWithFullReload.mock.lastCall?.[0] ?? '')
+}
+
 beforeEach(() => {
   vi.clearAllMocks()
   sessionStorage.clear()
@@ -116,36 +127,26 @@ describe('listOfferedProviders', () => {
   it('leaves a provider out until its client id is configured', () => {
     vi.stubEnv('GOOGLE_CLIENT_ID', '')
     expect(listOfferedProviders()).toEqual([])
+    expect(findOfferedProvider('google')).toBeNull()
 
     vi.stubEnv('GOOGLE_CLIENT_ID', CLIENT_ID)
-    expect(listOfferedProviders()).toEqual(OFFERED_PROVIDERS)
+    expect(listOfferedProviders()).toEqual([GOOGLE])
+    expect(findOfferedProvider('google')).toEqual(GOOGLE)
+    expect(findOfferedProvider('myspace')).toBeNull()
   })
 })
 
 describe('leaving for the provider', () => {
   function renderLogin(returnPath: string | null): void {
     renderWithQueryClient(
-      <LoginScreen
-        returnPath={returnPath}
-        signupHref="/auth/signup"
-        legalDocuments={LEGAL_DOCUMENTS}
-        offeredProviders={OFFERED_PROVIDERS}
-      />,
+      <LoginScreen returnPath={returnPath} signupHref="/auth/signup" offeredProviders={[GOOGLE]} />,
     )
-  }
-
-  async function continueWithGoogle(): Promise<URL> {
-    await userEvent.click(screen.getByRole('button', { name: 'Continue with Google' }))
-    await waitFor(() => {
-      expect(fullPageNavigation.navigateWithFullReload).toHaveBeenCalled()
-    })
-    return new URL(fullPageNavigation.navigateWithFullReload.mock.lastCall?.[0] ?? '')
   }
 
   it('asks Google for a code tied to this tab', async () => {
     renderLogin('/lists/42')
 
-    const url = await continueWithGoogle()
+    const url = await leaveThrough('Continue with Google')
 
     const { provider, state, codeVerifier, returnPath } = readPendingSignIn()
     expect(`${url.origin}${url.pathname}`).toBe('https://accounts.google.com/o/oauth2/v2/auth')
@@ -168,13 +169,13 @@ describe('leaving for the provider', () => {
 
   it('draws new secrets on every attempt', async () => {
     renderLogin(null)
-    await continueWithGoogle()
+    await leaveThrough('Continue with Google')
     const firstAttempt = readPendingSignIn()
 
     act(() => {
       window.dispatchEvent(new Event('pageshow'))
     })
-    await continueWithGoogle()
+    await leaveThrough('Continue with Google')
 
     const secondAttempt = readPendingSignIn()
     expect(secondAttempt.state).not.toBe(firstAttempt.state)
@@ -183,7 +184,7 @@ describe('leaving for the provider', () => {
 
   it('makes the button usable again when the browser goes back from Google', async () => {
     renderLogin(null)
-    await continueWithGoogle()
+    await leaveThrough('Continue with Google')
     const button = screen.getByRole('button', { name: 'Continue with Google' })
     expect(button).toHaveAttribute('aria-busy', 'true')
 
@@ -196,20 +197,29 @@ describe('leaving for the provider', () => {
     })
   })
 
-  it('shows the terms once on the sign-up page, for Google and the form alike', async () => {
+  it('never accepts the terms from the login page, which does not show them', async () => {
+    renderLogin(null)
+
+    await leaveThrough('Continue with Google')
+
+    expect(screen.queryByRole('link', { name: 'Terms of use' })).not.toBeInTheDocument()
+    expect(readPendingSignIn().acceptsTerms).toBe(false)
+  })
+
+  it('accepts the terms from the sign-up page, which shows them once', async () => {
     renderWithQueryClient(
       <SignupScreen
         loginHref="/auth/login"
         returnPath={null}
         legalDocuments={LEGAL_DOCUMENTS}
-        offeredProviders={OFFERED_PROVIDERS}
+        offeredProviders={[GOOGLE]}
       />,
     )
 
-    expect(screen.getByRole('button', { name: 'Continue with Google' })).toBeInTheDocument()
-    expect(screen.getByText(/^By continuing, you accept/)).toBeInTheDocument()
-    await userEvent.click(screen.getByRole('link', { name: 'Terms of use' }))
-    expect(await screen.findByText('The terms')).toBeVisible()
+    await leaveThrough('Continue with Google')
+
+    expect(screen.getByRole('link', { name: 'Terms of use' })).toBeInTheDocument()
+    expect(readPendingSignIn().acceptsTerms).toBe(true)
   })
 })
 
@@ -217,7 +227,7 @@ describe('ExternalCallbackScreen', () => {
   function renderCallback(): void {
     render(
       <QueryClientProvider client={createQueryClient()}>
-        <ExternalCallbackScreen provider="google" />
+        <ExternalCallbackScreen offeredProvider={GOOGLE} legalDocuments={LEGAL_DOCUMENTS} />
       </QueryClientProvider>,
       { wrapper: createIntlWrapper(), reactStrictMode: true },
     )
@@ -235,6 +245,7 @@ describe('ExternalCallbackScreen', () => {
     expect(authApi.loginWithProvider).toHaveBeenCalledExactlyOnceWith('google', {
       code: CODE,
       codeVerifier: CODE_VERIFIER,
+      acceptsTerms: false,
     })
     expect(authStorage.saveSession).toHaveBeenCalledWith('access', 'refresh', USER)
     expect(router.refresh).toHaveBeenCalledOnce()
@@ -254,6 +265,27 @@ describe('ExternalCallbackScreen', () => {
     await waitFor(() => {
       expect(router.replace).toHaveBeenCalledWith(nextPath)
     })
+  })
+
+  it('asks before creating an account, then goes through the same Google account again', async () => {
+    authApi.loginWithProvider.mockRejectedValue(apiError(404, ErrorCode.OAUTH_ACCOUNT_NOT_FOUND))
+    returnFromGoogle({ code: CODE, state: STATE }, '/lists/42')
+
+    renderCallback()
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Create your account' }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Back to log in' })).toHaveAttribute(
+      'href',
+      '/auth/login?next=%2Flists%2F42',
+    )
+    expect(screen.getByRole('link', { name: 'Terms of use' })).toBeInTheDocument()
+
+    const url = await leaveThrough('Create my account with Google')
+
+    expect(url.searchParams.has('prompt')).toBe(false)
+    expect(readPendingSignIn()).toMatchObject({ returnPath: '/lists/42', acceptsTerms: true })
   })
 
   it('applies the account language on the device', async () => {
@@ -378,7 +410,7 @@ describe('ForgotPasswordScreen', () => {
     expect(screen.queryByText(/no password to reset/)).not.toBeInTheDocument()
     unmount()
 
-    renderWithQueryClient(<ForgotPasswordScreen offeredProviders={OFFERED_PROVIDERS} />)
+    renderWithQueryClient(<ForgotPasswordScreen offeredProviders={[GOOGLE]} />)
     expect(
       screen.getByText(
         "If you signed up with Google, there's no password to reset: log in the same way.",

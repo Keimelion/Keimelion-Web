@@ -23,8 +23,9 @@ export interface ExternalSignInFailure {
 }
 
 interface ExternalCallback {
+  isAccountMissing: boolean
   failure: ExternalSignInFailure | null
-  loginPath: string
+  returnPath: string | null
 }
 
 interface ExternalSession {
@@ -36,7 +37,7 @@ export function useExternalCallback(provider: ExternalProvider): ExternalCallbac
   const router = useRouter()
   const queryClient = useQueryClient()
   const setLocale = useLocaleStore((state) => state.setLocale)
-  const [loginPath, setLoginPath] = useState<string>(AppPaths.LOGIN)
+  const [returnPath, setReturnPath] = useState<string | null>(null)
   const [isReturnUnusable, setIsReturnUnusable] = useState(false)
   const hasReadUrlRef = useRef(false)
   const { mutate, error } = useMutation({
@@ -55,14 +56,13 @@ export function useExternalCallback(provider: ExternalProvider): ExternalCallbac
     if (hasReadUrlRef.current) return
     hasReadUrlRef.current = true
     const externalReturn = takeExternalReturn(provider)
-    const returnLoginPath = buildAuthPathKeepingReturn(AppPaths.LOGIN, externalReturn.returnPath)
-    setLoginPath(returnLoginPath)
+    setReturnPath(externalReturn.returnPath)
     switch (externalReturn.kind) {
       case ExternalReturnKinds.AUTHORIZED:
         mutate(externalReturn)
         return
       case ExternalReturnKinds.CANCELLED:
-        router.replace(returnLoginPath)
+        router.replace(buildAuthPathKeepingReturn(AppPaths.LOGIN, externalReturn.returnPath))
         return
       default:
         setIsReturnUnusable(true)
@@ -70,18 +70,20 @@ export function useExternalCallback(provider: ExternalProvider): ExternalCallbac
   }, [mutate, provider, router])
 
   return {
+    isAccountMissing: hasErrorCode(error, ErrorCode.OAUTH_ACCOUNT_NOT_FOUND),
     failure: isReturnUnusable || error !== null ? resolveFailure(error) : null,
-    loginPath,
+    returnPath,
   }
 }
 
 async function openExternalSession(
   provider: ExternalProvider,
-  { code, codeVerifier, returnPath }: AuthorizedExternalReturn,
+  { code, codeVerifier, acceptsTerms, returnPath }: AuthorizedExternalReturn,
 ): Promise<ExternalSession> {
   const { accessToken, refreshToken, user, isNewAccount } = await loginWithProvider(provider, {
     code,
     codeVerifier,
+    acceptsTerms,
   })
   saveSession(accessToken, refreshToken, user)
   return { user, nextPath: returnPath ?? (isNewAccount ? AppPaths.NEW_LIST : AppPaths.LISTS) }

@@ -175,7 +175,7 @@ They are declared in `src/lib/app-paths.ts`. Renaming one is a cross-repo change
 
 ### External sign-in (OAuth)
 
-Every provider goes through the same flow (`src/features/auth/external-sign-in.ts`): a full-page redirect with PKCE and no provider script. This app draws `state` and the code verifier and keeps them in `sessionStorage`, `/auth/<provider>/callback` reads the answer once, and the API trades the code. Providers redirect to `NEXT_PUBLIC_WEB_APP_URL`, so an attempt must start and end on that origin.
+Every provider goes through the same flow (`src/features/auth/external-sign-in.ts`): a full-page redirect with PKCE and no provider script. This app draws `state` and the code verifier and keeps them in `sessionStorage`, `/auth/<provider>/callback` reads the answer once, and the API trades the code. Providers redirect to `NEXT_PUBLIC_WEB_APP_URL`, so an attempt must start and end on that origin. The buttons stay discreet, under the form (`ExternalSignIn`). Only a page that shows the terms may create an account (`acceptsTerms`): the sign-up page, or the screen the callback opens when the provider account is unknown. The login page never does, so it shows no terms.
 
 To add a provider, once the API has its part (same section in its `CLAUDE.md`) and the new SDK is pinned here, the typecheck fails until these two tables know it:
 

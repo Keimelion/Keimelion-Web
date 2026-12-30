@@ -32,18 +32,9 @@ export function SignupScreen({
       title={t('auth.signup.title')}
       backHref={loginHref}
     >
-      {offeredProviders.length === 0 ? null : (
-        <ExternalSignIn
-          offeredProviders={offeredProviders}
-          returnPath={returnPath}
-          legalDocuments={legalDocuments}
-        />
-      )}
-      <SignupForm
-        loginHref={loginHref}
-        returnPath={returnPath}
-        legalDocuments={offeredProviders.length === 0 ? legalDocuments : null}
-      />
+      <SignupForm loginHref={loginHref} returnPath={returnPath} legalDocuments={legalDocuments}>
+        <ExternalSignIn offeredProviders={offeredProviders} returnPath={returnPath} acceptsTerms />
+      </SignupForm>
     </AuthShell>
   )
 }

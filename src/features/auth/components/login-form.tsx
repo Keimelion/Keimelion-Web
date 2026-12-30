@@ -15,9 +15,10 @@ import { cn } from '@/lib/utils'
 interface LoginFormProps {
   returnPath: string | null
   signupHref: string
+  children: React.ReactNode
 }
 
-export function LoginForm({ returnPath, signupHref }: LoginFormProps): React.JSX.Element {
+export function LoginForm({ returnPath, signupHref, children }: LoginFormProps): React.JSX.Element {
   const t = useTranslate()
   const { form, submit, isPending } = useLoginForm(returnPath)
   return (
@@ -57,6 +58,7 @@ export function LoginForm({ returnPath, signupHref }: LoginFormProps): React.JSX
         <Button type="submit" className="w-full" isLoading={isPending}>
           {t('auth.login.submit')}
         </Button>
+        {children}
         <p className="text-center text-[15px] text-muted-foreground">
           {t('auth.login.new_here')}{' '}
           <Link href={signupHref} className={INLINE_LINK_CLASS_NAME}>

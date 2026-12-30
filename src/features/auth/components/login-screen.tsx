@@ -5,7 +5,6 @@ import { LoginArt } from '@/features/auth/components/auth-art'
 import { AuthJourney } from '@/features/auth/components/auth-journey'
 import { ExternalSignIn } from '@/features/auth/components/external-sign-in'
 import { LoginForm } from '@/features/auth/components/login-form'
-import type { SignupLegalDocuments } from '@/features/auth/components/signup-terms'
 import type { OfferedProvider } from '@/features/auth/offered-providers'
 import { AppPaths } from '@/lib/app-paths'
 import { useTranslate } from '@/lib/i18n/use-translate'
@@ -13,14 +12,12 @@ import { useTranslate } from '@/lib/i18n/use-translate'
 interface LoginScreenProps {
   returnPath: string | null
   signupHref: string
-  legalDocuments: SignupLegalDocuments
   offeredProviders: OfferedProvider[]
 }
 
 export function LoginScreen({
   returnPath,
   signupHref,
-  legalDocuments,
   offeredProviders,
 }: LoginScreenProps): React.JSX.Element {
   const t = useTranslate()
@@ -33,14 +30,13 @@ export function LoginScreen({
       title={t('auth.login.title')}
       backHref={AppPaths.HOME}
     >
-      {offeredProviders.length === 0 ? null : (
+      <LoginForm returnPath={returnPath} signupHref={signupHref}>
         <ExternalSignIn
           offeredProviders={offeredProviders}
           returnPath={returnPath}
-          legalDocuments={legalDocuments}
+          acceptsTerms={false}
         />
-      )}
-      <LoginForm returnPath={returnPath} signupHref={signupHref} />
+      </LoginForm>
     </AuthShell>
   )
 }

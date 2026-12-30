@@ -31,6 +31,7 @@ const HTTP_FOUND = 302
 const HTTP_BAD_REQUEST = 400
 const HTTP_UNAUTHORIZED = 401
 const HTTP_FORBIDDEN = 403
+const HTTP_NOT_FOUND = 404
 const HTTP_CONFLICT = 409
 const RESET_TOKEN = 'a'.repeat(64)
 const PASSWORD = 'a long sentence works'
@@ -142,6 +143,37 @@ for (const colorScheme of COLOR_SCHEMES) {
         await expectNoAccessibilityViolations(page)
       })
     }
+
+    test(`a first visit from the login page asks before creating the account at ${size}`, async ({
+      page,
+      api,
+      consoleErrors,
+    }) => {
+      await page.setViewportSize(viewport)
+      api.respond(GOOGLE_LOGIN_ROUTE, {
+        status: HTTP_NOT_FOUND,
+        body: errorBody('OAUTH_ACCOUNT_NOT_FOUND'),
+      })
+      await answerAsGoogle(page, { code: GOOGLE_CODE })
+      await page.goto('/auth/login')
+      await page.getByRole('button', { name: 'Continue with Google' }).click()
+
+      await heading(page, 'Create your account')
+      await expect(page).toHaveURL('/auth/google/callback')
+      await expectNoAccessibilityViolations(page)
+      expectOnlyFailedResourceErrors(consoleErrors)
+
+      api.respond(GOOGLE_LOGIN_ROUTE, {
+        status: HTTP_OK,
+        body: { ...GOOGLE_LOGIN_RESPONSE, isNewAccount: true },
+      })
+      const loginRequest = page.waitForRequest('**/v1/auth/oauth/google')
+      await page.getByRole('button', { name: 'Create my account with Google' }).click()
+
+      const { acceptsTerms } = (await loginRequest).postDataJSON() as ExternalLoginRequestInput
+      expect(acceptsTerms).toBe(true)
+      await expect(page).toHaveURL('/lists/new')
+    })
   })
 }
 
@@ -249,7 +281,7 @@ test('continuing with Google opens the page the user asked for', async ({ page, 
   await expect(page.getByRole('heading', { level: 1, name: 'My lists' })).toBeVisible()
 })
 
-test('a first visit with Google opens the onboarding', async ({ page, api }) => {
+test('a first visit from the sign-up page opens the onboarding', async ({ page, api }) => {
   api.respond(GOOGLE_LOGIN_ROUTE, {
     status: HTTP_OK,
     body: { ...GOOGLE_LOGIN_RESPONSE, isNewAccount: true },

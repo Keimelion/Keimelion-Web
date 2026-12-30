@@ -15,12 +15,18 @@ const pendingSignInSchema = z.object({
   state: z.string(),
   codeVerifier: z.string(),
   returnPath: z.string().nullable(),
+  acceptsTerms: z.boolean(),
 })
 
 type PendingSignIn = z.infer<typeof pendingSignInSchema>
 
-interface ExternalSignInRequest extends OfferedProvider {
+export interface ExternalSignInOptions {
   returnPath: string | null
+  acceptsTerms: boolean
+  hasChosenAccount: boolean
+}
+
+interface ExternalSignInRequest extends OfferedProvider, ExternalSignInOptions {
   locale: Locale
 }
 
@@ -35,6 +41,7 @@ export interface AuthorizedExternalReturn {
   code: string
   codeVerifier: string
   returnPath: string | null
+  acceptsTerms: boolean
 }
 
 interface FruitlessExternalReturn {
@@ -46,15 +53,17 @@ export async function prepareExternalSignIn({
   provider,
   clientId,
   returnPath,
+  acceptsTerms,
+  hasChosenAccount,
   locale,
 }: ExternalSignInRequest): Promise<string> {
   const state = createRandomToken()
   const codeVerifier = createRandomToken()
   const codeChallenge = await hashCodeVerifier(codeVerifier)
-  storePendingSignIn({ provider, state, codeVerifier, returnPath })
+  storePendingSignIn({ provider, state, codeVerifier, returnPath, acceptsTerms })
   const { authorizationUrl, buildAuthorizationQuery } = EXTERNAL_PROVIDER_DETAILS[provider]
   const query = new URLSearchParams({
-    ...buildAuthorizationQuery(locale),
+    ...buildAuthorizationQuery({ locale, hasChosenAccount }),
     client_id: clientId,
     redirect_uri: `${WEB_APP_URL}${buildExternalCallbackPath(provider)}`,
     response_type: 'code',
@@ -83,6 +92,7 @@ export function takeExternalReturn(
     code,
     codeVerifier: pendingSignIn.codeVerifier,
     returnPath,
+    acceptsTerms: pendingSignIn.acceptsTerms,
   }
 }
 

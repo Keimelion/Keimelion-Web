@@ -6,7 +6,6 @@ import { INLINE_LINK_CLASS_NAME } from '@/components/shared/inline-link-styles'
 import { LegalDocumentSheet } from '@/features/legal/components/legal-document-sheet'
 import type { OpenLegalDocument } from '@/features/legal/components/legal-document-sheet'
 import { LEGAL_PAGE_DETAILS, LegalPages } from '@/features/legal/legal-pages'
-import type { MessageId } from '@/lib/i18n/messages'
 import { useTranslateRich } from '@/lib/i18n/use-translate-rich'
 
 const PRIMARY_MOUSE_BUTTON = 0
@@ -17,11 +16,10 @@ export interface SignupLegalDocuments {
 }
 
 interface SignupTermsProps {
-  messageId: MessageId
   legalDocuments: SignupLegalDocuments
 }
 
-export function SignupTerms({ messageId, legalDocuments }: SignupTermsProps): React.JSX.Element {
+export function SignupTerms({ legalDocuments }: SignupTermsProps): React.JSX.Element {
   const translateRich = useTranslateRich()
   const [openLegalDocument, setOpenLegalDocument] = useState<OpenLegalDocument | null>(null)
   const renderDocumentLink =
@@ -42,7 +40,7 @@ export function SignupTerms({ messageId, legalDocuments }: SignupTermsProps): Re
   return (
     <>
       <p className="text-small text-muted-foreground">
-        {translateRich(messageId, {
+        {translateRich('auth.signup.terms', {
           terms: renderDocumentLink({ page: LegalPages.TERMS, content: legalDocuments.terms }),
           privacy: renderDocumentLink({
             page: LegalPages.PRIVACY,

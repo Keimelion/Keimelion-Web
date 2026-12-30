@@ -17,13 +17,15 @@ import { useTranslate } from '@/lib/i18n/use-translate'
 interface SignupFormProps {
   loginHref: string
   returnPath: string | null
-  legalDocuments: SignupLegalDocuments | null
+  legalDocuments: SignupLegalDocuments
+  children: React.ReactNode
 }
 
 export function SignupForm({
   loginHref,
   returnPath,
   legalDocuments,
+  children,
 }: SignupFormProps): React.JSX.Element {
   const t = useTranslate()
   const { form, submit, isPending } = useSignupForm(returnPath)
@@ -37,14 +39,13 @@ export function SignupForm({
         }}
       >
         <SignupFields form={form} isPending={isPending} />
-        {legalDocuments === null ? null : (
-          <SignupTerms messageId="auth.signup.terms" legalDocuments={legalDocuments} />
-        )}
+        <SignupTerms legalDocuments={legalDocuments} />
         <FormRootError message={form.formState.errors.root?.server?.message} />
         <Button type="submit" className="w-full" isLoading={isPending}>
           {t('auth.signup.submit')}
         </Button>
-        <p className="text-center text-[15px] text-muted-foreground lg:text-left">
+        {children}
+        <p className="text-center text-[15px] text-muted-foreground">
           {t('auth.signup.have_account')}{' '}
           <Link href={loginHref} className={INLINE_LINK_CLASS_NAME}>
             {t('auth.signup.log_in')}
