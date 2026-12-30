@@ -686,7 +686,7 @@ describe('LoginScreen', () => {
         returnPath="/lists/42"
         signupHref="/auth/signup"
         legalDocuments={{ terms: null, privacy: null }}
-        oauthClients={[]}
+        offeredProviders={[]}
       />,
     )
   }
@@ -835,7 +835,7 @@ describe('SignupScreen', () => {
         loginHref="/auth/login"
         returnPath={null}
         legalDocuments={LEGAL_DOCUMENTS}
-        oauthClients={[]}
+        offeredProviders={[]}
       />,
     )
 
@@ -857,7 +857,7 @@ describe('SignupScreen', () => {
         loginHref="/auth/login"
         returnPath={null}
         legalDocuments={LEGAL_DOCUMENTS}
-        oauthClients={[]}
+        offeredProviders={[]}
       />,
     )
 
@@ -873,7 +873,7 @@ describe('SignupScreen', () => {
         loginHref="/auth/login"
         returnPath={null}
         legalDocuments={LEGAL_DOCUMENTS}
-        oauthClients={[]}
+        offeredProviders={[]}
       />,
     )
 
@@ -896,7 +896,7 @@ describe('SignupScreen', () => {
         loginHref="/auth/login?next=%2Finvites%2Faccept"
         returnPath="/invites/accept"
         legalDocuments={LEGAL_DOCUMENTS}
-        oauthClients={[]}
+        offeredProviders={[]}
       />,
     )
 
@@ -914,7 +914,7 @@ describe('SignupScreen', () => {
         loginHref="/auth/login"
         returnPath={null}
         legalDocuments={LEGAL_DOCUMENTS}
-        oauthClients={[]}
+        offeredProviders={[]}
       />,
     )
 
@@ -933,7 +933,7 @@ describe('SignupScreen', () => {
         loginHref="/auth/login"
         returnPath={null}
         legalDocuments={LEGAL_DOCUMENTS}
-        oauthClients={[]}
+        offeredProviders={[]}
       />,
     )
 
@@ -952,7 +952,7 @@ describe('SignupScreen', () => {
         loginHref="/auth/login"
         returnPath={null}
         legalDocuments={LEGAL_DOCUMENTS}
-        oauthClients={[]}
+        offeredProviders={[]}
       />,
     )
     await user.type(screen.getByLabelText('Username'), 'Léa')
@@ -977,7 +977,7 @@ describe('SignupScreen', () => {
 describe('ForgotPasswordScreen', () => {
   it('confirms the link was sent without telling whether the account exists', async () => {
     const user = userEvent.setup()
-    renderWithQueryClient(<ForgotPasswordScreen oauthClients={[]} />)
+    renderWithQueryClient(<ForgotPasswordScreen offeredProviders={[]} />)
 
     await user.type(screen.getByLabelText('Email'), STORED_EMAIL)
     await user.click(screen.getByRole('button', { name: 'Send the link' }))
@@ -991,7 +991,7 @@ describe('ForgotPasswordScreen', () => {
   it('shows a rate limit inline', async () => {
     authApi.requestPasswordReset.mockRejectedValue(apiError(429, ErrorCode.RATE_LIMIT_EXCEEDED))
     const user = userEvent.setup()
-    renderWithQueryClient(<ForgotPasswordScreen oauthClients={[]} />)
+    renderWithQueryClient(<ForgotPasswordScreen offeredProviders={[]} />)
 
     await user.type(screen.getByLabelText('Email'), STORED_EMAIL)
     await user.click(screen.getByRole('button', { name: 'Send the link' }))

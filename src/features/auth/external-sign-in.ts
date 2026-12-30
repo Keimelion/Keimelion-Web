@@ -1,13 +1,13 @@
 import { z } from 'zod'
-import type { OauthProvider } from '@keimelion/sdk/enums'
-import type { OauthClient } from '@/features/auth/oauth-clients'
-import { OAUTH_PROVIDER_DETAILS } from '@/features/auth/oauth-providers'
-import { buildOauthCallbackPath } from '@/lib/app-paths'
+import type { ExternalProvider } from '@keimelion/sdk/enums'
+import { EXTERNAL_PROVIDER_DETAILS } from '@/features/auth/external-providers'
+import type { OfferedProvider } from '@/features/auth/offered-providers'
+import { buildExternalCallbackPath } from '@/lib/app-paths'
 import type { Locale } from '@/lib/i18n/locale'
 
 const WEB_APP_URL = process.env.NEXT_PUBLIC_WEB_APP_URL ?? ''
 const ACCESS_DENIED_ERROR = 'access_denied'
-const PENDING_SIGN_IN_KEY = 'keimelion_oauth_sign_in'
+const PENDING_SIGN_IN_KEY = 'keimelion_external_sign_in'
 const RANDOM_TOKEN_BYTES = 32
 
 const pendingSignInSchema = z.object({
@@ -19,44 +19,44 @@ const pendingSignInSchema = z.object({
 
 type PendingSignIn = z.infer<typeof pendingSignInSchema>
 
-interface OauthSignInRequest {
-  client: OauthClient
+interface ExternalSignInRequest extends OfferedProvider {
   returnPath: string | null
   locale: Locale
 }
 
-export const OauthReturnKinds = {
+export const ExternalReturnKinds = {
   AUTHORIZED: 'authorized',
   CANCELLED: 'cancelled',
   UNUSABLE: 'unusable',
 } as const
 
-export interface AuthorizedOauthReturn {
-  kind: typeof OauthReturnKinds.AUTHORIZED
+export interface AuthorizedExternalReturn {
+  kind: typeof ExternalReturnKinds.AUTHORIZED
   code: string
   codeVerifier: string
   returnPath: string | null
 }
 
-interface FruitlessOauthReturn {
-  kind: typeof OauthReturnKinds.CANCELLED | typeof OauthReturnKinds.UNUSABLE
+interface FruitlessExternalReturn {
+  kind: typeof ExternalReturnKinds.CANCELLED | typeof ExternalReturnKinds.UNUSABLE
   returnPath: string | null
 }
 
-export async function prepareOauthSignIn({
-  client: { provider, clientId },
+export async function prepareExternalSignIn({
+  provider,
+  clientId,
   returnPath,
   locale,
-}: OauthSignInRequest): Promise<string> {
+}: ExternalSignInRequest): Promise<string> {
   const state = createRandomToken()
   const codeVerifier = createRandomToken()
   const codeChallenge = await hashCodeVerifier(codeVerifier)
   storePendingSignIn({ provider, state, codeVerifier, returnPath })
-  const { authorizationUrl, buildAuthorizationQuery } = OAUTH_PROVIDER_DETAILS[provider]
+  const { authorizationUrl, buildAuthorizationQuery } = EXTERNAL_PROVIDER_DETAILS[provider]
   const query = new URLSearchParams({
     ...buildAuthorizationQuery(locale),
     client_id: clientId,
-    redirect_uri: `${WEB_APP_URL}${buildOauthCallbackPath(provider)}`,
+    redirect_uri: `${WEB_APP_URL}${buildExternalCallbackPath(provider)}`,
     response_type: 'code',
     state,
     code_challenge: codeChallenge,
@@ -65,21 +65,21 @@ export async function prepareOauthSignIn({
   return `${authorizationUrl}?${query.toString()}`
 }
 
-export function takeOauthReturn(
-  provider: OauthProvider,
-): AuthorizedOauthReturn | FruitlessOauthReturn {
+export function takeExternalReturn(
+  provider: ExternalProvider,
+): AuthorizedExternalReturn | FruitlessExternalReturn {
   const query = takeUrlQuery()
   const pendingSignIn = takePendingSignIn()
   const returnPath = pendingSignIn?.returnPath ?? null
   if (query.get('error') === ACCESS_DENIED_ERROR) {
-    return { kind: OauthReturnKinds.CANCELLED, returnPath }
+    return { kind: ExternalReturnKinds.CANCELLED, returnPath }
   }
   const code = query.get('code')
   const isExpected =
     pendingSignIn?.provider === provider && pendingSignIn.state === query.get('state')
-  if (code === null || !isExpected) return { kind: OauthReturnKinds.UNUSABLE, returnPath }
+  if (code === null || !isExpected) return { kind: ExternalReturnKinds.UNUSABLE, returnPath }
   return {
-    kind: OauthReturnKinds.AUTHORIZED,
+    kind: ExternalReturnKinds.AUTHORIZED,
     code,
     codeVerifier: pendingSignIn.codeVerifier,
     returnPath,

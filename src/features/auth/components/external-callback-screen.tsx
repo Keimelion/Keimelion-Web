@@ -1,26 +1,28 @@
 'use client'
 
-import type { OauthProvider } from '@keimelion/sdk/enums'
+import type { ExternalProvider } from '@keimelion/sdk/enums'
 import { AppLink } from '@/components/shared/app-link'
 import { AuthBackdrops, AuthShell } from '@/components/shared/auth-shell'
 import { Button } from '@/components/ui/button'
 import { KeyArt } from '@/features/auth/components/auth-art'
-import { useOauthCallback } from '@/features/auth/hooks/use-oauth-callback'
-import type { OauthSignInFailure } from '@/features/auth/hooks/use-oauth-callback'
-import { OAUTH_PROVIDER_DETAILS } from '@/features/auth/oauth-providers'
+import { EXTERNAL_PROVIDER_DETAILS } from '@/features/auth/external-providers'
+import { useExternalCallback } from '@/features/auth/hooks/use-external-callback'
+import type { ExternalSignInFailure } from '@/features/auth/hooks/use-external-callback'
 import { AppPaths } from '@/lib/app-paths'
 import { useTranslate } from '@/lib/i18n/use-translate'
 
-interface OauthCallbackScreenProps {
-  provider: OauthProvider
+interface ExternalCallbackScreenProps {
+  provider: ExternalProvider
 }
 
-export function OauthCallbackScreen({ provider }: OauthCallbackScreenProps): React.JSX.Element {
-  const { failure, loginPath } = useOauthCallback(provider)
+export function ExternalCallbackScreen({
+  provider,
+}: ExternalCallbackScreenProps): React.JSX.Element {
+  const { failure, loginPath } = useExternalCallback(provider)
   if (failure === null) return <SigningInState />
   return (
     <FailedState
-      providerName={OAUTH_PROVIDER_DETAILS[provider].name}
+      providerName={EXTERNAL_PROVIDER_DETAILS[provider].name}
       failure={failure}
       loginPath={loginPath}
     />
@@ -34,12 +36,12 @@ function SigningInState(): React.JSX.Element {
       backdrop={AuthBackdrops.LILAC}
       art={<KeyArt />}
       desktopPanel={null}
-      kicker={t('auth.oauth.signing_in_kicker')}
-      title={t('auth.oauth.signing_in_title')}
+      kicker={t('auth.external.signing_in_kicker')}
+      title={t('auth.external.signing_in_title')}
       backHref={AppPaths.HOME}
     >
       <p role="status" className="text-body text-muted-foreground">
-        {t('auth.oauth.signing_in_description')}
+        {t('auth.external.signing_in_description')}
       </p>
     </AuthShell>
   )
@@ -47,7 +49,7 @@ function SigningInState(): React.JSX.Element {
 
 interface FailedStateProps {
   providerName: string
-  failure: OauthSignInFailure
+  failure: ExternalSignInFailure
   loginPath: string
 }
 
@@ -58,7 +60,7 @@ function FailedState({ providerName, failure, loginPath }: FailedStateProps): Re
       backdrop={AuthBackdrops.ROSE}
       art={<KeyArt />}
       desktopPanel={null}
-      kicker={t('auth.oauth.failed_kicker')}
+      kicker={t('auth.external.failed_kicker')}
       title={t(failure.titleId, { provider: providerName })}
       backHref={AppPaths.HOME}
     >
@@ -66,7 +68,7 @@ function FailedState({ providerName, failure, loginPath }: FailedStateProps): Re
         {t(failure.descriptionId, { provider: providerName })}
       </p>
       <Button asChild className="w-full">
-        <AppLink href={loginPath}>{t('auth.oauth.back_to_login')}</AppLink>
+        <AppLink href={loginPath}>{t('auth.external.back_to_login')}</AppLink>
       </Button>
     </AuthShell>
   )

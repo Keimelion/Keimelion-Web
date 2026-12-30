@@ -4,8 +4,8 @@ import type {
   ApiErrorBodyInput,
   ForgotPasswordResponseInput,
   LoginResponseInput,
-  OauthLoginRequestInput,
-  OauthLoginResponseInput,
+  ExternalLoginRequestInput,
+  ExternalLoginResponseInput,
   RegisterResponseInput,
   ResetPasswordResponseInput,
   UserDetailInput,
@@ -71,7 +71,7 @@ const REGISTER_RESPONSE: RegisterResponseInput = {
   refreshToken: 'refresh',
   user: { ...USER, emailVerifiedAt: null, emailVerificationDeadlineAt: GRACE_DEADLINE },
 }
-const GOOGLE_LOGIN_RESPONSE: OauthLoginResponseInput = {
+const GOOGLE_LOGIN_RESPONSE: ExternalLoginResponseInput = {
   accessToken: 'access',
   refreshToken: 'refresh',
   user: { ...USER, authProvider: 'google' },
@@ -242,7 +242,7 @@ test('continuing with Google opens the page the user asked for', async ({ page, 
   await page.getByRole('button', { name: 'Continue with Google' }).click()
 
   const codeChallenge = new URL((await googleRequest).url()).searchParams.get('code_challenge')
-  const { code, codeVerifier } = (await loginRequest).postDataJSON() as OauthLoginRequestInput
+  const { code, codeVerifier } = (await loginRequest).postDataJSON() as ExternalLoginRequestInput
   expect(code).toBe(GOOGLE_CODE)
   expect(createHash('sha256').update(codeVerifier).digest('base64url')).toBe(codeChallenge)
   await expect(page).toHaveURL('/lists?tab=shared')

@@ -3,10 +3,10 @@
 import type { UserDetailParsed } from '@keimelion/sdk/schemas'
 import { useState } from 'react'
 import { LockIcon, MailIcon } from '@/components/icons'
-import { OAUTH_PROVIDER_DETAILS } from '@/features/auth/oauth-providers'
+import { EXTERNAL_PROVIDER_DETAILS } from '@/features/auth/external-providers'
 import { ChangeEmailDialog } from '@/features/profile/components/change-email'
 import { ChangePasswordDialog } from '@/features/profile/components/change-password'
-import { findOauthProvider } from '@/features/profile/profile-user'
+import { findExternalProvider } from '@/features/profile/profile-user'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { useTranslateRich } from '@/lib/i18n/use-translate-rich'
 import { cn } from '@/lib/utils'
@@ -29,8 +29,8 @@ export function LoginSecurity({ user }: LoginSecurityProps): React.JSX.Element {
   const t = useTranslate()
   const translateRich = useTranslateRich()
   const [openDialog, setOpenDialog] = useState<SecurityDialog | null>(null)
-  const oauthProvider = findOauthProvider(user)
-  const canChange = oauthProvider === null
+  const externalProvider = findExternalProvider(user)
+  const canChange = externalProvider === null
   const closeDialog = (): void => {
     setOpenDialog(null)
   }
@@ -40,10 +40,10 @@ export function LoginSecurity({ user }: LoginSecurityProps): React.JSX.Element {
   return (
     <div className="flex flex-col">
       <p className={cn('text-sm text-muted-foreground lg:-mt-3', canChange && 'max-lg:hidden')}>
-        {oauthProvider === null
+        {externalProvider === null
           ? t('profile.security.description')
           : t('profile.security.description_without_password', {
-              provider: OAUTH_PROVIDER_DETAILS[oauthProvider].name,
+              provider: EXTERNAL_PROVIDER_DETAILS[externalProvider].name,
             })}
       </p>
       <ul className="flex flex-col">

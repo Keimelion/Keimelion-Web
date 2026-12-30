@@ -139,9 +139,9 @@
   --photo-brightness: 1;
   --photo-surface: #ffffff;
 
-  --oauth-button: #ffffff;
-  --oauth-button-rule: #747775;
-  --on-oauth-button: #1f1f1f;
+  --provider-button: #ffffff;
+  --provider-button-rule: #747775;
+  --on-provider-button: #1f1f1f;
 
   --radius: 0.5rem;
 
@@ -257,9 +257,9 @@
   --photo-brightness: 0.9;
   --photo-surface: #f4efe4;
 
-  --oauth-button: #131314;
-  --oauth-button-rule: #8e918f;
-  --on-oauth-button: #e3e3e3;
+  --provider-button: #131314;
+  --provider-button-rule: #8e918f;
+  --on-provider-button: #e3e3e3;
 
   color-scheme: dark;
 }

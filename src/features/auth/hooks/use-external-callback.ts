@@ -4,35 +4,35 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import { ErrorCode } from '@keimelion/sdk/enums'
-import type { OauthProvider } from '@keimelion/sdk/enums'
+import type { ExternalProvider } from '@keimelion/sdk/enums'
 import type { UserDetailParsed } from '@keimelion/sdk/schemas'
 import { saveSession } from '@/data-access/_shared/auth-storage'
-import { loginWithOauth } from '@/data-access/auth/auth.api'
+import { loginWithProvider } from '@/data-access/auth/auth.api'
 import { resolveRequestErrorId } from '@/features/auth/auth-form-errors'
-import { OauthReturnKinds, takeOauthReturn } from '@/features/auth/oauth-sign-in'
-import type { AuthorizedOauthReturn } from '@/features/auth/oauth-sign-in'
+import { ExternalReturnKinds, takeExternalReturn } from '@/features/auth/external-sign-in'
+import type { AuthorizedExternalReturn } from '@/features/auth/external-sign-in'
 import { hasErrorCode } from '@/lib/api-errors'
 import { AppPaths } from '@/lib/app-paths'
 import { useLocaleStore } from '@/lib/i18n/locale-store'
 import type { MessageId } from '@/lib/i18n/messages'
 import { buildAuthPathKeepingReturn } from '@/lib/login-return-path'
 
-export interface OauthSignInFailure {
+export interface ExternalSignInFailure {
   titleId: MessageId
   descriptionId: MessageId
 }
 
-interface OauthCallback {
-  failure: OauthSignInFailure | null
+interface ExternalCallback {
+  failure: ExternalSignInFailure | null
   loginPath: string
 }
 
-interface OauthSession {
+interface ExternalSession {
   user: UserDetailParsed
   nextPath: string
 }
 
-export function useOauthCallback(provider: OauthProvider): OauthCallback {
+export function useExternalCallback(provider: ExternalProvider): ExternalCallback {
   const router = useRouter()
   const queryClient = useQueryClient()
   const setLocale = useLocaleStore((state) => state.setLocale)
@@ -40,8 +40,8 @@ export function useOauthCallback(provider: OauthProvider): OauthCallback {
   const [isReturnUnusable, setIsReturnUnusable] = useState(false)
   const hasReadUrlRef = useRef(false)
   const { mutate, error } = useMutation({
-    mutationFn: async (oauthReturn: AuthorizedOauthReturn) =>
-      openOauthSession(provider, oauthReturn),
+    mutationFn: async (externalReturn: AuthorizedExternalReturn) =>
+      openExternalSession(provider, externalReturn),
     meta: { silent: true, skipUnauthorizedRedirect: true },
     onSuccess: ({ user, nextPath }) => {
       setLocale(user.locale)
@@ -54,14 +54,14 @@ export function useOauthCallback(provider: OauthProvider): OauthCallback {
   useEffect(() => {
     if (hasReadUrlRef.current) return
     hasReadUrlRef.current = true
-    const oauthReturn = takeOauthReturn(provider)
-    const returnLoginPath = buildAuthPathKeepingReturn(AppPaths.LOGIN, oauthReturn.returnPath)
+    const externalReturn = takeExternalReturn(provider)
+    const returnLoginPath = buildAuthPathKeepingReturn(AppPaths.LOGIN, externalReturn.returnPath)
     setLoginPath(returnLoginPath)
-    switch (oauthReturn.kind) {
-      case OauthReturnKinds.AUTHORIZED:
-        mutate(oauthReturn)
+    switch (externalReturn.kind) {
+      case ExternalReturnKinds.AUTHORIZED:
+        mutate(externalReturn)
         return
-      case OauthReturnKinds.CANCELLED:
+      case ExternalReturnKinds.CANCELLED:
         router.replace(returnLoginPath)
         return
       default:
@@ -75,11 +75,11 @@ export function useOauthCallback(provider: OauthProvider): OauthCallback {
   }
 }
 
-async function openOauthSession(
-  provider: OauthProvider,
-  { code, codeVerifier, returnPath }: AuthorizedOauthReturn,
-): Promise<OauthSession> {
-  const { accessToken, refreshToken, user, isNewAccount } = await loginWithOauth(provider, {
+async function openExternalSession(
+  provider: ExternalProvider,
+  { code, codeVerifier, returnPath }: AuthorizedExternalReturn,
+): Promise<ExternalSession> {
+  const { accessToken, refreshToken, user, isNewAccount } = await loginWithProvider(provider, {
     code,
     codeVerifier,
   })
@@ -87,23 +87,23 @@ async function openOauthSession(
   return { user, nextPath: returnPath ?? (isNewAccount ? AppPaths.NEW_LIST : AppPaths.LISTS) }
 }
 
-function resolveFailure(error: Error | null): OauthSignInFailure {
+function resolveFailure(error: Error | null): ExternalSignInFailure {
   if (hasErrorCode(error, ErrorCode.OAUTH_EMAIL_TAKEN)) {
     return {
-      titleId: 'auth.oauth.email_taken_title',
-      descriptionId: 'auth.oauth.email_taken_description',
+      titleId: 'auth.external.email_taken_title',
+      descriptionId: 'auth.external.email_taken_description',
     }
   }
   if (hasErrorCode(error, ErrorCode.OAUTH_EMAIL_NOT_VERIFIED)) {
     return {
-      titleId: 'auth.oauth.email_not_verified_title',
-      descriptionId: 'auth.oauth.email_not_verified_description',
+      titleId: 'auth.external.email_not_verified_title',
+      descriptionId: 'auth.external.email_not_verified_description',
     }
   }
   return {
-    titleId: 'auth.oauth.failed_title',
+    titleId: 'auth.external.failed_title',
     descriptionId: hasErrorCode(error, ErrorCode.UNAUTHORIZED)
-      ? 'auth.oauth.account_deleted'
+      ? 'auth.external.account_deleted'
       : resolveRequestErrorId(error),
   }
 }

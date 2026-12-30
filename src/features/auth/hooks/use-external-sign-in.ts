@@ -2,20 +2,23 @@
 
 import { useMutation } from '@tanstack/react-query'
 import { useEffect } from 'react'
-import type { OauthClient } from '@/features/auth/oauth-clients'
-import { prepareOauthSignIn } from '@/features/auth/oauth-sign-in'
+import { prepareExternalSignIn } from '@/features/auth/external-sign-in'
+import type { OfferedProvider } from '@/features/auth/offered-providers'
 import { navigateWithFullReload } from '@/lib/full-page-navigation'
 import { useLocale } from '@/lib/i18n/use-locale'
 
-interface OauthSignIn {
+interface ExternalSignIn {
   isLeaving: boolean
   continueWithProvider: () => void
 }
 
-export function useOauthSignIn(client: OauthClient, returnPath: string | null): OauthSignIn {
+export function useExternalSignIn(
+  offeredProvider: OfferedProvider,
+  returnPath: string | null,
+): ExternalSignIn {
   const locale = useLocale()
   const { mutate, reset, isPending, isSuccess } = useMutation({
-    mutationFn: async () => prepareOauthSignIn({ client, returnPath, locale }),
+    mutationFn: async () => prepareExternalSignIn({ ...offeredProvider, returnPath, locale }),
     onSuccess: navigateWithFullReload,
   })
 

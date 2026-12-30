@@ -52,16 +52,16 @@ export const COLOR_TOKENS: readonly ColorToken[] = [
   { name: 'inverse', utility: 'bg-inverse', swatchClassName: 'bg-inverse' },
   { name: 'on-inverse', utility: 'text-on-inverse', swatchClassName: 'bg-on-inverse' },
   { name: 'gift-ribbon', utility: 'bg-gift-ribbon', swatchClassName: 'bg-gift-ribbon' },
-  { name: 'oauth-button', utility: 'bg-oauth-button', swatchClassName: 'bg-oauth-button' },
+  { name: 'provider-button', utility: 'bg-provider-button', swatchClassName: 'bg-provider-button' },
   {
-    name: 'oauth-button-rule',
-    utility: 'border-oauth-button-rule',
-    swatchClassName: 'bg-oauth-button-rule',
+    name: 'provider-button-rule',
+    utility: 'border-provider-button-rule',
+    swatchClassName: 'bg-provider-button-rule',
   },
   {
-    name: 'on-oauth-button',
-    utility: 'text-on-oauth-button',
-    swatchClassName: 'bg-on-oauth-button',
+    name: 'on-provider-button',
+    utility: 'text-on-provider-button',
+    swatchClassName: 'bg-on-provider-button',
   },
 ]
 

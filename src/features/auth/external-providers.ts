@@ -1,15 +1,15 @@
-import { OAUTH_PROVIDER_VALUES } from '@keimelion/sdk/enums'
-import type { OauthProvider } from '@keimelion/sdk/enums'
+import { EXTERNAL_PROVIDER_VALUES } from '@keimelion/sdk/enums'
+import type { ExternalProvider } from '@keimelion/sdk/enums'
 import type { Locale } from '@/lib/i18n/locale'
 
-interface OauthProviderDetails {
+interface ExternalProviderDetails {
   name: string
   logoPath: string
   authorizationUrl: string
   buildAuthorizationQuery: (locale: Locale) => Record<string, string>
 }
 
-export const OAUTH_PROVIDER_DETAILS: Record<OauthProvider, OauthProviderDetails> = {
+export const EXTERNAL_PROVIDER_DETAILS: Record<ExternalProvider, ExternalProviderDetails> = {
   google: {
     name: 'Google',
     logoPath: '/google-logo.png',
@@ -22,6 +22,6 @@ export const OAUTH_PROVIDER_DETAILS: Record<OauthProvider, OauthProviderDetails>
   },
 }
 
-export function parseOauthProvider(value: string): OauthProvider | null {
-  return OAUTH_PROVIDER_VALUES.find((provider) => provider === value) ?? null
+export function parseExternalProvider(value: string): ExternalProvider | null {
+  return EXTERNAL_PROVIDER_VALUES.find((provider) => provider === value) ?? null
 }

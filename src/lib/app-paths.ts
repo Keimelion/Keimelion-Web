@@ -1,4 +1,4 @@
-import type { OauthProvider } from '@keimelion/sdk/enums'
+import type { ExternalProvider } from '@keimelion/sdk/enums'
 import { buildLinkTokenFragment } from '@/lib/url-fragment'
 
 export const AppPaths = {
@@ -55,7 +55,7 @@ export const BROWSE_BUDGET_PARAM = 'budget'
 
 export const BROWSE_SORT_PARAM = 'sort'
 
-export function buildOauthCallbackPath(provider: OauthProvider): string {
+export function buildExternalCallbackPath(provider: ExternalProvider): string {
   return `/auth/${provider}/callback`
 }
 

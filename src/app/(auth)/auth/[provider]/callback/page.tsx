@@ -1,10 +1,10 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { OauthCallbackScreen } from '@/features/auth/components/oauth-callback-screen'
-import { parseOauthProvider } from '@/features/auth/oauth-providers'
+import { ExternalCallbackScreen } from '@/features/auth/components/external-callback-screen'
+import { parseExternalProvider } from '@/features/auth/external-providers'
 import { getServerTranslate } from '@/lib/i18n/server-translate'
 
-interface OauthCallbackPageProps {
+interface ExternalCallbackPageProps {
   params: Promise<{ provider: string }>
 }
 
@@ -13,10 +13,10 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t('auth.login.title') }
 }
 
-export default async function OauthCallbackPage({
+export default async function ExternalCallbackPage({
   params,
-}: OauthCallbackPageProps): Promise<React.JSX.Element> {
-  const provider = parseOauthProvider((await params).provider)
+}: ExternalCallbackPageProps): Promise<React.JSX.Element> {
+  const provider = parseExternalProvider((await params).provider)
   if (provider === null) notFound()
-  return <OauthCallbackScreen provider={provider} />
+  return <ExternalCallbackScreen provider={provider} />
 }

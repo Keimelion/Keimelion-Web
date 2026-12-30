@@ -1,11 +1,11 @@
-import type { OauthProvider } from '@keimelion/sdk/enums'
+import type { ExternalProvider } from '@keimelion/sdk/enums'
 import type {
   ExtensionCodeCreateResponseParsed,
   ForgotPasswordResponseParsed,
   LoginRequestInput,
   LoginResponseParsed,
-  OauthLoginRequestInput,
-  OauthLoginResponseParsed,
+  ExternalLoginRequestInput,
+  ExternalLoginResponseParsed,
   RegisterRequestInput,
   RegisterResponseParsed,
   ResendVerificationResponseParsed,
@@ -19,11 +19,11 @@ export async function login(input: LoginRequestInput): Promise<LoginResponsePars
   return apiClient.auth.login(input)
 }
 
-export async function loginWithOauth(
-  provider: OauthProvider,
-  input: OauthLoginRequestInput,
-): Promise<OauthLoginResponseParsed> {
-  return apiClient.auth.loginWithOauth(provider, input)
+export async function loginWithProvider(
+  provider: ExternalProvider,
+  input: ExternalLoginRequestInput,
+): Promise<ExternalLoginResponseParsed> {
+  return apiClient.auth.loginWithProvider(provider, input)
 }
 
 export async function createExtensionCode(): Promise<ExtensionCodeCreateResponseParsed> {

@@ -3,24 +3,24 @@
 import { AuthBackdrops, AuthShell } from '@/components/shared/auth-shell'
 import { SignupArt } from '@/features/auth/components/auth-art'
 import { AuthJourney } from '@/features/auth/components/auth-journey'
-import { OauthSignIn } from '@/features/auth/components/oauth-sign-in'
+import { ExternalSignIn } from '@/features/auth/components/external-sign-in'
 import { SignupForm } from '@/features/auth/components/signup-form'
 import type { SignupLegalDocuments } from '@/features/auth/components/signup-terms'
-import type { OauthClient } from '@/features/auth/oauth-clients'
+import type { OfferedProvider } from '@/features/auth/offered-providers'
 import { useTranslate } from '@/lib/i18n/use-translate'
 
 interface SignupScreenProps {
   loginHref: string
   returnPath: string | null
   legalDocuments: SignupLegalDocuments
-  oauthClients: OauthClient[]
+  offeredProviders: OfferedProvider[]
 }
 
 export function SignupScreen({
   loginHref,
   returnPath,
   legalDocuments,
-  oauthClients,
+  offeredProviders,
 }: SignupScreenProps): React.JSX.Element {
   const t = useTranslate()
   return (
@@ -32,9 +32,9 @@ export function SignupScreen({
       title={t('auth.signup.title')}
       backHref={loginHref}
     >
-      {oauthClients.length === 0 ? null : (
-        <OauthSignIn
-          clients={oauthClients}
+      {offeredProviders.length === 0 ? null : (
+        <ExternalSignIn
+          offeredProviders={offeredProviders}
           returnPath={returnPath}
           legalDocuments={legalDocuments}
         />
@@ -42,7 +42,7 @@ export function SignupScreen({
       <SignupForm
         loginHref={loginHref}
         returnPath={returnPath}
-        legalDocuments={oauthClients.length === 0 ? legalDocuments : null}
+        legalDocuments={offeredProviders.length === 0 ? legalDocuments : null}
       />
     </AuthShell>
   )
