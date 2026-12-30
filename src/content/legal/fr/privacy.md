@@ -2,7 +2,7 @@
 
 ## Ce que nous collectons
 
-Pour votre compte : votre prénom, votre e-mail et votre mot de passe (stocké sous forme hachée, jamais en clair). Pour vos listes : les titres, les dates, les articles et les notes. Pour les invités : le nom et l'e-mail qu'ils choisissent de laisser en réservant, tous deux facultatifs.
+Pour votre compte : votre e-mail, votre mot de passe (stocké sous forme hachée, jamais en clair) et, si vous les ajoutez, un nom d'utilisateur et une photo de profil. Pour vos listes : les titres, les dates, les articles et les notes. Pour les invités : le nom et l'e-mail qu'ils choisissent de laisser en réservant, tous deux facultatifs.
 
 ## Pourquoi
 
@@ -18,7 +18,7 @@ Vous et les personnes que vous invitez. Notre serveur est installé chez nous, e
 
 ## Extension de navigateur
 
-L'extension Keimêlion pour Chrome ne lit la page où vous êtes que lorsque vous l'ouvrez dessus : le nom du produit, son prix, sa devise, son image, son lien et son code-barres (GTIN). Rien n'est lu en arrière-plan, et elle ne voit jamais votre historique de navigation. Ce qu'elle lit n'est envoyé à Keimêlion que lorsque vous ajoutez le cadeau, avec la photo que vous choisissez en saisie manuelle, le cas échéant. Elle garde votre session, votre dernière liste, votre langue et votre thème dans le navigateur, jusqu'à ce que vous vous déconnectiez ou la désinstalliez. Elle ne communique qu'avec Keimêlion : pas de mesure d'audience, pas de pistage, aucun tiers.
+L'extension Keimêlion pour Chrome ne lit la page où vous êtes que lorsque vous l'ouvrez dessus : le nom du produit, son prix, sa devise, son image, son lien et son code-barres (GTIN). Rien n'est lu en arrière-plan, et elle ne voit jamais votre historique de navigation. Ce qu'elle lit n'est envoyé à Keimêlion que lorsque vous ajoutez le cadeau, avec la photo que vous choisissez en saisie manuelle, le cas échéant. Elle garde votre session dans le navigateur, avec votre nom d'utilisateur, votre e-mail et l'adresse de votre photo de profil, qu'elle affiche dans son menu, jusqu'à ce que vous vous déconnectiez ou la désinstalliez. Elle garde aussi votre dernière liste, votre langue et votre thème, jusqu'à ce que vous la désinstalliez. Elle ne communique qu'avec Keimêlion : pas de mesure d'audience, pas de pistage, aucun tiers.
 
 ## Vos droits
 

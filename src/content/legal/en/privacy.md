@@ -2,7 +2,7 @@
 
 ## What we collect
 
-Account: name, email, password (hashed, never stored in clear). Lists: titles, dates, items, notes. Guests: the name and email they choose to leave when reserving, both optional.
+Account: email, password (hashed, never stored in clear) and, if you add them, a username and a profile picture. Lists: titles, dates, items, notes. Guests: the name and email they choose to leave when reserving, both optional.
 
 ## Why
 
@@ -18,7 +18,7 @@ You and the people you invite. Our server is at home, in France, and our email p
 
 ## Browser extension
 
-The Keimêlion extension for Chrome reads the page you are on only when you open it there: the product's name, price, currency, image, link and barcode (GTIN). Nothing is read in the background, and it never sees your browsing history. What it reads is sent to Keimêlion only when you add the gift, along with the photo you choose in manual entry, if any. It keeps your session, your last list, your language and your theme in the browser, until you log out or remove it. It talks to Keimêlion only: no analytics, no tracking, no third party.
+The Keimêlion extension for Chrome reads the page you are on only when you open it there: the product's name, price, currency, image, link and barcode (GTIN). Nothing is read in the background, and it never sees your browsing history. What it reads is sent to Keimêlion only when you add the gift, along with the photo you choose in manual entry, if any. It keeps your session in the browser, with your username, your email and the address of your profile picture, which it shows in its menu, until you log out or remove it. It also keeps your last list, your language and your theme, until you remove it. It talks to Keimêlion only: no analytics, no tracking, no third party.
 
 ## Your rights
 
