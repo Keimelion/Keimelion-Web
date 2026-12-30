@@ -3,9 +3,10 @@
 import { AuthBackdrops, AuthShell } from '@/components/shared/auth-shell'
 import { LoginArt } from '@/features/auth/components/auth-art'
 import { AuthJourney } from '@/features/auth/components/auth-journey'
-import { GoogleSignIn } from '@/features/auth/components/google-sign-in'
 import { LoginForm } from '@/features/auth/components/login-form'
+import { OauthSignIn } from '@/features/auth/components/oauth-sign-in'
 import type { SignupLegalDocuments } from '@/features/auth/components/signup-terms'
+import type { OauthClient } from '@/features/auth/oauth-clients'
 import { AppPaths } from '@/lib/app-paths'
 import { useTranslate } from '@/lib/i18n/use-translate'
 
@@ -13,14 +14,14 @@ interface LoginScreenProps {
   returnPath: string | null
   signupHref: string
   legalDocuments: SignupLegalDocuments
-  googleClientId: string | null
+  oauthClients: OauthClient[]
 }
 
 export function LoginScreen({
   returnPath,
   signupHref,
   legalDocuments,
-  googleClientId,
+  oauthClients,
 }: LoginScreenProps): React.JSX.Element {
   const t = useTranslate()
   return (
@@ -32,9 +33,9 @@ export function LoginScreen({
       title={t('auth.login.title')}
       backHref={AppPaths.HOME}
     >
-      {googleClientId === null ? null : (
-        <GoogleSignIn
-          clientId={googleClientId}
+      {oauthClients.length === 0 ? null : (
+        <OauthSignIn
+          clients={oauthClients}
           returnPath={returnPath}
           legalDocuments={legalDocuments}
         />

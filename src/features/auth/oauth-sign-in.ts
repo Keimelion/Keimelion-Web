@@ -1,15 +1,17 @@
 import { z } from 'zod'
-import { AppPaths } from '@/lib/app-paths'
+import type { OauthProvider } from '@keimelion/sdk/enums'
+import type { OauthClient } from '@/features/auth/oauth-clients'
+import { OAUTH_PROVIDER_DETAILS } from '@/features/auth/oauth-providers'
+import { buildOauthCallbackPath } from '@/lib/app-paths'
 import type { Locale } from '@/lib/i18n/locale'
 
 const WEB_APP_URL = process.env.NEXT_PUBLIC_WEB_APP_URL ?? ''
-const GOOGLE_AUTHORIZATION_URL = 'https://accounts.google.com/o/oauth2/v2/auth'
-const GOOGLE_SCOPES = 'openid email profile'
-const GOOGLE_ACCESS_DENIED_ERROR = 'access_denied'
-const PENDING_SIGN_IN_KEY = 'keimelion_google_sign_in'
+const ACCESS_DENIED_ERROR = 'access_denied'
+const PENDING_SIGN_IN_KEY = 'keimelion_oauth_sign_in'
 const RANDOM_TOKEN_BYTES = 32
 
 const pendingSignInSchema = z.object({
+  provider: z.string(),
   state: z.string(),
   codeVerifier: z.string(),
   returnPath: z.string().nullable(),
@@ -17,66 +19,67 @@ const pendingSignInSchema = z.object({
 
 type PendingSignIn = z.infer<typeof pendingSignInSchema>
 
-interface GoogleSignInRequest {
-  clientId: string
+interface OauthSignInRequest {
+  client: OauthClient
   returnPath: string | null
   locale: Locale
 }
 
-export const GoogleReturnKinds = {
+export const OauthReturnKinds = {
   AUTHORIZED: 'authorized',
   CANCELLED: 'cancelled',
   UNUSABLE: 'unusable',
 } as const
 
-export interface AuthorizedGoogleReturn {
-  kind: typeof GoogleReturnKinds.AUTHORIZED
+export interface AuthorizedOauthReturn {
+  kind: typeof OauthReturnKinds.AUTHORIZED
   code: string
   codeVerifier: string
   returnPath: string | null
 }
 
-interface FruitlessGoogleReturn {
-  kind: typeof GoogleReturnKinds.CANCELLED | typeof GoogleReturnKinds.UNUSABLE
+interface FruitlessOauthReturn {
+  kind: typeof OauthReturnKinds.CANCELLED | typeof OauthReturnKinds.UNUSABLE
   returnPath: string | null
 }
 
-export async function prepareGoogleSignIn({
-  clientId,
+export async function prepareOauthSignIn({
+  client: { provider, clientId },
   returnPath,
   locale,
-}: GoogleSignInRequest): Promise<string> {
+}: OauthSignInRequest): Promise<string> {
   const state = createRandomToken()
   const codeVerifier = createRandomToken()
   const codeChallenge = await hashCodeVerifier(codeVerifier)
-  storePendingSignIn({ state, codeVerifier, returnPath })
+  storePendingSignIn({ provider, state, codeVerifier, returnPath })
+  const { authorizationUrl, buildAuthorizationQuery } = OAUTH_PROVIDER_DETAILS[provider]
   const query = new URLSearchParams({
+    ...buildAuthorizationQuery(locale),
     client_id: clientId,
-    redirect_uri: `${WEB_APP_URL}${AppPaths.GOOGLE_CALLBACK}`,
+    redirect_uri: `${WEB_APP_URL}${buildOauthCallbackPath(provider)}`,
     response_type: 'code',
-    scope: GOOGLE_SCOPES,
     state,
     code_challenge: codeChallenge,
     code_challenge_method: 'S256',
-    prompt: 'select_account',
-    hl: locale,
   })
-  return `${GOOGLE_AUTHORIZATION_URL}?${query.toString()}`
+  return `${authorizationUrl}?${query.toString()}`
 }
 
-export function takeGoogleReturn(): AuthorizedGoogleReturn | FruitlessGoogleReturn {
+export function takeOauthReturn(
+  provider: OauthProvider,
+): AuthorizedOauthReturn | FruitlessOauthReturn {
   const query = takeUrlQuery()
   const pendingSignIn = takePendingSignIn()
   const returnPath = pendingSignIn?.returnPath ?? null
-  if (query.get('error') === GOOGLE_ACCESS_DENIED_ERROR) {
-    return { kind: GoogleReturnKinds.CANCELLED, returnPath }
+  if (query.get('error') === ACCESS_DENIED_ERROR) {
+    return { kind: OauthReturnKinds.CANCELLED, returnPath }
   }
   const code = query.get('code')
-  if (code === null || pendingSignIn?.state !== query.get('state')) {
-    return { kind: GoogleReturnKinds.UNUSABLE, returnPath }
-  }
+  const isExpected =
+    pendingSignIn?.provider === provider && pendingSignIn.state === query.get('state')
+  if (code === null || !isExpected) return { kind: OauthReturnKinds.UNUSABLE, returnPath }
   return {
-    kind: GoogleReturnKinds.AUTHORIZED,
+    kind: OauthReturnKinds.AUTHORIZED,
     code,
     codeVerifier: pendingSignIn.codeVerifier,
     returnPath,

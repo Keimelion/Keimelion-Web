@@ -9,14 +9,16 @@ import { createQueryClient } from '@/lib/query-client'
 import { createIntlWrapper, renderWithQueryClient } from '@/test/test-utils'
 import { mockDesktopViewport } from '@/test/viewport-mock'
 import { ForgotPasswordScreen } from './components/forgot-password-screen'
-import { GoogleCallbackScreen } from './components/google-callback-screen'
 import { LoginScreen } from './components/login-screen'
+import { OauthCallbackScreen } from './components/oauth-callback-screen'
 import { SignupScreen } from './components/signup-screen'
-import { getGoogleClientId } from './google-client-id'
+import { listOauthClients } from './oauth-clients'
+import type { OauthClient } from './oauth-clients'
 
 const WEB_APP_URL = 'https://app.example.com'
 const CLIENT_ID = 'client-id.apps.googleusercontent.com'
-const PENDING_SIGN_IN_KEY = 'keimelion_google_sign_in'
+const OAUTH_CLIENTS: OauthClient[] = [{ provider: 'google', clientId: CLIENT_ID }]
+const PENDING_SIGN_IN_KEY = 'keimelion_oauth_sign_in'
 const CODE = '4/0AfgeXvu-code'
 const STATE = 'state-of-this-tab'
 const CODE_VERIFIER = 'v'.repeat(43)
@@ -30,7 +32,7 @@ const authStorage = vi.hoisted(() => ({
   saveSession: vi.fn(),
   clearSession: vi.fn(),
 }))
-const authApi = vi.hoisted(() => ({ loginWithGoogle: vi.fn(), login: vi.fn(), register: vi.fn() }))
+const authApi = vi.hoisted(() => ({ loginWithOauth: vi.fn(), login: vi.fn(), register: vi.fn() }))
 const fullPageNavigation = vi.hoisted(() => ({
   navigateWithFullReload: vi.fn<(path: string) => void>(),
   isLeavingPage: vi.fn(() => false),
@@ -45,6 +47,7 @@ vi.mock('@/data-access/auth/auth.api', () => authApi)
 vi.mock('@/lib/full-page-navigation', () => fullPageNavigation)
 
 interface PendingSignIn {
+  provider: string
   state: string
   codeVerifier: string
   returnPath: string | null
@@ -55,9 +58,18 @@ function readPendingSignIn(): PendingSignIn {
 }
 
 function returnFromGoogle(query: Record<string, string>, returnPath: string | null = null): void {
-  const pendingSignIn: PendingSignIn = { state: STATE, codeVerifier: CODE_VERIFIER, returnPath }
-  sessionStorage.setItem(PENDING_SIGN_IN_KEY, JSON.stringify(pendingSignIn))
+  storePendingSignIn('google', returnPath)
   openCallback(query)
+}
+
+function storePendingSignIn(provider: string, returnPath: string | null): void {
+  const pendingSignIn: PendingSignIn = {
+    provider,
+    state: STATE,
+    codeVerifier: CODE_VERIFIER,
+    returnPath,
+  }
+  sessionStorage.setItem(PENDING_SIGN_IN_KEY, JSON.stringify(pendingSignIn))
 }
 
 function openCallback(query: Record<string, string>): void {
@@ -66,7 +78,7 @@ function openCallback(query: Record<string, string>): void {
 }
 
 function answerWithSession(isNewAccount: boolean, locale = 'en'): void {
-  authApi.loginWithGoogle.mockResolvedValue({
+  authApi.loginWithOauth.mockResolvedValue({
     accessToken: 'access',
     refreshToken: 'refresh',
     user: { ...USER, locale },
@@ -96,24 +108,24 @@ afterEach(() => {
   useLocaleStore.setState({ locale: 'en' })
 })
 
-describe('getGoogleClientId', () => {
-  it('returns null until the client id is configured', () => {
+describe('listOauthClients', () => {
+  it('leaves a provider out until its client id is configured', () => {
     vi.stubEnv('GOOGLE_CLIENT_ID', '')
-    expect(getGoogleClientId()).toBeNull()
+    expect(listOauthClients()).toEqual([])
 
     vi.stubEnv('GOOGLE_CLIENT_ID', CLIENT_ID)
-    expect(getGoogleClientId()).toBe(CLIENT_ID)
+    expect(listOauthClients()).toEqual(OAUTH_CLIENTS)
   })
 })
 
-describe('leaving for Google', () => {
+describe('leaving for the provider', () => {
   function renderLogin(returnPath: string | null): void {
     renderWithQueryClient(
       <LoginScreen
         returnPath={returnPath}
         signupHref="/auth/signup"
         legalDocuments={LEGAL_DOCUMENTS}
-        googleClientId={CLIENT_ID}
+        oauthClients={OAUTH_CLIENTS}
       />,
     )
   }
@@ -131,7 +143,7 @@ describe('leaving for Google', () => {
 
     const url = await continueWithGoogle()
 
-    const { state, codeVerifier, returnPath } = readPendingSignIn()
+    const { provider, state, codeVerifier, returnPath } = readPendingSignIn()
     expect(`${url.origin}${url.pathname}`).toBe('https://accounts.google.com/o/oauth2/v2/auth')
     expect(Object.fromEntries(url.searchParams)).toEqual({
       client_id: CLIENT_ID,
@@ -146,6 +158,7 @@ describe('leaving for Google', () => {
     })
     expect(codeVerifier).toMatch(/^[\w-]{43}$/)
     expect(url.toString()).not.toContain(codeVerifier)
+    expect(provider).toBe('google')
     expect(returnPath).toBe('/lists/42')
   })
 
@@ -185,7 +198,7 @@ describe('leaving for Google', () => {
         loginHref="/auth/login"
         returnPath={null}
         legalDocuments={LEGAL_DOCUMENTS}
-        googleClientId={CLIENT_ID}
+        oauthClients={OAUTH_CLIENTS}
       />,
     )
 
@@ -196,11 +209,11 @@ describe('leaving for Google', () => {
   })
 })
 
-describe('GoogleCallbackScreen', () => {
+describe('OauthCallbackScreen', () => {
   function renderCallback(): void {
     render(
       <QueryClientProvider client={createQueryClient()}>
-        <GoogleCallbackScreen />
+        <OauthCallbackScreen provider="google" />
       </QueryClientProvider>,
       { wrapper: createIntlWrapper(), reactStrictMode: true },
     )
@@ -215,7 +228,7 @@ describe('GoogleCallbackScreen', () => {
       expect(router.replace).toHaveBeenCalledExactlyOnceWith('/lists/42?tab=gifts')
     })
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
-    expect(authApi.loginWithGoogle).toHaveBeenCalledExactlyOnceWith({
+    expect(authApi.loginWithOauth).toHaveBeenCalledExactlyOnceWith('google', {
       code: CODE,
       codeVerifier: CODE_VERIFIER,
     })
@@ -259,7 +272,7 @@ describe('GoogleCallbackScreen', () => {
       expect(router.replace).toHaveBeenCalledWith('/auth/login?next=%2Flists%2F42')
     })
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
-    expect(authApi.loginWithGoogle).not.toHaveBeenCalled()
+    expect(authApi.loginWithOauth).not.toHaveBeenCalled()
   })
 
   it.each([
@@ -275,7 +288,7 @@ describe('GoogleCallbackScreen', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: "We couldn't log you in" }),
     ).toBeInTheDocument()
-    expect(authApi.loginWithGoogle).not.toHaveBeenCalled()
+    expect(authApi.loginWithOauth).not.toHaveBeenCalled()
   })
 
   it('never calls the API for a return this tab did not ask for', async () => {
@@ -288,7 +301,17 @@ describe('GoogleCallbackScreen', () => {
       'href',
       '/auth/login',
     )
-    expect(authApi.loginWithGoogle).not.toHaveBeenCalled()
+    expect(authApi.loginWithOauth).not.toHaveBeenCalled()
+  })
+
+  it('never calls the API when the sign-in was started with another provider', async () => {
+    storePendingSignIn('facebook', null)
+    openCallback({ code: CODE, state: STATE })
+
+    renderCallback()
+
+    expect(await screen.findByRole('alert')).toBeInTheDocument()
+    expect(authApi.loginWithOauth).not.toHaveBeenCalled()
   })
 
   it.each([
@@ -328,7 +351,7 @@ describe('GoogleCallbackScreen', () => {
       description: 'Something went wrong on our side. Please try again.',
     },
   ])('explains $error.code and keeps the way back', async ({ error, title, description }) => {
-    authApi.loginWithGoogle.mockRejectedValue(error)
+    authApi.loginWithOauth.mockRejectedValue(error)
     returnFromGoogle({ code: CODE, state: STATE }, '/lists/42')
 
     renderCallback()
@@ -346,12 +369,16 @@ describe('GoogleCallbackScreen', () => {
 })
 
 describe('ForgotPasswordScreen', () => {
-  it('tells Google accounts they have no password, once Google is offered', () => {
-    const { unmount } = renderWithQueryClient(<ForgotPasswordScreen isGoogleOffered={false} />)
-    expect(screen.queryByText(/Google/)).not.toBeInTheDocument()
+  it('tells accounts created with a provider they have no password, once one is offered', () => {
+    const { unmount } = renderWithQueryClient(<ForgotPasswordScreen oauthClients={[]} />)
+    expect(screen.queryByText(/no password to reset/)).not.toBeInTheDocument()
     unmount()
 
-    renderWithQueryClient(<ForgotPasswordScreen isGoogleOffered />)
-    expect(screen.getByText(/there's no password to reset: log in with Google\.$/)).toBeVisible()
+    renderWithQueryClient(<ForgotPasswordScreen oauthClients={OAUTH_CLIENTS} />)
+    expect(
+      screen.getByText(
+        "If you signed up with Google, there's no password to reset: log in the same way.",
+      ),
+    ).toBeVisible()
   })
 })

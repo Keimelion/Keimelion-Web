@@ -3,23 +3,24 @@
 import { AuthBackdrops, AuthShell } from '@/components/shared/auth-shell'
 import { SignupArt } from '@/features/auth/components/auth-art'
 import { AuthJourney } from '@/features/auth/components/auth-journey'
-import { GoogleSignIn } from '@/features/auth/components/google-sign-in'
+import { OauthSignIn } from '@/features/auth/components/oauth-sign-in'
 import { SignupForm } from '@/features/auth/components/signup-form'
 import type { SignupLegalDocuments } from '@/features/auth/components/signup-terms'
+import type { OauthClient } from '@/features/auth/oauth-clients'
 import { useTranslate } from '@/lib/i18n/use-translate'
 
 interface SignupScreenProps {
   loginHref: string
   returnPath: string | null
   legalDocuments: SignupLegalDocuments
-  googleClientId: string | null
+  oauthClients: OauthClient[]
 }
 
 export function SignupScreen({
   loginHref,
   returnPath,
   legalDocuments,
-  googleClientId,
+  oauthClients,
 }: SignupScreenProps): React.JSX.Element {
   const t = useTranslate()
   return (
@@ -31,9 +32,9 @@ export function SignupScreen({
       title={t('auth.signup.title')}
       backHref={loginHref}
     >
-      {googleClientId === null ? null : (
-        <GoogleSignIn
-          clientId={googleClientId}
+      {oauthClients.length === 0 ? null : (
+        <OauthSignIn
+          clients={oauthClients}
           returnPath={returnPath}
           legalDocuments={legalDocuments}
         />
@@ -41,7 +42,7 @@ export function SignupScreen({
       <SignupForm
         loginHref={loginHref}
         returnPath={returnPath}
-        legalDocuments={googleClientId === null ? legalDocuments : null}
+        legalDocuments={oauthClients.length === 0 ? legalDocuments : null}
       />
     </AuthShell>
   )

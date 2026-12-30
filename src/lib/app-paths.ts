@@ -1,3 +1,4 @@
+import type { OauthProvider } from '@keimelion/sdk/enums'
 import { buildLinkTokenFragment } from '@/lib/url-fragment'
 
 export const AppPaths = {
@@ -10,7 +11,6 @@ export const AppPaths = {
   CHECK_INBOX: '/auth/check-inbox',
   RESET_PASSWORD: '/auth/reset-password',
   CONFIRM_EMAIL_CHANGE: '/auth/confirm-email-change',
-  GOOGLE_CALLBACK: '/auth/google/callback',
   LISTS: '/lists',
   NEW_LIST: '/lists/new',
   PROFILE: '/profile',
@@ -54,6 +54,10 @@ export const BROWSE_TAG_PARAM = 'tag'
 export const BROWSE_BUDGET_PARAM = 'budget'
 
 export const BROWSE_SORT_PARAM = 'sort'
+
+export function buildOauthCallbackPath(provider: OauthProvider): string {
+  return `/auth/${provider}/callback`
+}
 
 export function buildListPath(listId: string): string {
   return `${AppPaths.LISTS}/${encodeURIComponent(listId)}`

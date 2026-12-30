@@ -1,10 +1,11 @@
+import type { OauthProvider } from '@keimelion/sdk/enums'
 import type {
   ExtensionCodeCreateResponseParsed,
   ForgotPasswordResponseParsed,
-  GoogleLoginRequestInput,
-  GoogleLoginResponseParsed,
   LoginRequestInput,
   LoginResponseParsed,
+  OauthLoginRequestInput,
+  OauthLoginResponseParsed,
   RegisterRequestInput,
   RegisterResponseParsed,
   ResendVerificationResponseParsed,
@@ -18,10 +19,11 @@ export async function login(input: LoginRequestInput): Promise<LoginResponsePars
   return apiClient.auth.login(input)
 }
 
-export async function loginWithGoogle(
-  input: GoogleLoginRequestInput,
-): Promise<GoogleLoginResponseParsed> {
-  return apiClient.auth.loginWithGoogle(input)
+export async function loginWithOauth(
+  provider: OauthProvider,
+  input: OauthLoginRequestInput,
+): Promise<OauthLoginResponseParsed> {
+  return apiClient.auth.loginWithOauth(provider, input)
 }
 
 export async function createExtensionCode(): Promise<ExtensionCodeCreateResponseParsed> {

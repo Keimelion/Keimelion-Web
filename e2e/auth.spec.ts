@@ -3,9 +3,9 @@ import type { Page } from '@playwright/test'
 import type {
   ApiErrorBodyInput,
   ForgotPasswordResponseInput,
-  GoogleLoginRequestInput,
-  GoogleLoginResponseInput,
   LoginResponseInput,
+  OauthLoginRequestInput,
+  OauthLoginResponseInput,
   RegisterResponseInput,
   ResetPasswordResponseInput,
   UserDetailInput,
@@ -71,7 +71,7 @@ const REGISTER_RESPONSE: RegisterResponseInput = {
   refreshToken: 'refresh',
   user: { ...USER, emailVerifiedAt: null, emailVerificationDeadlineAt: GRACE_DEADLINE },
 }
-const GOOGLE_LOGIN_RESPONSE: GoogleLoginResponseInput = {
+const GOOGLE_LOGIN_RESPONSE: OauthLoginResponseInput = {
   accessToken: 'access',
   refreshToken: 'refresh',
   user: { ...USER, authProvider: 'google' },
@@ -242,7 +242,7 @@ test('continuing with Google opens the page the user asked for', async ({ page, 
   await page.getByRole('button', { name: 'Continue with Google' }).click()
 
   const codeChallenge = new URL((await googleRequest).url()).searchParams.get('code_challenge')
-  const { code, codeVerifier } = (await loginRequest).postDataJSON() as GoogleLoginRequestInput
+  const { code, codeVerifier } = (await loginRequest).postDataJSON() as OauthLoginRequestInput
   expect(code).toBe(GOOGLE_CODE)
   expect(createHash('sha256').update(codeVerifier).digest('base64url')).toBe(codeChallenge)
   await expect(page).toHaveURL('/lists?tab=shared')
@@ -274,7 +274,7 @@ test('cancelling on Google goes back to the login page', async ({ page }) => {
   await heading(page, 'Log in')
 })
 
-test('a Google email that already has an account leads to its password', async ({
+test('a Google email that already has an account leads back to the login page', async ({
   page,
   api,
   consoleErrors,

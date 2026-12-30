@@ -2,19 +2,20 @@
 
 import { useMutation } from '@tanstack/react-query'
 import { useEffect } from 'react'
-import { prepareGoogleSignIn } from '@/features/auth/google-sign-in'
+import type { OauthClient } from '@/features/auth/oauth-clients'
+import { prepareOauthSignIn } from '@/features/auth/oauth-sign-in'
 import { navigateWithFullReload } from '@/lib/full-page-navigation'
 import { useLocale } from '@/lib/i18n/use-locale'
 
-interface GoogleSignIn {
+interface OauthSignIn {
   isLeaving: boolean
-  continueWithGoogle: () => void
+  continueWithProvider: () => void
 }
 
-export function useGoogleSignIn(clientId: string, returnPath: string | null): GoogleSignIn {
+export function useOauthSignIn(client: OauthClient, returnPath: string | null): OauthSignIn {
   const locale = useLocale()
   const { mutate, reset, isPending, isSuccess } = useMutation({
-    mutationFn: async () => prepareGoogleSignIn({ clientId, returnPath, locale }),
+    mutationFn: async () => prepareOauthSignIn({ client, returnPath, locale }),
     onSuccess: navigateWithFullReload,
   })
 
@@ -27,7 +28,7 @@ export function useGoogleSignIn(clientId: string, returnPath: string | null): Go
 
   return {
     isLeaving: isPending || isSuccess,
-    continueWithGoogle: () => {
+    continueWithProvider: () => {
       mutate()
     },
   }

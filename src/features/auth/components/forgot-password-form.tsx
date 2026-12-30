@@ -7,16 +7,17 @@ import { AuthTextField } from '@/features/auth/components/auth-fields'
 import { FormRootError } from '@/components/shared/form-root-error'
 import { STANDALONE_AUTH_LINK_CLASS_NAME } from '@/features/auth/components/auth-link-styles'
 import { useForgotPasswordForm } from '@/features/auth/hooks/use-forgot-password-form'
+import type { OauthClient } from '@/features/auth/oauth-clients'
+import { OAUTH_PROVIDER_DETAILS } from '@/features/auth/oauth-providers'
 import { AppPaths } from '@/lib/app-paths'
+import { useLocale } from '@/lib/i18n/use-locale'
 import { useTranslate } from '@/lib/i18n/use-translate'
 
 interface ForgotPasswordFormProps {
-  isGoogleOffered: boolean
+  oauthClients: OauthClient[]
 }
 
-export function ForgotPasswordForm({
-  isGoogleOffered,
-}: ForgotPasswordFormProps): React.JSX.Element {
+export function ForgotPasswordForm({ oauthClients }: ForgotPasswordFormProps): React.JSX.Element {
   const t = useTranslate()
   const { form, submit, isPending, sentToEmail } = useForgotPasswordForm()
   return (
@@ -29,11 +30,7 @@ export function ForgotPasswordForm({
         }}
       >
         <p className="text-body text-muted-foreground">{t('auth.forgot_password.description')}</p>
-        {isGoogleOffered ? (
-          <p className="text-small text-muted-foreground">
-            {t('auth.google.no_password_to_reset')}
-          </p>
-        ) : null}
+        {oauthClients.length === 0 ? null : <NoPasswordHint oauthClients={oauthClients} />}
         <AuthTextField
           control={form.control}
           name="email"
@@ -54,6 +51,22 @@ export function ForgotPasswordForm({
         </Link>
       </form>
     </Form>
+  )
+}
+
+interface NoPasswordHintProps {
+  oauthClients: OauthClient[]
+}
+
+function NoPasswordHint({ oauthClients }: NoPasswordHintProps): React.JSX.Element {
+  const t = useTranslate()
+  const locale = useLocale()
+  const names = oauthClients.map(({ provider }) => OAUTH_PROVIDER_DETAILS[provider].name)
+  const providers = new Intl.ListFormat(locale, { type: 'disjunction' }).format(names)
+  return (
+    <p className="text-small text-muted-foreground">
+      {t('auth.oauth.no_password_to_reset', { providers })}
+    </p>
   )
 }
 

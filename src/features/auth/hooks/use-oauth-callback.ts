@@ -4,34 +4,35 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import { ErrorCode } from '@keimelion/sdk/enums'
+import type { OauthProvider } from '@keimelion/sdk/enums'
 import type { UserDetailParsed } from '@keimelion/sdk/schemas'
 import { saveSession } from '@/data-access/_shared/auth-storage'
-import { loginWithGoogle } from '@/data-access/auth/auth.api'
+import { loginWithOauth } from '@/data-access/auth/auth.api'
 import { resolveRequestErrorId } from '@/features/auth/auth-form-errors'
-import { GoogleReturnKinds, takeGoogleReturn } from '@/features/auth/google-sign-in'
-import type { AuthorizedGoogleReturn } from '@/features/auth/google-sign-in'
+import { OauthReturnKinds, takeOauthReturn } from '@/features/auth/oauth-sign-in'
+import type { AuthorizedOauthReturn } from '@/features/auth/oauth-sign-in'
 import { hasErrorCode } from '@/lib/api-errors'
 import { AppPaths } from '@/lib/app-paths'
 import { useLocaleStore } from '@/lib/i18n/locale-store'
 import type { MessageId } from '@/lib/i18n/messages'
 import { buildAuthPathKeepingReturn } from '@/lib/login-return-path'
 
-export interface GoogleSignInFailure {
+export interface OauthSignInFailure {
   titleId: MessageId
   descriptionId: MessageId
 }
 
-interface GoogleCallback {
-  failure: GoogleSignInFailure | null
+interface OauthCallback {
+  failure: OauthSignInFailure | null
   loginPath: string
 }
 
-interface GoogleSession {
+interface OauthSession {
   user: UserDetailParsed
   nextPath: string
 }
 
-export function useGoogleCallback(): GoogleCallback {
+export function useOauthCallback(provider: OauthProvider): OauthCallback {
   const router = useRouter()
   const queryClient = useQueryClient()
   const setLocale = useLocaleStore((state) => state.setLocale)
@@ -39,7 +40,8 @@ export function useGoogleCallback(): GoogleCallback {
   const [isReturnUnusable, setIsReturnUnusable] = useState(false)
   const hasReadUrlRef = useRef(false)
   const { mutate, error } = useMutation({
-    mutationFn: openGoogleSession,
+    mutationFn: async (oauthReturn: AuthorizedOauthReturn) =>
+      openOauthSession(provider, oauthReturn),
     meta: { silent: true, skipUnauthorizedRedirect: true },
     onSuccess: ({ user, nextPath }) => {
       setLocale(user.locale)
@@ -52,20 +54,20 @@ export function useGoogleCallback(): GoogleCallback {
   useEffect(() => {
     if (hasReadUrlRef.current) return
     hasReadUrlRef.current = true
-    const googleReturn = takeGoogleReturn()
-    const returnLoginPath = buildAuthPathKeepingReturn(AppPaths.LOGIN, googleReturn.returnPath)
+    const oauthReturn = takeOauthReturn(provider)
+    const returnLoginPath = buildAuthPathKeepingReturn(AppPaths.LOGIN, oauthReturn.returnPath)
     setLoginPath(returnLoginPath)
-    switch (googleReturn.kind) {
-      case GoogleReturnKinds.AUTHORIZED:
-        mutate(googleReturn)
+    switch (oauthReturn.kind) {
+      case OauthReturnKinds.AUTHORIZED:
+        mutate(oauthReturn)
         return
-      case GoogleReturnKinds.CANCELLED:
+      case OauthReturnKinds.CANCELLED:
         router.replace(returnLoginPath)
         return
       default:
         setIsReturnUnusable(true)
     }
-  }, [mutate, router])
+  }, [mutate, provider, router])
 
   return {
     failure: isReturnUnusable || error !== null ? resolveFailure(error) : null,
@@ -73,12 +75,11 @@ export function useGoogleCallback(): GoogleCallback {
   }
 }
 
-async function openGoogleSession({
-  code,
-  codeVerifier,
-  returnPath,
-}: AuthorizedGoogleReturn): Promise<GoogleSession> {
-  const { accessToken, refreshToken, user, isNewAccount } = await loginWithGoogle({
+async function openOauthSession(
+  provider: OauthProvider,
+  { code, codeVerifier, returnPath }: AuthorizedOauthReturn,
+): Promise<OauthSession> {
+  const { accessToken, refreshToken, user, isNewAccount } = await loginWithOauth(provider, {
     code,
     codeVerifier,
   })
@@ -86,23 +87,23 @@ async function openGoogleSession({
   return { user, nextPath: returnPath ?? (isNewAccount ? AppPaths.NEW_LIST : AppPaths.LISTS) }
 }
 
-function resolveFailure(error: Error | null): GoogleSignInFailure {
+function resolveFailure(error: Error | null): OauthSignInFailure {
   if (hasErrorCode(error, ErrorCode.OAUTH_EMAIL_TAKEN)) {
     return {
-      titleId: 'auth.google.email_taken_title',
-      descriptionId: 'auth.google.email_taken_description',
+      titleId: 'auth.oauth.email_taken_title',
+      descriptionId: 'auth.oauth.email_taken_description',
     }
   }
   if (hasErrorCode(error, ErrorCode.OAUTH_EMAIL_NOT_VERIFIED)) {
     return {
-      titleId: 'auth.google.email_not_verified_title',
-      descriptionId: 'auth.google.email_not_verified_description',
+      titleId: 'auth.oauth.email_not_verified_title',
+      descriptionId: 'auth.oauth.email_not_verified_description',
     }
   }
   return {
-    titleId: 'auth.google.failed_title',
+    titleId: 'auth.oauth.failed_title',
     descriptionId: hasErrorCode(error, ErrorCode.UNAUTHORIZED)
-      ? 'auth.google.account_deleted'
+      ? 'auth.oauth.account_deleted'
       : resolveRequestErrorId(error),
   }
 }
