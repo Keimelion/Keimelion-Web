@@ -30,6 +30,7 @@ The web app is available at **http://localhost:3002** (API on 3000, BackOffice o
 | ------------------------- | ------------------------------------------------------------------------------------------- |
 | `NEXT_PUBLIC_API_URL`     | Base URL of the Keimelion API, inlined at build time                                        |
 | `NEXT_PUBLIC_WEB_APP_URL` | Public origin of this app (`metadataBase`, share links); must match the API's `WEB_APP_URL` |
+| `GOOGLE_CLIENT_ID`        | Google OAuth client id, same as the API's; empty hides "Continue with Google"               |
 
 ### Adding UI components
 

@@ -10,6 +10,7 @@ export const AppPaths = {
   CHECK_INBOX: '/auth/check-inbox',
   RESET_PASSWORD: '/auth/reset-password',
   CONFIRM_EMAIL_CHANGE: '/auth/confirm-email-change',
+  GOOGLE_CALLBACK: '/auth/google/callback',
   LISTS: '/lists',
   NEW_LIST: '/lists/new',
   PROFILE: '/profile',

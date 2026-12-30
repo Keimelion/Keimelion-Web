@@ -1,0 +1,357 @@
+import { QueryClientProvider } from '@tanstack/react-query'
+import { act, render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { ApiError, ClientErrorCode } from '@keimelion/sdk/client'
+import { ErrorCode } from '@keimelion/sdk/enums'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { useLocaleStore } from '@/lib/i18n/locale-store'
+import { createQueryClient } from '@/lib/query-client'
+import { createIntlWrapper, renderWithQueryClient } from '@/test/test-utils'
+import { mockDesktopViewport } from '@/test/viewport-mock'
+import { ForgotPasswordScreen } from './components/forgot-password-screen'
+import { GoogleCallbackScreen } from './components/google-callback-screen'
+import { LoginScreen } from './components/login-screen'
+import { SignupScreen } from './components/signup-screen'
+import { getGoogleClientId } from './google-client-id'
+
+const WEB_APP_URL = 'https://app.example.com'
+const CLIENT_ID = 'client-id.apps.googleusercontent.com'
+const PENDING_SIGN_IN_KEY = 'keimelion_google_sign_in'
+const CODE = '4/0AfgeXvu-code'
+const STATE = 'state-of-this-tab'
+const CODE_VERIFIER = 'v'.repeat(43)
+const LEGAL_DOCUMENTS = { terms: <p>The terms</p>, privacy: <p>The privacy policy</p> }
+const USER = { id: 'user-1', email: 'lea@example.com', role: 'user', locale: 'en' }
+
+const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }))
+const authStorage = vi.hoisted(() => ({
+  getStoredUser: vi.fn(() => null),
+  getRefreshToken: vi.fn(() => null),
+  saveSession: vi.fn(),
+  clearSession: vi.fn(),
+}))
+const authApi = vi.hoisted(() => ({ loginWithGoogle: vi.fn(), login: vi.fn(), register: vi.fn() }))
+const fullPageNavigation = vi.hoisted(() => ({
+  navigateWithFullReload: vi.fn<(path: string) => void>(),
+  isLeavingPage: vi.fn(() => false),
+}))
+
+vi.hoisted(() => {
+  process.env.NEXT_PUBLIC_WEB_APP_URL = 'https://app.example.com'
+})
+vi.mock('next/navigation', () => ({ useRouter: () => router }))
+vi.mock('@/data-access/_shared/auth-storage', () => authStorage)
+vi.mock('@/data-access/auth/auth.api', () => authApi)
+vi.mock('@/lib/full-page-navigation', () => fullPageNavigation)
+
+interface PendingSignIn {
+  state: string
+  codeVerifier: string
+  returnPath: string | null
+}
+
+function readPendingSignIn(): PendingSignIn {
+  return JSON.parse(sessionStorage.getItem(PENDING_SIGN_IN_KEY) ?? '{}') as PendingSignIn
+}
+
+function returnFromGoogle(query: Record<string, string>, returnPath: string | null = null): void {
+  const pendingSignIn: PendingSignIn = { state: STATE, codeVerifier: CODE_VERIFIER, returnPath }
+  sessionStorage.setItem(PENDING_SIGN_IN_KEY, JSON.stringify(pendingSignIn))
+  openCallback(query)
+}
+
+function openCallback(query: Record<string, string>): void {
+  const search = new URLSearchParams(query).toString()
+  window.history.replaceState(null, '', `/auth/google/callback?${search}`)
+}
+
+function answerWithSession(isNewAccount: boolean, locale = 'en'): void {
+  authApi.loginWithGoogle.mockResolvedValue({
+    accessToken: 'access',
+    refreshToken: 'refresh',
+    user: { ...USER, locale },
+    isNewAccount,
+  })
+}
+
+function apiError(status: number, code: ErrorCode | ClientErrorCode): ApiError {
+  return new ApiError({ status, code, message: code, metadata: {} })
+}
+
+async function hashToBase64Url(value: string): Promise<string> {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value))
+  return Buffer.from(digest).toString('base64url')
+}
+
+beforeEach(() => {
+  vi.clearAllMocks()
+  sessionStorage.clear()
+  localStorage.clear()
+  answerWithSession(false)
+  mockDesktopViewport(false)
+})
+
+afterEach(() => {
+  vi.unstubAllEnvs()
+  useLocaleStore.setState({ locale: 'en' })
+})
+
+describe('getGoogleClientId', () => {
+  it('returns null until the client id is configured', () => {
+    vi.stubEnv('GOOGLE_CLIENT_ID', '')
+    expect(getGoogleClientId()).toBeNull()
+
+    vi.stubEnv('GOOGLE_CLIENT_ID', CLIENT_ID)
+    expect(getGoogleClientId()).toBe(CLIENT_ID)
+  })
+})
+
+describe('leaving for Google', () => {
+  function renderLogin(returnPath: string | null): void {
+    renderWithQueryClient(
+      <LoginScreen
+        returnPath={returnPath}
+        signupHref="/auth/signup"
+        legalDocuments={LEGAL_DOCUMENTS}
+        googleClientId={CLIENT_ID}
+      />,
+    )
+  }
+
+  async function continueWithGoogle(): Promise<URL> {
+    await userEvent.click(screen.getByRole('button', { name: 'Continue with Google' }))
+    await waitFor(() => {
+      expect(fullPageNavigation.navigateWithFullReload).toHaveBeenCalled()
+    })
+    return new URL(fullPageNavigation.navigateWithFullReload.mock.lastCall?.[0] ?? '')
+  }
+
+  it('asks Google for a code tied to this tab', async () => {
+    renderLogin('/lists/42')
+
+    const url = await continueWithGoogle()
+
+    const { state, codeVerifier, returnPath } = readPendingSignIn()
+    expect(`${url.origin}${url.pathname}`).toBe('https://accounts.google.com/o/oauth2/v2/auth')
+    expect(Object.fromEntries(url.searchParams)).toEqual({
+      client_id: CLIENT_ID,
+      redirect_uri: `${WEB_APP_URL}/auth/google/callback`,
+      response_type: 'code',
+      scope: 'openid email profile',
+      state,
+      code_challenge: await hashToBase64Url(codeVerifier),
+      code_challenge_method: 'S256',
+      prompt: 'select_account',
+      hl: 'en',
+    })
+    expect(codeVerifier).toMatch(/^[\w-]{43}$/)
+    expect(url.toString()).not.toContain(codeVerifier)
+    expect(returnPath).toBe('/lists/42')
+  })
+
+  it('draws new secrets on every attempt', async () => {
+    renderLogin(null)
+    await continueWithGoogle()
+    const firstAttempt = readPendingSignIn()
+
+    act(() => {
+      window.dispatchEvent(new Event('pageshow'))
+    })
+    await continueWithGoogle()
+
+    const secondAttempt = readPendingSignIn()
+    expect(secondAttempt.state).not.toBe(firstAttempt.state)
+    expect(secondAttempt.codeVerifier).not.toBe(firstAttempt.codeVerifier)
+  })
+
+  it('makes the button usable again when the browser goes back from Google', async () => {
+    renderLogin(null)
+    await continueWithGoogle()
+    const button = screen.getByRole('button', { name: 'Continue with Google' })
+    expect(button).toHaveAttribute('aria-busy', 'true')
+
+    act(() => {
+      window.dispatchEvent(new Event('pageshow'))
+    })
+
+    await waitFor(() => {
+      expect(button).not.toHaveAttribute('aria-busy')
+    })
+  })
+
+  it('shows the terms once on the sign-up page, for Google and the form alike', async () => {
+    renderWithQueryClient(
+      <SignupScreen
+        loginHref="/auth/login"
+        returnPath={null}
+        legalDocuments={LEGAL_DOCUMENTS}
+        googleClientId={CLIENT_ID}
+      />,
+    )
+
+    expect(screen.getByRole('button', { name: 'Continue with Google' })).toBeInTheDocument()
+    expect(screen.getByText(/^By continuing, you accept/)).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('link', { name: 'Terms of use' }))
+    expect(await screen.findByText('The terms')).toBeVisible()
+  })
+})
+
+describe('GoogleCallbackScreen', () => {
+  function renderCallback(): void {
+    render(
+      <QueryClientProvider client={createQueryClient()}>
+        <GoogleCallbackScreen />
+      </QueryClientProvider>,
+      { wrapper: createIntlWrapper(), reactStrictMode: true },
+    )
+  }
+
+  it('opens the session once, even when StrictMode replays effects, and leaves no trace of the code', async () => {
+    returnFromGoogle({ code: CODE, state: STATE }, '/lists/42?tab=gifts')
+
+    renderCallback()
+
+    await waitFor(() => {
+      expect(router.replace).toHaveBeenCalledExactlyOnceWith('/lists/42?tab=gifts')
+    })
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(authApi.loginWithGoogle).toHaveBeenCalledExactlyOnceWith({
+      code: CODE,
+      codeVerifier: CODE_VERIFIER,
+    })
+    expect(authStorage.saveSession).toHaveBeenCalledWith('access', 'refresh', USER)
+    expect(router.refresh).toHaveBeenCalledOnce()
+    expect(window.location.search).toBe('')
+    expect(sessionStorage.getItem(PENDING_SIGN_IN_KEY)).toBeNull()
+  })
+
+  it.each([
+    { account: 'a new account', isNewAccount: true, nextPath: '/lists/new' },
+    { account: 'a known account', isNewAccount: false, nextPath: '/lists' },
+  ])('takes $account to $nextPath by default', async ({ isNewAccount, nextPath }) => {
+    answerWithSession(isNewAccount)
+    returnFromGoogle({ code: CODE, state: STATE })
+
+    renderCallback()
+
+    await waitFor(() => {
+      expect(router.replace).toHaveBeenCalledWith(nextPath)
+    })
+  })
+
+  it('applies the account language on the device', async () => {
+    answerWithSession(false, 'fr')
+    returnFromGoogle({ code: CODE, state: STATE })
+
+    renderCallback()
+
+    await waitFor(() => {
+      expect(useLocaleStore.getState().locale).toBe('fr')
+    })
+  })
+
+  it('goes back to the login page without an error when the visitor cancels', async () => {
+    returnFromGoogle({ error: 'access_denied', state: STATE }, '/lists/42')
+
+    renderCallback()
+
+    await waitFor(() => {
+      expect(router.replace).toHaveBeenCalledWith('/auth/login?next=%2Flists%2F42')
+    })
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(authApi.loginWithGoogle).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    { reason: 'the state is not the one of this tab', query: { code: CODE, state: 'forged' } },
+    { reason: 'the state is missing', query: { code: CODE } },
+    { reason: 'the code is missing', query: { state: STATE } },
+    { reason: 'Google reports an error', query: { error: 'server_error', state: STATE } },
+  ])('never calls the API when $reason', async ({ query }) => {
+    returnFromGoogle(query)
+
+    renderCallback()
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: "We couldn't log you in" }),
+    ).toBeInTheDocument()
+    expect(authApi.loginWithGoogle).not.toHaveBeenCalled()
+  })
+
+  it('never calls the API for a return this tab did not ask for', async () => {
+    openCallback({ code: CODE, state: STATE })
+
+    renderCallback()
+
+    expect(await screen.findByRole('alert')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Back to log in' })).toHaveAttribute(
+      'href',
+      '/auth/login',
+    )
+    expect(authApi.loginWithGoogle).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    {
+      error: apiError(409, ErrorCode.OAUTH_EMAIL_TAKEN),
+      title: 'You already have an account',
+      description: /^A Keimêlion account already uses the email of your Google account\./,
+    },
+    {
+      error: apiError(403, ErrorCode.OAUTH_EMAIL_NOT_VERIFIED),
+      title: "Google hasn't verified your email",
+      description: /^Verify it in your Google account, then try again\./,
+    },
+    {
+      error: apiError(403, ErrorCode.ACCOUNT_BANNED),
+      title: "We couldn't log you in",
+      description: 'This account has been suspended.',
+    },
+    {
+      error: apiError(401, ErrorCode.UNAUTHORIZED),
+      title: "We couldn't log you in",
+      description: 'This account was deleted.',
+    },
+    {
+      error: apiError(429, ErrorCode.RATE_LIMIT_EXCEEDED),
+      title: "We couldn't log you in",
+      description: 'Too many attempts. Wait a minute, then try again.',
+    },
+    {
+      error: apiError(0, ClientErrorCode.NETWORK_ERROR),
+      title: "We couldn't log you in",
+      description: /^We can't reach Keimêlion right now\./,
+    },
+    {
+      error: apiError(502, ErrorCode.OAUTH_PROVIDER_UNAVAILABLE),
+      title: "We couldn't log you in",
+      description: 'Something went wrong on our side. Please try again.',
+    },
+  ])('explains $error.code and keeps the way back', async ({ error, title, description }) => {
+    authApi.loginWithGoogle.mockRejectedValue(error)
+    returnFromGoogle({ code: CODE, state: STATE }, '/lists/42')
+
+    renderCallback()
+
+    expect(await screen.findByRole('heading', { level: 1, name: title })).toBeInTheDocument()
+    expect(screen.getByRole('alert')).toHaveTextContent(description)
+    expect(screen.getByRole('link', { name: 'Back to log in' })).toHaveAttribute(
+      'href',
+      '/auth/login?next=%2Flists%2F42',
+    )
+    expect(authStorage.saveSession).not.toHaveBeenCalled()
+    expect(authStorage.clearSession).not.toHaveBeenCalled()
+    expect(router.replace).not.toHaveBeenCalled()
+  })
+})
+
+describe('ForgotPasswordScreen', () => {
+  it('tells Google accounts they have no password, once Google is offered', () => {
+    const { unmount } = renderWithQueryClient(<ForgotPasswordScreen isGoogleOffered={false} />)
+    expect(screen.queryByText(/Google/)).not.toBeInTheDocument()
+    unmount()
+
+    renderWithQueryClient(<ForgotPasswordScreen isGoogleOffered />)
+    expect(screen.getByText(/there's no password to reset: log in with Google\.$/)).toBeVisible()
+  })
+})

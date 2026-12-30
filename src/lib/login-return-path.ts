@@ -38,6 +38,10 @@ export function resolveLoginReturnPath(rawReturnPath: string | null): string {
   return parsed.success ? parsed.data : DEFAULT_LOGIN_RETURN_PATH
 }
 
+export function resolveRequestedReturnPath(rawReturnPath: string | null): string | null {
+  return rawReturnPath === null ? null : resolveLoginReturnPath(rawReturnPath)
+}
+
 function isInternalPath(value: string): boolean {
   if (!value.startsWith('/') || value.startsWith('//') || value.includes('\\')) return false
   const url = new URL(value, INTERNAL_ORIGIN)

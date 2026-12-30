@@ -10,7 +10,13 @@ import { useForgotPasswordForm } from '@/features/auth/hooks/use-forgot-password
 import { AppPaths } from '@/lib/app-paths'
 import { useTranslate } from '@/lib/i18n/use-translate'
 
-export function ForgotPasswordForm(): React.JSX.Element {
+interface ForgotPasswordFormProps {
+  isGoogleOffered: boolean
+}
+
+export function ForgotPasswordForm({
+  isGoogleOffered,
+}: ForgotPasswordFormProps): React.JSX.Element {
   const t = useTranslate()
   const { form, submit, isPending, sentToEmail } = useForgotPasswordForm()
   return (
@@ -23,6 +29,11 @@ export function ForgotPasswordForm(): React.JSX.Element {
         }}
       >
         <p className="text-body text-muted-foreground">{t('auth.forgot_password.description')}</p>
+        {isGoogleOffered ? (
+          <p className="text-small text-muted-foreground">
+            {t('auth.google.no_password_to_reset')}
+          </p>
+        ) : null}
         <AuthTextField
           control={form.control}
           name="email"

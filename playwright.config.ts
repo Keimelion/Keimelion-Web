@@ -22,6 +22,7 @@ export default defineConfig({
     command: 'npm run start',
     env: {
       ENABLE_DEV_PAGES: 'true',
+      GOOGLE_CLIENT_ID: 'e2e-google-client-id',
       API_INTERNAL_URL: `http://localhost:${String(SERVER_API_MOCK_PORT)}`,
     },
     url: BASE_URL,

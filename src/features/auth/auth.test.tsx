@@ -681,7 +681,14 @@ describe('VerifyEmailScreen', () => {
 
 describe('LoginScreen', () => {
   function renderLogin(): void {
-    renderWithQueryClient(<LoginScreen returnPath="/lists/42" signupHref="/auth/signup" />)
+    renderWithQueryClient(
+      <LoginScreen
+        returnPath="/lists/42"
+        signupHref="/auth/signup"
+        legalDocuments={{ terms: null, privacy: null }}
+        googleClientId={null}
+      />,
+    )
   }
 
   async function submitLogin(email: string, password: string): Promise<void> {
@@ -824,7 +831,12 @@ describe('SignupScreen', () => {
 
   it('shows the password rule and checks the fields inline', async () => {
     renderWithQueryClient(
-      <SignupScreen loginHref="/auth/login" returnPath={null} legalDocuments={LEGAL_DOCUMENTS} />,
+      <SignupScreen
+        loginHref="/auth/login"
+        returnPath={null}
+        legalDocuments={LEGAL_DOCUMENTS}
+        googleClientId={null}
+      />,
     )
 
     expect(
@@ -841,7 +853,12 @@ describe('SignupScreen', () => {
 
   it('asks for a username no longer than the profile allows', async () => {
     renderWithQueryClient(
-      <SignupScreen loginHref="/auth/login" returnPath={null} legalDocuments={LEGAL_DOCUMENTS} />,
+      <SignupScreen
+        loginHref="/auth/login"
+        returnPath={null}
+        legalDocuments={LEGAL_DOCUMENTS}
+        googleClientId={null}
+      />,
     )
 
     await fillSignup('a'.repeat(USERNAME_MAX_LENGTH + 1), STORED_EMAIL, 'a long sentence works')
@@ -852,7 +869,12 @@ describe('SignupScreen', () => {
 
   it('signs the new account in and opens the onboarding right away', async () => {
     renderWithQueryClient(
-      <SignupScreen loginHref="/auth/login" returnPath={null} legalDocuments={LEGAL_DOCUMENTS} />,
+      <SignupScreen
+        loginHref="/auth/login"
+        returnPath={null}
+        legalDocuments={LEGAL_DOCUMENTS}
+        googleClientId={null}
+      />,
     )
 
     await fillSignup('Léa', 'Lea@Example.com', 'a long sentence works')
@@ -874,6 +896,7 @@ describe('SignupScreen', () => {
         loginHref="/auth/login?next=%2Finvites%2Faccept"
         returnPath="/invites/accept"
         legalDocuments={LEGAL_DOCUMENTS}
+        googleClientId={null}
       />,
     )
 
@@ -887,7 +910,12 @@ describe('SignupScreen', () => {
   it('shows a taken email under the email field', async () => {
     authApi.register.mockRejectedValue(apiError(409, ErrorCode.CONFLICT))
     renderWithQueryClient(
-      <SignupScreen loginHref="/auth/login" returnPath={null} legalDocuments={LEGAL_DOCUMENTS} />,
+      <SignupScreen
+        loginHref="/auth/login"
+        returnPath={null}
+        legalDocuments={LEGAL_DOCUMENTS}
+        googleClientId={null}
+      />,
     )
 
     await fillSignup('Léa', STORED_EMAIL, 'a long sentence works')
@@ -901,7 +929,12 @@ describe('SignupScreen', () => {
   it('shows a taken username under the username field', async () => {
     authApi.register.mockRejectedValue(apiError(409, ErrorCode.USERNAME_TAKEN))
     renderWithQueryClient(
-      <SignupScreen loginHref="/auth/login" returnPath={null} legalDocuments={LEGAL_DOCUMENTS} />,
+      <SignupScreen
+        loginHref="/auth/login"
+        returnPath={null}
+        legalDocuments={LEGAL_DOCUMENTS}
+        googleClientId={null}
+      />,
     )
 
     await fillSignup('Léa', STORED_EMAIL, 'a long sentence works')
@@ -915,7 +948,12 @@ describe('SignupScreen', () => {
   it('opens the terms in a sheet without losing the form', async () => {
     const user = userEvent.setup()
     renderWithQueryClient(
-      <SignupScreen loginHref="/auth/login" returnPath={null} legalDocuments={LEGAL_DOCUMENTS} />,
+      <SignupScreen
+        loginHref="/auth/login"
+        returnPath={null}
+        legalDocuments={LEGAL_DOCUMENTS}
+        googleClientId={null}
+      />,
     )
     await user.type(screen.getByLabelText('Username'), 'Léa')
 
@@ -939,7 +977,7 @@ describe('SignupScreen', () => {
 describe('ForgotPasswordScreen', () => {
   it('confirms the link was sent without telling whether the account exists', async () => {
     const user = userEvent.setup()
-    renderWithQueryClient(<ForgotPasswordScreen />)
+    renderWithQueryClient(<ForgotPasswordScreen isGoogleOffered={false} />)
 
     await user.type(screen.getByLabelText('Email'), STORED_EMAIL)
     await user.click(screen.getByRole('button', { name: 'Send the link' }))
@@ -953,7 +991,7 @@ describe('ForgotPasswordScreen', () => {
   it('shows a rate limit inline', async () => {
     authApi.requestPasswordReset.mockRejectedValue(apiError(429, ErrorCode.RATE_LIMIT_EXCEEDED))
     const user = userEvent.setup()
-    renderWithQueryClient(<ForgotPasswordScreen />)
+    renderWithQueryClient(<ForgotPasswordScreen isGoogleOffered={false} />)
 
     await user.type(screen.getByLabelText('Email'), STORED_EMAIL)
     await user.click(screen.getByRole('button', { name: 'Send the link' }))

@@ -57,6 +57,9 @@
   --color-raised: var(--raised);
   --color-sunken: var(--sunken);
   --color-photo-surface: var(--photo-surface);
+  --color-google-button: var(--google-button);
+  --color-google-button-rule: var(--google-button-rule);
+  --color-on-google-button: var(--on-google-button);
   --color-rule: var(--rule);
   --color-rule-strong: var(--rule-strong);
   --color-ink: var(--ink);

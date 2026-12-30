@@ -1,7 +1,6 @@
 'use client'
 
 import Link from 'next/link'
-import { useState } from 'react'
 import type { UseFormReturn } from 'react-hook-form'
 import { MIN_PASSWORD_LENGTH } from '@keimelion/sdk/schemas'
 import { Button } from '@/components/ui/button'
@@ -13,14 +12,12 @@ import { INLINE_LINK_CLASS_NAME } from '@/components/shared/inline-link-styles'
 import { SignupTerms } from '@/features/auth/components/signup-terms'
 import type { SignupLegalDocuments } from '@/features/auth/components/signup-terms'
 import { useSignupForm } from '@/features/auth/hooks/use-signup-form'
-import { LegalDocumentSheet } from '@/features/legal/components/legal-document-sheet'
-import type { OpenLegalDocument } from '@/features/legal/components/legal-document-sheet'
 import { useTranslate } from '@/lib/i18n/use-translate'
 
 interface SignupFormProps {
   loginHref: string
   returnPath: string | null
-  legalDocuments: SignupLegalDocuments
+  legalDocuments: SignupLegalDocuments | null
 }
 
 export function SignupForm({
@@ -30,7 +27,6 @@ export function SignupForm({
 }: SignupFormProps): React.JSX.Element {
   const t = useTranslate()
   const { form, submit, isPending } = useSignupForm(returnPath)
-  const [openLegalDocument, setOpenLegalDocument] = useState<OpenLegalDocument | null>(null)
   return (
     <Form {...form}>
       <form
@@ -41,7 +37,9 @@ export function SignupForm({
         }}
       >
         <SignupFields form={form} isPending={isPending} />
-        <SignupTerms legalDocuments={legalDocuments} onOpenDocument={setOpenLegalDocument} />
+        {legalDocuments === null ? null : (
+          <SignupTerms messageId="auth.signup.terms" legalDocuments={legalDocuments} />
+        )}
         <FormRootError message={form.formState.errors.root?.server?.message} />
         <Button type="submit" className="w-full" isLoading={isPending}>
           {t('auth.signup.submit')}
@@ -53,12 +51,6 @@ export function SignupForm({
           </Link>
         </p>
       </form>
-      <LegalDocumentSheet
-        legalDocument={openLegalDocument}
-        onClose={() => {
-          setOpenLegalDocument(null)
-        }}
-      />
     </Form>
   )
 }

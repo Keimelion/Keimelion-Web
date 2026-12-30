@@ -1,7 +1,10 @@
+import { createHash } from 'node:crypto'
 import type { Page } from '@playwright/test'
 import type {
   ApiErrorBodyInput,
   ForgotPasswordResponseInput,
+  GoogleLoginRequestInput,
+  GoogleLoginResponseInput,
   LoginResponseInput,
   RegisterResponseInput,
   ResetPasswordResponseInput,
@@ -17,13 +20,18 @@ import { expect, expectNoAccessibilityViolations, test } from './support/test'
 
 const LOGIN_ROUTE = 'POST /v1/auth/login'
 const REGISTER_ROUTE = 'POST /v1/auth/register'
+const GOOGLE_LOGIN_ROUTE = 'POST /v1/auth/oauth/google'
+const GOOGLE_AUTHORIZATION_URL = 'https://accounts.google.com/o/oauth2/v2/auth'
+const GOOGLE_CODE = '4/0AfgeXvu-code'
 const FORGOT_PASSWORD_ROUTE = 'POST /v1/auth/forgot-password'
 const RESET_PASSWORD_ROUTE = 'POST /v1/auth/reset-password'
 const HTTP_OK = 200
 const HTTP_CREATED = 201
+const HTTP_FOUND = 302
 const HTTP_BAD_REQUEST = 400
 const HTTP_UNAUTHORIZED = 401
 const HTTP_FORBIDDEN = 403
+const HTTP_CONFLICT = 409
 const RESET_TOKEN = 'a'.repeat(64)
 const PASSWORD = 'a long sentence works'
 const CURRENT_USER_ROUTE = 'GET /v1/users/me'
@@ -63,6 +71,12 @@ const REGISTER_RESPONSE: RegisterResponseInput = {
   refreshToken: 'refresh',
   user: { ...USER, emailVerifiedAt: null, emailVerificationDeadlineAt: GRACE_DEADLINE },
 }
+const GOOGLE_LOGIN_RESPONSE: GoogleLoginResponseInput = {
+  accessToken: 'access',
+  refreshToken: 'refresh',
+  user: { ...USER, authProvider: 'google' },
+  isNewAccount: false,
+}
 const FORGOT_PASSWORD_RESPONSE: ForgotPasswordResponseInput = {
   message: 'If this email is registered, a reset link has been sent',
 }
@@ -89,6 +103,21 @@ async function logIn(page: Page, email: string): Promise<void> {
   await page.getByRole('button', { name: 'Log in' }).click()
 }
 
+async function answerAsGoogle(page: Page, answer: Record<string, string>): Promise<void> {
+  await page.route(`${GOOGLE_AUTHORIZATION_URL}?*`, async (route) => {
+    const request = new URL(route.request().url()).searchParams
+    const callbackUrl = new URL(request.get('redirect_uri') ?? '')
+    callbackUrl.search = new URLSearchParams({
+      ...answer,
+      state: request.get('state') ?? '',
+    }).toString()
+    await route.fulfill({
+      status: HTTP_FOUND,
+      headers: { location: callbackUrl.toString() },
+    })
+  })
+}
+
 for (const colorScheme of COLOR_SCHEMES) {
   test.describe(`${colorScheme} theme`, () => {
     test.use({ colorScheme })
@@ -101,6 +130,7 @@ for (const colorScheme of COLOR_SCHEMES) {
       { path: '/auth/signup', title: 'Create your account' },
       { path: '/auth/forgot-password', title: 'Forgot your password?' },
       { path: `/auth/reset-password#token=${RESET_TOKEN}`, title: 'New password' },
+      { path: '/auth/google/callback', title: "We couldn't log you in" },
     ]) {
       test(`${path.split('#')[0] ?? path} has no accessibility violation at ${size}`, async ({
         page,
@@ -200,6 +230,71 @@ test('signing up keeps the form while reading the terms, then opens the onboardi
 
   await expect(page).toHaveURL('/lists/new')
   await expect(page.getByText('Confirm your email, 7 days left')).toBeVisible()
+})
+
+test('continuing with Google opens the page the user asked for', async ({ page, api }) => {
+  api.respond(GOOGLE_LOGIN_ROUTE, { status: HTTP_OK, body: GOOGLE_LOGIN_RESPONSE })
+  await answerAsGoogle(page, { code: GOOGLE_CODE })
+  await page.goto('/auth/login?next=%2Flists%3Ftab%3Dshared')
+
+  const googleRequest = page.waitForRequest(`${GOOGLE_AUTHORIZATION_URL}?*`)
+  const loginRequest = page.waitForRequest('**/v1/auth/oauth/google')
+  await page.getByRole('button', { name: 'Continue with Google' }).click()
+
+  const codeChallenge = new URL((await googleRequest).url()).searchParams.get('code_challenge')
+  const { code, codeVerifier } = (await loginRequest).postDataJSON() as GoogleLoginRequestInput
+  expect(code).toBe(GOOGLE_CODE)
+  expect(createHash('sha256').update(codeVerifier).digest('base64url')).toBe(codeChallenge)
+  await expect(page).toHaveURL('/lists?tab=shared')
+  await expect(page.getByRole('heading', { level: 1, name: 'My lists' })).toBeVisible()
+})
+
+test('a first visit with Google opens the onboarding', async ({ page, api }) => {
+  api.respond(GOOGLE_LOGIN_ROUTE, {
+    status: HTTP_OK,
+    body: { ...GOOGLE_LOGIN_RESPONSE, isNewAccount: true },
+  })
+  await answerAsGoogle(page, { code: GOOGLE_CODE })
+  await page.goto('/auth/signup')
+
+  await page.getByRole('button', { name: 'Continue with Google' }).click()
+
+  await expect(page).toHaveURL('/lists/new')
+})
+
+test('cancelling on Google goes back to the login page', async ({ page }) => {
+  await answerAsGoogle(page, { error: 'access_denied' })
+  await page.goto('/auth/login?next=%2Fprofile')
+
+  const callback = page.waitForRequest('**/auth/google/callback?*')
+  await page.getByRole('button', { name: 'Continue with Google' }).click()
+
+  await callback
+  await expect(page).toHaveURL('/auth/login?next=%2Fprofile')
+  await heading(page, 'Log in')
+})
+
+test('a Google email that already has an account leads to its password', async ({
+  page,
+  api,
+  consoleErrors,
+}) => {
+  api.respond(GOOGLE_LOGIN_ROUTE, {
+    status: HTTP_CONFLICT,
+    body: errorBody('OAUTH_EMAIL_TAKEN'),
+  })
+  await answerAsGoogle(page, { code: GOOGLE_CODE })
+  await page.goto('/auth/login?next=%2Fprofile')
+
+  await page.getByRole('button', { name: 'Continue with Google' }).click()
+
+  await heading(page, 'You already have an account')
+  await expect(page).toHaveURL('/auth/google/callback')
+  await expect(page.getByRole('link', { name: 'Back to log in' })).toHaveAttribute(
+    'href',
+    '/auth/login?next=%2Fprofile',
+  )
+  expectOnlyFailedResourceErrors(consoleErrors)
 })
 
 test('forgot password confirms without revealing the account', async ({ page, api }) => {

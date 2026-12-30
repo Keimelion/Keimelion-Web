@@ -1,6 +1,8 @@
 import type {
   ExtensionCodeCreateResponseParsed,
   ForgotPasswordResponseParsed,
+  GoogleLoginRequestInput,
+  GoogleLoginResponseParsed,
   LoginRequestInput,
   LoginResponseParsed,
   RegisterRequestInput,
@@ -14,6 +16,12 @@ import { apiClient } from '@/data-access/_shared/client'
 
 export async function login(input: LoginRequestInput): Promise<LoginResponseParsed> {
   return apiClient.auth.login(input)
+}
+
+export async function loginWithGoogle(
+  input: GoogleLoginRequestInput,
+): Promise<GoogleLoginResponseParsed> {
+  return apiClient.auth.loginWithGoogle(input)
 }
 
 export async function createExtensionCode(): Promise<ExtensionCodeCreateResponseParsed> {

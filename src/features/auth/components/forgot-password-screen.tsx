@@ -6,7 +6,13 @@ import { ForgotPasswordForm } from '@/features/auth/components/forgot-password-f
 import { AppPaths } from '@/lib/app-paths'
 import { useTranslate } from '@/lib/i18n/use-translate'
 
-export function ForgotPasswordScreen(): React.JSX.Element {
+interface ForgotPasswordScreenProps {
+  isGoogleOffered: boolean
+}
+
+export function ForgotPasswordScreen({
+  isGoogleOffered,
+}: ForgotPasswordScreenProps): React.JSX.Element {
   const t = useTranslate()
   return (
     <AuthShell
@@ -17,7 +23,7 @@ export function ForgotPasswordScreen(): React.JSX.Element {
       title={t('auth.forgot_password.title')}
       backHref={AppPaths.LOGIN}
     >
-      <ForgotPasswordForm />
+      <ForgotPasswordForm isGoogleOffered={isGoogleOffered} />
     </AuthShell>
   )
 }

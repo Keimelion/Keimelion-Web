@@ -139,6 +139,10 @@
   --photo-brightness: 1;
   --photo-surface: #ffffff;
 
+  --google-button: #ffffff;
+  --google-button-rule: #747775;
+  --on-google-button: #1f1f1f;
+
   --radius: 0.5rem;
 
   color-scheme: light;
@@ -252,6 +256,10 @@
   --reserved-opacity: 0.9;
   --photo-brightness: 0.9;
   --photo-surface: #f4efe4;
+
+  --google-button: #131314;
+  --google-button-rule: #8e918f;
+  --on-google-button: #e3e3e3;
 
   color-scheme: dark;
 }

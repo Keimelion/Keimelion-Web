@@ -32,7 +32,7 @@ interface LoginForm {
   isPending: boolean
 }
 
-export function useLoginForm(returnPath: string): LoginForm {
+export function useLoginForm(returnPath: string | null): LoginForm {
   const router = useRouter()
   const queryClient = useQueryClient()
   const loginMutation = useLogin()
@@ -48,7 +48,7 @@ export function useLoginForm(returnPath: string): LoginForm {
       onSuccess: (user) => {
         setLocale(user.locale)
         queryClient.clear()
-        router.replace(returnPath)
+        router.replace(returnPath ?? AppPaths.LISTS)
         router.refresh()
       },
       onError: (error) => {

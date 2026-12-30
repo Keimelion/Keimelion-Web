@@ -1,11 +1,14 @@
 import type { Metadata } from 'next'
 import { LoginScreen } from '@/features/auth/components/login-screen'
+import { getGoogleClientId } from '@/features/auth/google-client-id'
+import { LegalDocument } from '@/features/legal/components/legal-document'
+import { LegalPages } from '@/features/legal/legal-pages'
 import { AppPaths, LOGIN_RETURN_PARAM } from '@/lib/app-paths'
 import { getServerTranslate } from '@/lib/i18n/server-translate'
 import {
   buildAuthPathKeepingReturn,
   readSearchParam,
-  resolveLoginReturnPath,
+  resolveRequestedReturnPath,
 } from '@/lib/login-return-path'
 
 interface LoginPageProps {
@@ -23,8 +26,13 @@ export default async function LoginPage({
   const rawReturnPath = readSearchParam(await searchParams, LOGIN_RETURN_PARAM)
   return (
     <LoginScreen
-      returnPath={resolveLoginReturnPath(rawReturnPath)}
+      returnPath={resolveRequestedReturnPath(rawReturnPath)}
       signupHref={buildAuthPathKeepingReturn(AppPaths.SIGNUP, rawReturnPath)}
+      legalDocuments={{
+        terms: <LegalDocument page={LegalPages.TERMS} />,
+        privacy: <LegalDocument page={LegalPages.PRIVACY} />,
+      }}
+      googleClientId={getGoogleClientId()}
     />
   )
 }
