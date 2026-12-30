@@ -182,7 +182,7 @@ To add a provider, once the API has its part (same section in its `CLAUDE.md`) a
 1. `external-providers.ts`: its name, logo (in `public/`), authorization URL and query.
 2. `offered-providers.ts`: the server variable that holds its client id, also added to `.env.example` and to the compose file of the Infra repo. Empty: no button.
 
-Then say on the privacy and cookies pages, in both languages, what the provider gives us and what it learns. The screens, texts, colours, callback page and profile need no change.
+Then say on the privacy and cookies pages, in both languages, what the provider gives us and what it learns. The screens, texts, colours, callback page and profile need no change, unless the API gains an error code for this provider: give it a message in `use-external-callback.ts`.
 
 ### Explorer (`/browse`)
 
