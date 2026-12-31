@@ -34,7 +34,7 @@ export function JourneyBow({ phase, hasArrived, onArrive }: JourneyBowProps): Re
         offsetRotate: '0deg',
         offsetAnchor: '50% 150%',
       }}
-      className="absolute top-0 left-0 z-10 flex size-[46px] items-center justify-center rounded-pill bg-raised text-brand shadow-float"
+      className="light absolute top-0 left-0 z-10 flex size-[46px] items-center justify-center rounded-pill bg-raised text-brand shadow-float"
     >
       <BowIcon className="size-8" />
     </motion.span>

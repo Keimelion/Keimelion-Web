@@ -2,17 +2,22 @@ import { z } from 'zod'
 import {
   emailInputSchema,
   newPasswordInputSchema,
+  optionalUsernameInputSchema,
   usernameInputSchema,
 } from '@/features/auth/auth.input-schemas'
 import { LOCALES } from '@/lib/i18n/locale'
 import { translate } from '@/lib/i18n/translate'
 
-export const personalInfoInputSchema = z.object({
-  username: usernameInputSchema,
-  locale: z.enum(LOCALES),
-})
+export function buildPersonalInfoInputSchema(isUsernameOptional: boolean) {
+  return z.object({
+    username: isUsernameOptional ? optionalUsernameInputSchema : usernameInputSchema,
+    locale: z.enum(LOCALES),
+  })
+}
 
-export type PersonalInfoInput = z.infer<typeof personalInfoInputSchema>
+export type PersonalInfoFormValues = z.input<ReturnType<typeof buildPersonalInfoInputSchema>>
+
+export type PersonalInfoInput = z.output<ReturnType<typeof buildPersonalInfoInputSchema>>
 
 export const changePasswordInputSchema = z
   .object({

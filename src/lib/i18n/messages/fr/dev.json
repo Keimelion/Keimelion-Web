@@ -34,6 +34,7 @@
   "dev.kit.buttons.kicker": "en pilule, avec un peu de poids",
   "dev.kit.buttons.live_states": "Le survol, l'appui et le focus sont réels : pointez un bouton, appuyez dessus ou atteignez-le avec Tab.",
   "dev.kit.buttons.reserve": "Réserver",
+  "dev.kit.buttons.large": "Grand",
   "dev.kit.buttons.small": "Petit",
   "dev.kit.buttons.disabled": "Désactivé",
   "dev.kit.buttons.loading": "Enregistrement",

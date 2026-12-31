@@ -13,8 +13,11 @@ import {
   resolveRequestErrorId,
 } from '@/features/auth/auth-form-errors'
 import type { AuthFormError } from '@/features/auth/auth-form-errors'
-import { personalInfoInputSchema } from '@/features/profile/profile.input-schemas'
-import type { PersonalInfoInput } from '@/features/profile/profile.input-schemas'
+import { buildPersonalInfoInputSchema } from '@/features/profile/profile.input-schemas'
+import type {
+  PersonalInfoFormValues,
+  PersonalInfoInput,
+} from '@/features/profile/profile.input-schemas'
 import { useUpdateCurrentUser } from '@/features/profile/hooks/use-update-current-user'
 import type { Locale } from '@/lib/i18n/locale'
 import { hasErrorCode } from '@/lib/api-errors'
@@ -26,8 +29,11 @@ const PERSONAL_INFO_FIELDS = ['username'] as const
 
 type PersonalInfoField = (typeof PERSONAL_INFO_FIELDS)[number]
 
+type PersonalInfoFormReturn = UseFormReturn<PersonalInfoFormValues, unknown, PersonalInfoInput>
+
 interface PersonalInfoForm {
-  form: UseFormReturn<PersonalInfoInput>
+  form: PersonalInfoFormReturn
+  isUsernameOptional: boolean
   submit: (values: PersonalInfoInput) => void
   cancel: () => void
   isPending: boolean
@@ -40,8 +46,9 @@ export function usePersonalInfoForm(user: UserDetailParsed): PersonalInfoForm {
   const applyLocale = useLocaleSwitch(locale)
   const update = useUpdateCurrentUser()
   const [isSaved, setIsSaved] = useState(false)
-  const form = useForm<PersonalInfoInput>({
-    resolver: zodResolver(personalInfoInputSchema),
+  const isUsernameOptional = user.username === null
+  const form = useForm<PersonalInfoFormValues, unknown, PersonalInfoInput>({
+    resolver: zodResolver(buildPersonalInfoInputSchema(isUsernameOptional)),
     mode: 'onTouched',
     defaultValues: { username: user.username ?? '', locale },
   })
@@ -49,7 +56,7 @@ export function usePersonalInfoForm(user: UserDetailParsed): PersonalInfoForm {
   const { isDirty } = form.formState
   const markSaved = (values: PersonalInfoInput): void => {
     applyLocale(values.locale)
-    form.reset(values)
+    form.reset({ ...values, username: values.username ?? '' })
     setIsSaved(true)
   }
   const submit = (values: PersonalInfoInput): void => {
@@ -75,6 +82,7 @@ export function usePersonalInfoForm(user: UserDetailParsed): PersonalInfoForm {
   }
   return {
     form,
+    isUsernameOptional,
     submit,
     cancel,
     isPending: update.isPending,
@@ -93,7 +101,7 @@ function collectProfileChanges(
   }
 }
 
-function useActiveLocaleSync(form: UseFormReturn<PersonalInfoInput>, activeLocale: Locale): void {
+function useActiveLocaleSync(form: PersonalInfoFormReturn, activeLocale: Locale): void {
   useEffect(() => {
     if (form.getFieldState('locale').isDirty) return
     form.resetField('locale', { defaultValue: activeLocale })

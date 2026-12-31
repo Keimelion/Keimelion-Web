@@ -30,12 +30,12 @@ export function JourneyStop({ phase, stop, children }: JourneyStopProps): React.
       style={{ originY: 0 }}
       className={cn('absolute flex flex-col items-center', stop.className)}
     >
-      {children}
-      <span className="mt-2 flex items-center gap-1.5">
-        <span className="inline-flex size-[22px] items-center justify-center rounded-pill bg-inverse text-xs font-bold text-on-inverse">
+      <div className="light">{children}</div>
+      <span className="mt-2 flex items-center gap-1.5 whitespace-nowrap">
+        <span className="light inline-flex size-[22px] shrink-0 items-center justify-center rounded-pill bg-inverse text-xs font-bold text-on-inverse">
           {stop.number}
         </span>
-        <span className="font-hand text-2xl leading-6 font-semibold text-hand-on-paper">
+        <span className="font-hand text-2xl leading-6 font-bold text-hand-on-paper">
           {t(stop.labelId)}
         </span>
       </span>

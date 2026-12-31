@@ -2,8 +2,8 @@
 
 import { AppLink } from '@/components/shared/app-link'
 import { AuthBackdrops, AuthShell } from '@/components/shared/auth-shell'
-import { FormRootError } from '@/components/shared/form-root-error'
 import { Button } from '@/components/ui/button'
+import { AuthAlert } from '@/features/auth/components/auth-alert'
 import { EnvelopeArt, VerifiedArt } from '@/features/auth/components/auth-art'
 import {
   EmailChangeStatuses,
@@ -60,7 +60,7 @@ function ToConfirmState({ errorId, isPending, onConfirm }: ToConfirmStateProps):
       <p className="text-body text-muted-foreground">
         {t('auth.confirm_email_change.description')}
       </p>
-      <FormRootError message={errorId === null ? undefined : t(errorId)} />
+      <AuthAlert>{errorId === null ? null : t(errorId)}</AuthAlert>
       <Button className="w-full" isLoading={isPending} onClick={onConfirm}>
         {t('auth.confirm_email_change.submit')}
       </Button>

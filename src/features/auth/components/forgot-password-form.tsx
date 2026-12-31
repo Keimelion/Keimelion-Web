@@ -3,14 +3,23 @@
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { Form } from '@/components/ui/form'
+import { AuthAlert } from '@/features/auth/components/auth-alert'
 import { AuthTextField } from '@/features/auth/components/auth-fields'
-import { FormRootError } from '@/components/shared/form-root-error'
 import { STANDALONE_AUTH_LINK_CLASS_NAME } from '@/features/auth/components/auth-link-styles'
 import { useForgotPasswordForm } from '@/features/auth/hooks/use-forgot-password-form'
+import type { OfferedProvider } from '@/features/auth/offered-providers'
+import { EXTERNAL_PROVIDER_DETAILS } from '@/features/auth/external-providers'
 import { AppPaths } from '@/lib/app-paths'
+import { useLocale } from '@/lib/i18n/use-locale'
 import { useTranslate } from '@/lib/i18n/use-translate'
 
-export function ForgotPasswordForm(): React.JSX.Element {
+interface ForgotPasswordFormProps {
+  offeredProviders: OfferedProvider[]
+}
+
+export function ForgotPasswordForm({
+  offeredProviders,
+}: ForgotPasswordFormProps): React.JSX.Element {
   const t = useTranslate()
   const { form, submit, isPending, sentToEmail } = useForgotPasswordForm()
   return (
@@ -23,6 +32,9 @@ export function ForgotPasswordForm(): React.JSX.Element {
         }}
       >
         <p className="text-body text-muted-foreground">{t('auth.forgot_password.description')}</p>
+        {offeredProviders.length === 0 ? null : (
+          <NoPasswordHint offeredProviders={offeredProviders} />
+        )}
         <AuthTextField
           control={form.control}
           name="email"
@@ -31,7 +43,7 @@ export function ForgotPasswordForm(): React.JSX.Element {
           description={null}
           inputProps={{ autoComplete: 'email', disabled: isPending }}
         />
-        <FormRootError message={form.formState.errors.root?.server?.message} />
+        <AuthAlert>{form.formState.errors.root?.server?.message}</AuthAlert>
         <Button type="submit" className="w-full" isLoading={isPending}>
           {t('auth.forgot_password.submit')}
         </Button>
@@ -43,6 +55,22 @@ export function ForgotPasswordForm(): React.JSX.Element {
         </Link>
       </form>
     </Form>
+  )
+}
+
+interface NoPasswordHintProps {
+  offeredProviders: OfferedProvider[]
+}
+
+function NoPasswordHint({ offeredProviders }: NoPasswordHintProps): React.JSX.Element {
+  const t = useTranslate()
+  const locale = useLocale()
+  const names = offeredProviders.map(({ provider }) => EXTERNAL_PROVIDER_DETAILS[provider].name)
+  const providers = new Intl.ListFormat(locale, { type: 'disjunction' }).format(names)
+  return (
+    <p className="text-small text-muted-foreground">
+      {t('auth.external.no_password_to_reset', { providers })}
+    </p>
   )
 }
 

@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { AppPaths, LOGIN_RETURN_PARAM, isPathWithin } from '@/lib/app-paths'
+import { appendSearch } from '@/lib/append-search'
 
 const INTERNAL_ORIGIN = 'http://keimelion.internal'
 const AUTH_PATH_PREFIX = '/auth'
@@ -12,12 +13,16 @@ export function buildLoginPath(returnPath: string): string {
   return `${AppPaths.LOGIN}?${searchParams.toString()}`
 }
 
-export function buildAuthPathKeepingReturn(authPath: string, rawReturnPath: string | null): string {
-  if (rawReturnPath === null) return authPath
-  const searchParams = new URLSearchParams({
-    [LOGIN_RETURN_PARAM]: resolveLoginReturnPath(rawReturnPath),
-  })
-  return `${authPath}?${searchParams.toString()}`
+export function buildAuthPathKeepingReturn(
+  authPath: string,
+  rawReturnPath: string | null,
+  extraParams: Record<string, string> = {},
+): string {
+  const searchParams = new URLSearchParams(extraParams)
+  if (rawReturnPath !== null) {
+    searchParams.set(LOGIN_RETURN_PARAM, resolveLoginReturnPath(rawReturnPath))
+  }
+  return appendSearch(authPath, searchParams.toString())
 }
 
 export function readSearchParam(
@@ -36,6 +41,10 @@ export function buildLoginPathFromCurrentPage(): string {
 export function resolveLoginReturnPath(rawReturnPath: string | null): string {
   const parsed = loginReturnPathSchema.safeParse(rawReturnPath)
   return parsed.success ? parsed.data : DEFAULT_LOGIN_RETURN_PATH
+}
+
+export function resolveRequestedReturnPath(rawReturnPath: string | null): string | null {
+  return rawReturnPath === null ? null : resolveLoginReturnPath(rawReturnPath)
 }
 
 function isInternalPath(value: string): boolean {

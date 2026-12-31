@@ -2,7 +2,7 @@
 
 ## Ce que nous collectons
 
-Pour votre compte : votre e-mail, votre mot de passe (stocké sous forme hachée, jamais en clair) et, si vous les ajoutez, un nom d'utilisateur et une photo de profil. Pour vos listes : les titres, les dates, les articles et les notes. Pour les invités : le nom et l'e-mail qu'ils choisissent de laisser en réservant, tous deux facultatifs.
+Pour votre compte : votre e-mail, votre mot de passe (stocké sous forme hachée, jamais en clair) et, si vous les ajoutez, un nom d'utilisateur et une photo de profil. Si vous vous connectez avec Google, nous gardons le prénom, l'e-mail, la photo et l'identifiant de compte qu'il nous transmet. Il ne nous donne jamais votre mot de passe. Pour vos listes : les titres, les dates, les articles et les notes. Pour les invités : le nom et l'e-mail qu'ils choisissent de laisser en réservant, tous deux facultatifs.
 
 ## Pourquoi
 
@@ -14,7 +14,7 @@ Tant que votre compte existe. Les coordonnées des invités sont supprimées 6 m
 
 ## Qui y a accès
 
-Vous et les personnes que vous invitez. Notre serveur est installé chez nous, en France, et notre prestataire d'e-mails traite votre adresse pour notre compte, dans l'Union européenne. Personne d'autre.
+Vous et les personnes que vous invitez. Notre serveur est installé chez nous, en France, et notre prestataire d'e-mails traite votre adresse pour notre compte, dans l'Union européenne. Si vous vous connectez avec Google, Google sait que vous utilisez Keimêlion. Personne d'autre.
 
 ## Extension de navigateur
 

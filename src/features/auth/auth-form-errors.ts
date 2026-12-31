@@ -24,8 +24,13 @@ export function findRejectedField<TField extends string>(
 }
 
 export function resolveRequestErrorId(error: unknown): MessageId {
-  if (!(error instanceof ApiError)) return 'auth.errors.unexpected'
-  switch (error.code) {
+  return error instanceof ApiError
+    ? resolveErrorCodeMessageId(error.code)
+    : 'auth.errors.unexpected'
+}
+
+export function resolveErrorCodeMessageId(errorCode: string): MessageId {
+  switch (errorCode) {
     case ErrorCode.RATE_LIMIT_EXCEEDED:
       return 'auth.errors.too_many_attempts'
     case ErrorCode.ACCOUNT_BANNED:

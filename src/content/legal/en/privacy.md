@@ -2,7 +2,7 @@
 
 ## What we collect
 
-Account: email, password (hashed, never stored in clear) and, if you add them, a username and a profile picture. Lists: titles, dates, items, notes. Guests: the name and email they choose to leave when reserving, both optional.
+Account: email, password (hashed, never stored in clear) and, if you add them, a username and a profile picture. If you log in with Google, we keep the first name, email, picture and account ID it gives us. It never gives us your password. Lists: titles, dates, items, notes. Guests: the name and email they choose to leave when reserving, both optional.
 
 ## Why
 
@@ -14,7 +14,7 @@ As long as your account exists. Guest details are deleted 6 months after the eve
 
 ## Who sees it
 
-You and the people you invite. Our server is at home, in France, and our email provider processes your email address for us, in the EU. Nobody else.
+You and the people you invite. Our server is at home, in France, and our email provider processes your email address for us, in the EU. If you log in with Google, Google knows you use Keimêlion. Nobody else.
 
 ## Browser extension
 

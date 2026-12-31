@@ -82,7 +82,7 @@ function resolveChangeEmailError(error: Error): AuthFormError<ChangeEmailField> 
     return { field: AUTH_FORM_ROOT_ERROR, message: translate('profile.email.verify_first') }
   }
   if (hasErrorCode(error, ErrorCode.INVALID_OPERATION)) {
-    return { field: AUTH_FORM_ROOT_ERROR, message: translate('profile.personal_info.email_google') }
+    return { field: AUTH_FORM_ROOT_ERROR, message: translate('profile.email.no_password') }
   }
   switch (findRejectedField(error, CHANGE_EMAIL_FIELDS)) {
     case 'newEmail':

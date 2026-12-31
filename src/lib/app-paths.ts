@@ -1,3 +1,4 @@
+import type { ExternalProvider } from '@keimelion/sdk/enums'
 import { buildLinkTokenFragment } from '@/lib/url-fragment'
 
 export const AppPaths = {
@@ -34,6 +35,10 @@ export const SIGNED_IN_PATH_PREFIXES: readonly string[] = [AppPaths.LISTS, AppPa
 
 export const LOGIN_RETURN_PARAM = 'next'
 
+export const SIGN_IN_PROVIDER_PARAM = 'provider'
+
+export const SIGN_IN_ERROR_PARAM = 'error'
+
 export const CREATED_LIST_PARAM = 'created'
 
 export const NEW_LIST_OCCASION_PARAM = 'occasion'
@@ -53,6 +58,10 @@ export const BROWSE_TAG_PARAM = 'tag'
 export const BROWSE_BUDGET_PARAM = 'budget'
 
 export const BROWSE_SORT_PARAM = 'sort'
+
+export function buildExternalCallbackPath(provider: ExternalProvider): string {
+  return `/auth/${provider}/callback`
+}
 
 export function buildListPath(listId: string): string {
   return `${AppPaths.LISTS}/${encodeURIComponent(listId)}`

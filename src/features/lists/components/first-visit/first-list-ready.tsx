@@ -62,7 +62,7 @@ export function FirstListReady({
         <p className="mt-2 mb-5 text-[17px] leading-[25px] text-muted-foreground">
           {t('lists.first_visit.ready_body')}
         </p>
-        <Button asChild className="min-h-14 px-7 text-[17px]">
+        <Button asChild size="lg">
           <Link href={buildListPath(list.id)}>
             <PlusIcon />
             {t('lists.first_visit.ready_add_gift')}

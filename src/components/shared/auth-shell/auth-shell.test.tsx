@@ -50,4 +50,24 @@ describe('AuthShell', () => {
     expect(screen.getByTestId('journey')).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Back' })).not.toBeInTheDocument()
   })
+
+  it('puts a status in place of the title and the form, which stays mounted', () => {
+    renderWithIntl(
+      <AuthShell
+        backdrop={AuthBackdrops.LILAC}
+        art={null}
+        desktopPanel={null}
+        kicker="welcome back!"
+        title="Log in"
+        backHref={null}
+        status={<h1>Off you go</h1>}
+      >
+        <input aria-label="Email" defaultValue="lea@example.com" />
+      </AuthShell>,
+    )
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Off you go')
+    expect(screen.queryByRole('textbox', { name: 'Email' })).not.toBeInTheDocument()
+    expect(screen.getByLabelText('Email')).toHaveValue('lea@example.com')
+  })
 })
