@@ -14,6 +14,10 @@ export function isLeavingPage(): boolean {
   return isLeaving
 }
 
+export function stopNavigation(): void {
+  window.stop()
+}
+
 export function reloadPage(): void {
   window.location.reload()
 }

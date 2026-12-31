@@ -19,8 +19,8 @@ export function SignupArt(): React.JSX.Element {
         height={80}
         className="top-[30px] left-0"
       />
-      <div className="absolute top-2 left-[104px] w-[150px] -rotate-3 rounded-2xl bg-raised px-3 py-2.5 shadow-float">
-        <p className="font-hand text-lg leading-[18px] font-semibold text-hand">
+      <div className="light absolute top-2 left-[104px] w-[150px] -rotate-3 rounded-2xl bg-raised px-3 py-2.5 shadow-float">
+        <p className="font-hand text-[19px] leading-[19px] font-bold text-brand">
           {t('auth.art.first_list')}
         </p>
         <div className="mt-2 flex gap-1.5">
@@ -35,7 +35,7 @@ export function SignupArt(): React.JSX.Element {
       <motion.span
         {...land}
         transition={{ ...land.transition, delay: LAND_DELAY_S }}
-        className="absolute top-[46px] left-[118px] flex size-[38px] items-center justify-center rounded-[9px] bg-paper-sky text-ink"
+        className="light absolute top-[46px] left-[118px] flex size-[38px] items-center justify-center rounded-[9px] bg-paper-sky text-ink"
       >
         <HeadphonesIcon className="size-[26px]" />
       </motion.span>

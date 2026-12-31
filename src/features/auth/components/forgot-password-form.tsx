@@ -3,8 +3,8 @@
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { Form } from '@/components/ui/form'
+import { AuthAlert } from '@/features/auth/components/auth-alert'
 import { AuthTextField } from '@/features/auth/components/auth-fields'
-import { FormRootError } from '@/components/shared/form-root-error'
 import { STANDALONE_AUTH_LINK_CLASS_NAME } from '@/features/auth/components/auth-link-styles'
 import { useForgotPasswordForm } from '@/features/auth/hooks/use-forgot-password-form'
 import type { OfferedProvider } from '@/features/auth/offered-providers'
@@ -43,7 +43,7 @@ export function ForgotPasswordForm({
           description={null}
           inputProps={{ autoComplete: 'email', disabled: isPending }}
         />
-        <FormRootError message={form.formState.errors.root?.server?.message} />
+        <AuthAlert>{form.formState.errors.root?.server?.message}</AuthAlert>
         <Button type="submit" className="w-full" isLoading={isPending}>
           {t('auth.forgot_password.submit')}
         </Button>

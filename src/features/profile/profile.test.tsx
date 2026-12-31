@@ -943,6 +943,34 @@ describe('PersonalInfoForm', () => {
     expect(router.refresh).toHaveBeenCalled()
   })
 
+  it('saves the language of an account without a username, and lets it stay without one', async () => {
+    usersApi.updateCurrentUser.mockResolvedValue({ ...LEA, username: null, locale: 'fr' })
+    const user = userEvent.setup()
+    renderWithQueryClient(<PersonalInfoForm user={{ ...LEA, username: null }} />)
+
+    expect(screen.getByRole('textbox', { name: 'Display name' })).not.toBeRequired()
+    await user.click(screen.getByRole('combobox', { name: 'Language' }))
+    await user.click(await screen.findByRole('option', { name: 'Français' }))
+    await user.click(screen.getByRole('button', { name: 'Save changes' }))
+
+    expect(await screen.findByRole('status')).toHaveTextContent('Saved')
+    expect(usersApi.updateCurrentUser).toHaveBeenCalledWith({ locale: 'fr' })
+    expect(screen.getByRole('textbox', { name: 'Display name' })).toHaveValue('')
+  })
+
+  it('never removes the username an account already has', async () => {
+    const user = userEvent.setup()
+    renderForm()
+
+    const username = screen.getByRole('textbox', { name: 'Display name' })
+    expect(username).toBeRequired()
+    await user.clear(username)
+    await user.click(screen.getByRole('button', { name: 'Save changes' }))
+
+    expect(await screen.findByText('Letters, numbers, - and _ only, no spaces.')).toBeVisible()
+    expect(usersApi.updateCurrentUser).not.toHaveBeenCalled()
+  })
+
   it('keeps the device language when the account cannot save it', async () => {
     usersApi.updateCurrentUser.mockRejectedValue(apiError(500, 'INTERNAL_ERROR'))
     const user = userEvent.setup()

@@ -33,6 +33,7 @@ const HTTP_UNAUTHORIZED = 401
 const HTTP_FORBIDDEN = 403
 const HTTP_NOT_FOUND = 404
 const HTTP_CONFLICT = 409
+const HTTP_NO_CONTENT = 204
 const RESET_TOKEN = 'a'.repeat(64)
 const PASSWORD = 'a long sentence works'
 const CURRENT_USER_ROUTE = 'GET /v1/users/me'
@@ -119,6 +120,12 @@ async function answerAsGoogle(page: Page, answer: Record<string, string>): Promi
   })
 }
 
+async function stayOnTheWayToGoogle(page: Page): Promise<void> {
+  await page.route(`${GOOGLE_AUTHORIZATION_URL}?*`, async (route) => {
+    await route.fulfill({ status: HTTP_NO_CONTENT })
+  })
+}
+
 for (const colorScheme of COLOR_SCHEMES) {
   test.describe(`${colorScheme} theme`, () => {
     test.use({ colorScheme })
@@ -128,10 +135,9 @@ for (const colorScheme of COLOR_SCHEMES) {
 
     for (const { path, title } of [
       { path: '/auth/login', title: 'Log in' },
-      { path: '/auth/signup', title: 'Create your account' },
+      { path: '/auth/signup', title: 'Create an account' },
       { path: '/auth/forgot-password', title: 'Forgot your password?' },
       { path: `/auth/reset-password#token=${RESET_TOKEN}`, title: 'New password' },
-      { path: '/auth/google/callback', title: "We couldn't log you in" },
     ]) {
       test(`${path.split('#')[0] ?? path} has no accessibility violation at ${size}`, async ({
         page,
@@ -143,6 +149,24 @@ for (const colorScheme of COLOR_SCHEMES) {
         await expectNoAccessibilityViolations(page)
       })
     }
+
+    test(`the errors and the way to Google have no accessibility violation at ${size}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(viewport)
+      await stayOnTheWayToGoogle(page)
+      await page.goto('/auth/signup?provider=google&error=OAUTH_EMAIL_TAKEN')
+      await page.getByRole('button', { name: 'Create my account' }).click()
+
+      await expect(page.getByText('Enter your email.')).toBeVisible()
+      await expect(page.getByText('An account already exists with this email.')).toBeVisible()
+      await expectNoAccessibilityViolations(page)
+
+      await page.getByRole('button', { name: 'Continue with Google' }).click()
+
+      await heading(page, 'Off to Google')
+      await expectNoAccessibilityViolations(page)
+    })
 
     test(`a first visit from the login page asks before creating the account at ${size}`, async ({
       page,
@@ -158,7 +182,7 @@ for (const colorScheme of COLOR_SCHEMES) {
       await page.goto('/auth/login')
       await page.getByRole('button', { name: 'Continue with Google' }).click()
 
-      await heading(page, 'Create your account')
+      await heading(page, 'Create an account')
       await expect(page).toHaveURL('/auth/google/callback')
       await expectNoAccessibilityViolations(page)
       expectOnlyFailedResourceErrors(consoleErrors)
@@ -294,6 +318,20 @@ test('a first visit from the sign-up page opens the onboarding', async ({ page, 
   await expect(page).toHaveURL('/lists/new')
 })
 
+test('cancelling on the way to Google keeps what was typed', async ({ page }) => {
+  await stayOnTheWayToGoogle(page)
+  await page.goto('/auth/signup')
+  await page.getByLabel('Email').fill('lea@example.com')
+
+  await page.getByRole('button', { name: 'Continue with Google' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Off to Google' })).toBeFocused()
+  await page.getByRole('button', { name: 'Cancel' }).click()
+
+  await heading(page, 'Create an account')
+  await expect(page.getByRole('button', { name: 'Continue with Google' })).toBeFocused()
+  await expect(page.getByLabel('Email')).toHaveValue('lea@example.com')
+})
+
 test('cancelling on Google goes back to the login page', async ({ page }) => {
   await answerAsGoogle(page, { error: 'access_denied' })
   await page.goto('/auth/login?next=%2Fprofile')
@@ -306,7 +344,7 @@ test('cancelling on Google goes back to the login page', async ({ page }) => {
   await heading(page, 'Log in')
 })
 
-test('a Google email that already has an account leads back to the login page', async ({
+test('a Google email that already has an account leads to the password', async ({
   page,
   api,
   consoleErrors,
@@ -316,16 +354,20 @@ test('a Google email that already has an account leads back to the login page', 
     body: errorBody('OAUTH_EMAIL_TAKEN'),
   })
   await answerAsGoogle(page, { code: GOOGLE_CODE })
-  await page.goto('/auth/login?next=%2Fprofile')
+  await page.goto('/auth/signup?next=%2Fprofile')
 
   await page.getByRole('button', { name: 'Continue with Google' }).click()
 
-  await heading(page, 'You already have an account')
-  await expect(page).toHaveURL('/auth/google/callback')
-  await expect(page.getByRole('link', { name: 'Back to log in' })).toHaveAttribute(
-    'href',
-    '/auth/login?next=%2Fprofile',
+  const alert = page.getByRole('main').getByRole('alert')
+  await expect(alert).toHaveText(
+    'An account already exists with this email. Log in with your password.',
   )
+  await heading(page, 'Create an account')
+  await alert.getByRole('link', { name: 'Log in' }).click()
+
+  await expect(page).toHaveURL('/auth/login?next=%2Fprofile')
+  await heading(page, 'Log in')
+  await expect(alert).toBeHidden()
   expectOnlyFailedResourceErrors(consoleErrors)
 })
 

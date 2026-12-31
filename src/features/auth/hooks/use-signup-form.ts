@@ -15,7 +15,7 @@ import {
 import type { AuthFormError } from '@/features/auth/auth-form-errors'
 import { hasErrorCode } from '@/lib/api-errors'
 import { signupInputSchema } from '@/features/auth/auth.input-schemas'
-import type { SignupInput } from '@/features/auth/auth.input-schemas'
+import type { SignupFormValues, SignupInput } from '@/features/auth/auth.input-schemas'
 import { useInvitedEmailPrefill } from '@/features/auth/hooks/use-invited-email-prefill'
 import { useSignup } from '@/features/auth/hooks/use-signup'
 import { translate } from '@/lib/i18n/translate'
@@ -24,8 +24,10 @@ const SIGNUP_FIELDS = ['username', 'email', 'password'] as const
 
 type SignupField = (typeof SIGNUP_FIELDS)[number]
 
+export type SignupFormReturn = UseFormReturn<SignupFormValues, unknown, SignupInput>
+
 interface SignupForm {
-  form: UseFormReturn<SignupInput>
+  form: SignupFormReturn
   submit: (values: SignupInput) => void
   isPending: boolean
 }
@@ -34,7 +36,7 @@ export function useSignupForm(returnPath: string | null): SignupForm {
   const router = useRouter()
   const queryClient = useQueryClient()
   const signup = useSignup(returnPath)
-  const form = useForm<SignupInput>({
+  const form = useForm<SignupFormValues, unknown, SignupInput>({
     resolver: zodResolver(signupInputSchema),
     mode: 'onTouched',
     defaultValues: { username: '', email: '', password: '' },

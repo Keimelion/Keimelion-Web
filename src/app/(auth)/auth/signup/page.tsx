@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { SignupScreen } from '@/features/auth/components/signup-screen'
+import { readExternalSignInFailure } from '@/features/auth/external-sign-in-failure'
 import { listOfferedProviders } from '@/features/auth/offered-providers'
 import { LegalDocument } from '@/features/legal/components/legal-document'
 import { LegalPages } from '@/features/legal/legal-pages'
@@ -23,7 +24,9 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function SignupPage({
   searchParams,
 }: SignupPageProps): Promise<React.JSX.Element> {
-  const rawReturnPath = readSearchParam(await searchParams, LOGIN_RETURN_PARAM)
+  const params = await searchParams
+  const rawReturnPath = readSearchParam(params, LOGIN_RETURN_PARAM)
+  const offeredProviders = listOfferedProviders()
   return (
     <SignupScreen
       loginHref={buildAuthPathKeepingReturn(AppPaths.LOGIN, rawReturnPath)}
@@ -32,7 +35,8 @@ export default async function SignupPage({
         terms: <LegalDocument page={LegalPages.TERMS} />,
         privacy: <LegalDocument page={LegalPages.PRIVACY} />,
       }}
-      offeredProviders={listOfferedProviders()}
+      offeredProviders={offeredProviders}
+      failure={readExternalSignInFailure(params, offeredProviders)}
     />
   )
 }

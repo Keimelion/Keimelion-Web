@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { LoginScreen } from '@/features/auth/components/login-screen'
+import { readExternalSignInFailure } from '@/features/auth/external-sign-in-failure'
 import { listOfferedProviders } from '@/features/auth/offered-providers'
 import { AppPaths, LOGIN_RETURN_PARAM } from '@/lib/app-paths'
 import { getServerTranslate } from '@/lib/i18n/server-translate'
@@ -21,12 +22,15 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function LoginPage({
   searchParams,
 }: LoginPageProps): Promise<React.JSX.Element> {
-  const rawReturnPath = readSearchParam(await searchParams, LOGIN_RETURN_PARAM)
+  const params = await searchParams
+  const rawReturnPath = readSearchParam(params, LOGIN_RETURN_PARAM)
+  const offeredProviders = listOfferedProviders()
   return (
     <LoginScreen
       returnPath={resolveRequestedReturnPath(rawReturnPath)}
       signupHref={buildAuthPathKeepingReturn(AppPaths.SIGNUP, rawReturnPath)}
-      offeredProviders={listOfferedProviders()}
+      offeredProviders={offeredProviders}
+      failure={readExternalSignInFailure(params, offeredProviders)}
     />
   )
 }

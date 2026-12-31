@@ -157,7 +157,7 @@ describe('ResendVerificationForm', () => {
     await user.type(screen.getByLabelText('Email'), 'not-an-email')
     await user.click(screen.getByRole('button', { name: 'Resend email' }))
 
-    expect(await screen.findByText('Enter a valid email address.')).toBeInTheDocument()
+    expect(await screen.findByText('Check your email address.')).toBeInTheDocument()
     expect(screen.getByLabelText('Email')).toHaveAttribute('aria-invalid', 'true')
     expect(authApi.resendVerification).not.toHaveBeenCalled()
   })
@@ -682,7 +682,12 @@ describe('VerifyEmailScreen', () => {
 describe('LoginScreen', () => {
   function renderLogin(): void {
     renderWithQueryClient(
-      <LoginScreen returnPath="/lists/42" signupHref="/auth/signup" offeredProviders={[]} />,
+      <LoginScreen
+        returnPath="/lists/42"
+        signupHref="/auth/signup"
+        offeredProviders={[]}
+        failure={null}
+      />,
     )
   }
 
@@ -715,7 +720,7 @@ describe('LoginScreen', () => {
     await user.type(screen.getByLabelText('Email'), 'not-an-email')
     await user.click(screen.getByRole('button', { name: 'Log in' }))
 
-    expect(await screen.findByText('Enter a valid email address.')).toBeInTheDocument()
+    expect(await screen.findByText('Check your email address.')).toBeInTheDocument()
     expect(screen.getByText('Enter your password.')).toBeInTheDocument()
     expect(authApi.login).not.toHaveBeenCalled()
   })
@@ -791,7 +796,7 @@ describe('LoginScreen', () => {
 
     await submitLogin(STORED_EMAIL, 'secret-password')
 
-    expect(await screen.findByText('Enter a valid email address.')).toBeInTheDocument()
+    expect(await screen.findByText('Check your email address.')).toBeInTheDocument()
     expect(screen.getByLabelText('Email')).toHaveAttribute('aria-invalid', 'true')
   })
 
@@ -831,19 +836,51 @@ describe('SignupScreen', () => {
         returnPath={null}
         legalDocuments={LEGAL_DOCUMENTS}
         offeredProviders={[]}
+        failure={null}
       />,
     )
 
-    expect(
-      screen.getByText('At least 8 characters. A short sentence works great.'),
-    ).toBeInTheDocument()
+    expect(screen.getByText('At least 8 characters')).toBeInTheDocument()
     await fillSignup('Léa Marie', STORED_EMAIL, 'short')
 
     expect(
       await screen.findByText('Letters, numbers, - and _ only, no spaces.'),
     ).toBeInTheDocument()
-    expect(screen.getByText('At least 8 characters. Add a few more.')).toBeInTheDocument()
+    expect(screen.getByText('Choose at least 8 characters.')).toBeInTheDocument()
     expect(authApi.register).not.toHaveBeenCalled()
+  })
+
+  it('names what is missing, and leaves an empty username out', async () => {
+    const user = userEvent.setup()
+    renderWithQueryClient(
+      <SignupScreen
+        loginHref="/auth/login"
+        returnPath={null}
+        legalDocuments={LEGAL_DOCUMENTS}
+        offeredProviders={[]}
+        failure={null}
+      />,
+    )
+    expect(screen.getByLabelText('Username')).not.toBeRequired()
+    expect(screen.getByLabelText('Email')).toBeRequired()
+
+    await user.click(screen.getByRole('button', { name: 'Create my account' }))
+
+    expect(await screen.findByText('Enter your email.')).toBeInTheDocument()
+    expect(screen.getByText('Choose at least 8 characters.')).toBeInTheDocument()
+    expect(screen.getByLabelText('Username')).not.toHaveAttribute('aria-invalid', 'true')
+
+    await user.type(screen.getByLabelText('Email'), STORED_EMAIL)
+    await user.type(screen.getByLabelText('Password'), 'a long sentence works')
+    await user.click(screen.getByRole('button', { name: 'Create my account' }))
+
+    await waitFor(() => {
+      expect(authApi.register).toHaveBeenCalledWith({
+        username: null,
+        email: STORED_EMAIL,
+        password: 'a long sentence works',
+      })
+    })
   })
 
   it('asks for a username no longer than the profile allows', async () => {
@@ -853,6 +890,7 @@ describe('SignupScreen', () => {
         returnPath={null}
         legalDocuments={LEGAL_DOCUMENTS}
         offeredProviders={[]}
+        failure={null}
       />,
     )
 
@@ -869,6 +907,7 @@ describe('SignupScreen', () => {
         returnPath={null}
         legalDocuments={LEGAL_DOCUMENTS}
         offeredProviders={[]}
+        failure={null}
       />,
     )
 
@@ -892,6 +931,7 @@ describe('SignupScreen', () => {
         returnPath="/invites/accept"
         legalDocuments={LEGAL_DOCUMENTS}
         offeredProviders={[]}
+        failure={null}
       />,
     )
 
@@ -910,6 +950,7 @@ describe('SignupScreen', () => {
         returnPath={null}
         legalDocuments={LEGAL_DOCUMENTS}
         offeredProviders={[]}
+        failure={null}
       />,
     )
 
@@ -929,6 +970,7 @@ describe('SignupScreen', () => {
         returnPath={null}
         legalDocuments={LEGAL_DOCUMENTS}
         offeredProviders={[]}
+        failure={null}
       />,
     )
 
@@ -948,6 +990,7 @@ describe('SignupScreen', () => {
         returnPath={null}
         legalDocuments={LEGAL_DOCUMENTS}
         offeredProviders={[]}
+        failure={null}
       />,
     )
     await user.type(screen.getByLabelText('Username'), 'Léa')

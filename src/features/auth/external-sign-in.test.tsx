@@ -1,5 +1,5 @@
 import { QueryClientProvider } from '@tanstack/react-query'
-import { act, render, screen, waitFor } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { ApiError, ClientErrorCode } from '@keimelion/sdk/client'
 import { ErrorCode } from '@keimelion/sdk/enums'
@@ -12,6 +12,8 @@ import { ExternalCallbackScreen } from './components/external-callback-screen'
 import { ForgotPasswordScreen } from './components/forgot-password-screen'
 import { LoginScreen } from './components/login-screen'
 import { SignupScreen } from './components/signup-screen'
+import { readExternalSignInFailure } from './external-sign-in-failure'
+import type { ExternalSignInFailure } from './external-sign-in-failure'
 import { findOfferedProvider, listOfferedProviders } from './offered-providers'
 import type { OfferedProvider } from './offered-providers'
 
@@ -22,6 +24,7 @@ const PENDING_SIGN_IN_KEY = 'keimelion_external_sign_in'
 const CODE = '4/0AfgeXvu-code'
 const STATE = 'state-of-this-tab'
 const CODE_VERIFIER = 'v'.repeat(43)
+const UNUSABLE_RETURN_PATH = '/auth/login?provider=google&error=INVALID_OAUTH_CODE'
 const LEGAL_DOCUMENTS = { terms: <p>The terms</p>, privacy: <p>The privacy policy</p> }
 const USER = { id: 'user-1', email: 'lea@example.com', role: 'user', locale: 'en' }
 
@@ -39,6 +42,7 @@ const authApi = vi.hoisted(() => ({
 }))
 const fullPageNavigation = vi.hoisted(() => ({
   navigateWithFullReload: vi.fn<(path: string) => void>(),
+  stopNavigation: vi.fn(),
   isLeavingPage: vi.fn(() => false),
 }))
 
@@ -67,13 +71,17 @@ function returnFromGoogle(query: Record<string, string>, returnPath: string | nu
   openCallback(query)
 }
 
-function storePendingSignIn(provider: string, returnPath: string | null): void {
+function storePendingSignIn(
+  provider: string,
+  returnPath: string | null,
+  acceptsTerms = false,
+): void {
   const pendingSignIn: PendingSignIn = {
     provider,
     state: STATE,
     codeVerifier: CODE_VERIFIER,
     returnPath,
-    acceptsTerms: false,
+    acceptsTerms,
   }
   sessionStorage.setItem(PENDING_SIGN_IN_KEY, JSON.stringify(pendingSignIn))
 }
@@ -103,7 +111,7 @@ async function hashToBase64Url(value: string): Promise<string> {
 
 async function leaveThrough(buttonName: string): Promise<URL> {
   fullPageNavigation.navigateWithFullReload.mockClear()
-  await userEvent.click(screen.getByRole('button', { name: buttonName }))
+  await userEvent.click(await screen.findByRole('button', { name: buttonName }))
   await waitFor(() => {
     expect(fullPageNavigation.navigateWithFullReload).toHaveBeenCalled()
   })
@@ -136,13 +144,33 @@ describe('listOfferedProviders', () => {
   })
 })
 
-describe('leaving for the provider', () => {
-  function renderLogin(returnPath: string | null): void {
-    renderWithQueryClient(
-      <LoginScreen returnPath={returnPath} signupHref="/auth/signup" offeredProviders={[GOOGLE]} />,
-    )
-  }
+function renderLogin(
+  returnPath: string | null = null,
+  failure: ExternalSignInFailure | null = null,
+): void {
+  renderWithQueryClient(
+    <LoginScreen
+      returnPath={returnPath}
+      signupHref="/auth/signup"
+      offeredProviders={[GOOGLE]}
+      failure={failure}
+    />,
+  )
+}
 
+function renderSignup(failure: ExternalSignInFailure | null = null): void {
+  renderWithQueryClient(
+    <SignupScreen
+      loginHref="/auth/login?next=%2Flists%2F42"
+      returnPath="/lists/42"
+      legalDocuments={LEGAL_DOCUMENTS}
+      offeredProviders={[GOOGLE]}
+      failure={failure}
+    />,
+  )
+}
+
+describe('leaving for the provider', () => {
   it('asks Google for a code tied to this tab', async () => {
     renderLogin('/lists/42')
 
@@ -168,7 +196,7 @@ describe('leaving for the provider', () => {
   })
 
   it('draws new secrets on every attempt', async () => {
-    renderLogin(null)
+    renderLogin()
     await leaveThrough('Continue with Google')
     const firstAttempt = readPendingSignIn()
 
@@ -182,44 +210,125 @@ describe('leaving for the provider', () => {
     expect(secondAttempt.codeVerifier).not.toBe(firstAttempt.codeVerifier)
   })
 
-  it('makes the button usable again when the browser goes back from Google', async () => {
-    renderLogin(null)
+  it('says where the visitor is heading, until the browser goes back from Google', async () => {
+    renderLogin()
     await leaveThrough('Continue with Google')
-    const button = screen.getByRole('button', { name: 'Continue with Google' })
-    expect(button).toHaveAttribute('aria-busy', 'true')
+
+    const title = screen.getByRole('heading', { level: 1 })
+    expect(title).toHaveTextContent('Off to Google')
+    expect(title).toHaveFocus()
+    expect(screen.queryByRole('button', { name: 'Log in' })).not.toBeInTheDocument()
 
     act(() => {
       window.dispatchEvent(new Event('pageshow'))
     })
 
-    await waitFor(() => {
-      expect(button).not.toHaveAttribute('aria-busy')
+    expect(await screen.findByRole('heading', { level: 1, name: 'Log in' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Continue with Google' })).toHaveFocus()
+  })
+
+  it('stays on the page and keeps what was typed when the visitor cancels', async () => {
+    renderLogin()
+    await userEvent.type(screen.getByLabelText('Email'), 'lea@example.com')
+    await leaveThrough('Continue with Google')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+
+    expect(fullPageNavigation.stopNavigation).toHaveBeenCalledOnce()
+    expect(screen.getByRole('heading', { level: 1, name: 'Log in' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Continue with Google' })).toHaveFocus()
+    expect(screen.getByLabelText('Email')).toHaveValue('lea@example.com')
+  })
+
+  it('never leaves once cancelled, even if the request was still being prepared', async () => {
+    const { promise: hash, resolve: finishHash } = Promise.withResolvers<ArrayBuffer>()
+    vi.spyOn(crypto.subtle, 'digest').mockReturnValueOnce(hash)
+    renderLogin()
+    await userEvent.click(screen.getByRole('button', { name: 'Continue with Google' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Cancel' }))
+
+    await act(async () => {
+      finishHash(new ArrayBuffer(32))
+      await hash
     })
+
+    expect(fullPageNavigation.navigateWithFullReload).not.toHaveBeenCalled()
+    expect(screen.getByRole('heading', { level: 1, name: 'Log in' })).toBeInTheDocument()
   })
 
   it('never accepts the terms from the login page, which does not show them', async () => {
-    renderLogin(null)
+    renderLogin()
+    expect(screen.queryByRole('link', { name: 'Terms of use' })).not.toBeInTheDocument()
 
     await leaveThrough('Continue with Google')
 
-    expect(screen.queryByRole('link', { name: 'Terms of use' })).not.toBeInTheDocument()
     expect(readPendingSignIn().acceptsTerms).toBe(false)
   })
 
   it('accepts the terms from the sign-up page, which shows them once', async () => {
-    renderWithQueryClient(
-      <SignupScreen
-        loginHref="/auth/login"
-        returnPath={null}
-        legalDocuments={LEGAL_DOCUMENTS}
-        offeredProviders={[GOOGLE]}
-      />,
-    )
+    renderSignup()
+    expect(screen.getByRole('link', { name: 'Terms of use' })).toBeInTheDocument()
 
     await leaveThrough('Continue with Google')
 
-    expect(screen.getByRole('link', { name: 'Terms of use' })).toBeInTheDocument()
     expect(readPendingSignIn().acceptsTerms).toBe(true)
+  })
+})
+
+describe('coming back without a session', () => {
+  function readFailure(error: string, provider = 'google'): ExternalSignInFailure | null {
+    return readExternalSignInFailure({ provider, error }, [GOOGLE])
+  }
+
+  it.each([
+    {
+      code: ErrorCode.OAUTH_EMAIL_TAKEN,
+      message: 'An account already exists with this email. Log in with your password.',
+    },
+    {
+      code: ErrorCode.OAUTH_EMAIL_NOT_VERIFIED,
+      message: "Google didn't give us a verified email. Try another way.",
+    },
+    {
+      code: ErrorCode.OAUTH_PROVIDER_UNAVAILABLE,
+      message: "Google isn't responding right now. Try again or use your email.",
+    },
+    { code: ErrorCode.ACCOUNT_BANNED, message: 'This account has been suspended.' },
+    { code: ErrorCode.UNAUTHORIZED, message: 'This account was deleted.' },
+    {
+      code: ErrorCode.RATE_LIMIT_EXCEEDED,
+      message: 'Too many attempts. Wait a minute, then try again.',
+    },
+    { code: ClientErrorCode.NETWORK_ERROR, message: /^We can't reach Keimêlion right now\./ },
+    {
+      code: ErrorCode.INVALID_OAUTH_CODE,
+      message: 'Something went wrong on our side. Please try again.',
+    },
+  ])('explains $code above the form', ({ code, message }) => {
+    renderLogin(null, readFailure(code))
+
+    const alert = screen.getByRole('alert')
+    expect(alert).toHaveTextContent(message)
+    expect(within(alert).queryByRole('link')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Continue with Google' })).toBeInTheDocument()
+  })
+
+  it('leads from the sign-up page to the login page when the email is taken', () => {
+    renderSignup(readFailure(ErrorCode.OAUTH_EMAIL_TAKEN))
+
+    expect(within(screen.getByRole('alert')).getByRole('link', { name: 'Log in' })).toHaveAttribute(
+      'href',
+      '/auth/login?next=%2Flists%2F42',
+    )
+  })
+
+  it('ignores a provider that is not offered and an address without a reason', () => {
+    expect(readFailure(ErrorCode.OAUTH_EMAIL_TAKEN, 'myspace')).toBeNull()
+    expect(readExternalSignInFailure({ error: ErrorCode.OAUTH_EMAIL_TAKEN }, [GOOGLE])).toBeNull()
+    expect(readExternalSignInFailure({ provider: 'google' }, [GOOGLE])).toBeNull()
+    expect(
+      readExternalSignInFailure({ provider: 'google', error: ErrorCode.OAUTH_EMAIL_TAKEN }, []),
+    ).toBeNull()
   })
 })
 
@@ -274,7 +383,7 @@ describe('ExternalCallbackScreen', () => {
     renderCallback()
 
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Create your account' }),
+      await screen.findByRole('heading', { level: 1, name: 'Create an account' }),
     ).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Back to log in' })).toHaveAttribute(
       'href',
@@ -299,15 +408,31 @@ describe('ExternalCallbackScreen', () => {
     })
   })
 
-  it('goes back to the login page without an error when the visitor cancels', async () => {
-    returnFromGoogle({ error: 'access_denied', state: STATE }, '/lists/42')
+  it.each([
+    { startPath: '/auth/login', acceptsTerms: false },
+    { startPath: '/auth/signup', acceptsTerms: true },
+  ])('goes back to $startPath without an error when the visitor cancels', async (start) => {
+    storePendingSignIn('google', '/lists/42', start.acceptsTerms)
+    openCallback({ error: 'access_denied', state: STATE })
 
     renderCallback()
 
     await waitFor(() => {
-      expect(router.replace).toHaveBeenCalledWith('/auth/login?next=%2Flists%2F42')
+      expect(router.replace).toHaveBeenCalledExactlyOnceWith(
+        `${start.startPath}?next=%2Flists%2F42`,
+      )
     })
-    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(authApi.loginWithProvider).not.toHaveBeenCalled()
+  })
+
+  it('goes back to the login page without an error when it is opened by itself', async () => {
+    openCallback({})
+
+    renderCallback()
+
+    await waitFor(() => {
+      expect(router.replace).toHaveBeenCalledExactlyOnceWith('/auth/login')
+    })
     expect(authApi.loginWithProvider).not.toHaveBeenCalled()
   })
 
@@ -321,9 +446,9 @@ describe('ExternalCallbackScreen', () => {
 
     renderCallback()
 
-    expect(
-      await screen.findByRole('heading', { level: 1, name: "We couldn't log you in" }),
-    ).toBeInTheDocument()
+    await waitFor(() => {
+      expect(router.replace).toHaveBeenCalledExactlyOnceWith(UNUSABLE_RETURN_PATH)
+    })
     expect(authApi.loginWithProvider).not.toHaveBeenCalled()
   })
 
@@ -332,11 +457,9 @@ describe('ExternalCallbackScreen', () => {
 
     renderCallback()
 
-    expect(await screen.findByRole('alert')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Back to log in' })).toHaveAttribute(
-      'href',
-      '/auth/login',
-    )
+    await waitFor(() => {
+      expect(router.replace).toHaveBeenCalledExactlyOnceWith(UNUSABLE_RETURN_PATH)
+    })
     expect(authApi.loginWithProvider).not.toHaveBeenCalled()
   })
 
@@ -346,61 +469,32 @@ describe('ExternalCallbackScreen', () => {
 
     renderCallback()
 
-    expect(await screen.findByRole('alert')).toBeInTheDocument()
+    await waitFor(() => {
+      expect(router.replace).toHaveBeenCalledExactlyOnceWith(UNUSABLE_RETURN_PATH)
+    })
     expect(authApi.loginWithProvider).not.toHaveBeenCalled()
   })
 
   it.each([
-    {
-      error: apiError(409, ErrorCode.OAUTH_EMAIL_TAKEN),
-      title: 'You already have an account',
-      description: /^A Keimêlion account already uses the email of your Google account\./,
-    },
-    {
-      error: apiError(403, ErrorCode.OAUTH_EMAIL_NOT_VERIFIED),
-      title: "Google hasn't verified your email",
-      description: /^Verify it in your Google account, then try again\./,
-    },
-    {
-      error: apiError(403, ErrorCode.ACCOUNT_BANNED),
-      title: "We couldn't log you in",
-      description: 'This account has been suspended.',
-    },
-    {
-      error: apiError(401, ErrorCode.UNAUTHORIZED),
-      title: "We couldn't log you in",
-      description: 'This account was deleted.',
-    },
-    {
-      error: apiError(429, ErrorCode.RATE_LIMIT_EXCEEDED),
-      title: "We couldn't log you in",
-      description: 'Too many attempts. Wait a minute, then try again.',
-    },
-    {
-      error: apiError(0, ClientErrorCode.NETWORK_ERROR),
-      title: "We couldn't log you in",
-      description: /^We can't reach Keimêlion right now\./,
-    },
-    {
-      error: apiError(502, ErrorCode.OAUTH_PROVIDER_UNAVAILABLE),
-      title: "We couldn't log you in",
-      description: 'Something went wrong on our side. Please try again.',
-    },
-  ])('explains $error.code and keeps the way back', async ({ error, title, description }) => {
-    authApi.loginWithProvider.mockRejectedValue(error)
-    returnFromGoogle({ code: CODE, state: STATE }, '/lists/42')
+    { error: apiError(409, ErrorCode.OAUTH_EMAIL_TAKEN), acceptsTerms: false, startPath: 'login' },
+    { error: apiError(409, ErrorCode.OAUTH_EMAIL_TAKEN), acceptsTerms: true, startPath: 'signup' },
+    { error: apiError(403, ErrorCode.ACCOUNT_BANNED), acceptsTerms: false, startPath: 'login' },
+    { error: apiError(401, ErrorCode.UNAUTHORIZED), acceptsTerms: false, startPath: 'login' },
+    { error: apiError(0, ClientErrorCode.NETWORK_ERROR), acceptsTerms: true, startPath: 'signup' },
+  ])('takes $error.code back to $startPath, where the visitor started', async (refusal) => {
+    authApi.loginWithProvider.mockRejectedValue(refusal.error)
+    storePendingSignIn('google', '/lists/42', refusal.acceptsTerms)
+    openCallback({ code: CODE, state: STATE })
 
     renderCallback()
 
-    expect(await screen.findByRole('heading', { level: 1, name: title })).toBeInTheDocument()
-    expect(screen.getByRole('alert')).toHaveTextContent(description)
-    expect(screen.getByRole('link', { name: 'Back to log in' })).toHaveAttribute(
-      'href',
-      '/auth/login?next=%2Flists%2F42',
-    )
+    await waitFor(() => {
+      expect(router.replace).toHaveBeenCalledExactlyOnceWith(
+        `/auth/${refusal.startPath}?provider=google&error=${refusal.error.code}&next=%2Flists%2F42`,
+      )
+    })
     expect(authStorage.saveSession).not.toHaveBeenCalled()
     expect(authStorage.clearSession).not.toHaveBeenCalled()
-    expect(router.replace).not.toHaveBeenCalled()
   })
 })
 

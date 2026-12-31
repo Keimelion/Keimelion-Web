@@ -34,6 +34,7 @@
   "dev.kit.buttons.kicker": "pill, with a little weight",
   "dev.kit.buttons.live_states": "Hover, press and focus are live: point at a button, press it or reach it with Tab.",
   "dev.kit.buttons.reserve": "Reserve",
+  "dev.kit.buttons.large": "Large",
   "dev.kit.buttons.small": "Small",
   "dev.kit.buttons.disabled": "Disabled",
   "dev.kit.buttons.loading": "Saving",

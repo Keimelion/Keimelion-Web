@@ -8,23 +8,16 @@ import type { ExternalProvider } from '@keimelion/sdk/enums'
 import type { UserDetailParsed } from '@keimelion/sdk/schemas'
 import { saveSession } from '@/data-access/_shared/auth-storage'
 import { loginWithProvider } from '@/data-access/auth/auth.api'
-import { resolveRequestErrorId } from '@/features/auth/auth-form-errors'
+import { buildFailedSignInParams } from '@/features/auth/external-sign-in-failure'
 import { ExternalReturnKinds, takeExternalReturn } from '@/features/auth/external-sign-in'
-import type { AuthorizedExternalReturn } from '@/features/auth/external-sign-in'
+import type { AuthorizedExternalReturn, ExternalAttempt } from '@/features/auth/external-sign-in'
 import { hasErrorCode } from '@/lib/api-errors'
 import { AppPaths } from '@/lib/app-paths'
 import { useLocaleStore } from '@/lib/i18n/locale-store'
-import type { MessageId } from '@/lib/i18n/messages'
 import { buildAuthPathKeepingReturn } from '@/lib/login-return-path'
-
-export interface ExternalSignInFailure {
-  titleId: MessageId
-  descriptionId: MessageId
-}
 
 interface ExternalCallback {
   isAccountMissing: boolean
-  failure: ExternalSignInFailure | null
   returnPath: string | null
 }
 
@@ -38,7 +31,6 @@ export function useExternalCallback(provider: ExternalProvider): ExternalCallbac
   const queryClient = useQueryClient()
   const setLocale = useLocaleStore((state) => state.setLocale)
   const [returnPath, setReturnPath] = useState<string | null>(null)
-  const [isReturnUnusable, setIsReturnUnusable] = useState(false)
   const hasReadUrlRef = useRef(false)
   const { mutate, error } = useMutation({
     mutationFn: async (externalReturn: AuthorizedExternalReturn) =>
@@ -49,6 +41,10 @@ export function useExternalCallback(provider: ExternalProvider): ExternalCallbac
       queryClient.clear()
       router.replace(nextPath)
       router.refresh()
+    },
+    onError: (loginError, attempt) => {
+      if (isAccountMissing(loginError)) return
+      router.replace(buildStartPath(attempt, buildFailedSignInParams(provider, loginError)))
     },
   })
 
@@ -61,19 +57,15 @@ export function useExternalCallback(provider: ExternalProvider): ExternalCallbac
       case ExternalReturnKinds.AUTHORIZED:
         mutate(externalReturn)
         return
-      case ExternalReturnKinds.CANCELLED:
-        router.replace(buildAuthPathKeepingReturn(AppPaths.LOGIN, externalReturn.returnPath))
+      case ExternalReturnKinds.ABANDONED:
+        router.replace(buildStartPath(externalReturn))
         return
       default:
-        setIsReturnUnusable(true)
+        router.replace(buildStartPath(externalReturn, buildFailedSignInParams(provider, null)))
     }
   }, [mutate, provider, router])
 
-  return {
-    isAccountMissing: hasErrorCode(error, ErrorCode.OAUTH_ACCOUNT_NOT_FOUND),
-    failure: isReturnUnusable || error !== null ? resolveFailure(error) : null,
-    returnPath,
-  }
+  return { isAccountMissing: isAccountMissing(error), returnPath }
 }
 
 async function openExternalSession(
@@ -89,23 +81,14 @@ async function openExternalSession(
   return { user, nextPath: returnPath ?? (isNewAccount ? AppPaths.NEW_LIST : AppPaths.LISTS) }
 }
 
-function resolveFailure(error: Error | null): ExternalSignInFailure {
-  if (hasErrorCode(error, ErrorCode.OAUTH_EMAIL_TAKEN)) {
-    return {
-      titleId: 'auth.external.email_taken_title',
-      descriptionId: 'auth.external.email_taken_description',
-    }
-  }
-  if (hasErrorCode(error, ErrorCode.OAUTH_EMAIL_NOT_VERIFIED)) {
-    return {
-      titleId: 'auth.external.email_not_verified_title',
-      descriptionId: 'auth.external.email_not_verified_description',
-    }
-  }
-  return {
-    titleId: 'auth.external.failed_title',
-    descriptionId: hasErrorCode(error, ErrorCode.UNAUTHORIZED)
-      ? 'auth.external.account_deleted'
-      : resolveRequestErrorId(error),
-  }
+function isAccountMissing(error: Error | null): boolean {
+  return hasErrorCode(error, ErrorCode.OAUTH_ACCOUNT_NOT_FOUND)
+}
+
+function buildStartPath(
+  { acceptsTerms, returnPath }: ExternalAttempt,
+  failureParams?: Record<string, string>,
+): string {
+  const startPath = acceptsTerms ? AppPaths.SIGNUP : AppPaths.LOGIN
+  return buildAuthPathKeepingReturn(startPath, returnPath, failureParams)
 }

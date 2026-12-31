@@ -62,11 +62,7 @@ export function FirstListName({
           </FormItem>
         )}
       />
-      <Button
-        type="submit"
-        isLoading={isPending}
-        className="min-h-14 px-7 text-[17px] min-[761px]:mt-7"
-      >
+      <Button type="submit" size="lg" isLoading={isPending} className="min-[761px]:mt-7">
         {t('lists.first_visit.submit')}
       </Button>
     </motion.div>

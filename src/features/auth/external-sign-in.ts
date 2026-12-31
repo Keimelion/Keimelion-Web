@@ -32,21 +32,23 @@ interface ExternalSignInRequest extends OfferedProvider, ExternalSignInOptions {
 
 export const ExternalReturnKinds = {
   AUTHORIZED: 'authorized',
-  CANCELLED: 'cancelled',
+  ABANDONED: 'abandoned',
   UNUSABLE: 'unusable',
 } as const
 
-export interface AuthorizedExternalReturn {
-  kind: typeof ExternalReturnKinds.AUTHORIZED
-  code: string
-  codeVerifier: string
+export interface ExternalAttempt {
   returnPath: string | null
   acceptsTerms: boolean
 }
 
-interface FruitlessExternalReturn {
-  kind: typeof ExternalReturnKinds.CANCELLED | typeof ExternalReturnKinds.UNUSABLE
-  returnPath: string | null
+export interface AuthorizedExternalReturn extends ExternalAttempt {
+  kind: typeof ExternalReturnKinds.AUTHORIZED
+  code: string
+  codeVerifier: string
+}
+
+interface FruitlessExternalReturn extends ExternalAttempt {
+  kind: typeof ExternalReturnKinds.ABANDONED | typeof ExternalReturnKinds.UNUSABLE
 }
 
 export async function prepareExternalSignIn({
@@ -79,20 +81,22 @@ export function takeExternalReturn(
 ): AuthorizedExternalReturn | FruitlessExternalReturn {
   const query = takeUrlQuery()
   const pendingSignIn = takePendingSignIn()
-  const returnPath = pendingSignIn?.returnPath ?? null
-  if (query.get('error') === ACCESS_DENIED_ERROR) {
-    return { kind: ExternalReturnKinds.CANCELLED, returnPath }
+  const attempt = {
+    returnPath: pendingSignIn?.returnPath ?? null,
+    acceptsTerms: pendingSignIn?.acceptsTerms ?? false,
+  }
+  if (query.size === 0 || query.get('error') === ACCESS_DENIED_ERROR) {
+    return { kind: ExternalReturnKinds.ABANDONED, ...attempt }
   }
   const code = query.get('code')
   const isExpected =
     pendingSignIn?.provider === provider && pendingSignIn.state === query.get('state')
-  if (code === null || !isExpected) return { kind: ExternalReturnKinds.UNUSABLE, returnPath }
+  if (code === null || !isExpected) return { kind: ExternalReturnKinds.UNUSABLE, ...attempt }
   return {
     kind: ExternalReturnKinds.AUTHORIZED,
     code,
     codeVerifier: pendingSignIn.codeVerifier,
-    returnPath,
-    acceptsTerms: pendingSignIn.acceptsTerms,
+    ...attempt,
   }
 }
 

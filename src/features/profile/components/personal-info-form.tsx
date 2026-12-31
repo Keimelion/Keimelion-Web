@@ -23,7 +23,10 @@ import {
 import { AuthTextField } from '@/features/auth/components/auth-fields'
 import { FormRootError } from '@/components/shared/form-root-error'
 import { usePersonalInfoForm } from '@/features/profile/hooks/use-personal-info-form'
-import type { PersonalInfoInput } from '@/features/profile/profile.input-schemas'
+import type {
+  PersonalInfoFormValues,
+  PersonalInfoInput,
+} from '@/features/profile/profile.input-schemas'
 import { LOCALES, LOCALE_NATIVE_NAMES } from '@/lib/i18n/locale'
 import { useTranslate } from '@/lib/i18n/use-translate'
 
@@ -33,7 +36,8 @@ interface PersonalInfoFormProps {
 
 export function PersonalInfoForm({ user }: PersonalInfoFormProps): React.JSX.Element {
   const t = useTranslate()
-  const { form, submit, cancel, isPending, isDirty, isSaved } = usePersonalInfoForm(user)
+  const { form, isUsernameOptional, submit, cancel, isPending, isDirty, isSaved } =
+    usePersonalInfoForm(user)
   return (
     <Form {...form}>
       <form
@@ -52,6 +56,7 @@ export function PersonalInfoForm({ user }: PersonalInfoFormProps): React.JSX.Ele
             description={
               <span className="hidden lg:inline">{t('profile.personal_info.name_hint')}</span>
             }
+            isOptional={isUsernameOptional}
             inputProps={{ autoComplete: 'username', disabled: isPending }}
           />
           <LanguageField control={form.control} isDisabled={isPending} />
@@ -76,7 +81,7 @@ export function PersonalInfoForm({ user }: PersonalInfoFormProps): React.JSX.Ele
 }
 
 interface LanguageFieldProps {
-  control: Control<PersonalInfoInput>
+  control: Control<PersonalInfoFormValues, unknown, PersonalInfoInput>
   isDisabled: boolean
 }
 

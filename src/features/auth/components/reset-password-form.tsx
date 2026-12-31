@@ -5,8 +5,8 @@ import type { UseFormReturn } from 'react-hook-form'
 import { Button } from '@/components/ui/button'
 import { Form } from '@/components/ui/form'
 import type { ResetPasswordInput } from '@/features/auth/auth.input-schemas'
+import { AuthAlert } from '@/features/auth/components/auth-alert'
 import { AuthPasswordField } from '@/features/auth/components/auth-fields'
-import { FormRootError } from '@/components/shared/form-root-error'
 import { PasswordStrengthMeter } from '@/features/auth/components/password-strength-meter'
 import { useTranslate } from '@/lib/i18n/use-translate'
 
@@ -46,7 +46,7 @@ export function ResetPasswordForm({
           description={null}
           inputProps={{ autoComplete: 'new-password', disabled: isPending }}
         />
-        <FormRootError message={form.formState.errors.root?.server?.message} />
+        <AuthAlert>{form.formState.errors.root?.server?.message}</AuthAlert>
         <Button type="submit" className="w-full" isLoading={isPending}>
           {t('auth.reset_password.submit')}
         </Button>
