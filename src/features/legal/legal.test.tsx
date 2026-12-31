@@ -140,6 +140,7 @@ describe('LegalDocument', () => {
 
     expect(screen.getByRole('heading', { level: 3, name: 'Browser extension' })).toBeVisible()
     expect(screen.getByText(/never sees your browsing history/)).toBeVisible()
+    expect(screen.getByText(/the address of your profile picture/)).toBeVisible()
   })
 
   it('reads the Markdown of the request locale', async () => {
