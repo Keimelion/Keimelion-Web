@@ -51,6 +51,7 @@ const cropping = vi.hoisted(() => ({
 const authApi = vi.hoisted(() => ({
   login: vi.fn<(input: LoginRequestInput) => Promise<LoginResponseParsed>>(),
   logout: vi.fn<() => Promise<void>>(),
+  resendVerification: vi.fn<(email: string) => Promise<{ message: string }>>(),
 }))
 
 vi.mock('next/navigation', () => ({
@@ -525,13 +526,31 @@ describe('Change of the account email', () => {
     expect(usersApi.requestEmailChange).not.toHaveBeenCalled()
   })
 
-  it('asks an unverified account to confirm its current address first', async () => {
+  it('offers to resend the confirmation instead of a change while the address is not confirmed', async () => {
     usersApi.fetchCurrentUser.mockResolvedValue({ ...LEA, emailVerifiedAt: null })
+    authApi.resendVerification.mockResolvedValue({ message: 'sent' })
     const user = userEvent.setup()
-    const dialog = await openEmailDialog(user)
+    await openSecuritySheet(user)
 
-    expect(within(dialog).getByText(/Confirm your current address first/)).toBeVisible()
-    expect(within(dialog).queryByLabelText('New email address')).not.toBeInTheDocument()
+    expect(screen.getByText('Not confirmed')).toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Change your email address' }),
+    ).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Resend confirmation email' }))
+
+    expect(await screen.findByRole('button', { name: /Resend in \d+ s/ })).toBeDisabled()
+    expect(authApi.resendVerification).toHaveBeenCalledWith(LEA.email)
+  })
+
+  it('marks a confirmed address', async () => {
+    const user = userEvent.setup()
+    await openSecuritySheet(user)
+
+    expect(screen.getByText('Confirmed')).toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Resend confirmation email' }),
+    ).not.toBeInTheDocument()
   })
 
   it('closes from Cancel on desktop without calling the API', async () => {

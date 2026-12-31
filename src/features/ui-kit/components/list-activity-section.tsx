@@ -81,6 +81,18 @@ export function ListActivitySection(): React.JSX.Element {
         >
           {t('dev.kit.activity.warning_body')}
         </Callout>
+        <div className="rounded-card bg-linear-to-r from-paper-sky via-paper-mustard to-paper-rose p-4">
+          <Callout
+            tone={CalloutTones.GLASS}
+            title={t('dev.kit.activity.glass_title')}
+            kicker={null}
+            icon={LockIcon}
+            action={null}
+            onDismiss={null}
+          >
+            {t('dev.kit.activity.glass_body')}
+          </Callout>
+        </div>
       </div>
       <ActivityList />
     </KitSection>

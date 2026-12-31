@@ -25,6 +25,7 @@ import type { ProfileMobileSheet } from '@/features/profile/profile-mobile-sheet
 import { hasPassword } from '@/features/profile/profile-user'
 import { AppPaths } from '@/lib/app-paths'
 import { DEFAULT_FEEDBACK_REQUEST, openFeedback } from '@/lib/feedback'
+import type { MessageId } from '@/lib/i18n/messages'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { ProfileHeader } from './profile-header'
 import { ProfileSheets } from './profile-sheets'
@@ -100,11 +101,7 @@ function AccountGroup({ user, onOpenSheet }: AccountGroupProps): React.JSX.Eleme
         }}
         icon={LockIcon}
         label={t('profile.security.title')}
-        detail={t(
-          hasPassword(user)
-            ? 'profile.security.summary'
-            : 'profile.security.summary_without_password',
-        )}
+        detail={t(resolveSecuritySummaryId(user))}
         trailing={null}
         isDanger={false}
       />
@@ -182,6 +179,12 @@ function PrivacyGroup({ onOpenSheet, onDelete }: PrivacyGroupProps): React.JSX.E
       />
     </RowGroup>
   )
+}
+
+function resolveSecuritySummaryId(user: UserDetailParsed): MessageId {
+  if (user.emailVerifiedAt === null) return 'profile.security.summary_unconfirmed'
+  if (hasPassword(user)) return 'profile.security.summary'
+  return 'profile.security.summary_without_password'
 }
 
 function toSwitchState(isEnabled: boolean): SwitchState {

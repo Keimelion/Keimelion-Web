@@ -2,15 +2,17 @@
 
 import type { UserDetailParsed } from '@keimelion/sdk/schemas'
 import { useState } from 'react'
-import { LockIcon, MailIcon } from '@/components/icons'
+import { LockIcon } from '@/components/icons'
 import { EXTERNAL_PROVIDER_DETAILS } from '@/features/auth/external-providers'
 import { ChangeEmailDialog } from '@/features/profile/components/change-email'
 import { ChangePasswordDialog } from '@/features/profile/components/change-password'
 import { findExternalProvider } from '@/features/profile/profile-user'
 import { useTranslate } from '@/lib/i18n/use-translate'
-import { useTranslateRich } from '@/lib/i18n/use-translate-rich'
 import { cn } from '@/lib/utils'
+import { ChangeButton } from './change-button'
+import { ConfirmedEmailRow } from './confirmed-email-row'
 import { SecurityRow } from './security-row'
+import { UnconfirmedEmailRow } from './unconfirmed-email-row'
 
 const MASKED_PASSWORD = '••••••••••'
 
@@ -27,16 +29,12 @@ interface LoginSecurityProps {
 
 export function LoginSecurity({ user }: LoginSecurityProps): React.JSX.Element {
   const t = useTranslate()
-  const translateRich = useTranslateRich()
   const [openDialog, setOpenDialog] = useState<SecurityDialog | null>(null)
   const externalProvider = findExternalProvider(user)
   const canChange = externalProvider === null
   const closeDialog = (): void => {
     setOpenDialog(null)
   }
-  const renderHidden = (chunks: React.ReactNode): React.JSX.Element => (
-    <span className="sr-only">{chunks}</span>
-  )
   return (
     <div className="flex flex-col">
       <p className={cn('text-sm text-muted-foreground lg:-mt-3', canChange && 'max-lg:hidden')}>
@@ -47,19 +45,20 @@ export function LoginSecurity({ user }: LoginSecurityProps): React.JSX.Element {
             })}
       </p>
       <ul className="flex flex-col">
-        <SecurityRow
-          icon={MailIcon}
-          label={t('profile.email.row_title')}
-          value={user.email}
-          actionLabel={translateRich('profile.email.change', { hidden: renderHidden })}
-          onAction={
-            canChange
-              ? () => {
-                  setOpenDialog(SecurityDialogs.EMAIL)
-                }
-              : null
-          }
-        />
+        {user.emailVerifiedAt === null ? (
+          <UnconfirmedEmailRow email={user.email} />
+        ) : (
+          <ConfirmedEmailRow
+            email={user.email}
+            onChange={
+              canChange
+                ? () => {
+                    setOpenDialog(SecurityDialogs.EMAIL)
+                  }
+                : null
+            }
+          />
+        )}
         {canChange ? (
           <SecurityRow
             icon={LockIcon}
@@ -69,15 +68,19 @@ export function LoginSecurity({ user }: LoginSecurityProps): React.JSX.Element {
                 {MASKED_PASSWORD}
               </span>
             }
-            actionLabel={translateRich('profile.password.change', { hidden: renderHidden })}
-            onAction={() => {
-              setOpenDialog(SecurityDialogs.PASSWORD)
-            }}
+            action={
+              <ChangeButton
+                labelId="profile.password.change"
+                onClick={() => {
+                  setOpenDialog(SecurityDialogs.PASSWORD)
+                }}
+              />
+            }
           />
         ) : null}
       </ul>
       <ChangeEmailDialog
-        user={user}
+        currentEmail={user.email}
         open={openDialog === SecurityDialogs.EMAIL}
         onClose={closeDialog}
       />
