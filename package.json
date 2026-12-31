@@ -85,7 +85,7 @@
     "@vitejs/plugin-react": "^6.3.1",
     "conventional-changelog-conventionalcommits": "^9.3.1",
     "eslint": "^10",
-    "eslint-config-next": "^16.4.6",
+    "eslint-config-next": "^16.5.3",
     "husky": "^9.1.7",
     "jsdom": "^31.3.0",
     "lint-staged": "^17.7.0",
