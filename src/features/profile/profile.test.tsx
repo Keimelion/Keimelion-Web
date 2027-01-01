@@ -425,6 +425,16 @@ describe('First password', () => {
     ).toBeInTheDocument()
     expect(notify.notifySuccess).toHaveBeenCalledExactlyOnceWith({ title: 'Password created' })
   })
+
+  it('opens from the link of the removed password message', async () => {
+    window.history.replaceState(null, '', '/profile?set-password=true')
+    const user = userEvent.setup()
+    renderWithQueryClient(<ProfileScreen offeredProviders={[GOOGLE]} />)
+
+    expect(await screen.findByRole('dialog', { name: /Set a password/ })).toBeInTheDocument()
+    await user.keyboard('{Escape}')
+    expect(window.location.search).toBe('')
+  })
 })
 
 describe('Linked accounts', () => {

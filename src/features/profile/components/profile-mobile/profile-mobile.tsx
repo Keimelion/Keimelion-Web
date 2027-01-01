@@ -24,7 +24,7 @@ import { formatProviderNames } from '@/features/auth/format-provider-names'
 import { DeleteAccountDialog } from '@/features/privacy/components/delete-account'
 import { ProfileMobileSheets } from '@/features/profile/profile-mobile-sheets'
 import type { ProfileMobileSheet } from '@/features/profile/profile-mobile-sheets'
-import { clearProfileQuery } from '@/features/profile/clear-profile-query'
+import { useProfileRequest } from '@/features/profile/hooks/use-profile-request'
 import type { LinkableProvider } from '@/features/profile/profile-user'
 import { AppPaths, LINKED_ACCOUNTS_FRAGMENT } from '@/lib/app-paths'
 import { DEFAULT_FEEDBACK_REQUEST, openFeedback } from '@/lib/feedback'
@@ -50,6 +50,8 @@ interface ProfileMobileProps {
 
 export function ProfileMobile({ user, linkableProviders }: ProfileMobileProps): React.JSX.Element {
   const [openSheet, setOpenSheet] = useState(readLinkedSheet)
+  const { isPasswordRequested, clearRequest } = useProfileRequest()
+  const requestedSheet = isPasswordRequested ? ProfileMobileSheets.SECURITY : null
   const [isDeleteOpen, setIsDeleteOpen] = useState(false)
   const [deleteOpenCount, setDeleteOpenCount] = useState(NEVER_OPENED)
   const openDeleteDialog = (): void => {
@@ -64,10 +66,10 @@ export function ProfileMobile({ user, linkableProviders }: ProfileMobileProps): 
       <ProfileSheets
         user={user}
         linkableProviders={linkableProviders}
-        openSheet={openSheet}
+        openSheet={openSheet ?? requestedSheet}
         onClose={() => {
           setOpenSheet(null)
-          clearProfileQuery()
+          clearRequest()
         }}
       />
       {deleteOpenCount === NEVER_OPENED ? null : (

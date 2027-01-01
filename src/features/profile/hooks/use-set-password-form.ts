@@ -19,6 +19,7 @@ import { setPasswordInputSchema } from '@/features/profile/profile.input-schemas
 import type { SetPasswordInput } from '@/features/profile/profile.input-schemas'
 import { hasErrorCode } from '@/lib/api-errors'
 import { translate } from '@/lib/i18n/translate'
+import { forgetPasswordRemoved } from '@/lib/password-removed-reminder'
 
 const SET_PASSWORD_FIELDS = ['newPassword'] as const
 
@@ -45,6 +46,7 @@ export function useSetPasswordForm(onSaved: () => void): SetPasswordForm {
         onSuccess: (user) => {
           onSaved()
           writeCurrentUser(queryClient, user)
+          forgetPasswordRemoved(user.id)
           notifyPasswordSet()
         },
         onError: (error) => {

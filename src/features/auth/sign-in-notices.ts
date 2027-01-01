@@ -1,5 +1,5 @@
 import { translate } from '@/lib/i18n/translate'
-import { notifyInfo, notifySuccess } from '@/lib/notify'
+import { notifySuccess } from '@/lib/notify'
 
 export function notifyProviderLinked(provider: string): void {
   notifySuccess({ title: translate('auth.sign_in_notice.linked', { provider }) })
@@ -15,11 +15,4 @@ export function notifyProviderAdded(provider: string): void {
 
 export function notifyPasswordSet(): void {
   notifySuccess({ title: translate('auth.sign_in_notice.password_set') })
-}
-
-export function notifyPasswordRemoved(provider: string): void {
-  notifyInfo({
-    title: translate('auth.sign_in_notice.password_removed', { provider }),
-    description: translate('auth.sign_in_notice.password_removed_description'),
-  })
 }

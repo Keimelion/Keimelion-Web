@@ -9,6 +9,7 @@ import { createQueryClient } from '@/lib/query-client'
 import { createIntlWrapper, renderWithQueryClient } from '@/test/test-utils'
 import { mockDesktopViewport } from '@/test/viewport-mock'
 import { ExternalCallbackScreen } from './components/external-callback-screen'
+import { PasswordRemovedBanner } from './components/password-removed-banner'
 import { LoginScreen } from './components/login-screen'
 import { SignupScreen } from './components/signup-screen'
 import { readExternalSignInFailure } from './external-sign-in-failure'
@@ -44,7 +45,6 @@ const authApi = vi.hoisted(() => ({
 const usersApi = vi.hoisted(() => ({ linkProvider: vi.fn(), fetchCurrentUser: vi.fn() }))
 const notify = vi.hoisted(() => ({
   notifySuccess: vi.fn(),
-  notifyInfo: vi.fn(),
   notifyError: vi.fn(),
 }))
 const fullPageNavigation = vi.hoisted(() => ({
@@ -610,20 +610,35 @@ describe('ExternalCallbackScreen', () => {
     expect(router.replace).toHaveBeenCalledWith('/lists')
   })
 
-  it('explains that the old password was removed', async () => {
+  it('reminds that the old password was removed, until the reader closes it for good', async () => {
     answerWithLink({ isPasswordRemoved: true, hasPassword: false })
     returnFromGoogle({ code: CODE, state: STATE })
-
     renderCallback()
-
     await waitFor(() => {
-      expect(notify.notifyInfo).toHaveBeenCalledOnce()
+      expect(router.replace).toHaveBeenCalledWith('/lists')
     })
-    expect(notify.notifyInfo.mock.lastCall?.[0]).toMatchObject({
-      title: 'Log in with Google from now on',
-      description: 'We removed the old password, because your email had never been confirmed.',
+    authStorage.getStoredUser.mockReturnValue(USER)
+    usersApi.fetchCurrentUser.mockResolvedValue({
+      ...USER,
+      hasPassword: false,
+      linkedProviders: ['google'],
     })
+
     expect(notify.notifySuccess).not.toHaveBeenCalled()
+    const { unmount } = renderWithQueryClient(<PasswordRemovedBanner />)
+    expect(await screen.findByText('Log in with Google from now on')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Set a password' })).toHaveAttribute(
+      'href',
+      '/profile?set-password=true',
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'Dismiss' }))
+    await waitFor(() => {
+      expect(screen.queryByText('Log in with Google from now on')).not.toBeInTheDocument()
+    })
+    unmount()
+
+    renderWithQueryClient(<PasswordRemovedBanner />)
+    expect(screen.queryByText('Log in with Google from now on')).not.toBeInTheDocument()
   })
 
   it('says nothing when the account was already known', async () => {
@@ -635,7 +650,6 @@ describe('ExternalCallbackScreen', () => {
       expect(router.replace).toHaveBeenCalledWith('/lists')
     })
     expect(notify.notifySuccess).not.toHaveBeenCalled()
-    expect(notify.notifyInfo).not.toHaveBeenCalled()
   })
 
   describe('when a signed-in user links the provider', () => {

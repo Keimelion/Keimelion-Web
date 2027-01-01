@@ -17,13 +17,10 @@ import { useEnterExternalSession } from '@/features/auth/hooks/use-enter-externa
 import type { ExternalSession } from '@/features/auth/hooks/use-enter-external-session'
 import { readMissingAccount } from '@/features/auth/missing-external-account'
 import type { MissingExternalAccount } from '@/features/auth/missing-external-account'
-import {
-  notifyPasswordRemoved,
-  notifyProviderAdded,
-  notifyProviderLinked,
-} from '@/features/auth/sign-in-notices'
+import { notifyProviderAdded, notifyProviderLinked } from '@/features/auth/sign-in-notices'
 import { AppPaths } from '@/lib/app-paths'
 import { holdAtLeast } from '@/lib/hold-at-least'
+import { rememberPasswordRemoved } from '@/lib/password-removed-reminder'
 
 const MIN_SIGNING_IN_MS = 1500
 const SIGNED_IN_USER_CHANGED = 'The signed-in user changed while linking a provider'
@@ -106,8 +103,9 @@ async function openExternalSession(
 ): Promise<ReturnedSession> {
   const acceptsTerms = startPath === AppPaths.SIGNUP
   const session = await loginWithProvider(provider, { code, codeVerifier, acceptsTerms })
-  const { accessToken, refreshToken, user, isNewAccount } = session
+  const { accessToken, refreshToken, user, isNewAccount, isPasswordRemoved } = session
   saveSession(accessToken, refreshToken, user)
+  if (isPasswordRemoved) rememberPasswordRemoved(user.id)
   return {
     user,
     nextPath: returnPath ?? (isNewAccount ? AppPaths.NEW_LIST : AppPaths.LISTS),
@@ -120,6 +118,5 @@ function findNewLinkNotice({
   isNewlyLinked,
   isPasswordRemoved,
 }: ExternalLoginResponseParsed): NotifyProviderChange | null {
-  if (isPasswordRemoved) return notifyPasswordRemoved
-  return isNewlyLinked && user.hasPassword ? notifyProviderAdded : null
+  return isNewlyLinked && !isPasswordRemoved && user.hasPassword ? notifyProviderAdded : null
 }
