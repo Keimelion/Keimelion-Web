@@ -11,6 +11,7 @@ import type { SignupLegalDocuments } from '@/features/auth/components/signup-ter
 import type { ExternalSignInFailure } from '@/features/auth/external-sign-in-failure'
 import { useExternalSignIn } from '@/features/auth/hooks/use-external-sign-in'
 import type { OfferedProvider } from '@/features/auth/offered-providers'
+import { AppPaths } from '@/lib/app-paths'
 import { useTranslate } from '@/lib/i18n/use-translate'
 
 interface SignupScreenProps {
@@ -31,8 +32,7 @@ export function SignupScreen({
   const t = useTranslate()
   const { leavingFor, continueWithProvider, cancel } = useExternalSignIn({
     returnPath,
-    acceptsTerms: true,
-    hasChosenAccount: false,
+    startPath: AppPaths.SIGNUP,
   })
   return (
     <AuthShell
@@ -47,7 +47,11 @@ export function SignupScreen({
       }
     >
       {failure === null ? null : <ExternalSignInAlert failure={failure} loginHref={loginHref} />}
-      <ExternalSignIn offeredProviders={offeredProviders} onContinue={continueWithProvider} />
+      <ExternalSignIn
+        offeredProviders={offeredProviders}
+        terms={null}
+        onContinue={continueWithProvider}
+      />
       <SignupForm loginHref={loginHref} returnPath={returnPath} legalDocuments={legalDocuments} />
     </AuthShell>
   )

@@ -4,22 +4,16 @@ import Image from 'next/image'
 import type { ExternalProvider } from '@keimelion/sdk/enums'
 import { Button } from '@/components/ui/button'
 import { EXTERNAL_PROVIDER_DETAILS } from '@/features/auth/external-providers'
-import type { MessageId } from '@/lib/i18n/messages'
 import { useTranslate } from '@/lib/i18n/use-translate'
 
 const LOGO_SIZE_PX = 20
 
 interface ProviderButtonProps {
   provider: ExternalProvider
-  labelId: MessageId
   onClick: () => void
 }
 
-export function ProviderButton({
-  provider,
-  labelId,
-  onClick,
-}: ProviderButtonProps): React.JSX.Element {
+export function ProviderButton({ provider, onClick }: ProviderButtonProps): React.JSX.Element {
   const t = useTranslate()
   const { name, logoPath } = EXTERNAL_PROVIDER_DETAILS[provider]
   return (
@@ -29,7 +23,7 @@ export function ProviderButton({
       onClick={onClick}
     >
       <Image src={logoPath} alt="" width={LOGO_SIZE_PX} height={LOGO_SIZE_PX} unoptimized />
-      {t(labelId, { provider: name })}
+      {t('auth.external.continue', { provider: name })}
     </Button>
   )
 }
