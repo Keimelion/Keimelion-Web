@@ -33,6 +33,7 @@ export function SignupScreen({
   const { leavingFor, continueWithProvider, cancel } = useExternalSignIn({
     returnPath,
     startPath: AppPaths.SIGNUP,
+    linkingUserId: null,
   })
   return (
     <AuthShell
@@ -47,11 +48,7 @@ export function SignupScreen({
       }
     >
       {failure === null ? null : <ExternalSignInAlert failure={failure} loginHref={loginHref} />}
-      <ExternalSignIn
-        offeredProviders={offeredProviders}
-        terms={null}
-        onContinue={continueWithProvider}
-      />
+      <ExternalSignIn offeredProviders={offeredProviders} onContinue={continueWithProvider} />
       <SignupForm loginHref={loginHref} returnPath={returnPath} legalDocuments={legalDocuments} />
     </AuthShell>
   )

@@ -25,7 +25,7 @@ const GIVEN_COUNT = 4
 const GIFT_TOTAL = 12
 const RESERVE_DELAY_MS = 1400
 const GIVEN_HOLD_MS = 2500
-const LANDING_WRAP_PACE = 1.9
+const HERO_WRAP_PACE = 1.9
 const RESERVE_PRESS_SCALE = 0.9
 const GIFT_PILE_BOB_PX = -6
 const GIFT_PILE_BOB_PERIOD_S = 3.2
@@ -163,7 +163,7 @@ function ReservedTile(): React.JSX.Element {
           paper={wrap.paper}
           pattern={wrap.pattern}
           mode={WRAPPED_GIFT_MODE_BY_PHASE[reservationPhase]}
-          pace={reservationPhase === ReservationPhases.WRAPPING ? LANDING_WRAP_PACE : 1}
+          pace={reservationPhase === ReservationPhases.WRAPPING ? HERO_WRAP_PACE : 1}
           onDone={onAnimationDone}
           className="h-[92px] rounded-xl"
         >

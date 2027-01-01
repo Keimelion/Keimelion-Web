@@ -1,12 +1,13 @@
 'use client'
 
-import type { UserDetailParsed } from '@keimelion/sdk/schemas'
+import type { CurrentUserDetailParsed } from '@keimelion/sdk/schemas'
 import { AppLink } from '@/components/shared/app-link'
 import {
   BookIcon,
   ExternalIcon,
   EyeIcon,
   KeyIcon,
+  LinkIcon,
   LockIcon,
   MailIcon,
   UserIcon,
@@ -18,19 +19,28 @@ import { SCROLL_SPY_LINK_CLASS_NAME } from '@/components/shared/scroll-spy-nav/s
 import { LogOutButton } from '@/features/account/components/log-out-button'
 import { EmailPreferences } from '@/features/profile/components/email-preferences'
 import { Identity } from '@/features/profile/components/identity'
+import { LinkedAccounts } from '@/features/profile/components/linked-accounts'
 import { LoginSecurity } from '@/features/profile/components/login-security'
 import { ProfileSectionIds } from '@/features/profile/profile-sections'
+import { useProfileRequest } from '@/features/profile/hooks/use-profile-request'
+import type { LinkableProvider } from '@/features/profile/profile-user'
 import { AppPaths } from '@/lib/app-paths'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { PrivacyCard } from './privacy-card'
 import { ProfileSectionCard } from './profile-section-card'
 
 interface ProfileSectionsProps {
-  user: UserDetailParsed
+  user: CurrentUserDetailParsed
+  linkableProviders: LinkableProvider[]
 }
 
-export function ProfileSections({ user }: ProfileSectionsProps): React.JSX.Element {
+export function ProfileSections({
+  user,
+  linkableProviders,
+}: ProfileSectionsProps): React.JSX.Element {
   const t = useTranslate()
+  const { clearRequest } = useProfileRequest()
+  const hasLinkedAccounts = linkableProviders.length > 0
   const sections: readonly ScrollSpySection[] = [
     {
       id: ProfileSectionIds.PERSONAL_INFO,
@@ -44,6 +54,16 @@ export function ProfileSections({ user }: ProfileSectionsProps): React.JSX.Eleme
       icon: KeyIcon,
       path: null,
     },
+    ...(hasLinkedAccounts
+      ? [
+          {
+            id: ProfileSectionIds.LINKED_ACCOUNTS,
+            label: t('profile.linked_accounts.title'),
+            icon: LinkIcon,
+            path: null,
+          },
+        ]
+      : []),
     {
       id: ProfileSectionIds.EMAILS,
       label: t('profile.sections.emails'),
@@ -91,8 +111,21 @@ export function ProfileSections({ user }: ProfileSectionsProps): React.JSX.Eleme
           title={t('profile.security.title')}
           kicker={null}
         >
-          <LoginSecurity user={user} />
+          <LoginSecurity user={user} onSignInChanged={clearRequest} />
         </ProfileSectionCard>
+        {hasLinkedAccounts ? (
+          <ProfileSectionCard
+            id={ProfileSectionIds.LINKED_ACCOUNTS}
+            title={t('profile.linked_accounts.title')}
+            kicker={null}
+          >
+            <LinkedAccounts
+              user={user}
+              linkableProviders={linkableProviders}
+              onSignInChanged={clearRequest}
+            />
+          </ProfileSectionCard>
+        ) : null}
         <ProfileSectionCard
           id={ProfileSectionIds.EMAILS}
           title={t('profile.sections.emails')}

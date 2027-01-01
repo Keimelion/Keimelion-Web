@@ -1,11 +1,11 @@
 'use client'
 
-import { MIN_PASSWORD_LENGTH } from '@keimelion/sdk/schemas'
 import { Button } from '@/components/ui/button'
 import { Form } from '@/components/ui/form'
 import { AuthAlert } from '@/features/auth/components/auth-alert'
-import { AuthPasswordField, AuthTextField } from '@/features/auth/components/auth-fields'
+import { AuthTextField } from '@/features/auth/components/auth-fields'
 import { AuthSwitch } from '@/features/auth/components/auth-switch'
+import { NewPasswordField } from '@/features/auth/components/new-password-field'
 import { SignupTerms } from '@/features/auth/components/signup-terms'
 import type { SignupLegalDocuments } from '@/features/auth/components/signup-terms'
 import { useSignupForm } from '@/features/auth/hooks/use-signup-form'
@@ -57,7 +57,6 @@ interface SignupFieldsProps {
 
 function SignupFields({ form, isPending }: SignupFieldsProps): React.JSX.Element {
   const t = useTranslate()
-  const isPasswordRejected = form.formState.errors.password !== undefined
   return (
     <div className="flex flex-col gap-3.5">
       <AuthTextField
@@ -77,14 +76,11 @@ function SignupFields({ form, isPending }: SignupFieldsProps): React.JSX.Element
         description={null}
         inputProps={{ autoComplete: 'email', disabled: isPending }}
       />
-      <AuthPasswordField
+      <NewPasswordField
         control={form.control}
         name="password"
         label={t('auth.fields.password_label')}
-        description={
-          isPasswordRejected ? null : t('auth.fields.password_hint', { min: MIN_PASSWORD_LENGTH })
-        }
-        inputProps={{ autoComplete: 'new-password', disabled: isPending }}
+        isDisabled={isPending}
       />
     </div>
   )

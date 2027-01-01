@@ -1,18 +1,19 @@
-import type { LineIconProps } from '@/components/icons'
 import { cn } from '@/lib/utils'
 
 interface SecurityRowProps {
-  icon: React.ComponentType<LineIconProps>
+  icon: React.ReactNode
   label: string
   value: React.ReactNode
+  hint?: string | null
   action: React.ReactNode
   hasLongAction?: boolean
 }
 
 export function SecurityRow({
-  icon: Icon,
+  icon,
   label,
   value,
+  hint = null,
   action,
   hasLongAction = false,
 }: SecurityRowProps): React.JSX.Element {
@@ -26,11 +27,14 @@ export function SecurityRow({
     >
       <div className="flex min-w-0 flex-1 flex-col gap-0.5 lg:contents">
         <span className="flex items-center gap-2.5 text-[15px] font-bold lg:text-base">
-          <Icon className="hidden size-[18px] shrink-0 lg:block" />
+          {icon}
           {label}
         </span>
-        <span className="text-sm wrap-anywhere text-muted-foreground lg:text-base lg:font-bold lg:text-ink">
-          {value}
+        <span className="flex min-w-0 flex-col gap-0.5">
+          <span className="text-sm wrap-anywhere text-muted-foreground lg:text-base lg:font-bold lg:text-ink">
+            {value}
+          </span>
+          {hint === null ? null : <span className="text-small text-muted-foreground">{hint}</span>}
         </span>
       </div>
       {action}

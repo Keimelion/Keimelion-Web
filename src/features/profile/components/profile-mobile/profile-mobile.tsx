@@ -1,6 +1,6 @@
 'use client'
 
-import type { UserDetailParsed } from '@keimelion/sdk/schemas'
+import type { CurrentUserDetailParsed } from '@keimelion/sdk/schemas'
 import { useTheme } from 'next-themes'
 import { useState } from 'react'
 import {
@@ -8,6 +8,7 @@ import {
   DownloadIcon,
   EyeIcon,
   FeedbackIcon,
+  LinkIcon,
   LockIcon,
   MailIcon,
   TrashIcon,
@@ -19,13 +20,16 @@ import {
   resolveThemeSetting,
 } from '@/components/shared/appearance-picker/theme-settings'
 import { LogOutButton } from '@/features/account/components/log-out-button'
+import { formatProviderNames } from '@/features/auth/format-provider-names'
 import { DeleteAccountDialog } from '@/features/privacy/components/delete-account'
 import { ProfileMobileSheets } from '@/features/profile/profile-mobile-sheets'
 import type { ProfileMobileSheet } from '@/features/profile/profile-mobile-sheets'
-import { hasPassword } from '@/features/profile/profile-user'
-import { AppPaths } from '@/lib/app-paths'
+import { useProfileRequest } from '@/features/profile/hooks/use-profile-request'
+import type { LinkableProvider } from '@/features/profile/profile-user'
+import { AppPaths, LINKED_ACCOUNTS_FRAGMENT } from '@/lib/app-paths'
 import { DEFAULT_FEEDBACK_REQUEST, openFeedback } from '@/lib/feedback'
 import type { MessageId } from '@/lib/i18n/messages'
+import { useLocale } from '@/lib/i18n/use-locale'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { ProfileHeader } from './profile-header'
 import { ProfileSheets } from './profile-sheets'
@@ -40,11 +44,14 @@ const SwitchStates = {
 type SwitchState = (typeof SwitchStates)[keyof typeof SwitchStates]
 
 interface ProfileMobileProps {
-  user: UserDetailParsed
+  user: CurrentUserDetailParsed
+  linkableProviders: LinkableProvider[]
 }
 
-export function ProfileMobile({ user }: ProfileMobileProps): React.JSX.Element {
-  const [openSheet, setOpenSheet] = useState<ProfileMobileSheet | null>(null)
+export function ProfileMobile({ user, linkableProviders }: ProfileMobileProps): React.JSX.Element {
+  const [openSheet, setOpenSheet] = useState(readLinkedSheet)
+  const { isPasswordRequested, clearRequest } = useProfileRequest()
+  const requestedSheet = isPasswordRequested ? ProfileMobileSheets.SECURITY : null
   const [isDeleteOpen, setIsDeleteOpen] = useState(false)
   const [deleteOpenCount, setDeleteOpenCount] = useState(NEVER_OPENED)
   const openDeleteDialog = (): void => {
@@ -54,13 +61,15 @@ export function ProfileMobile({ user }: ProfileMobileProps): React.JSX.Element {
   return (
     <div className="flex flex-col gap-3.5 py-4">
       <ProfileHeader user={user} action={<LogOutButton size="sm" />} />
-      <AccountGroup user={user} onOpenSheet={setOpenSheet} />
+      <AccountGroup user={user} linkableProviders={linkableProviders} onOpenSheet={setOpenSheet} />
       <PrivacyGroup onOpenSheet={setOpenSheet} onDelete={openDeleteDialog} />
       <ProfileSheets
         user={user}
-        openSheet={openSheet}
+        linkableProviders={linkableProviders}
+        openSheet={openSheet ?? requestedSheet}
         onClose={() => {
           setOpenSheet(null)
+          clearRequest()
         }}
       />
       {deleteOpenCount === NEVER_OPENED ? null : (
@@ -76,12 +85,18 @@ export function ProfileMobile({ user }: ProfileMobileProps): React.JSX.Element {
 }
 
 interface AccountGroupProps {
-  user: UserDetailParsed
+  user: CurrentUserDetailParsed
+  linkableProviders: LinkableProvider[]
   onOpenSheet: (sheet: ProfileMobileSheet) => void
 }
 
-function AccountGroup({ user, onOpenSheet }: AccountGroupProps): React.JSX.Element {
+function AccountGroup({
+  user,
+  linkableProviders,
+  onOpenSheet,
+}: AccountGroupProps): React.JSX.Element {
   const t = useTranslate()
+  const locale = useLocale()
   const { theme } = useTheme()
   return (
     <RowGroup title={t('profile.groups.account')}>
@@ -105,6 +120,22 @@ function AccountGroup({ user, onOpenSheet }: AccountGroupProps): React.JSX.Eleme
         trailing={null}
         isDanger={false}
       />
+      {linkableProviders.length === 0 ? null : (
+        <ButtonRow
+          onClick={() => {
+            onOpenSheet(ProfileMobileSheets.LINKED_ACCOUNTS)
+          }}
+          icon={LinkIcon}
+          label={t('profile.linked_accounts.title')}
+          detail={
+            user.linkedProviders.length === 0
+              ? t('profile.linked_accounts.summary_none')
+              : formatProviderNames(user.linkedProviders, locale)
+          }
+          trailing={null}
+          isDanger={false}
+        />
+      )}
       <ButtonRow
         onClick={() => {
           onOpenSheet(ProfileMobileSheets.APPEARANCE)
@@ -181,10 +212,16 @@ function PrivacyGroup({ onOpenSheet, onDelete }: PrivacyGroupProps): React.JSX.E
   )
 }
 
-function resolveSecuritySummaryId(user: UserDetailParsed): MessageId {
+function resolveSecuritySummaryId(user: CurrentUserDetailParsed): MessageId {
   if (user.emailVerifiedAt === null) return 'profile.security.summary_unconfirmed'
-  if (hasPassword(user)) return 'profile.security.summary'
+  if (user.hasPassword) return 'profile.security.summary'
   return 'profile.security.summary_without_password'
+}
+
+function readLinkedSheet(): ProfileMobileSheet | null {
+  return window.location.hash === LINKED_ACCOUNTS_FRAGMENT
+    ? ProfileMobileSheets.LINKED_ACCOUNTS
+    : null
 }
 
 function toSwitchState(isEnabled: boolean): SwitchState {

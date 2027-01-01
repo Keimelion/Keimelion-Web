@@ -1,12 +1,12 @@
 'use client'
 
-import type { UserDetailParsed } from '@keimelion/sdk/schemas'
+import type { CurrentUserDetailParsed } from '@keimelion/sdk/schemas'
 import { useCurrentUser } from '@/features/auth/hooks/use-current-user'
 import { ProfileError } from './profile-error'
 
 interface CurrentUserBoundaryProps {
   skeleton: React.ReactNode
-  children: (user: UserDetailParsed) => React.ReactNode
+  children: (user: CurrentUserDetailParsed) => React.ReactNode
 }
 
 export function CurrentUserBoundary({

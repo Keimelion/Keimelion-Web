@@ -6,13 +6,11 @@ import { useTranslate } from '@/lib/i18n/use-translate'
 
 interface ExternalSignInProps {
   offeredProviders: OfferedProvider[]
-  terms: React.ReactNode
   onContinue: (offeredProvider: OfferedProvider) => void
 }
 
 export function ExternalSignIn({
   offeredProviders,
-  terms,
   onContinue,
 }: ExternalSignInProps): React.JSX.Element | null {
   const t = useTranslate()
@@ -30,7 +28,6 @@ export function ExternalSignIn({
           />
         ))}
       </div>
-      {terms}
       <p className="flex items-center gap-3.5 text-[15px] leading-6 text-muted-foreground before:h-[1.5px] before:flex-1 before:bg-rule after:h-[1.5px] after:flex-1 after:bg-rule">
         {t('auth.external.or_with_email')}
       </p>

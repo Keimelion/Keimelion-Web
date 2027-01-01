@@ -3,7 +3,7 @@ import type {
   ApiErrorBodyInput,
   CollaboratorsPreviewInviteResponseInput,
   ResendVerificationResponseInput,
-  UserDetailInput,
+  CurrentUserDetailInput,
 } from '@keimelion/sdk/schemas'
 import { COLOR_SCHEMES, VIEWPORT_BY_THEME } from './support/displays'
 import { signInWithStoredSession } from './support/sign-in'
@@ -21,11 +21,13 @@ const GRACE_DAYS_LEFT = 5
 const BANNER_TITLE = `Confirm your email, ${String(GRACE_DAYS_LEFT)} days left`
 const FAILED_RESOURCE_ERROR = 'Failed to load resource: the server responded with a status of'
 
-const GRACE_USER: UserDetailInput = {
+const GRACE_USER: CurrentUserDetailInput = {
   id: 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',
   email: 'lea@example.com',
   username: 'Léa',
   authProvider: 'email',
+  hasPassword: true,
+  linkedProviders: [],
   role: 'user',
   avatarImageId: null,
   avatar: null,

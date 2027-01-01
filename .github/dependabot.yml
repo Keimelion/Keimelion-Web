@@ -6,6 +6,12 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 10
+    groups:
+      # Bumped one by one, each package gets its own copy of the shared layers: overlays then ignore
+      # each other, and a click in a popover closes the dialog behind it.
+      radix-ui:
+        patterns:
+          - '@radix-ui/*'
     ignore:
       # TS 7 (native port) ships no JS API: typescript-eslint, astro check and next build
       # still need TS 6. Revisit when typescript-eslint supports TS 7.

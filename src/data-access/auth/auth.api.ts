@@ -6,6 +6,7 @@ import type {
   LoginResponseParsed,
   ExternalLoginRequestInput,
   ExternalLoginResponseParsed,
+  ExternalSignUpRequestInput,
   RegisterRequestInput,
   RegisterResponseParsed,
   ResendVerificationResponseParsed,
@@ -24,6 +25,13 @@ export async function loginWithProvider(
   input: ExternalLoginRequestInput,
 ): Promise<ExternalLoginResponseParsed> {
   return apiClient.auth.loginWithProvider(provider, input)
+}
+
+export async function signUpWithProvider(
+  provider: ExternalProvider,
+  input: ExternalSignUpRequestInput,
+): Promise<ExternalLoginResponseParsed> {
+  return apiClient.auth.signUpWithProvider(provider, input)
 }
 
 export async function createExtensionCode(): Promise<ExtensionCodeCreateResponseParsed> {

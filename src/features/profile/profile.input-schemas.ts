@@ -30,6 +30,21 @@ export const changePasswordInputSchema = z
     error: () => translate('auth.fields.confirmation_mismatch'),
   })
 
+export const setPasswordInputSchema = z
+  .object({ newPassword: newPasswordInputSchema, confirmation: z.string() })
+  .refine((values) => values.newPassword === values.confirmation, {
+    path: ['confirmation'],
+    error: () => translate('auth.fields.confirmation_mismatch'),
+  })
+
+export type SetPasswordInput = z.infer<typeof setPasswordInputSchema>
+
+export const unlinkProviderInputSchema = z.object({
+  currentPassword: z.string().min(1, { error: () => translate('auth.fields.password_required') }),
+})
+
+export type UnlinkProviderInput = z.infer<typeof unlinkProviderInputSchema>
+
 export function buildChangeEmailInputSchema(currentEmail: string) {
   return z.object({
     newEmail: emailInputSchema.refine((email) => email !== currentEmail.toLowerCase(), {

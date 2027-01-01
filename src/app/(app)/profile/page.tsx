@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { listOfferedProviders } from '@/features/auth/offered-providers'
 import { ProfileScreen } from '@/features/profile/components/profile-screen'
 import { getServerTranslate } from '@/lib/i18n/server-translate'
 
@@ -8,5 +9,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function ProfilePage(): React.JSX.Element {
-  return <ProfileScreen />
+  return (
+    <div data-profile-page className="contents">
+      <ProfileScreen offeredProviders={listOfferedProviders()} />
+    </div>
+  )
 }

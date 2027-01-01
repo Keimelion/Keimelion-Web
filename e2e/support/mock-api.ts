@@ -1,4 +1,4 @@
-import type { Page, Route } from '@playwright/test'
+import type { Page } from '@playwright/test'
 import { findDefaultApiResponse, hasNoContentResponse } from './api-fixtures'
 
 const API_VERSION_PREFIX = '/v1/'
@@ -33,7 +33,7 @@ export async function mockApi(page: Page): Promise<MockApi> {
   const handledRequests: string[] = []
   const testResponses = new Map<string, MockResponse>()
 
-  await page.route(isApiUrl, async (route: Route): Promise<void> => {
+  await page.route(isApiUrl, async (route): Promise<void> => {
     const request = route.request()
     const method = request.method()
     if (method === 'OPTIONS') {

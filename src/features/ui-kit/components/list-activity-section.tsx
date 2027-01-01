@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { LockIcon, TrashIcon } from '@/components/icons'
 import { AnimatedList, AnimatedListItem } from '@/components/shared/animated-list'
 import { Callout, CalloutTones } from '@/components/shared/callout'
+import { PageBanner } from '@/components/shared/page-banner'
 import { Button } from '@/components/ui/button'
 import type { MessageId } from '@/lib/i18n/messages'
 import { useTranslate } from '@/lib/i18n/use-translate'
@@ -82,21 +83,24 @@ export function ListActivitySection(): React.JSX.Element {
           {t('dev.kit.activity.warning_body')}
         </Callout>
         <div className="rounded-card bg-linear-to-r from-paper-sky via-paper-mustard to-paper-rose p-4">
-          <Callout
+          <PageBanner
             tone={CalloutTones.GLASS}
             title={t('dev.kit.activity.glass_title')}
-            kicker={null}
             icon={LockIcon}
             action={null}
-            onDismiss={null}
+            onDismiss={doNothing}
           >
             {t('dev.kit.activity.glass_body')}
-          </Callout>
+          </PageBanner>
         </div>
       </div>
       <ActivityList />
     </KitSection>
   )
+}
+
+function doNothing(): void {
+  return undefined
 }
 
 function ActivityList(): React.JSX.Element {

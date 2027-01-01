@@ -8,7 +8,7 @@ import type {
   ExternalLoginResponseInput,
   RegisterResponseInput,
   ResetPasswordResponseInput,
-  UserDetailInput,
+  CurrentUserDetailInput,
 } from '@keimelion/sdk/schemas'
 import {
   COLOR_SCHEMES,
@@ -21,6 +21,8 @@ import { expect, expectNoAccessibilityViolations, test } from './support/test'
 const LOGIN_ROUTE = 'POST /v1/auth/login'
 const REGISTER_ROUTE = 'POST /v1/auth/register'
 const GOOGLE_LOGIN_ROUTE = 'POST /v1/auth/oauth/google'
+const GOOGLE_SIGN_UP_ROUTE = 'POST /v1/auth/oauth/google/sign-up'
+const SIGN_UP_TOKEN = 'signed-identity'
 const GOOGLE_AUTHORIZATION_URL = 'https://accounts.google.com/o/oauth2/v2/auth'
 const GOOGLE_CODE = '4/0AfgeXvu-code'
 const FORGOT_PASSWORD_ROUTE = 'POST /v1/auth/forgot-password'
@@ -31,6 +33,7 @@ const HTTP_FOUND = 302
 const HTTP_BAD_REQUEST = 400
 const HTTP_UNAUTHORIZED = 401
 const HTTP_FORBIDDEN = 403
+const HTTP_NOT_FOUND = 404
 const HTTP_CONFLICT = 409
 const HTTP_NO_CONTENT = 204
 const RESET_TOKEN = 'a'.repeat(64)
@@ -41,11 +44,13 @@ const MS_PER_DAY = 24 * 60 * 60 * 1000
 const GRACE_DEADLINE = new Date(Date.now() + GRACE_DAYS * MS_PER_DAY).toISOString()
 const FAILED_RESOURCE_ERROR = 'Failed to load resource: the server responded with a status of'
 
-const USER: UserDetailInput = {
+const USER: CurrentUserDetailInput = {
   id: 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',
   email: 'lea@example.com',
   username: 'Léa',
   authProvider: 'email',
+  hasPassword: true,
+  linkedProviders: [],
   role: 'user',
   avatarImageId: null,
   avatar: null,
@@ -75,8 +80,10 @@ const REGISTER_RESPONSE: RegisterResponseInput = {
 const GOOGLE_LOGIN_RESPONSE: ExternalLoginResponseInput = {
   accessToken: 'access',
   refreshToken: 'refresh',
-  user: { ...USER, authProvider: 'google' },
+  user: { ...USER, authProvider: 'google', hasPassword: false, linkedProviders: ['google'] },
   isNewAccount: false,
+  isNewlyLinked: false,
+  isPasswordRemoved: false,
 }
 const FORGOT_PASSWORD_RESPONSE: ForgotPasswordResponseInput = {
   message: 'If this email is registered, a reset link has been sent',
@@ -158,13 +165,46 @@ for (const colorScheme of COLOR_SCHEMES) {
       await page.getByRole('button', { name: 'Create my account' }).click()
 
       await expect(page.getByText('Enter your email.')).toBeVisible()
-      await expect(page.getByText('An account already exists with this email.')).toBeVisible()
+      await expect(page.getByText('You already have an account.')).toBeVisible()
       await expectNoAccessibilityViolations(page)
 
       await page.getByRole('button', { name: 'Continue with Google' }).click()
 
       await heading(page, 'Off to Google')
       await expectNoAccessibilityViolations(page)
+    })
+
+    test(`a first visit from the login page asks before creating the account at ${size}`, async ({
+      page,
+      api,
+      consoleErrors,
+    }) => {
+      await page.setViewportSize(viewport)
+      api.respond(GOOGLE_LOGIN_ROUTE, {
+        status: HTTP_NOT_FOUND,
+        body: {
+          ...errorBody('OAUTH_ACCOUNT_NOT_FOUND'),
+          metadata: { email: 'lea@gmail.com', signUpToken: SIGN_UP_TOKEN },
+        },
+      })
+      api.respond(GOOGLE_SIGN_UP_ROUTE, {
+        status: HTTP_OK,
+        body: { ...GOOGLE_LOGIN_RESPONSE, isNewAccount: true },
+      })
+      await answerAsGoogle(page, { code: GOOGLE_CODE })
+      await page.goto('/auth/login')
+      await page.getByRole('button', { name: 'Continue with Google' }).click()
+
+      await heading(page, 'Create your account?')
+      await expect(page.getByText('lea@gmail.com')).toBeVisible()
+      await expectNoAccessibilityViolations(page)
+      expectOnlyFailedResourceErrors(consoleErrors)
+
+      const signUpRequest = page.waitForRequest('**/v1/auth/oauth/google/sign-up')
+      await page.getByRole('button', { name: 'Create my account' }).click()
+
+      expect((await signUpRequest).postDataJSON()).toEqual({ signUpToken: SIGN_UP_TOKEN })
+      await expect(page).toHaveURL('/lists/new')
     })
   })
 }
@@ -274,23 +314,21 @@ test('continuing with Google opens the page the user asked for', async ({ page, 
   await expect(page.getByRole('heading', { level: 1, name: 'My lists' })).toBeVisible()
 })
 
-for (const startPath of ['/auth/login', '/auth/signup']) {
-  test(`a first visit from ${startPath} creates the account in one go`, async ({ page, api }) => {
-    api.respond(GOOGLE_LOGIN_ROUTE, {
-      status: HTTP_OK,
-      body: { ...GOOGLE_LOGIN_RESPONSE, isNewAccount: true },
-    })
-    await answerAsGoogle(page, { code: GOOGLE_CODE })
-    await page.goto(startPath)
-
-    const loginRequest = page.waitForRequest('**/v1/auth/oauth/google')
-    await page.getByRole('button', { name: 'Continue with Google' }).click()
-
-    const { acceptsTerms } = (await loginRequest).postDataJSON() as ExternalLoginRequestInput
-    expect(acceptsTerms).toBe(true)
-    await expect(page).toHaveURL('/lists/new')
+test('a first visit from the sign-up page creates the account in one go', async ({ page, api }) => {
+  api.respond(GOOGLE_LOGIN_ROUTE, {
+    status: HTTP_OK,
+    body: { ...GOOGLE_LOGIN_RESPONSE, isNewAccount: true },
   })
-}
+  await answerAsGoogle(page, { code: GOOGLE_CODE })
+  await page.goto('/auth/signup')
+
+  const loginRequest = page.waitForRequest('**/v1/auth/oauth/google')
+  await page.getByRole('button', { name: 'Continue with Google' }).click()
+
+  const { acceptsTerms } = (await loginRequest).postDataJSON() as ExternalLoginRequestInput
+  expect(acceptsTerms).toBe(true)
+  await expect(page).toHaveURL('/lists/new')
+})
 
 test('cancelling on the way to Google keeps what was typed', async ({ page }) => {
   await stayOnTheWayToGoogle(page)
@@ -318,7 +356,7 @@ test('cancelling on Google goes back to the login page', async ({ page }) => {
   await heading(page, 'Log in')
 })
 
-test('a Google email that already has an account leads to the password', async ({
+test('a Google email that already has an account leads to the login page', async ({
   page,
   api,
   consoleErrors,
@@ -334,7 +372,7 @@ test('a Google email that already has an account leads to the password', async (
 
   const alert = page.getByRole('main').getByRole('alert')
   await expect(alert).toHaveText(
-    'An account already exists with this email. Log in with your password.',
+    'You already have an account. This address is already in use. Log in the way you usually do, then link Google from your profile.',
   )
   await heading(page, 'Create an account')
   await alert.getByRole('link', { name: 'Log in' }).click()

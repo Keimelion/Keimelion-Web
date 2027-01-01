@@ -28,7 +28,11 @@ export function ExternalSignInAlert({
     )
   return (
     <AuthAlert className="-mb-1 lg:mb-0">
-      {translateRich(failure.messageId, { provider: failure.providerName, login: renderLogin })}
+      {translateRich(failure.messageId, {
+        provider: failure.providerName,
+        login: renderLogin,
+        strong: (chunks) => <strong>{chunks}</strong>,
+      })}
     </AuthAlert>
   )
 }
