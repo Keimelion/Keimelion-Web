@@ -1,6 +1,6 @@
 import { notifyStorageSubscribers } from '@/lib/subscribe-to-storage'
 
-const PASSWORD_REMOVED_KEY = 'keimelion_password_removed'
+const REMINDED_USER_IDS_KEY = 'keimelion_reminded_user_ids'
 const USER_ID_SEPARATOR = ' '
 
 export function hasPasswordRemovedReminder(userId: string): boolean {
@@ -16,12 +16,12 @@ export function forgetPasswordRemoved(userId: string): void {
 }
 
 function readUserIds(): string[] {
-  const stored = localStorage.getItem(PASSWORD_REMOVED_KEY) ?? ''
+  const stored = localStorage.getItem(REMINDED_USER_IDS_KEY) ?? ''
   return stored.split(USER_ID_SEPARATOR).filter((userId) => userId !== '')
 }
 
 function writeUserIds(userIds: string[]): void {
-  localStorage.setItem(PASSWORD_REMOVED_KEY, userIds.join(USER_ID_SEPARATOR))
-  if (userIds.length === 0) localStorage.removeItem(PASSWORD_REMOVED_KEY)
+  localStorage.setItem(REMINDED_USER_IDS_KEY, userIds.join(USER_ID_SEPARATOR))
+  if (userIds.length === 0) localStorage.removeItem(REMINDED_USER_IDS_KEY)
   notifyStorageSubscribers()
 }

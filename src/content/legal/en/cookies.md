@@ -10,7 +10,7 @@ Only what the service strictly needs, so nothing that requires your consent:
 - **Your reservations on this device**: `keimelion_reservations` (local storage), so a guest without an account can find and cancel their reservation.
 - **Logging in with Google**: `keimelion_external_sign_in` (session storage), while you're on Google's page, to log in or to link your account.
 - **A pending invitation**: `keimelion_pending_invite` (local storage), while you log in or create your account.
-- **A removed password**: `keimelion_password_removed` (local storage), until you close the message that tells you about it or set a new password.
+- **A removed password**: `keimelion_reminded_user_ids` (local storage), until you close the message that tells you about it or set a new password.
 - **Tips you've already seen**: `keimelion_extension_tip_seen`, `keimelion_extension_tile_dismissed` and `keimelion_countdown_flip:…` (local storage), `keimelion_grace_banner_dismissed` and `keimelion_countdown_celebrated:…` (session storage, cleared when you close the tab).
 
 ## What we don't use
