@@ -6,7 +6,7 @@ const EDGE_RUN_DELAY_S = 0.3
 const TITLE_FADE_DELAY_S = 0.35
 const TITLE_RISE_PX = 6
 
-export const shapePop: MotionPreset = seq(SHAPE_POP_POSITION)
+export const shapePop = seq(SHAPE_POP_POSITION)
 
 export const edgeRun: MotionPreset = {
   initial: { scaleX: 0, originX: 0 },

@@ -1,5 +1,4 @@
 import { ApiError, createClient } from '@keimelion/sdk/client'
-import type { KeimelionClient } from '@keimelion/sdk/client'
 import { ErrorCode, HttpStatus } from '@keimelion/sdk/enums'
 import {
   SessionStates,
@@ -28,7 +27,7 @@ const ACCOUNT_BANNED_MESSAGE = 'This account has been suspended'
 
 let refreshPromise: Promise<string> | null = null
 
-export const apiClient: KeimelionClient = createClient({
+export const apiClient = createClient({
   baseUrl: API_BASE_URL,
   timeoutMs: REQUEST_TIMEOUT_MS,
   getToken: getAccessToken,
