@@ -6,12 +6,14 @@ import { useIsDesktopViewport } from '@/lib/use-is-desktop-viewport'
 
 interface DialogFormActionsProps {
   submitLabel: string
+  submitVariant?: 'primary' | 'danger'
   isPending: boolean
   onCancel: () => void
 }
 
 export function DialogFormActions({
   submitLabel,
+  submitVariant = 'primary',
   isPending,
   onCancel,
 }: DialogFormActionsProps): React.JSX.Element {
@@ -19,7 +21,7 @@ export function DialogFormActions({
   const isDesktop = useIsDesktopViewport()
   if (!isDesktop) {
     return (
-      <Button type="submit" className="w-full" isLoading={isPending}>
+      <Button type="submit" variant={submitVariant} className="w-full" isLoading={isPending}>
         {submitLabel}
       </Button>
     )
@@ -29,7 +31,7 @@ export function DialogFormActions({
       <Button variant="ghost" size="sm" onClick={onCancel}>
         {t('profile.actions.cancel')}
       </Button>
-      <Button type="submit" size="sm" isLoading={isPending}>
+      <Button type="submit" variant={submitVariant} size="sm" isLoading={isPending}>
         {submitLabel}
       </Button>
     </div>

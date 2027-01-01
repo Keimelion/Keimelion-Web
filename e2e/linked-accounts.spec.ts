@@ -84,10 +84,10 @@ for (const colorScheme of COLOR_SCHEMES) {
 
       await page.getByRole('button', { name: 'Set a password' }).click()
       const dialog = page.getByRole('dialog', { name: /Set a password/ })
-      await dialog.getByLabel('New password').fill(PASSWORD)
-      await dialog.getByLabel('Type it again').fill(PASSWORD)
+      await dialog.getByLabel('New password', { exact: true }).fill(PASSWORD)
+      await dialog.getByLabel('Confirm the new password').fill(PASSWORD)
       await expectNoAccessibilityViolations(page)
-      await dialog.getByRole('button', { name: 'Save my password' }).click()
+      await dialog.getByRole('button', { name: 'Save' }).click()
 
       const notice = page.getByRole('complementary', { name: 'Your password is ready' })
       await expect(notice).toBeInViewport()

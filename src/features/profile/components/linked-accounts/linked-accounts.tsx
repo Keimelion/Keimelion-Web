@@ -69,7 +69,6 @@ export function LinkedAccounts({
         <UnlinkProviderDialog
           key={provider}
           provider={provider}
-          email={user.email}
           open={unlinking === provider}
           onClose={() => {
             setUnlinking(null)

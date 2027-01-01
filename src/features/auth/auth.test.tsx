@@ -689,7 +689,6 @@ describe('LoginScreen', () => {
       <LoginScreen
         returnPath="/lists/42"
         signupHref="/auth/signup"
-        legalDocuments={{ terms: null, privacy: null }}
         offeredProviders={[]}
         failure={null}
       />,
@@ -834,7 +833,7 @@ describe('SignupScreen', () => {
     await user.click(screen.getByRole('button', { name: 'Create my account' }))
   }
 
-  it('shows the password rule and checks the fields inline', async () => {
+  it('shows the password strength and checks the fields inline', async () => {
     renderWithQueryClient(
       <SignupScreen
         loginHref="/auth/login"
@@ -845,7 +844,7 @@ describe('SignupScreen', () => {
       />,
     )
 
-    expect(screen.getByText('At least 8 characters')).toBeInTheDocument()
+    expect(screen.getByText('A long sentence works great.')).toBeInTheDocument()
     await fillSignup('Léa Marie', STORED_EMAIL, 'short')
 
     expect(

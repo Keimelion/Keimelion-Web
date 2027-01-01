@@ -384,8 +384,8 @@ async function fillNewPassword(
   confirmation: string,
 ): Promise<void> {
   await user.type(within(dialog).getByLabelText('New password'), newPassword)
-  await user.type(within(dialog).getByLabelText('Type it again'), confirmation)
-  await user.click(within(dialog).getByRole('button', { name: 'Save my password' }))
+  await user.type(within(dialog).getByLabelText('Confirm the new password'), confirmation)
+  await user.click(within(dialog).getByRole('button', { name: 'Save' }))
 }
 
 describe('First password', () => {
@@ -401,10 +401,8 @@ describe('First password', () => {
 
     await fillNewPassword(user, dialog, 'short', 'shorter')
 
-    expect(
-      await within(dialog).findByText('A bit short: 8 characters or more.'),
-    ).toBeInTheDocument()
-    expect(within(dialog).getByText('The two passwords are different.')).toBeInTheDocument()
+    expect(await within(dialog).findByText('Choose at least 8 characters.')).toBeInTheDocument()
+    expect(within(dialog).getByText("The two passwords don't match.")).toBeInTheDocument()
     expect(usersApi.setPassword).not.toHaveBeenCalled()
   })
 
@@ -479,7 +477,7 @@ describe('Linked accounts', () => {
     const sheet = await openLinkedAccounts(user)
     await user.click(within(sheet).getByRole('button', { name: 'Unlink Google' }))
     const dialog = await screen.findByRole('dialog', { name: 'Unlink Google?' })
-    expect(within(dialog).getByText(LEA.email)).toBeInTheDocument()
+    expect(within(dialog).queryByRole('link')).not.toBeInTheDocument()
 
     await user.type(within(dialog).getByLabelText('Current password'), 'wrong')
     await user.click(within(dialog).getByRole('button', { name: 'Unlink Google' }))

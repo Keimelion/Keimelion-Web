@@ -37,7 +37,7 @@ export function PasswordRow({ hasPassword, onEdit }: PasswordRowProps): React.JS
         )
       }
       hint={hasPassword ? null : t('profile.password.not_set_hint')}
-      isHighlighted={!hasPassword}
+      hasLongAction={!hasPassword}
       action={
         <Button
           variant={hasPassword ? 'ghost' : 'primary'}

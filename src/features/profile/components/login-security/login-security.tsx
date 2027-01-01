@@ -68,7 +68,7 @@ export function LoginSecurity({ user, onSignInChanged }: LoginSecurityProps): Re
         onClose={closeDialog}
       />
       <SetPasswordDialog
-        user={user}
+        email={user.email}
         open={!user.hasPassword && (isPasswordOpen || isPasswordRequested)}
         onClose={closeDialog}
         onSaved={() => {

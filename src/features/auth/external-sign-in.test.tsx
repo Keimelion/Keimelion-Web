@@ -40,6 +40,7 @@ const authStorage = vi.hoisted(() => ({
 }))
 const authApi = vi.hoisted(() => ({
   loginWithProvider: vi.fn(),
+  signUpWithProvider: vi.fn(),
   login: vi.fn(),
   register: vi.fn(),
 }))
@@ -100,12 +101,12 @@ function openCallback(query: Record<string, string>): void {
   window.history.replaceState(null, '', `/auth/google/callback?${search}`)
 }
 
-function answerWithSession(isNewAccount: boolean, locale = 'en'): void {
+function answerWithSession(locale = 'en'): void {
   authApi.loginWithProvider.mockResolvedValue({
     accessToken: 'access',
     refreshToken: 'refresh',
     user: { ...USER, locale },
-    isNewAccount,
+    isNewAccount: false,
   })
 }
 
@@ -142,7 +143,7 @@ beforeEach(() => {
   vi.clearAllMocks()
   sessionStorage.clear()
   localStorage.clear()
-  answerWithSession(false)
+  answerWithSession()
   clearSignInNotice()
   authStorage.getStoredUser.mockReturnValue(null)
   vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined)
@@ -175,7 +176,6 @@ function renderLogin(
     <LoginScreen
       returnPath={returnPath}
       signupHref="/auth/signup"
-      legalDocuments={LEGAL_DOCUMENTS}
       offeredProviders={[GOOGLE]}
       failure={failure}
     />,
@@ -280,13 +280,6 @@ describe('leaving for the provider', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Log in' })).toBeInTheDocument()
   })
 
-  it('says on the login page that a first visit creates an account and accepts the terms', () => {
-    renderLogin()
-
-    expect(screen.getByText(/^No account yet\? Continuing with Google creates one/)).toBeVisible()
-    expect(screen.getByRole('link', { name: 'Terms of use' })).toBeInTheDocument()
-  })
-
   it('shows the terms once on the sign-up page', () => {
     renderSignup()
 
@@ -356,7 +349,11 @@ describe('ExternalCallbackScreen', () => {
   function renderCallback(isLinking = false): void {
     render(
       <QueryClientProvider client={createQueryClient()}>
-        <ExternalCallbackScreen provider="google" isLinking={isLinking} />
+        <ExternalCallbackScreen
+          provider="google"
+          isLinking={isLinking}
+          legalDocuments={LEGAL_DOCUMENTS}
+        />
       </QueryClientProvider>,
       { wrapper: createIntlWrapper(), reactStrictMode: true },
     )
@@ -374,7 +371,7 @@ describe('ExternalCallbackScreen', () => {
     expect(authApi.loginWithProvider).toHaveBeenCalledExactlyOnceWith('google', {
       code: CODE,
       codeVerifier: CODE_VERIFIER,
-      acceptsTerms: true,
+      acceptsTerms: false,
     })
     expect(authStorage.saveSession).toHaveBeenCalledWith('access', 'refresh', USER)
     expect(router.refresh).toHaveBeenCalledOnce()
@@ -382,22 +379,93 @@ describe('ExternalCallbackScreen', () => {
     expect(sessionStorage.getItem(PENDING_SIGN_IN_KEY)).toBeNull()
   })
 
-  it.each([
-    { account: 'a new account', isNewAccount: true, nextPath: '/lists/new' },
-    { account: 'a known account', isNewAccount: false, nextPath: '/lists' },
-  ])('takes $account to $nextPath by default', async ({ isNewAccount, nextPath }) => {
-    answerWithSession(isNewAccount)
+  it('opens the lists by default', async () => {
     returnFromGoogle({ code: CODE, state: STATE })
 
     renderCallback()
 
     await waitFor(() => {
-      expect(router.replace).toHaveBeenCalledWith(nextPath)
+      expect(router.replace).toHaveBeenCalledWith('/lists')
+    })
+  })
+
+  describe('when no account uses this Google account', () => {
+    const SIGN_UP_TOKEN = 'signed-identity'
+
+    beforeEach(() => {
+      authApi.loginWithProvider.mockRejectedValue(
+        new ApiError({
+          status: 404,
+          code: ErrorCode.OAUTH_ACCOUNT_NOT_FOUND,
+          message: 'No account',
+          metadata: { email: 'lea@gmail.com', signUpToken: SIGN_UP_TOKEN },
+        }),
+      )
+      authApi.signUpWithProvider.mockResolvedValue({
+        accessToken: 'access',
+        refreshToken: 'refresh',
+        user: USER,
+      })
+    })
+
+    it.each([
+      { returnPath: null, nextPath: '/lists/new' },
+      { returnPath: '/lists/42', nextPath: '/lists/42' },
+    ])(
+      'asks first, then creates the account and opens $nextPath',
+      async ({ returnPath, nextPath }) => {
+        returnFromGoogle({ code: CODE, state: STATE }, returnPath)
+        renderCallback()
+
+        expect(
+          await screen.findByRole('heading', { level: 1, name: 'Create your account?' }),
+        ).toBeInTheDocument()
+        expect(screen.getByText('lea@gmail.com')).toBeInTheDocument()
+        expect(screen.getByRole('link', { name: 'Terms of use' })).toBeInTheDocument()
+        expect(authApi.signUpWithProvider).not.toHaveBeenCalled()
+        expect(authStorage.saveSession).not.toHaveBeenCalled()
+        expect(router.replace).not.toHaveBeenCalled()
+
+        await userEvent.click(screen.getByRole('button', { name: 'Create my account' }))
+
+        await waitFor(() => {
+          expect(router.replace).toHaveBeenCalledExactlyOnceWith(nextPath)
+        })
+        expect(authApi.signUpWithProvider).toHaveBeenCalledExactlyOnceWith('google', {
+          signUpToken: SIGN_UP_TOKEN,
+        })
+        expect(authStorage.saveSession).toHaveBeenCalledWith('access', 'refresh', USER)
+      },
+    )
+
+    it('leads back to the login page without creating anything', async () => {
+      returnFromGoogle({ code: CODE, state: STATE }, '/lists/42')
+      renderCallback()
+
+      expect(await screen.findByRole('link', { name: 'Back to log in' })).toHaveAttribute(
+        'href',
+        '/auth/login?next=%2Flists%2F42',
+      )
+      expect(authApi.signUpWithProvider).not.toHaveBeenCalled()
+    })
+
+    it('goes back to the start with the reason when the account cannot be created', async () => {
+      authApi.signUpWithProvider.mockRejectedValue(apiError(409, ErrorCode.OAUTH_EMAIL_TAKEN))
+      returnFromGoogle({ code: CODE, state: STATE })
+      renderCallback()
+
+      await userEvent.click(await screen.findByRole('button', { name: 'Create my account' }))
+
+      await waitFor(() => {
+        expect(router.replace).toHaveBeenCalledExactlyOnceWith(
+          '/auth/login?provider=google&error=OAUTH_EMAIL_TAKEN',
+        )
+      })
     })
   })
 
   it('applies the account language on the device', async () => {
-    answerWithSession(false, 'fr')
+    answerWithSession('fr')
     returnFromGoogle({ code: CODE, state: STATE })
 
     renderCallback()
