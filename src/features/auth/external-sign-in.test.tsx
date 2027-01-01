@@ -389,6 +389,29 @@ describe('ExternalCallbackScreen', () => {
     })
   })
 
+  it('creates the account at once from the sign-up page, which shows the terms', async () => {
+    authApi.loginWithProvider.mockResolvedValue({
+      accessToken: 'access',
+      refreshToken: 'refresh',
+      user: USER,
+      isNewAccount: true,
+    })
+    storePendingSignIn('google', null, '/auth/signup')
+    openCallback({ code: CODE, state: STATE })
+
+    renderCallback()
+
+    await waitFor(() => {
+      expect(router.replace).toHaveBeenCalledExactlyOnceWith('/lists/new')
+    })
+    expect(authApi.loginWithProvider).toHaveBeenCalledExactlyOnceWith('google', {
+      code: CODE,
+      codeVerifier: CODE_VERIFIER,
+      acceptsTerms: true,
+    })
+    expect(authApi.signUpWithProvider).not.toHaveBeenCalled()
+  })
+
   describe('when no account uses this Google account', () => {
     const SIGN_UP_TOKEN = 'signed-identity'
 

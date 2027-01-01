@@ -95,13 +95,14 @@ async function linkToCurrentUser(
 
 async function openExternalSession(
   provider: ExternalProvider,
-  { code, codeVerifier, returnPath }: AuthorizedExternalReturn,
+  { code, codeVerifier, returnPath, startPath }: AuthorizedExternalReturn,
 ): Promise<ExternalSession> {
-  const session = await loginWithProvider(provider, { code, codeVerifier, acceptsTerms: false })
-  const { accessToken, refreshToken, user } = session
+  const acceptsTerms = startPath === AppPaths.SIGNUP
+  const session = await loginWithProvider(provider, { code, codeVerifier, acceptsTerms })
+  const { accessToken, refreshToken, user, isNewAccount } = session
   saveSession(accessToken, refreshToken, user)
   announceNewLink(provider, session)
-  return { user, nextPath: returnPath ?? AppPaths.LISTS }
+  return { user, nextPath: returnPath ?? (isNewAccount ? AppPaths.NEW_LIST : AppPaths.LISTS) }
 }
 
 function announceNewLink(

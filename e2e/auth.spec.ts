@@ -174,7 +174,7 @@ for (const colorScheme of COLOR_SCHEMES) {
       await expectNoAccessibilityViolations(page)
     })
 
-    test(`a first visit asks before creating the account at ${size}`, async ({
+    test(`a first visit from the login page asks before creating the account at ${size}`, async ({
       page,
       api,
       consoleErrors,
@@ -312,6 +312,22 @@ test('continuing with Google opens the page the user asked for', async ({ page, 
   expect(createHash('sha256').update(codeVerifier).digest('base64url')).toBe(codeChallenge)
   await expect(page).toHaveURL('/lists?tab=shared')
   await expect(page.getByRole('heading', { level: 1, name: 'My lists' })).toBeVisible()
+})
+
+test('a first visit from the sign-up page creates the account in one go', async ({ page, api }) => {
+  api.respond(GOOGLE_LOGIN_ROUTE, {
+    status: HTTP_OK,
+    body: { ...GOOGLE_LOGIN_RESPONSE, isNewAccount: true },
+  })
+  await answerAsGoogle(page, { code: GOOGLE_CODE })
+  await page.goto('/auth/signup')
+
+  const loginRequest = page.waitForRequest('**/v1/auth/oauth/google')
+  await page.getByRole('button', { name: 'Continue with Google' }).click()
+
+  const { acceptsTerms } = (await loginRequest).postDataJSON() as ExternalLoginRequestInput
+  expect(acceptsTerms).toBe(true)
+  await expect(page).toHaveURL('/lists/new')
 })
 
 test('cancelling on the way to Google keeps what was typed', async ({ page }) => {
