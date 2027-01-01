@@ -17,7 +17,7 @@ import { useEnterExternalSession } from '@/features/auth/hooks/use-enter-externa
 import type { ExternalSession } from '@/features/auth/hooks/use-enter-external-session'
 import { readMissingAccount } from '@/features/auth/missing-external-account'
 import type { MissingExternalAccount } from '@/features/auth/missing-external-account'
-import { SignInNoticeKinds, showSignInNotice } from '@/features/auth/sign-in-notice-store'
+import { notifyProviderAdded, notifyProviderLinked } from '@/features/auth/sign-in-notices'
 import { AppPaths } from '@/lib/app-paths'
 import { holdAtLeast } from '@/lib/hold-at-least'
 import { rememberPasswordRemoved } from '@/lib/password-removed-reminder'
@@ -25,7 +25,13 @@ import { rememberPasswordRemoved } from '@/lib/password-removed-reminder'
 const MIN_SIGNING_IN_MS = 1500
 const SIGNED_IN_USER_CHANGED = 'The signed-in user changed while linking a provider'
 
-type ExternalOutcome = ExternalSession | MissingExternalAccount
+type NotifyProviderChange = (provider: string) => void
+
+interface ReturnedSession extends ExternalSession {
+  notifyChange: NotifyProviderChange | null
+}
+
+type ExternalOutcome = ReturnedSession | MissingExternalAccount
 
 export function useExternalCallback(provider: ExternalProvider): MissingExternalAccount | null {
   const router = useRouter()
@@ -36,7 +42,9 @@ export function useExternalCallback(provider: ExternalProvider): MissingExternal
       holdAtLeast(completeExternalReturn(provider, externalReturn), MIN_SIGNING_IN_MS),
     meta: { silent: true, skipUnauthorizedRedirect: true },
     onSuccess: (result) => {
-      if (!isMissingAccount(result)) enterSession(result)
+      if (isMissingAccount(result)) return
+      enterSession(result)
+      result.notifyChange?.(EXTERNAL_PROVIDER_DETAILS[provider].name)
     },
     onError: (loginError, attempt) => {
       router.replace(buildStartPath(attempt, buildFailedSignInParams(provider, loginError)))
@@ -83,39 +91,32 @@ async function completeExternalReturn(
 async function linkToCurrentUser(
   provider: ExternalProvider,
   { code, codeVerifier, linkingUserId }: AuthorizedExternalReturn,
-): Promise<ExternalSession> {
+): Promise<ReturnedSession> {
   if (getStoredUser()?.id !== linkingUserId) throw new Error(SIGNED_IN_USER_CHANGED)
   const user = await linkProvider(provider, { code, codeVerifier })
-  showSignInNotice({
-    kind: SignInNoticeKinds.PROVIDER_LINKED,
-    providerName: EXTERNAL_PROVIDER_DETAILS[provider].name,
-  })
-  return { user, nextPath: AppPaths.PROFILE }
+  return { user, nextPath: AppPaths.PROFILE, notifyChange: notifyProviderLinked }
 }
 
 async function openExternalSession(
   provider: ExternalProvider,
   { code, codeVerifier, returnPath, startPath }: AuthorizedExternalReturn,
-): Promise<ExternalSession> {
+): Promise<ReturnedSession> {
   const acceptsTerms = startPath === AppPaths.SIGNUP
   const session = await loginWithProvider(provider, { code, codeVerifier, acceptsTerms })
-  const { accessToken, refreshToken, user, isNewAccount } = session
+  const { accessToken, refreshToken, user, isNewAccount, isPasswordRemoved } = session
   saveSession(accessToken, refreshToken, user)
-  announceNewLink(provider, session)
-  return { user, nextPath: returnPath ?? (isNewAccount ? AppPaths.NEW_LIST : AppPaths.LISTS) }
+  if (isPasswordRemoved) rememberPasswordRemoved(user.id)
+  return {
+    user,
+    nextPath: returnPath ?? (isNewAccount ? AppPaths.NEW_LIST : AppPaths.LISTS),
+    notifyChange: findNewLinkNotice(session),
+  }
 }
 
-function announceNewLink(
-  provider: ExternalProvider,
-  { user, isNewlyLinked, isPasswordRemoved }: ExternalLoginResponseParsed,
-): void {
-  if (isPasswordRemoved) {
-    rememberPasswordRemoved(user.id)
-    return
-  }
-  if (!isNewlyLinked || !user.hasPassword) return
-  showSignInNotice({
-    kind: SignInNoticeKinds.PROVIDER_ADDED,
-    providerName: EXTERNAL_PROVIDER_DETAILS[provider].name,
-  })
+function findNewLinkNotice({
+  user,
+  isNewlyLinked,
+  isPasswordRemoved,
+}: ExternalLoginResponseParsed): NotifyProviderChange | null {
+  return isNewlyLinked && !isPasswordRemoved && user.hasPassword ? notifyProviderAdded : null
 }

@@ -9,7 +9,7 @@ import type { ExternalProvider } from '@keimelion/sdk/enums'
 import { unlinkProvider } from '@/data-access/users/users.api'
 import { AUTH_FORM_ROOT_ERROR, resolveRequestErrorId } from '@/features/auth/auth-form-errors'
 import { EXTERNAL_PROVIDER_DETAILS } from '@/features/auth/external-providers'
-import { SignInNoticeKinds, showSignInNotice } from '@/features/auth/sign-in-notice-store'
+import { notifyProviderUnlinked } from '@/features/auth/sign-in-notices'
 import { writeCurrentUser } from '@/features/profile/current-user-cache'
 import { unlinkProviderInputSchema } from '@/features/profile/profile.input-schemas'
 import type { UnlinkProviderInput } from '@/features/profile/profile.input-schemas'
@@ -41,10 +41,7 @@ export function useUnlinkProviderForm(
       onSuccess: (user) => {
         onUnlinked()
         writeCurrentUser(queryClient, user)
-        showSignInNotice({
-          kind: SignInNoticeKinds.PROVIDER_UNLINKED,
-          providerName: EXTERNAL_PROVIDER_DETAILS[provider].name,
-        })
+        notifyProviderUnlinked(EXTERNAL_PROVIDER_DETAILS[provider].name)
       },
       onError: (error) => {
         if (hasErrorCode(error, ErrorCode.INVALID_CREDENTIALS)) {

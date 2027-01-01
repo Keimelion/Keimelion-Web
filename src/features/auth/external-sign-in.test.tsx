@@ -10,12 +10,10 @@ import { createIntlWrapper, renderWithQueryClient } from '@/test/test-utils'
 import { mockDesktopViewport } from '@/test/viewport-mock'
 import { ExternalCallbackScreen } from './components/external-callback-screen'
 import { PasswordRemovedBanner } from './components/password-removed-banner'
-import { SignInNoticeBanner } from './components/sign-in-notice-banner'
 import { LoginScreen } from './components/login-screen'
 import { SignupScreen } from './components/signup-screen'
 import { readExternalSignInFailure } from './external-sign-in-failure'
 import type { ExternalSignInFailure } from './external-sign-in-failure'
-import { clearSignInNotice } from './sign-in-notice-store'
 import { findOfferedProvider, listOfferedProviders } from './offered-providers'
 import type { OfferedProvider } from './offered-providers'
 
@@ -45,6 +43,10 @@ const authApi = vi.hoisted(() => ({
   register: vi.fn(),
 }))
 const usersApi = vi.hoisted(() => ({ linkProvider: vi.fn(), fetchCurrentUser: vi.fn() }))
+const notify = vi.hoisted(() => ({
+  notifySuccess: vi.fn(),
+  notifyError: vi.fn(),
+}))
 const fullPageNavigation = vi.hoisted(() => ({
   navigateWithFullReload: vi.fn<(path: string) => void>(),
   stopNavigation: vi.fn(),
@@ -59,6 +61,7 @@ vi.mock('@/data-access/_shared/auth-storage', () => authStorage)
 vi.mock('@/data-access/auth/auth.api', () => authApi)
 vi.mock('@/data-access/users/users.api', () => usersApi)
 vi.mock('@/lib/hold-at-least', () => ({ holdAtLeast: async (task: Promise<unknown>) => task }))
+vi.mock('@/lib/notify', () => notify)
 vi.mock('@/lib/full-page-navigation', () => fullPageNavigation)
 
 interface PendingSignIn {
@@ -110,11 +113,20 @@ function answerWithSession(locale = 'en'): void {
   })
 }
 
-function answerWithLink(link: { isPasswordRemoved: boolean; hasPassword: boolean }): void {
+function answerWithLink(link: {
+  isPasswordRemoved: boolean
+  hasPassword: boolean
+  locale?: string
+}): void {
   authApi.loginWithProvider.mockResolvedValue({
     accessToken: 'access',
     refreshToken: 'refresh',
-    user: { ...USER, hasPassword: link.hasPassword, linkedProviders: ['google'] },
+    user: {
+      ...USER,
+      locale: link.locale ?? 'en',
+      hasPassword: link.hasPassword,
+      linkedProviders: ['google'],
+    },
     isNewAccount: false,
     isNewlyLinked: true,
     isPasswordRemoved: link.isPasswordRemoved,
@@ -144,7 +156,6 @@ beforeEach(() => {
   sessionStorage.clear()
   localStorage.clear()
   answerWithSession()
-  clearSignInNotice()
   authStorage.getStoredUser.mockReturnValue(null)
   vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined)
   mockDesktopViewport(false)
@@ -585,21 +596,18 @@ describe('ExternalCallbackScreen', () => {
     expect(authStorage.clearSession).not.toHaveBeenCalled()
   })
 
-  it('says that the provider was added to the account it was linked to', async () => {
-    answerWithLink({ isPasswordRemoved: false, hasPassword: true })
+  it('says that the provider was added to the account, in the language of the account', async () => {
+    answerWithLink({ isPasswordRemoved: false, hasPassword: true, locale: 'fr' })
     returnFromGoogle({ code: CODE, state: STATE })
+
     renderCallback()
-    await waitFor(() => {
-      expect(router.replace).toHaveBeenCalledWith('/lists')
-    })
 
-    renderWithQueryClient(<SignInNoticeBanner />)
-
-    expect(screen.getByText('Google was added to your account')).toBeInTheDocument()
-    await userEvent.click(screen.getByRole('button', { name: 'Dismiss' }))
     await waitFor(() => {
-      expect(screen.queryByText('Google was added to your account')).not.toBeInTheDocument()
+      expect(notify.notifySuccess).toHaveBeenCalledExactlyOnceWith({
+        title: 'Google a été ajouté à votre compte',
+      })
     })
+    expect(router.replace).toHaveBeenCalledWith('/lists')
   })
 
   it('reminds that the old password was removed, until the reader closes it for good', async () => {
@@ -616,6 +624,7 @@ describe('ExternalCallbackScreen', () => {
       linkedProviders: ['google'],
     })
 
+    expect(notify.notifySuccess).not.toHaveBeenCalled()
     const { unmount } = renderWithQueryClient(<PasswordRemovedBanner />)
     expect(await screen.findByText('Log in with Google from now on')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Set a password' })).toHaveAttribute(
@@ -630,6 +639,17 @@ describe('ExternalCallbackScreen', () => {
 
     renderWithQueryClient(<PasswordRemovedBanner />)
     expect(screen.queryByText('Log in with Google from now on')).not.toBeInTheDocument()
+  })
+
+  it('says nothing when the account was already known', async () => {
+    returnFromGoogle({ code: CODE, state: STATE })
+
+    renderCallback()
+
+    await waitFor(() => {
+      expect(router.replace).toHaveBeenCalledWith('/lists')
+    })
+    expect(notify.notifySuccess).not.toHaveBeenCalled()
   })
 
   describe('when a signed-in user links the provider', () => {
@@ -656,8 +676,7 @@ describe('ExternalCallbackScreen', () => {
       })
       expect(authApi.loginWithProvider).not.toHaveBeenCalled()
       expect(authStorage.saveSession).not.toHaveBeenCalled()
-      renderWithQueryClient(<SignInNoticeBanner />)
-      expect(screen.getByText('Google is linked')).toBeInTheDocument()
+      expect(notify.notifySuccess).toHaveBeenCalledExactlyOnceWith({ title: 'Google is linked' })
     })
 
     it('never links it to somebody who signed in meanwhile', async () => {

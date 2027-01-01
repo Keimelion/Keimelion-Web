@@ -67,6 +67,10 @@ async function expectBannerAlignedWithCards(page: Page): Promise<void> {
   expect(await readRightEdge('main aside')).toBe(await readRightEdge('#linked-accounts'))
 }
 
+async function expectToast(page: Page, message: string): Promise<void> {
+  await expect(page.locator('[data-sonner-toast]', { hasText: message })).toBeInViewport()
+}
+
 for (const colorScheme of COLOR_SCHEMES) {
   test.describe(`${colorScheme} theme`, () => {
     test.use({ colorScheme })
@@ -98,10 +102,8 @@ for (const colorScheme of COLOR_SCHEMES) {
       await expectNoAccessibilityViolations(page)
       await dialog.getByRole('button', { name: 'Save' }).click()
 
-      const notice = page.getByRole('complementary', { name: 'Your password is ready' })
-      await expect(notice).toBeInViewport()
+      await expectToast(page, 'Password created')
       await expect(page.getByRole('dialog')).toHaveCount(0)
-      await expect(notice).toBeInViewport()
     })
 
     test(`linking Google comes back to the profile and unlinking asks for the password at ${size}`, async ({
@@ -122,7 +124,7 @@ for (const colorScheme of COLOR_SCHEMES) {
       api.respond(CURRENT_USER_ROUTE, { status: HTTP_OK, body: { user: LINKED_USER } })
 
       await expect(page).toHaveURL('/profile')
-      await expect(page.getByRole('complementary', { name: 'Google is linked' })).toBeInViewport()
+      await expectToast(page, 'Google is linked')
       await expectNoAccessibilityViolations(page)
 
       api.respond(UNLINK_ROUTE, { status: HTTP_OK, body: { user: PASSWORD_USER } })
@@ -133,7 +135,7 @@ for (const colorScheme of COLOR_SCHEMES) {
       await expectNoAccessibilityViolations(page)
       await dialog.getByRole('button', { name: 'Unlink Google' }).click()
 
-      await expect(page.getByRole('complementary', { name: 'Google is unlinked' })).toBeInViewport()
+      await expectToast(page, 'Google is unlinked')
       await expect(page.getByRole('dialog')).toHaveCount(0)
     })
 

@@ -27,15 +27,17 @@ import { MAX_PHOTO_BYTES } from '@/lib/photo-upload'
 import { renderWithQueryClient } from '@/test/test-utils'
 import { mockImageLoading } from '@/test/image-mock'
 import { mockDesktopViewport } from '@/test/viewport-mock'
-import { clearSignInNotice } from '@/features/auth/sign-in-notice-store'
-import { SignInNoticeBanner } from '@/features/auth/components/sign-in-notice-banner'
 import { ChangePasswordForm } from './components/change-password'
 import { PersonalInfoForm } from './components/personal-info-form'
 import { ProfileScreen } from './components/profile-screen'
 
 const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }))
 const themeState = vi.hoisted(() => ({ theme: undefined as string | undefined, setTheme: vi.fn() }))
-const notify = vi.hoisted(() => ({ notifySuccess: vi.fn(), notifyError: vi.fn() }))
+const notify = vi.hoisted(() => ({
+  notifySuccess: vi.fn(),
+  notifyError: vi.fn(),
+  notifyInfo: vi.fn(),
+}))
 const usersApi = vi.hoisted(() => ({
   fetchCurrentUser: vi.fn<() => Promise<CurrentUserDetailParsed>>(),
   updateCurrentUser:
@@ -204,7 +206,6 @@ afterEach(() => {
   themeState.theme = undefined
   localStorage.clear()
   sessionStorage.clear()
-  clearSignInNotice()
   window.history.replaceState(null, '', '/profile')
   useLocaleStore.setState({ locale: 'en' })
 })
@@ -422,8 +423,7 @@ describe('First password', () => {
     expect(
       screen.getByRole('button', { name: /Login and security\s*Email, password$/ }),
     ).toBeInTheDocument()
-    renderWithQueryClient(<SignInNoticeBanner />)
-    expect(screen.getByText('Your password is ready')).toBeInTheDocument()
+    expect(notify.notifySuccess).toHaveBeenCalledExactlyOnceWith({ title: 'Password created' })
   })
 
   it('opens from the link of the removed password message', async () => {
@@ -493,6 +493,7 @@ describe('Linked accounts', () => {
     expect(usersApi.unlinkProvider).toHaveBeenLastCalledWith('google', {
       currentPassword: 'wrong-no',
     })
+    expect(notify.notifySuccess).toHaveBeenCalledExactlyOnceWith({ title: 'Google is unlinked' })
     expect(screen.getByRole('button', { name: /^Linked accounts\s*None yet$/ })).toBeInTheDocument()
   })
 
