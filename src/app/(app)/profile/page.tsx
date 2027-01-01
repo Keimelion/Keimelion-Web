@@ -9,5 +9,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function ProfilePage(): React.JSX.Element {
-  return <ProfileScreen offeredProviders={listOfferedProviders()} />
+  return (
+    <div data-profile-page className="contents">
+      <ProfileScreen offeredProviders={listOfferedProviders()} />
+    </div>
+  )
 }

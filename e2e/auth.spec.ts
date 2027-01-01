@@ -21,6 +21,8 @@ import { expect, expectNoAccessibilityViolations, test } from './support/test'
 const LOGIN_ROUTE = 'POST /v1/auth/login'
 const REGISTER_ROUTE = 'POST /v1/auth/register'
 const GOOGLE_LOGIN_ROUTE = 'POST /v1/auth/oauth/google'
+const GOOGLE_SIGN_UP_ROUTE = 'POST /v1/auth/oauth/google/sign-up'
+const SIGN_UP_TOKEN = 'signed-identity'
 const GOOGLE_AUTHORIZATION_URL = 'https://accounts.google.com/o/oauth2/v2/auth'
 const GOOGLE_CODE = '4/0AfgeXvu-code'
 const FORGOT_PASSWORD_ROUTE = 'POST /v1/auth/forgot-password'
@@ -31,6 +33,7 @@ const HTTP_FOUND = 302
 const HTTP_BAD_REQUEST = 400
 const HTTP_UNAUTHORIZED = 401
 const HTTP_FORBIDDEN = 403
+const HTTP_NOT_FOUND = 404
 const HTTP_CONFLICT = 409
 const HTTP_NO_CONTENT = 204
 const RESET_TOKEN = 'a'.repeat(64)
@@ -170,6 +173,39 @@ for (const colorScheme of COLOR_SCHEMES) {
       await heading(page, 'Off to Google')
       await expectNoAccessibilityViolations(page)
     })
+
+    test(`a first visit from the login page asks before creating the account at ${size}`, async ({
+      page,
+      api,
+      consoleErrors,
+    }) => {
+      await page.setViewportSize(viewport)
+      api.respond(GOOGLE_LOGIN_ROUTE, {
+        status: HTTP_NOT_FOUND,
+        body: {
+          ...errorBody('OAUTH_ACCOUNT_NOT_FOUND'),
+          metadata: { email: 'lea@gmail.com', signUpToken: SIGN_UP_TOKEN },
+        },
+      })
+      api.respond(GOOGLE_SIGN_UP_ROUTE, {
+        status: HTTP_OK,
+        body: { ...GOOGLE_LOGIN_RESPONSE, isNewAccount: true },
+      })
+      await answerAsGoogle(page, { code: GOOGLE_CODE })
+      await page.goto('/auth/login')
+      await page.getByRole('button', { name: 'Continue with Google' }).click()
+
+      await heading(page, 'Create your account?')
+      await expect(page.getByText('lea@gmail.com')).toBeVisible()
+      await expectNoAccessibilityViolations(page)
+      expectOnlyFailedResourceErrors(consoleErrors)
+
+      const signUpRequest = page.waitForRequest('**/v1/auth/oauth/google/sign-up')
+      await page.getByRole('button', { name: 'Create my account' }).click()
+
+      expect((await signUpRequest).postDataJSON()).toEqual({ signUpToken: SIGN_UP_TOKEN })
+      await expect(page).toHaveURL('/lists/new')
+    })
   })
 }
 
@@ -278,23 +314,21 @@ test('continuing with Google opens the page the user asked for', async ({ page, 
   await expect(page.getByRole('heading', { level: 1, name: 'My lists' })).toBeVisible()
 })
 
-for (const startPath of ['/auth/login', '/auth/signup']) {
-  test(`a first visit from ${startPath} creates the account in one go`, async ({ page, api }) => {
-    api.respond(GOOGLE_LOGIN_ROUTE, {
-      status: HTTP_OK,
-      body: { ...GOOGLE_LOGIN_RESPONSE, isNewAccount: true },
-    })
-    await answerAsGoogle(page, { code: GOOGLE_CODE })
-    await page.goto(startPath)
-
-    const loginRequest = page.waitForRequest('**/v1/auth/oauth/google')
-    await page.getByRole('button', { name: 'Continue with Google' }).click()
-
-    const { acceptsTerms } = (await loginRequest).postDataJSON() as ExternalLoginRequestInput
-    expect(acceptsTerms).toBe(true)
-    await expect(page).toHaveURL('/lists/new')
+test('a first visit from the sign-up page creates the account in one go', async ({ page, api }) => {
+  api.respond(GOOGLE_LOGIN_ROUTE, {
+    status: HTTP_OK,
+    body: { ...GOOGLE_LOGIN_RESPONSE, isNewAccount: true },
   })
-}
+  await answerAsGoogle(page, { code: GOOGLE_CODE })
+  await page.goto('/auth/signup')
+
+  const loginRequest = page.waitForRequest('**/v1/auth/oauth/google')
+  await page.getByRole('button', { name: 'Continue with Google' }).click()
+
+  const { acceptsTerms } = (await loginRequest).postDataJSON() as ExternalLoginRequestInput
+  expect(acceptsTerms).toBe(true)
+  await expect(page).toHaveURL('/lists/new')
+})
 
 test('cancelling on the way to Google keeps what was typed', async ({ page }) => {
   await stayOnTheWayToGoogle(page)

@@ -48,11 +48,7 @@ export function SignupScreen({
       }
     >
       {failure === null ? null : <ExternalSignInAlert failure={failure} loginHref={loginHref} />}
-      <ExternalSignIn
-        offeredProviders={offeredProviders}
-        terms={null}
-        onContinue={continueWithProvider}
-      />
+      <ExternalSignIn offeredProviders={offeredProviders} onContinue={continueWithProvider} />
       <SignupForm loginHref={loginHref} returnPath={returnPath} legalDocuments={legalDocuments} />
     </AuthShell>
   )

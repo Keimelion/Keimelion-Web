@@ -1,10 +1,9 @@
 'use client'
 
-import { useWatch } from 'react-hook-form'
 import { Form } from '@/components/ui/form'
 import { AuthPasswordField } from '@/features/auth/components/auth-fields'
 import { FormRootError } from '@/components/shared/form-root-error'
-import { PasswordStrengthMeter } from '@/features/auth/components/password-strength-meter'
+import { NewPasswordField } from '@/features/auth/components/new-password-field'
 import { DialogFormActions } from '@/features/profile/components/dialog-form-actions'
 import { useChangePasswordForm } from '@/features/profile/hooks/use-change-password-form'
 import { useTranslate } from '@/lib/i18n/use-translate'
@@ -22,7 +21,6 @@ export function ChangePasswordForm({
 }: ChangePasswordFormProps): React.JSX.Element {
   const t = useTranslate()
   const { form, submit, isPending } = useChangePasswordForm({ email, onChanged })
-  const newPassword = useWatch({ control: form.control, name: 'newPassword' })
   return (
     <Form {...form}>
       <form
@@ -39,12 +37,11 @@ export function ChangePasswordForm({
           description={null}
           inputProps={{ autoComplete: 'current-password', disabled: isPending }}
         />
-        <AuthPasswordField
+        <NewPasswordField
           control={form.control}
           name="newPassword"
           label={t('profile.password.new_label')}
-          description={<PasswordStrengthMeter password={newPassword} />}
-          inputProps={{ autoComplete: 'new-password', disabled: isPending }}
+          isDisabled={isPending}
         />
         <AuthPasswordField
           control={form.control}

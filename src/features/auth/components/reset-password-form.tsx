@@ -1,13 +1,12 @@
 'use client'
 
-import { useWatch } from 'react-hook-form'
 import type { UseFormReturn } from 'react-hook-form'
 import { Button } from '@/components/ui/button'
 import { Form } from '@/components/ui/form'
 import type { ResetPasswordInput } from '@/features/auth/auth.input-schemas'
 import { AuthAlert } from '@/features/auth/components/auth-alert'
 import { AuthPasswordField } from '@/features/auth/components/auth-fields'
-import { PasswordStrengthMeter } from '@/features/auth/components/password-strength-meter'
+import { NewPasswordField } from '@/features/auth/components/new-password-field'
 import { useTranslate } from '@/lib/i18n/use-translate'
 
 interface ResetPasswordFormProps {
@@ -22,7 +21,6 @@ export function ResetPasswordForm({
   isPending,
 }: ResetPasswordFormProps): React.JSX.Element {
   const t = useTranslate()
-  const password = useWatch({ control: form.control, name: 'password' })
   return (
     <Form {...form}>
       <form
@@ -32,12 +30,11 @@ export function ResetPasswordForm({
           void form.handleSubmit(submit)(event)
         }}
       >
-        <AuthPasswordField
+        <NewPasswordField
           control={form.control}
           name="password"
           label={t('auth.reset_password.password_label')}
-          description={<PasswordStrengthMeter password={password} />}
-          inputProps={{ autoComplete: 'new-password', disabled: isPending }}
+          isDisabled={isPending}
         />
         <AuthPasswordField
           control={form.control}

@@ -8,7 +8,6 @@ import { UnlinkProviderForm } from './unlink-provider-form'
 
 interface UnlinkProviderDialogProps {
   provider: ExternalProvider
-  email: string
   open: boolean
   onClose: () => void
   onUnlinked: () => void
@@ -16,7 +15,6 @@ interface UnlinkProviderDialogProps {
 
 export function UnlinkProviderDialog({
   provider,
-  email,
   open,
   onClose,
   onUnlinked,
@@ -33,12 +31,7 @@ export function UnlinkProviderDialog({
       footer={null}
       size={ResponsiveDialogSizes.DEFAULT}
     >
-      <UnlinkProviderForm
-        provider={provider}
-        email={email}
-        onUnlinked={onUnlinked}
-        onCancel={onClose}
-      />
+      <UnlinkProviderForm provider={provider} onUnlinked={onUnlinked} onCancel={onClose} />
     </ResponsiveDialog>
   )
 }

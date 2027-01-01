@@ -41,7 +41,7 @@ export function PrivacyActionCard({
         <Icon className={isPage ? 'size-[22px]' : 'size-[18px]'} />
         {title}
       </Heading>
-      <p className="text-small text-muted-foreground">{description}</p>
+      <p className={cn('text-small text-muted-foreground', !isPage && 'grow')}>{description}</p>
       {action}
     </div>
   )

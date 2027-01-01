@@ -1,48 +1,42 @@
 'use client'
 
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '@tanstack/react-query'
 import { useRouter } from 'next/navigation'
 import { useEffect, useRef } from 'react'
 import type { ExternalProvider } from '@keimelion/sdk/enums'
-import type { CurrentUserDetailParsed, ExternalLoginResponseParsed } from '@keimelion/sdk/schemas'
+import type { ExternalLoginResponseParsed } from '@keimelion/sdk/schemas'
 import { getStoredUser, saveSession } from '@/data-access/_shared/auth-storage'
 import { loginWithProvider } from '@/data-access/auth/auth.api'
 import { linkProvider } from '@/data-access/users/users.api'
+import { buildStartPath } from '@/features/auth/build-start-path'
 import { EXTERNAL_PROVIDER_DETAILS } from '@/features/auth/external-providers'
 import { buildFailedSignInParams } from '@/features/auth/external-sign-in-failure'
 import { ExternalReturnKinds, takeExternalReturn } from '@/features/auth/external-sign-in'
-import type { AuthorizedExternalReturn, ExternalAttempt } from '@/features/auth/external-sign-in'
+import type { AuthorizedExternalReturn } from '@/features/auth/external-sign-in'
+import { useEnterExternalSession } from '@/features/auth/hooks/use-enter-external-session'
+import type { ExternalSession } from '@/features/auth/hooks/use-enter-external-session'
+import { readMissingAccount } from '@/features/auth/missing-external-account'
+import type { MissingExternalAccount } from '@/features/auth/missing-external-account'
 import { SignInNoticeKinds, showSignInNotice } from '@/features/auth/sign-in-notice-store'
-import { writeCurrentUser } from '@/features/profile/current-user-cache'
-import { AppPaths, buildLinkedAccountsPath } from '@/lib/app-paths'
+import { AppPaths } from '@/lib/app-paths'
 import { holdAtLeast } from '@/lib/hold-at-least'
-import { useLocaleStore } from '@/lib/i18n/locale-store'
-import { buildAuthPathKeepingReturn } from '@/lib/login-return-path'
 import { rememberPasswordRemoved } from '@/lib/password-removed-reminder'
 
 const MIN_SIGNING_IN_MS = 1500
 const SIGNED_IN_USER_CHANGED = 'The signed-in user changed while linking a provider'
 
-interface ExternalSession {
-  user: CurrentUserDetailParsed
-  nextPath: string
-}
+type ExternalOutcome = ExternalSession | MissingExternalAccount
 
-export function useExternalCallback(provider: ExternalProvider): void {
+export function useExternalCallback(provider: ExternalProvider): MissingExternalAccount | null {
   const router = useRouter()
-  const queryClient = useQueryClient()
-  const setLocale = useLocaleStore((state) => state.setLocale)
+  const enterSession = useEnterExternalSession()
   const hasReadUrlRef = useRef(false)
-  const { mutate } = useMutation({
+  const { mutate, data: outcome } = useMutation({
     mutationFn: async (externalReturn: AuthorizedExternalReturn) =>
       holdAtLeast(completeExternalReturn(provider, externalReturn), MIN_SIGNING_IN_MS),
     meta: { silent: true, skipUnauthorizedRedirect: true },
-    onSuccess: ({ user, nextPath }) => {
-      setLocale(user.locale)
-      queryClient.clear()
-      writeCurrentUser(queryClient, user)
-      router.replace(nextPath)
-      router.refresh()
+    onSuccess: (result) => {
+      if (!isMissingAccount(result)) enterSession(result)
     },
     onError: (loginError, attempt) => {
       router.replace(buildStartPath(attempt, buildFailedSignInParams(provider, loginError)))
@@ -64,14 +58,26 @@ export function useExternalCallback(provider: ExternalProvider): void {
         router.replace(buildStartPath(externalReturn, buildFailedSignInParams(provider, null)))
     }
   }, [mutate, provider, router])
+
+  return outcome !== undefined && isMissingAccount(outcome) ? outcome : null
+}
+
+function isMissingAccount(outcome: ExternalOutcome): outcome is MissingExternalAccount {
+  return 'signUpToken' in outcome
 }
 
 async function completeExternalReturn(
   provider: ExternalProvider,
   externalReturn: AuthorizedExternalReturn,
-): Promise<ExternalSession> {
-  if (externalReturn.linkingUserId === null) return openExternalSession(provider, externalReturn)
-  return linkToCurrentUser(provider, externalReturn)
+): Promise<ExternalOutcome> {
+  if (externalReturn.linkingUserId !== null) return linkToCurrentUser(provider, externalReturn)
+  try {
+    return await openExternalSession(provider, externalReturn)
+  } catch (error) {
+    const missingAccount = readMissingAccount(error, externalReturn)
+    if (missingAccount === null) throw error
+    return missingAccount
+  }
 }
 
 async function linkToCurrentUser(
@@ -89,9 +95,10 @@ async function linkToCurrentUser(
 
 async function openExternalSession(
   provider: ExternalProvider,
-  { code, codeVerifier, returnPath }: AuthorizedExternalReturn,
+  { code, codeVerifier, returnPath, startPath }: AuthorizedExternalReturn,
 ): Promise<ExternalSession> {
-  const session = await loginWithProvider(provider, { code, codeVerifier, acceptsTerms: true })
+  const acceptsTerms = startPath === AppPaths.SIGNUP
+  const session = await loginWithProvider(provider, { code, codeVerifier, acceptsTerms })
   const { accessToken, refreshToken, user, isNewAccount } = session
   saveSession(accessToken, refreshToken, user)
   announceNewLink(provider, session)
@@ -111,12 +118,4 @@ function announceNewLink(
     kind: SignInNoticeKinds.PROVIDER_ADDED,
     providerName: EXTERNAL_PROVIDER_DETAILS[provider].name,
   })
-}
-
-function buildStartPath(
-  { startPath, returnPath }: ExternalAttempt,
-  failureParams?: Record<string, string>,
-): string {
-  if (startPath === AppPaths.PROFILE) return buildLinkedAccountsPath(failureParams)
-  return buildAuthPathKeepingReturn(startPath, returnPath, failureParams)
 }
