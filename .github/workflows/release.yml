@@ -29,6 +29,6 @@ jobs:
     permissions:
       contents: read
       packages: write
-    uses: Keimelion/Keimelion-Infra/.github/workflows/docker-publish.yml@v0.9.0
+    uses: Keimelion/Keimelion-Infra/.github/workflows/docker-publish.yml@v0.12.0
     with:
       version: ${{ needs.release.outputs.version }}
