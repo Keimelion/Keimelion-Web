@@ -19,7 +19,7 @@ export function useReturnFocusToOpener(): ReturnFocusHandlers {
       openerRef.current = null
       if (event.defaultPrevented || !opener?.isConnected) return
       event.preventDefault()
-      opener.focus()
+      opener.focus({ preventScroll: true })
     },
   }
 }

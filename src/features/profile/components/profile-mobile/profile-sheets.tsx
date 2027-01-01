@@ -1,27 +1,36 @@
 'use client'
 
-import type { UserDetailParsed } from '@keimelion/sdk/schemas'
+import type { CurrentUserDetailParsed } from '@keimelion/sdk/schemas'
 import { AppearancePicker } from '@/components/shared/appearance-picker'
 import { BottomSheet } from '@/components/shared/bottom-sheet'
 import { DownloadDataButton } from '@/features/privacy/components/download-data'
 import { EmailPreferences } from '@/features/profile/components/email-preferences'
+import { LinkedAccounts } from '@/features/profile/components/linked-accounts'
 import { LoginSecurity } from '@/features/profile/components/login-security'
 import { PersonalInfoForm } from '@/features/profile/components/personal-info-form'
+import { useLoginMethodsSentence } from '@/features/profile/hooks/use-login-methods-sentence'
 import { ProfileMobileSheets } from '@/features/profile/profile-mobile-sheets'
 import type { ProfileMobileSheet } from '@/features/profile/profile-mobile-sheets'
-import { hasPassword } from '@/features/profile/profile-user'
+import type { LinkableProvider } from '@/features/profile/profile-user'
 import { useTranslate } from '@/lib/i18n/use-translate'
 
 const SHEET_BODY_CLASS_NAME = 'mt-[18px] flex flex-col gap-4'
 
 interface ProfileSheetsProps {
-  user: UserDetailParsed
+  user: CurrentUserDetailParsed
+  linkableProviders: LinkableProvider[]
   openSheet: ProfileMobileSheet | null
   onClose: () => void
 }
 
-export function ProfileSheets({ user, openSheet, onClose }: ProfileSheetsProps): React.JSX.Element {
+export function ProfileSheets({
+  user,
+  linkableProviders,
+  openSheet,
+  onClose,
+}: ProfileSheetsProps): React.JSX.Element {
   const t = useTranslate()
+  const loginMethods = useLoginMethodsSentence(user)
   const sheetProps = (sheet: ProfileMobileSheet): Pick<ProfileSheetProps, 'open' | 'onClose'> => ({
     open: openSheet === sheet,
     onClose,
@@ -38,9 +47,20 @@ export function ProfileSheets({ user, openSheet, onClose }: ProfileSheetsProps):
       <ProfileSheet
         {...sheetProps(ProfileMobileSheets.SECURITY)}
         title={t('profile.security.title')}
-        description={hasPassword(user) ? t('profile.security.description') : null}
+        description={loginMethods}
       >
-        <LoginSecurity user={user} />
+        <LoginSecurity user={user} onSignInChanged={onClose} />
+      </ProfileSheet>
+      <ProfileSheet
+        {...sheetProps(ProfileMobileSheets.LINKED_ACCOUNTS)}
+        title={t('profile.linked_accounts.title')}
+        description={t('profile.linked_accounts.description')}
+      >
+        <LinkedAccounts
+          user={user}
+          linkableProviders={linkableProviders}
+          onSignInChanged={onClose}
+        />
       </ProfileSheet>
       <ProfileSheet
         {...sheetProps(ProfileMobileSheets.APPEARANCE)}

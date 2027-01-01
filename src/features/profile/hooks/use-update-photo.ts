@@ -2,7 +2,7 @@
 
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import type { UseMutationResult } from '@tanstack/react-query'
-import type { UserDetailParsed } from '@keimelion/sdk/schemas'
+import type { CurrentUserDetailParsed } from '@keimelion/sdk/schemas'
 import { updateCurrentUser, uploadCurrentUserPhoto } from '@/data-access/users/users.api'
 import { LISTS_QUERY_KEY } from '@/features/lists/lists-query-keys'
 import { cropPhoto } from '@/features/profile/crop-photo'
@@ -11,7 +11,11 @@ import { writeCurrentUser } from '@/features/profile/current-user-cache'
 import { translate } from '@/lib/i18n/translate'
 import { notifySuccess } from '@/lib/notify'
 
-export function useUpdatePhoto(): UseMutationResult<UserDetailParsed, Error, PhotoCrop | null> {
+export function useUpdatePhoto(): UseMutationResult<
+  CurrentUserDetailParsed,
+  Error,
+  PhotoCrop | null
+> {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: async (crop: PhotoCrop | null) => {

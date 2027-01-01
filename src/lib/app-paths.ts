@@ -1,4 +1,5 @@
 import type { ExternalProvider } from '@keimelion/sdk/enums'
+import { appendSearch } from '@/lib/append-search'
 import { buildLinkTokenFragment } from '@/lib/url-fragment'
 
 export const AppPaths = {
@@ -14,6 +15,7 @@ export const AppPaths = {
   LISTS: '/lists',
   NEW_LIST: '/lists/new',
   PROFILE: '/profile',
+  SET_PASSWORD: '/profile?set-password=true',
   GOODBYE: '/goodbye',
   FEEDBACK: '/feedback',
   LEGAL: '/legal',
@@ -33,11 +35,15 @@ export const AppPaths = {
 
 export const SIGNED_IN_PATH_PREFIXES: readonly string[] = [AppPaths.LISTS, AppPaths.PROFILE]
 
+export const LINKED_ACCOUNTS_FRAGMENT = '#linked-accounts'
+
 export const LOGIN_RETURN_PARAM = 'next'
 
 export const SIGN_IN_PROVIDER_PARAM = 'provider'
 
 export const SIGN_IN_ERROR_PARAM = 'error'
+
+export const SET_PASSWORD_PARAM = 'set-password'
 
 export const CREATED_LIST_PARAM = 'created'
 
@@ -61,6 +67,11 @@ export const BROWSE_SORT_PARAM = 'sort'
 
 export function buildExternalCallbackPath(provider: ExternalProvider): string {
   return `/auth/${provider}/callback`
+}
+
+export function buildLinkedAccountsPath(searchParams: Record<string, string> = {}): string {
+  const search = new URLSearchParams(searchParams).toString()
+  return `${appendSearch(AppPaths.PROFILE, search)}${LINKED_ACCOUNTS_FRAGMENT}`
 }
 
 export function buildListPath(listId: string): string {

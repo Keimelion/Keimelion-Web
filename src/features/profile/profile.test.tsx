@@ -4,20 +4,22 @@ import type { UserEvent } from '@testing-library/user-event'
 import { ApiError } from '@keimelion/sdk/client'
 import { ErrorCode } from '@keimelion/sdk/enums'
 import type {
+  CurrentUserDetailParsed,
   EmailPreferencesParsed,
   LoginRequestInput,
   LoginResponseParsed,
-  UserDetailParsed,
   UsersChangePasswordRequestInput,
   UsersListReservationsQueryInput,
   UsersListReservationsResponseParsed,
   UsersRequestEmailChangeRequestInput,
+  UsersSetPasswordRequestInput,
   UsersUpdateProfileRequestInput,
 } from '@keimelion/sdk/schemas'
 import { createElement, useEffect, useEffectEvent } from 'react'
 import type { Area } from 'react-easy-crop'
 import type { PhotoCrop } from './crop-photo'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { OfferedProvider } from '@/features/auth/offered-providers'
 import { AppPaths } from '@/lib/app-paths'
 import { I18nProvider } from '@/lib/i18n/i18n-provider'
 import { useLocaleStore } from '@/lib/i18n/locale-store'
@@ -25,6 +27,8 @@ import { MAX_PHOTO_BYTES } from '@/lib/photo-upload'
 import { renderWithQueryClient } from '@/test/test-utils'
 import { mockImageLoading } from '@/test/image-mock'
 import { mockDesktopViewport } from '@/test/viewport-mock'
+import { clearSignInNotice } from '@/features/auth/sign-in-notice-store'
+import { SignInNoticeBanner } from '@/features/auth/components/sign-in-notice-banner'
 import { ChangePasswordForm } from './components/change-password'
 import { PersonalInfoForm } from './components/personal-info-form'
 import { ProfileScreen } from './components/profile-screen'
@@ -33,9 +37,12 @@ const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.
 const themeState = vi.hoisted(() => ({ theme: undefined as string | undefined, setTheme: vi.fn() }))
 const notify = vi.hoisted(() => ({ notifySuccess: vi.fn(), notifyError: vi.fn() }))
 const usersApi = vi.hoisted(() => ({
-  fetchCurrentUser: vi.fn<() => Promise<UserDetailParsed>>(),
-  updateCurrentUser: vi.fn<(input: UsersUpdateProfileRequestInput) => Promise<UserDetailParsed>>(),
-  uploadCurrentUserPhoto: vi.fn<(photo: File) => Promise<UserDetailParsed>>(),
+  fetchCurrentUser: vi.fn<() => Promise<CurrentUserDetailParsed>>(),
+  updateCurrentUser:
+    vi.fn<(input: UsersUpdateProfileRequestInput) => Promise<CurrentUserDetailParsed>>(),
+  uploadCurrentUserPhoto: vi.fn<(photo: File) => Promise<CurrentUserDetailParsed>>(),
+  setPassword: vi.fn<(input: UsersSetPasswordRequestInput) => Promise<CurrentUserDetailParsed>>(),
+  unlinkProvider: vi.fn<() => Promise<CurrentUserDetailParsed>>(),
   changePassword: vi.fn<(input: UsersChangePasswordRequestInput) => Promise<void>>(),
   requestEmailChange: vi.fn<(input: UsersRequestEmailChangeRequestInput) => Promise<void>>(),
   fetchMyReservations:
@@ -44,6 +51,11 @@ const usersApi = vi.hoisted(() => ({
     >(),
   deleteMyAccount: vi.fn<() => Promise<void>>(),
   exportMyDataArchive: vi.fn<() => Promise<Blob>>(),
+}))
+const navigation = vi.hoisted(() => ({
+  navigateWithFullReload: vi.fn<(path: string) => void>(),
+  stopNavigation: vi.fn(),
+  isLeavingPage: vi.fn(() => false),
 }))
 const cropping = vi.hoisted(() => ({
   cropPhoto: vi.fn<(crop: PhotoCrop) => Promise<File>>(),
@@ -54,9 +66,11 @@ const authApi = vi.hoisted(() => ({
   resendVerification: vi.fn<(email: string) => Promise<{ message: string }>>(),
 }))
 
+vi.mock('@/lib/full-page-navigation', () => navigation)
 vi.mock('next/navigation', () => ({
   usePathname: () => '/profile',
   useRouter: () => router,
+  useSearchParams: () => new URLSearchParams(window.location.search),
 }))
 vi.mock('next-themes', () => ({
   useTheme: () => ({ theme: themeState.theme, setTheme: themeState.setTheme }),
@@ -96,15 +110,18 @@ interface CropperStubProps {
   mediaProps: React.ImgHTMLAttributes<HTMLImageElement>
 }
 
+const GOOGLE: OfferedProvider = { provider: 'google', clientId: 'client-id' }
 const CREATED_AT = new Date('2026-06-01T00:00:00.000Z')
 const NEW_PASSWORD = 'a-much-longer-password'
 const SETTLE_DELAY_MS = 20
 
-const LEA: UserDetailParsed = {
+const LEA: CurrentUserDetailParsed = {
   id: '6f1c2a4e-0b7d-4c35-9e21-3a8f5d6b7c90',
   email: 'lea@example.com',
   username: 'Léa',
   authProvider: 'email',
+  hasPassword: true,
+  linkedProviders: [],
   role: 'user',
   avatarImageId: null,
   avatar: null,
@@ -121,7 +138,15 @@ const LEA: UserDetailParsed = {
   updatedAt: CREATED_AT,
 }
 
-function withEmailPreferences(changes: Partial<EmailPreferencesParsed>): UserDetailParsed {
+const LINKED_LEA: CurrentUserDetailParsed = { ...LEA, linkedProviders: ['google'] }
+
+const GOOGLE_ONLY_LEA: CurrentUserDetailParsed = {
+  ...LINKED_LEA,
+  authProvider: 'google',
+  hasPassword: false,
+}
+
+function withEmailPreferences(changes: Partial<EmailPreferencesParsed>): CurrentUserDetailParsed {
   return { ...LEA, emailPreferences: { ...LEA.emailPreferences, ...changes } }
 }
 
@@ -161,6 +186,7 @@ function apiError(status: number, code: string): ApiError {
 
 beforeEach(() => {
   mockDesktopViewport(false)
+  vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined)
   vi.stubGlobal(
     'IntersectionObserver',
     class {
@@ -177,12 +203,15 @@ afterEach(() => {
   vi.clearAllMocks()
   themeState.theme = undefined
   localStorage.clear()
+  sessionStorage.clear()
+  clearSignInNotice()
+  window.history.replaceState(null, '', '/profile')
   useLocaleStore.setState({ locale: 'en' })
 })
 
 describe('ProfileScreen on mobile', () => {
   it('shows the header and the account and privacy groups, without reservations or invitations', async () => {
-    renderWithQueryClient(<ProfileScreen />)
+    renderWithQueryClient(<ProfileScreen offeredProviders={[GOOGLE]} />)
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Léa' })).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: /My reservations/ })).not.toBeInTheDocument()
@@ -215,7 +244,7 @@ describe('ProfileScreen on mobile', () => {
 
   it('sums up both email preferences on the Email notifications row', async () => {
     usersApi.fetchCurrentUser.mockResolvedValue(withEmailPreferences({ news: true }))
-    renderWithQueryClient(<ProfileScreen />)
+    renderWithQueryClient(<ProfileScreen offeredProviders={[GOOGLE]} />)
 
     expect(
       await screen.findByRole('button', {
@@ -226,7 +255,7 @@ describe('ProfileScreen on mobile', () => {
 
   it('opens the email preferences in a sheet', async () => {
     const user = userEvent.setup()
-    renderWithQueryClient(<ProfileScreen />)
+    renderWithQueryClient(<ProfileScreen offeredProviders={[GOOGLE]} />)
 
     await user.click(await screen.findByRole('button', { name: /Email notifications/ }))
     const sheet = await screen.findByRole('dialog', { name: 'Email notifications' })
@@ -235,7 +264,7 @@ describe('ProfileScreen on mobile', () => {
 
   it('opens the appearance sheet and applies the chosen theme', async () => {
     const user = userEvent.setup()
-    renderWithQueryClient(<ProfileScreen />)
+    renderWithQueryClient(<ProfileScreen offeredProviders={[GOOGLE]} />)
 
     await user.click(await screen.findByRole('button', { name: /Appearance/ }))
     const picker = await screen.findByRole('radiogroup', { name: 'Appearance' })
@@ -247,7 +276,7 @@ describe('ProfileScreen on mobile', () => {
 
   it('opens the download sheet and the delete account dialog from the privacy rows', async () => {
     const user = userEvent.setup()
-    renderWithQueryClient(<ProfileScreen />)
+    renderWithQueryClient(<ProfileScreen offeredProviders={[GOOGLE]} />)
 
     await user.click(await screen.findByRole('button', { name: 'Download my data' }))
     const downloadSheet = await screen.findByRole('dialog', { name: 'Download my data' })
@@ -265,7 +294,7 @@ describe('ProfileScreen on mobile', () => {
 
   it('shows a skeleton while the profile loads', () => {
     usersApi.fetchCurrentUser.mockReturnValue(new Promise(() => undefined))
-    renderWithQueryClient(<ProfileScreen />)
+    renderWithQueryClient(<ProfileScreen offeredProviders={[GOOGLE]} />)
 
     expect(screen.getByRole('status')).toHaveTextContent('Loading your profile')
   })
@@ -273,7 +302,7 @@ describe('ProfileScreen on mobile', () => {
   it('shows the error state with Try again and Log out', async () => {
     usersApi.fetchCurrentUser.mockRejectedValue(apiError(500, 'INTERNAL_ERROR'))
     const user = userEvent.setup()
-    renderWithQueryClient(<ProfileScreen />)
+    renderWithQueryClient(<ProfileScreen offeredProviders={[GOOGLE]} />)
 
     expect(
       await screen.findByRole('heading', { name: "We couldn't load your profile" }),
@@ -287,13 +316,13 @@ describe('ProfileScreen on mobile', () => {
 })
 
 async function openPersonalInfoSheet(user: UserEvent): Promise<HTMLElement> {
-  renderWithQueryClient(<ProfileScreen />)
+  renderWithQueryClient(<ProfileScreen offeredProviders={[GOOGLE]} />)
   await user.click(await screen.findByRole('button', { name: /Personal info/ }))
   return screen.findByRole('dialog', { name: 'Personal info' })
 }
 
 async function openSecuritySheet(user: UserEvent): Promise<HTMLElement> {
-  renderWithQueryClient(<ProfileScreen />)
+  renderWithQueryClient(<ProfileScreen offeredProviders={[GOOGLE]} />)
   await user.click(await screen.findByRole('button', { name: /Login and security/ }))
   return screen.findByRole('dialog', { name: 'Login and security' })
 }
@@ -316,17 +345,16 @@ describe('Personal info sheet on mobile', () => {
 })
 
 describe('Login and security sheet on mobile', () => {
-  it('offers neither change for an account without a password, and says why', async () => {
-    usersApi.fetchCurrentUser.mockResolvedValue({ ...LEA, authProvider: 'google' })
+  it('asks an account without a password to set one before anything else', async () => {
+    usersApi.fetchCurrentUser.mockResolvedValue(GOOGLE_ONLY_LEA)
     const sheet = await openSecuritySheet(userEvent.setup())
 
-    expect(within(sheet).getByText(LEA.email)).toBeInTheDocument()
+    expect(sheet).toHaveAccessibleDescription('You log in with Google.')
     expect(
-      within(sheet).getByText(
-        "You log in with Google, so your email address can't be changed here.",
-      ),
+      within(sheet).getByText('Set a password first to change your address.'),
     ).toBeInTheDocument()
     expect(within(sheet).queryByRole('button', { name: /^Change/ })).not.toBeInTheDocument()
+    expect(within(sheet).getByRole('button', { name: 'Set a password' })).toBeInTheDocument()
   })
 
   it('opens the password form over the sheet, and comes back to it once saved', async () => {
@@ -349,13 +377,160 @@ describe('Login and security sheet on mobile', () => {
   })
 })
 
+async function fillNewPassword(
+  user: UserEvent,
+  dialog: HTMLElement,
+  newPassword: string,
+  confirmation: string,
+): Promise<void> {
+  await user.type(within(dialog).getByLabelText('New password'), newPassword)
+  await user.type(within(dialog).getByLabelText('Type it again'), confirmation)
+  await user.click(within(dialog).getByRole('button', { name: 'Save my password' }))
+}
+
+describe('First password', () => {
+  beforeEach(() => {
+    usersApi.fetchCurrentUser.mockResolvedValue(GOOGLE_ONLY_LEA)
+  })
+
+  it('points at both fields at once, without calling the API', async () => {
+    const user = userEvent.setup()
+    const sheet = await openSecuritySheet(user)
+    await user.click(within(sheet).getByRole('button', { name: 'Set a password' }))
+    const dialog = await screen.findByRole('dialog', { name: /Set a password/ })
+
+    await fillNewPassword(user, dialog, 'short', 'shorter')
+
+    expect(
+      await within(dialog).findByText('A bit short: 8 characters or more.'),
+    ).toBeInTheDocument()
+    expect(within(dialog).getByText('The two passwords are different.')).toBeInTheDocument()
+    expect(usersApi.setPassword).not.toHaveBeenCalled()
+  })
+
+  it('closes the sheet and unlocks the email and Google once saved', async () => {
+    usersApi.setPassword.mockResolvedValue({ ...GOOGLE_ONLY_LEA, hasPassword: true })
+    const user = userEvent.setup()
+    const sheet = await openSecuritySheet(user)
+    await user.click(within(sheet).getByRole('button', { name: 'Set a password' }))
+    const dialog = await screen.findByRole('dialog', { name: /Set a password/ })
+
+    await fillNewPassword(user, dialog, NEW_PASSWORD, NEW_PASSWORD)
+
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    })
+    expect(usersApi.setPassword.mock.lastCall?.[0]).toEqual({ newPassword: NEW_PASSWORD })
+    expect(
+      screen.getByRole('button', { name: /Login and security\s*Email, password$/ }),
+    ).toBeInTheDocument()
+    renderWithQueryClient(<SignInNoticeBanner />)
+    expect(screen.getByText('Your password is ready')).toBeInTheDocument()
+  })
+
+  it('opens from the link of the removed password message', async () => {
+    window.history.replaceState(null, '', '/profile?set-password=true')
+    const user = userEvent.setup()
+    renderWithQueryClient(<ProfileScreen offeredProviders={[GOOGLE]} />)
+
+    expect(await screen.findByRole('dialog', { name: /Set a password/ })).toBeInTheDocument()
+    await user.keyboard('{Escape}')
+    expect(window.location.search).toBe('')
+  })
+})
+
+describe('Linked accounts', () => {
+  async function openLinkedAccounts(user: UserEvent): Promise<HTMLElement> {
+    renderWithQueryClient(<ProfileScreen offeredProviders={[GOOGLE]} />)
+    await user.click(await screen.findByRole('button', { name: /^Linked accounts/ }))
+    return screen.findByRole('dialog', { name: 'Linked accounts' })
+  }
+
+  it('leaves for Google from Link, tied to the current account', async () => {
+    const user = userEvent.setup()
+    const sheet = await openLinkedAccounts(user)
+    expect(within(sheet).getByText('Not linked')).toBeInTheDocument()
+
+    await user.click(within(sheet).getByRole('button', { name: 'Link Google' }))
+
+    await waitFor(() => {
+      expect(navigation.navigateWithFullReload).toHaveBeenCalledOnce()
+    })
+    expect(JSON.parse(sessionStorage.getItem('keimelion_external_sign_in') ?? '{}')).toMatchObject({
+      startPath: '/profile',
+      linkingUserId: LEA.id,
+    })
+  })
+
+  it('keeps Google while it is the only way to log in', async () => {
+    usersApi.fetchCurrentUser.mockResolvedValue(GOOGLE_ONLY_LEA)
+    const sheet = await openLinkedAccounts(userEvent.setup())
+
+    expect(within(sheet).getByText('Linked')).toBeInTheDocument()
+    expect(within(sheet).getByText('Set a password first to unlink Google.')).toBeInTheDocument()
+    expect(within(sheet).queryByRole('button', { name: /link/i })).not.toBeInTheDocument()
+  })
+
+  it('unlinks with the current password, after a wrong one', async () => {
+    usersApi.fetchCurrentUser.mockResolvedValue(LINKED_LEA)
+    usersApi.unlinkProvider.mockRejectedValueOnce(apiError(400, ErrorCode.INVALID_CREDENTIALS))
+    usersApi.unlinkProvider.mockResolvedValue(LEA)
+    const user = userEvent.setup()
+    const sheet = await openLinkedAccounts(user)
+    await user.click(within(sheet).getByRole('button', { name: 'Unlink Google' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Unlink Google?' })
+    expect(within(dialog).getByText(LEA.email)).toBeInTheDocument()
+
+    await user.type(within(dialog).getByLabelText('Current password'), 'wrong')
+    await user.click(within(dialog).getByRole('button', { name: 'Unlink Google' }))
+    expect(
+      await within(dialog).findByText("That's not your current password. Try again."),
+    ).toBeInTheDocument()
+    await user.type(within(dialog).getByLabelText('Current password'), '-no')
+    await user.click(within(dialog).getByRole('button', { name: 'Unlink Google' }))
+
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    })
+    expect(usersApi.unlinkProvider).toHaveBeenLastCalledWith('google', {
+      currentPassword: 'wrong-no',
+    })
+    expect(screen.getByRole('button', { name: /^Linked accounts\s*None yet$/ })).toBeInTheDocument()
+  })
+
+  it.each([
+    { error: 'OAUTH_ACCOUNT_IN_USE', title: 'This Google account is already in use' },
+    { error: 'OAUTH_PROVIDER_UNAVAILABLE', title: "Google didn't answer" },
+  ])('opens the section and explains $error', async ({ error, title }) => {
+    window.history.replaceState(null, '', `/profile?provider=google&error=${error}#linked-accounts`)
+    renderWithQueryClient(<ProfileScreen offeredProviders={[GOOGLE]} />)
+
+    const sheet = await screen.findByRole('dialog', { name: 'Linked accounts' })
+    expect(within(sheet).getByRole('alert')).toHaveTextContent(title)
+  })
+
+  it('still shows a linked provider that is no longer offered, and nothing otherwise', async () => {
+    usersApi.fetchCurrentUser.mockResolvedValue(LINKED_LEA)
+    const { unmount } = renderWithQueryClient(<ProfileScreen offeredProviders={[]} />)
+    expect(
+      await screen.findByRole('button', { name: /^Linked accounts\s*Google$/ }),
+    ).toBeInTheDocument()
+    unmount()
+
+    usersApi.fetchCurrentUser.mockResolvedValue(LEA)
+    renderWithQueryClient(<ProfileScreen offeredProviders={[]} />)
+    await screen.findByRole('button', { name: /Login and security/ })
+    expect(screen.queryByRole('button', { name: /^Linked accounts/ })).not.toBeInTheDocument()
+  })
+})
+
 describe('ProfileScreen on desktop', () => {
   beforeEach(() => {
     mockDesktopViewport(true)
   })
 
   it('shows every section as a card with the sticky menu, Legal under it and Log out next to the name', async () => {
-    renderWithQueryClient(<ProfileScreen />)
+    renderWithQueryClient(<ProfileScreen offeredProviders={[GOOGLE]} />)
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Profile' })).toBeInTheDocument()
     const menu = screen.getByRole('navigation', { name: 'Profile sections' })
@@ -365,6 +540,7 @@ describe('ProfileScreen on desktop', () => {
     expect(menuLabels).toEqual([
       'Personal info',
       'Login and security',
+      'Linked accounts',
       'Email notifications',
       'Appearance',
       'Privacy',
@@ -390,7 +566,7 @@ describe('ProfileScreen on desktop', () => {
 
   it('keeps Save visible, and enables it with Cancel only while something differs from the saved profile', async () => {
     const user = userEvent.setup()
-    renderWithQueryClient(<ProfileScreen />)
+    renderWithQueryClient(<ProfileScreen offeredProviders={[GOOGLE]} />)
 
     const username = await screen.findByRole('textbox', { name: 'Display name' })
     const save = screen.getByRole('button', { name: 'Save changes' })
@@ -556,7 +732,7 @@ describe('Change of the account email', () => {
   it('closes from Cancel on desktop without calling the API', async () => {
     mockDesktopViewport(true)
     const user = userEvent.setup()
-    renderWithQueryClient(<ProfileScreen />)
+    renderWithQueryClient(<ProfileScreen offeredProviders={[GOOGLE]} />)
     const dialog = await clickChangeEmail(user)
     await user.click(within(dialog).getByRole('button', { name: 'Cancel' }))
 
@@ -573,7 +749,7 @@ const revokeObjectURL = vi.fn<(url: string) => void>()
 
 const CROPPED_PHOTO = new File(['cropped'], 'photo.jpg', { type: 'image/jpeg' })
 
-const LEA_WITH_PHOTO: UserDetailParsed = {
+const LEA_WITH_PHOTO: CurrentUserDetailParsed = {
   ...LEA,
   avatarImageId: '7a1c2a4e-0b7d-4c35-9e21-3a8f5d6b7c91',
   avatar: {
@@ -615,7 +791,7 @@ describe('Profile photo', () => {
   it('crops the chosen photo, uploads the result and shows it', async () => {
     usersApi.uploadCurrentUserPhoto.mockResolvedValue(LEA_WITH_PHOTO)
     const user = userEvent.setup()
-    renderWithQueryClient(<ProfileScreen />)
+    renderWithQueryClient(<ProfileScreen offeredProviders={[GOOGLE]} />)
 
     await screen.findByRole('button', { name: 'Add a photo' })
     await user.upload(getPhotoInput(), PHOTO)
@@ -634,16 +810,18 @@ describe('Profile photo', () => {
     })
     expect(usersApi.uploadCurrentUserPhoto).toHaveBeenCalledExactlyOnceWith(CROPPED_PHOTO)
     expect(revokeObjectURL).toHaveBeenCalledWith(PHOTO_URL)
-    expect(await screen.findByRole('presentation')).toHaveAttribute(
-      'src',
-      'https://cdn.example.com/lea-sm.webp',
-    )
+    const photo = await waitFor(() => {
+      const image = document.querySelector('[src*="lea-sm"]')
+      expect(image).not.toBeNull()
+      return image
+    })
+    expect(photo).toHaveAttribute('src', 'https://cdn.example.com/lea-sm.webp')
     expect(notify.notifySuccess).toHaveBeenCalledWith({ title: 'Photo saved' })
   })
 
   it('opens a frame to choose a photo when there is none yet', async () => {
     const user = userEvent.setup()
-    renderWithQueryClient(<ProfileScreen />)
+    renderWithQueryClient(<ProfileScreen offeredProviders={[GOOGLE]} />)
 
     await user.click(await screen.findByRole('button', { name: 'Add a photo' }))
 
@@ -654,7 +832,7 @@ describe('Profile photo', () => {
   })
 
   it('opens the crop when a photo is dropped anywhere on the page', async () => {
-    renderWithQueryClient(<ProfileScreen />)
+    renderWithQueryClient(<ProfileScreen offeredProviders={[GOOGLE]} />)
 
     await screen.findByRole('button', { name: 'Add a photo' })
     fireEvent.drop(document.body, { dataTransfer: { types: ['Files'], files: [PHOTO] } })
@@ -664,7 +842,7 @@ describe('Profile photo', () => {
 
   it('uploads nothing when the crop is cancelled', async () => {
     const user = userEvent.setup()
-    renderWithQueryClient(<ProfileScreen />)
+    renderWithQueryClient(<ProfileScreen offeredProviders={[GOOGLE]} />)
 
     await screen.findByRole('button', { name: 'Add a photo' })
     await user.upload(getPhotoInput(), PHOTO)
@@ -678,7 +856,7 @@ describe('Profile photo', () => {
 
   it('leaves the crop and says so when the file is not a readable photo', async () => {
     const user = userEvent.setup()
-    renderWithQueryClient(<ProfileScreen />)
+    renderWithQueryClient(<ProfileScreen offeredProviders={[GOOGLE]} />)
 
     await screen.findByRole('button', { name: 'Add a photo' })
     await user.upload(getPhotoInput(), PHOTO)
@@ -692,7 +870,7 @@ describe('Profile photo', () => {
     usersApi.fetchCurrentUser.mockResolvedValue(LEA_WITH_PHOTO)
     usersApi.updateCurrentUser.mockResolvedValue(LEA)
     const user = userEvent.setup()
-    renderWithQueryClient(<ProfileScreen />)
+    renderWithQueryClient(<ProfileScreen offeredProviders={[GOOGLE]} />)
 
     await openPhotoDialog(user)
     await user.click(screen.getByRole('button', { name: 'Remove photo' }))
@@ -713,7 +891,7 @@ describe('Profile photo', () => {
     ],
   ])('refuses a wrong file, says why and offers to pick another', async (photo, message) => {
     const user = userEvent.setup({ applyAccept: false })
-    renderWithQueryClient(<ProfileScreen />)
+    renderWithQueryClient(<ProfileScreen offeredProviders={[GOOGLE]} />)
 
     await screen.findByRole('button', { name: 'Add a photo' })
     await user.upload(getPhotoInput(), photo)
@@ -731,7 +909,7 @@ describe('Profile photo', () => {
     usersApi.fetchCurrentUser.mockResolvedValue(LEA_WITH_PHOTO)
     usersApi.uploadCurrentUserPhoto.mockRejectedValue(error)
     const user = userEvent.setup()
-    renderWithQueryClient(<ProfileScreen />)
+    renderWithQueryClient(<ProfileScreen offeredProviders={[GOOGLE]} />)
 
     await screen.findByRole('button', { name: 'Edit profile photo' })
     await user.upload(getPhotoInput(), PHOTO)
@@ -753,7 +931,7 @@ describe('Email preferences', () => {
   it('rolls the switch back and warns when saving fails', async () => {
     usersApi.updateCurrentUser.mockRejectedValue(apiError(500, 'INTERNAL_ERROR'))
     const user = userEvent.setup()
-    renderWithQueryClient(<ProfileScreen />)
+    renderWithQueryClient(<ProfileScreen offeredProviders={[GOOGLE]} />)
 
     const toggle = await screen.findByRole('switch', { name: 'News & ideas by email' })
     await user.click(toggle)
@@ -769,14 +947,14 @@ describe('Email preferences', () => {
   })
 
   it('turns the switch on at once and keeps it on once the server confirms', async () => {
-    let confirmSave: (user: UserDetailParsed) => void = () => undefined
+    let confirmSave: (user: CurrentUserDetailParsed) => void = () => undefined
     usersApi.updateCurrentUser.mockReturnValue(
       new Promise((resolve) => {
         confirmSave = resolve
       }),
     )
     const user = userEvent.setup()
-    renderWithQueryClient(<ProfileScreen />)
+    renderWithQueryClient(<ProfileScreen offeredProviders={[GOOGLE]} />)
 
     const toggle = await screen.findByRole('switch', { name: 'News & ideas by email' })
     await user.click(toggle)
@@ -794,7 +972,7 @@ describe('Email preferences', () => {
   })
 
   it('ignores a slower answer when the reader toggles again before it lands', async () => {
-    const pendingSaves: ((user: UserDetailParsed) => void)[] = []
+    const pendingSaves: ((user: CurrentUserDetailParsed) => void)[] = []
     usersApi.updateCurrentUser.mockImplementation(
       () =>
         new Promise((resolve) => {
@@ -802,7 +980,7 @@ describe('Email preferences', () => {
         }),
     )
     const user = userEvent.setup()
-    renderWithQueryClient(<ProfileScreen />)
+    renderWithQueryClient(<ProfileScreen offeredProviders={[GOOGLE]} />)
 
     const toggle = await screen.findByRole('switch', { name: 'News & ideas by email' })
     await user.click(toggle)
@@ -834,7 +1012,7 @@ describe('Gift reserved email preference', () => {
   })
 
   it('shows both preferences off by default next to the required account emails', async () => {
-    renderWithQueryClient(<ProfileScreen />)
+    renderWithQueryClient(<ProfileScreen offeredProviders={[GOOGLE]} />)
 
     expect(await screen.findByRole('switch', { name: 'News & ideas by email' })).not.toBeChecked()
     expect(
@@ -846,7 +1024,7 @@ describe('Gift reserved email preference', () => {
   it('saves the gift reserved preference on its own', async () => {
     usersApi.updateCurrentUser.mockResolvedValue(withEmailPreferences({ giftReserved: true }))
     const user = userEvent.setup()
-    renderWithQueryClient(<ProfileScreen />)
+    renderWithQueryClient(<ProfileScreen offeredProviders={[GOOGLE]} />)
 
     const toggle = await screen.findByRole('switch', { name: 'A gift was reserved on my lists' })
     await user.click(toggle)
@@ -859,7 +1037,7 @@ describe('Gift reserved email preference', () => {
   })
 
   it('rolls back only the failed preference while the other one is saving', async () => {
-    let confirmNews: (user: UserDetailParsed) => void = () => undefined
+    let confirmNews: (user: CurrentUserDetailParsed) => void = () => undefined
     let failGiftReserved: (error: Error) => void = () => undefined
     usersApi.updateCurrentUser.mockImplementation(
       ({ emailPreferences }) =>
@@ -872,7 +1050,7 @@ describe('Gift reserved email preference', () => {
         }),
     )
     const user = userEvent.setup()
-    renderWithQueryClient(<ProfileScreen />)
+    renderWithQueryClient(<ProfileScreen offeredProviders={[GOOGLE]} />)
 
     const news = await screen.findByRole('switch', { name: 'News & ideas by email' })
     const giftReserved = screen.getByRole('switch', { name: 'A gift was reserved on my lists' })

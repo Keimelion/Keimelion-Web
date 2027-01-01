@@ -8,7 +8,7 @@ import type {
   ExternalLoginResponseInput,
   RegisterResponseInput,
   ResetPasswordResponseInput,
-  UserDetailInput,
+  CurrentUserDetailInput,
 } from '@keimelion/sdk/schemas'
 import {
   COLOR_SCHEMES,
@@ -41,11 +41,13 @@ const MS_PER_DAY = 24 * 60 * 60 * 1000
 const GRACE_DEADLINE = new Date(Date.now() + GRACE_DAYS * MS_PER_DAY).toISOString()
 const FAILED_RESOURCE_ERROR = 'Failed to load resource: the server responded with a status of'
 
-const USER: UserDetailInput = {
+const USER: CurrentUserDetailInput = {
   id: 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',
   email: 'lea@example.com',
   username: 'Léa',
   authProvider: 'email',
+  hasPassword: true,
+  linkedProviders: [],
   role: 'user',
   avatarImageId: null,
   avatar: null,
@@ -75,8 +77,10 @@ const REGISTER_RESPONSE: RegisterResponseInput = {
 const GOOGLE_LOGIN_RESPONSE: ExternalLoginResponseInput = {
   accessToken: 'access',
   refreshToken: 'refresh',
-  user: { ...USER, authProvider: 'google' },
+  user: { ...USER, authProvider: 'google', hasPassword: false, linkedProviders: ['google'] },
   isNewAccount: false,
+  isNewlyLinked: false,
+  isPasswordRemoved: false,
 }
 const FORGOT_PASSWORD_RESPONSE: ForgotPasswordResponseInput = {
   message: 'If this email is registered, a reset link has been sent',
@@ -158,7 +162,7 @@ for (const colorScheme of COLOR_SCHEMES) {
       await page.getByRole('button', { name: 'Create my account' }).click()
 
       await expect(page.getByText('Enter your email.')).toBeVisible()
-      await expect(page.getByText('An account already exists with this email.')).toBeVisible()
+      await expect(page.getByText('You already have an account.')).toBeVisible()
       await expectNoAccessibilityViolations(page)
 
       await page.getByRole('button', { name: 'Continue with Google' }).click()
@@ -318,7 +322,7 @@ test('cancelling on Google goes back to the login page', async ({ page }) => {
   await heading(page, 'Log in')
 })
 
-test('a Google email that already has an account leads to the password', async ({
+test('a Google email that already has an account leads to the login page', async ({
   page,
   api,
   consoleErrors,
@@ -334,7 +338,7 @@ test('a Google email that already has an account leads to the password', async (
 
   const alert = page.getByRole('main').getByRole('alert')
   await expect(alert).toHaveText(
-    'An account already exists with this email. Log in with your password.',
+    'You already have an account. This address is already in use. Log in the way you usually do, then link Google from your profile.',
   )
   await heading(page, 'Create an account')
   await alert.getByRole('link', { name: 'Log in' }).click()

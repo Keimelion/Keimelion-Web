@@ -37,6 +37,7 @@ export function LoginScreen({
   const { leavingFor, continueWithProvider, cancel } = useExternalSignIn({
     returnPath,
     startPath: AppPaths.LOGIN,
+    linkingUserId: null,
   })
   return (
     <AuthShell
@@ -57,7 +58,10 @@ export function LoginScreen({
           <SignupTerms
             legalDocuments={legalDocuments}
             messageId="auth.external.login_terms"
-            providers={formatProviderNames(offeredProviders, locale)}
+            providers={formatProviderNames(
+              offeredProviders.map(({ provider }) => provider),
+              locale,
+            )}
           />
         }
         onContinue={continueWithProvider}

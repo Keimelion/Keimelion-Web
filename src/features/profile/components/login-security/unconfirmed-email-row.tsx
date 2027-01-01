@@ -7,6 +7,7 @@ import { useResendVerificationAction } from '@/features/auth/hooks/use-resend-ve
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { EmailWithStatus } from './email-with-status'
 import { SecurityRow } from './security-row'
+import { SecurityRowIcon } from './security-row-icon'
 
 interface UnconfirmedEmailRowProps {
   email: string
@@ -17,7 +18,7 @@ export function UnconfirmedEmailRow({ email }: UnconfirmedEmailRowProps): React.
   const { resend, isPending, remainingSeconds, outcomeId } = useResendVerificationAction()
   return (
     <SecurityRow
-      icon={MailIcon}
+      icon={<SecurityRowIcon icon={MailIcon} />}
       label={t('profile.email.row_title')}
       value={
         <span className="flex flex-col">

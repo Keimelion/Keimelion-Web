@@ -33,6 +33,7 @@ export function SignupScreen({
   const { leavingFor, continueWithProvider, cancel } = useExternalSignIn({
     returnPath,
     startPath: AppPaths.SIGNUP,
+    linkingUserId: null,
   })
   return (
     <AuthShell

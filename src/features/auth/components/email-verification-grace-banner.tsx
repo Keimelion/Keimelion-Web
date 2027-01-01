@@ -1,8 +1,9 @@
 'use client'
 
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence } from 'motion/react'
 import { MailIcon } from '@/components/icons'
-import { Callout, CalloutTones } from '@/components/shared/callout'
+import { CalloutTones } from '@/components/shared/callout'
+import { PageBanner } from '@/components/shared/page-banner'
 import { ResendVerificationButton } from '@/features/auth/components/resend-verification-button'
 import {
   countGraceDaysLeft,
@@ -13,7 +14,6 @@ import { useCurrentUser } from '@/features/auth/hooks/use-current-user'
 import { useGraceBannerDismissal } from '@/features/auth/hooks/use-grace-banner-dismissal'
 import { useStoredVerificationDeadline } from '@/features/auth/hooks/use-stored-verification-deadline'
 import { useTranslate } from '@/lib/i18n/use-translate'
-import { foldAway, unfold, useShouldReduceMotion } from '@/lib/motion'
 import { useCurrentTime } from '@/lib/use-current-time'
 
 const GRACE_CLOCK_TICK_MS = 60 * 1000
@@ -53,26 +53,17 @@ interface GraceBannerProps {
 
 function GraceBanner({ email, daysLeft, onDismiss }: GraceBannerProps): React.JSX.Element {
   const t = useTranslate()
-  const shouldReduceMotion = useShouldReduceMotion()
   return (
-    <motion.div
-      {...(shouldReduceMotion ? {} : { ...unfold, ...foldAway })}
-      className="relative z-10 overflow-clip lg:in-[main:has([data-page-stage])]:mx-12"
+    <PageBanner
+      tone={isLastGraceDay(daysLeft) ? CalloutTones.WARNING : CalloutTones.GLASS}
+      title={t('auth.grace_banner.title', { days: daysLeft })}
+      icon={MailIcon}
+      action={<ResendVerificationButton email={email} />}
+      onDismiss={onDismiss}
     >
-      <div className="pt-4 lg:pt-6">
-        <Callout
-          tone={isLastGraceDay(daysLeft) ? CalloutTones.WARNING : CalloutTones.GLASS}
-          title={t('auth.grace_banner.title', { days: daysLeft })}
-          kicker={null}
-          icon={MailIcon}
-          action={<ResendVerificationButton email={email} />}
-          onDismiss={onDismiss}
-        >
-          <span className="wrap-anywhere">
-            {t('auth.grace_banner.description', { days: daysLeft, email })}
-          </span>
-        </Callout>
-      </div>
-    </motion.div>
+      <span className="wrap-anywhere">
+        {t('auth.grace_banner.description', { days: daysLeft, email })}
+      </span>
+    </PageBanner>
   )
 }

@@ -17,7 +17,7 @@ export const LEGAL_PAGES: readonly LegalPage[] = Object.values(LegalPages)
 
 export const LEGAL_CONTACT_EMAIL = 'hello@keimelion.app'
 export const LEGAL_VERSION = '1.1'
-export const LEGAL_LAST_UPDATED = '2026-12-30'
+export const LEGAL_LAST_UPDATED = '2027-01-01'
 
 interface LegalPageDetails {
   path: string
