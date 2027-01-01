@@ -11,37 +11,49 @@ import {
   FormMessage,
 } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
+import { AUTH_FIELD_CLASS_NAMES } from '@/features/auth/components/auth-field-styles'
 
-interface AuthFieldProps<TValues extends FieldValues> {
-  control: Control<TValues>
+interface AuthFieldProps<TValues extends FieldValues, TOutput> {
+  control: Control<TValues, unknown, TOutput>
   name: FieldPath<TValues>
   label: string
   description: React.ReactNode
   inputProps: Omit<React.ComponentProps<'input'>, 'type'>
-  children?: React.ReactNode
 }
 
-interface AuthTextFieldProps<TValues extends FieldValues> extends AuthFieldProps<TValues> {
+interface AuthTextFieldProps<TValues extends FieldValues, TOutput> extends AuthFieldProps<
+  TValues,
+  TOutput
+> {
   type: 'email' | 'text'
+  isOptional?: boolean
 }
 
-export function AuthTextField<TValues extends FieldValues>({
+export function AuthTextField<TValues extends FieldValues, TOutput = TValues>({
   control,
   name,
   label,
   description,
   type,
+  isOptional = false,
   inputProps,
-}: AuthTextFieldProps<TValues>): React.JSX.Element {
+}: AuthTextFieldProps<TValues, TOutput>): React.JSX.Element {
   return (
     <FormField
       control={control}
       name={name}
       render={({ field }) => (
         <FormItem>
-          <FormLabel required>{label}</FormLabel>
+          <FormLabel required={!isOptional} className={AUTH_FIELD_CLASS_NAMES.label}>
+            {label}
+          </FormLabel>
           <FormControl>
-            <Input type={type} {...inputProps} {...field} />
+            <Input
+              type={type}
+              className={AUTH_FIELD_CLASS_NAMES.control}
+              {...inputProps}
+              {...field}
+            />
           </FormControl>
           <FieldHelp description={description} />
         </FormItem>
@@ -50,26 +62,26 @@ export function AuthTextField<TValues extends FieldValues>({
   )
 }
 
-export function AuthPasswordField<TValues extends FieldValues>({
+export function AuthPasswordField<TValues extends FieldValues, TOutput = TValues>({
   control,
   name,
   label,
   description,
   inputProps,
-  children = null,
-}: AuthFieldProps<TValues>): React.JSX.Element {
+}: AuthFieldProps<TValues, TOutput>): React.JSX.Element {
   return (
     <FormField
       control={control}
       name={name}
       render={({ field }) => (
-        <FormItem>
-          <FormLabel required>{label}</FormLabel>
+        <FormItem className={AUTH_FIELD_CLASS_NAMES.item}>
+          <FormLabel required className={AUTH_FIELD_CLASS_NAMES.label}>
+            {label}
+          </FormLabel>
           <FormControl>
-            <PasswordInput {...inputProps} {...field} />
+            <PasswordInput className={AUTH_FIELD_CLASS_NAMES.control} {...inputProps} {...field} />
           </FormControl>
           <FieldHelp description={description} />
-          {children}
         </FormItem>
       )}
     />
@@ -83,8 +95,12 @@ interface FieldHelpProps {
 function FieldHelp({ description }: FieldHelpProps): React.JSX.Element {
   return (
     <>
-      {description === null ? null : <FormDescription>{description}</FormDescription>}
-      <FormMessage />
+      {description === null ? null : (
+        <FormDescription className={AUTH_FIELD_CLASS_NAMES.description}>
+          {description}
+        </FormDescription>
+      )}
+      <FormMessage className={AUTH_FIELD_CLASS_NAMES.message} />
     </>
   )
 }

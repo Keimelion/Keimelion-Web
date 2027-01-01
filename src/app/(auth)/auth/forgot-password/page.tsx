@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { ForgotPasswordScreen } from '@/features/auth/components/forgot-password-screen'
+import { listOfferedProviders } from '@/features/auth/offered-providers'
 import { getServerTranslate } from '@/lib/i18n/server-translate'
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -8,5 +9,5 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function ForgotPasswordPage(): React.JSX.Element {
-  return <ForgotPasswordScreen />
+  return <ForgotPasswordScreen offeredProviders={listOfferedProviders()} />
 }

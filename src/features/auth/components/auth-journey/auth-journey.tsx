@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { SunShape, TeacupIcon } from '@/components/icons'
+import { MoonShape, SunShape, TeacupIcon } from '@/components/icons'
 import { Confetti } from '@/components/shared/confetti'
 import { WrappedGift, WrappedGiftModes } from '@/components/shared/wrapped-gift'
 import { useShouldReduceMotion } from '@/lib/motion'
@@ -13,7 +13,10 @@ import { JourneyStop } from './journey-stop'
 import { PhoneTile, ProductTile, SharedListTile } from './journey-tiles'
 import { JOURNEY_ROAD_PATH, JOURNEY_STOPS, JourneyPhases } from './journey-timeline'
 import type { JourneyPhase } from './journey-timeline'
-import { doNothing } from '@/lib/utils'
+import { cn, doNothing } from '@/lib/utils'
+
+const HALO_CLASS_NAME = 'absolute rounded-pill bg-gift-ribbon/25 dark:bg-tint-sky/15'
+const SKY_BODY_CLASS_NAME = 'absolute top-[30px] left-[360px] size-[70px]'
 
 export function AuthJourney(): React.JSX.Element {
   const t = useTranslate()
@@ -22,7 +25,7 @@ export function AuthJourney(): React.JSX.Element {
   return (
     <div
       data-journey-phase={phase}
-      className="relative h-[680px] w-[560px] shrink-0 scale-[0.8] xl:scale-90"
+      className="relative h-[680px] w-[560px] shrink-0 scale-[0.774] min-[74rem]:scale-90"
     >
       <JourneyScenery />
       <JourneyStop phase={phase} stop={JOURNEY_STOPS.ADD}>
@@ -44,7 +47,7 @@ export function AuthJourney(): React.JSX.Element {
           setHasBowArrived(true)
         }}
       />
-      <p className="absolute right-12 bottom-10 left-12 font-display text-[34px] leading-9 font-extrabold text-balance text-ink">
+      <p className="absolute right-12 bottom-10 left-12 font-display text-[34px] leading-9 font-extrabold tracking-[-0.035em] text-balance text-ink">
         {t('auth.journey.tagline')}
       </p>
     </div>
@@ -61,16 +64,22 @@ function useJourneyPhase(): JourneyPhase {
 function JourneyScenery(): React.JSX.Element {
   return (
     <>
-      <span className="absolute -top-[60px] -left-20 size-80 rounded-pill bg-raised/25" />
-      <span className="absolute top-[300px] -right-[110px] size-[360px] rounded-pill bg-raised/25" />
-      <SunShape className="absolute top-[30px] left-[360px] size-[70px] text-gift-mustard" />
+      <span className={cn(HALO_CLASS_NAME, '-top-[60px] -left-20 size-80')} />
+      <span className={cn(HALO_CLASS_NAME, 'top-[300px] -right-[110px] size-[360px]')} />
+      <SunShape className={cn(SKY_BODY_CLASS_NAME, 'text-gift-mustard dark:hidden')} />
+      <MoonShape
+        className={cn(
+          SKY_BODY_CLASS_NAME,
+          'light hidden text-[color-mix(in_srgb,var(--gift-mustard)_22%,var(--gift-ribbon))] dark:block',
+        )}
+      />
       <svg aria-hidden="true" width="560" height="680" className="absolute inset-0">
         <path
           d={JOURNEY_ROAD_PATH}
           fill="none"
           strokeWidth="22"
           strokeLinecap="round"
-          className="stroke-ink/10"
+          className="stroke-tint-sky/20 dark:stroke-tint-sky/45"
         />
         <path
           d={JOURNEY_ROAD_PATH}

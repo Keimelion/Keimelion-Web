@@ -15,6 +15,7 @@ export const emailInputSchema = z
   .string()
   .trim()
   .toLowerCase()
+  .min(1, { error: () => translate('auth.fields.email_required') })
   .pipe(z.email({ error: () => translate('auth.fields.email_invalid') }))
 
 export const newPasswordInputSchema = z
@@ -34,6 +35,12 @@ export const usernameInputSchema = z
   })
   .regex(USERNAME_REGEX, { error: () => translate('auth.fields.username_invalid') })
 
+export const optionalUsernameInputSchema = z
+  .string()
+  .trim()
+  .transform((username) => (username === '' ? null : username))
+  .pipe(usernameInputSchema.nullable())
+
 export const resendVerificationInputSchema = z.object({ email: emailInputSchema })
 
 export type ResendVerificationInput = z.infer<typeof resendVerificationInputSchema>
@@ -46,12 +53,14 @@ export const loginInputSchema = z.object({
 export type LoginInput = z.infer<typeof loginInputSchema>
 
 export const signupInputSchema = z.object({
-  username: usernameInputSchema,
+  username: optionalUsernameInputSchema,
   email: emailInputSchema,
   password: newPasswordInputSchema,
 })
 
-export type SignupInput = z.infer<typeof signupInputSchema>
+export type SignupFormValues = z.input<typeof signupInputSchema>
+
+export type SignupInput = z.output<typeof signupInputSchema>
 
 export const forgotPasswordInputSchema = z.object({ email: emailInputSchema })
 

@@ -1,11 +1,15 @@
 import type { Metadata } from 'next'
 import { LoginScreen } from '@/features/auth/components/login-screen'
+import { readExternalSignInFailure } from '@/features/auth/external-sign-in-failure'
+import { listOfferedProviders } from '@/features/auth/offered-providers'
+import { LegalDocument } from '@/features/legal/components/legal-document'
+import { LegalPages } from '@/features/legal/legal-pages'
 import { AppPaths, LOGIN_RETURN_PARAM } from '@/lib/app-paths'
 import { getServerTranslate } from '@/lib/i18n/server-translate'
 import {
   buildAuthPathKeepingReturn,
   readSearchParam,
-  resolveLoginReturnPath,
+  resolveRequestedReturnPath,
 } from '@/lib/login-return-path'
 
 interface LoginPageProps {
@@ -20,11 +24,19 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function LoginPage({
   searchParams,
 }: LoginPageProps): Promise<React.JSX.Element> {
-  const rawReturnPath = readSearchParam(await searchParams, LOGIN_RETURN_PARAM)
+  const params = await searchParams
+  const rawReturnPath = readSearchParam(params, LOGIN_RETURN_PARAM)
+  const offeredProviders = listOfferedProviders()
   return (
     <LoginScreen
-      returnPath={resolveLoginReturnPath(rawReturnPath)}
+      returnPath={resolveRequestedReturnPath(rawReturnPath)}
       signupHref={buildAuthPathKeepingReturn(AppPaths.SIGNUP, rawReturnPath)}
+      legalDocuments={{
+        terms: <LegalDocument page={LegalPages.TERMS} />,
+        privacy: <LegalDocument page={LegalPages.PRIVACY} />,
+      }}
+      offeredProviders={offeredProviders}
+      failure={readExternalSignInFailure(params, offeredProviders)}
     />
   )
 }

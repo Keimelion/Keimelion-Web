@@ -51,6 +51,7 @@ const cropping = vi.hoisted(() => ({
 const authApi = vi.hoisted(() => ({
   login: vi.fn<(input: LoginRequestInput) => Promise<LoginResponseParsed>>(),
   logout: vi.fn<() => Promise<void>>(),
+  resendVerification: vi.fn<(email: string) => Promise<{ message: string }>>(),
 }))
 
 vi.mock('next/navigation', () => ({
@@ -525,13 +526,31 @@ describe('Change of the account email', () => {
     expect(usersApi.requestEmailChange).not.toHaveBeenCalled()
   })
 
-  it('asks an unverified account to confirm its current address first', async () => {
+  it('offers to resend the confirmation instead of a change while the address is not confirmed', async () => {
     usersApi.fetchCurrentUser.mockResolvedValue({ ...LEA, emailVerifiedAt: null })
+    authApi.resendVerification.mockResolvedValue({ message: 'sent' })
     const user = userEvent.setup()
-    const dialog = await openEmailDialog(user)
+    await openSecuritySheet(user)
 
-    expect(within(dialog).getByText(/Confirm your current address first/)).toBeVisible()
-    expect(within(dialog).queryByLabelText('New email address')).not.toBeInTheDocument()
+    expect(screen.getByText('Not confirmed')).toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Change your email address' }),
+    ).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Resend confirmation email' }))
+
+    expect(await screen.findByRole('button', { name: /Resend in \d+ s/ })).toBeDisabled()
+    expect(authApi.resendVerification).toHaveBeenCalledWith(LEA.email)
+  })
+
+  it('marks a confirmed address', async () => {
+    const user = userEvent.setup()
+    await openSecuritySheet(user)
+
+    expect(screen.getByText('Confirmed')).toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Resend confirmation email' }),
+    ).not.toBeInTheDocument()
   })
 
   it('closes from Cancel on desktop without calling the API', async () => {
@@ -941,6 +960,34 @@ describe('PersonalInfoForm', () => {
     expect(usersApi.updateCurrentUser).toHaveBeenCalledWith({ locale: 'fr' })
     expect(useLocaleStore.getState().locale).toBe('fr')
     expect(router.refresh).toHaveBeenCalled()
+  })
+
+  it('saves the language of an account without a username, and lets it stay without one', async () => {
+    usersApi.updateCurrentUser.mockResolvedValue({ ...LEA, username: null, locale: 'fr' })
+    const user = userEvent.setup()
+    renderWithQueryClient(<PersonalInfoForm user={{ ...LEA, username: null }} />)
+
+    expect(screen.getByRole('textbox', { name: 'Display name' })).not.toBeRequired()
+    await user.click(screen.getByRole('combobox', { name: 'Language' }))
+    await user.click(await screen.findByRole('option', { name: 'Français' }))
+    await user.click(screen.getByRole('button', { name: 'Save changes' }))
+
+    expect(await screen.findByRole('status')).toHaveTextContent('Saved')
+    expect(usersApi.updateCurrentUser).toHaveBeenCalledWith({ locale: 'fr' })
+    expect(screen.getByRole('textbox', { name: 'Display name' })).toHaveValue('')
+  })
+
+  it('never removes the username an account already has', async () => {
+    const user = userEvent.setup()
+    renderForm()
+
+    const username = screen.getByRole('textbox', { name: 'Display name' })
+    expect(username).toBeRequired()
+    await user.clear(username)
+    await user.click(screen.getByRole('button', { name: 'Save changes' }))
+
+    expect(await screen.findByText('Letters, numbers, - and _ only, no spaces.')).toBeVisible()
+    expect(usersApi.updateCurrentUser).not.toHaveBeenCalled()
   })
 
   it('keeps the device language when the account cannot save it', async () => {

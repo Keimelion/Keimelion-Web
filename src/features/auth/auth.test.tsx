@@ -157,7 +157,7 @@ describe('ResendVerificationForm', () => {
     await user.type(screen.getByLabelText('Email'), 'not-an-email')
     await user.click(screen.getByRole('button', { name: 'Resend email' }))
 
-    expect(await screen.findByText('Enter a valid email address.')).toBeInTheDocument()
+    expect(await screen.findByText('Check your email address.')).toBeInTheDocument()
     expect(screen.getByLabelText('Email')).toHaveAttribute('aria-invalid', 'true')
     expect(authApi.resendVerification).not.toHaveBeenCalled()
   })
@@ -327,7 +327,9 @@ describe('EmailVerificationGraceBanner', () => {
       window.dispatchEvent(new StorageEvent('storage'))
     })
 
-    expect(screen.queryByText('Confirm your email, 5 days left')).not.toBeInTheDocument()
+    await waitFor(() => {
+      expect(screen.queryByText('Confirm your email, 5 days left')).not.toBeInTheDocument()
+    })
   })
 
   it('resends to the account email with the neutral message and the cooldown', async () => {
@@ -359,7 +361,9 @@ describe('EmailVerificationGraceBanner', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Dismiss' }))
 
-    expect(screen.queryByText('Confirm your email, 5 days left')).not.toBeInTheDocument()
+    await waitFor(() => {
+      expect(screen.queryByText('Confirm your email, 5 days left')).not.toBeInTheDocument()
+    })
     unmount()
     renderWithQueryClient(<EmailVerificationGraceBanner />)
     expect(screen.queryByText('Confirm your email, 5 days left')).not.toBeInTheDocument()
@@ -681,7 +685,15 @@ describe('VerifyEmailScreen', () => {
 
 describe('LoginScreen', () => {
   function renderLogin(): void {
-    renderWithQueryClient(<LoginScreen returnPath="/lists/42" signupHref="/auth/signup" />)
+    renderWithQueryClient(
+      <LoginScreen
+        returnPath="/lists/42"
+        signupHref="/auth/signup"
+        legalDocuments={{ terms: null, privacy: null }}
+        offeredProviders={[]}
+        failure={null}
+      />,
+    )
   }
 
   async function submitLogin(email: string, password: string): Promise<void> {
@@ -713,7 +725,7 @@ describe('LoginScreen', () => {
     await user.type(screen.getByLabelText('Email'), 'not-an-email')
     await user.click(screen.getByRole('button', { name: 'Log in' }))
 
-    expect(await screen.findByText('Enter a valid email address.')).toBeInTheDocument()
+    expect(await screen.findByText('Check your email address.')).toBeInTheDocument()
     expect(screen.getByText('Enter your password.')).toBeInTheDocument()
     expect(authApi.login).not.toHaveBeenCalled()
   })
@@ -789,7 +801,7 @@ describe('LoginScreen', () => {
 
     await submitLogin(STORED_EMAIL, 'secret-password')
 
-    expect(await screen.findByText('Enter a valid email address.')).toBeInTheDocument()
+    expect(await screen.findByText('Check your email address.')).toBeInTheDocument()
     expect(screen.getByLabelText('Email')).toHaveAttribute('aria-invalid', 'true')
   })
 
@@ -824,24 +836,67 @@ describe('SignupScreen', () => {
 
   it('shows the password rule and checks the fields inline', async () => {
     renderWithQueryClient(
-      <SignupScreen loginHref="/auth/login" returnPath={null} legalDocuments={LEGAL_DOCUMENTS} />,
+      <SignupScreen
+        loginHref="/auth/login"
+        returnPath={null}
+        legalDocuments={LEGAL_DOCUMENTS}
+        offeredProviders={[]}
+        failure={null}
+      />,
     )
 
-    expect(
-      screen.getByText('At least 8 characters. A short sentence works great.'),
-    ).toBeInTheDocument()
+    expect(screen.getByText('At least 8 characters')).toBeInTheDocument()
     await fillSignup('Léa Marie', STORED_EMAIL, 'short')
 
     expect(
       await screen.findByText('Letters, numbers, - and _ only, no spaces.'),
     ).toBeInTheDocument()
-    expect(screen.getByText('At least 8 characters. Add a few more.')).toBeInTheDocument()
+    expect(screen.getByText('Choose at least 8 characters.')).toBeInTheDocument()
     expect(authApi.register).not.toHaveBeenCalled()
+  })
+
+  it('names what is missing, and leaves an empty username out', async () => {
+    const user = userEvent.setup()
+    renderWithQueryClient(
+      <SignupScreen
+        loginHref="/auth/login"
+        returnPath={null}
+        legalDocuments={LEGAL_DOCUMENTS}
+        offeredProviders={[]}
+        failure={null}
+      />,
+    )
+    expect(screen.getByLabelText('Username')).not.toBeRequired()
+    expect(screen.getByLabelText('Email')).toBeRequired()
+
+    await user.click(screen.getByRole('button', { name: 'Create my account' }))
+
+    expect(await screen.findByText('Enter your email.')).toBeInTheDocument()
+    expect(screen.getByText('Choose at least 8 characters.')).toBeInTheDocument()
+    expect(screen.getByLabelText('Username')).not.toHaveAttribute('aria-invalid', 'true')
+
+    await user.type(screen.getByLabelText('Email'), STORED_EMAIL)
+    await user.type(screen.getByLabelText('Password'), 'a long sentence works')
+    await user.click(screen.getByRole('button', { name: 'Create my account' }))
+
+    await waitFor(() => {
+      expect(authApi.register).toHaveBeenCalledWith({
+        username: null,
+        email: STORED_EMAIL,
+        password: 'a long sentence works',
+      })
+    })
   })
 
   it('asks for a username no longer than the profile allows', async () => {
     renderWithQueryClient(
-      <SignupScreen loginHref="/auth/login" returnPath={null} legalDocuments={LEGAL_DOCUMENTS} />,
+      <SignupScreen
+        loginHref="/auth/login"
+        returnPath={null}
+        legalDocuments={LEGAL_DOCUMENTS}
+        offeredProviders={[]}
+        failure={null}
+      />,
     )
 
     await fillSignup('a'.repeat(USERNAME_MAX_LENGTH + 1), STORED_EMAIL, 'a long sentence works')
@@ -852,7 +907,13 @@ describe('SignupScreen', () => {
 
   it('signs the new account in and opens the onboarding right away', async () => {
     renderWithQueryClient(
-      <SignupScreen loginHref="/auth/login" returnPath={null} legalDocuments={LEGAL_DOCUMENTS} />,
+      <SignupScreen
+        loginHref="/auth/login"
+        returnPath={null}
+        legalDocuments={LEGAL_DOCUMENTS}
+        offeredProviders={[]}
+        failure={null}
+      />,
     )
 
     await fillSignup('Léa', 'Lea@Example.com', 'a long sentence works')
@@ -874,6 +935,8 @@ describe('SignupScreen', () => {
         loginHref="/auth/login?next=%2Finvites%2Faccept"
         returnPath="/invites/accept"
         legalDocuments={LEGAL_DOCUMENTS}
+        offeredProviders={[]}
+        failure={null}
       />,
     )
 
@@ -887,7 +950,13 @@ describe('SignupScreen', () => {
   it('shows a taken email under the email field', async () => {
     authApi.register.mockRejectedValue(apiError(409, ErrorCode.CONFLICT))
     renderWithQueryClient(
-      <SignupScreen loginHref="/auth/login" returnPath={null} legalDocuments={LEGAL_DOCUMENTS} />,
+      <SignupScreen
+        loginHref="/auth/login"
+        returnPath={null}
+        legalDocuments={LEGAL_DOCUMENTS}
+        offeredProviders={[]}
+        failure={null}
+      />,
     )
 
     await fillSignup('Léa', STORED_EMAIL, 'a long sentence works')
@@ -901,7 +970,13 @@ describe('SignupScreen', () => {
   it('shows a taken username under the username field', async () => {
     authApi.register.mockRejectedValue(apiError(409, ErrorCode.USERNAME_TAKEN))
     renderWithQueryClient(
-      <SignupScreen loginHref="/auth/login" returnPath={null} legalDocuments={LEGAL_DOCUMENTS} />,
+      <SignupScreen
+        loginHref="/auth/login"
+        returnPath={null}
+        legalDocuments={LEGAL_DOCUMENTS}
+        offeredProviders={[]}
+        failure={null}
+      />,
     )
 
     await fillSignup('Léa', STORED_EMAIL, 'a long sentence works')
@@ -915,7 +990,13 @@ describe('SignupScreen', () => {
   it('opens the terms in a sheet without losing the form', async () => {
     const user = userEvent.setup()
     renderWithQueryClient(
-      <SignupScreen loginHref="/auth/login" returnPath={null} legalDocuments={LEGAL_DOCUMENTS} />,
+      <SignupScreen
+        loginHref="/auth/login"
+        returnPath={null}
+        legalDocuments={LEGAL_DOCUMENTS}
+        offeredProviders={[]}
+        failure={null}
+      />,
     )
     await user.type(screen.getByLabelText('Username'), 'Léa')
 
@@ -939,7 +1020,7 @@ describe('SignupScreen', () => {
 describe('ForgotPasswordScreen', () => {
   it('confirms the link was sent without telling whether the account exists', async () => {
     const user = userEvent.setup()
-    renderWithQueryClient(<ForgotPasswordScreen />)
+    renderWithQueryClient(<ForgotPasswordScreen offeredProviders={[]} />)
 
     await user.type(screen.getByLabelText('Email'), STORED_EMAIL)
     await user.click(screen.getByRole('button', { name: 'Send the link' }))
@@ -953,7 +1034,7 @@ describe('ForgotPasswordScreen', () => {
   it('shows a rate limit inline', async () => {
     authApi.requestPasswordReset.mockRejectedValue(apiError(429, ErrorCode.RATE_LIMIT_EXCEEDED))
     const user = userEvent.setup()
-    renderWithQueryClient(<ForgotPasswordScreen />)
+    renderWithQueryClient(<ForgotPasswordScreen offeredProviders={[]} />)
 
     await user.type(screen.getByLabelText('Email'), STORED_EMAIL)
     await user.click(screen.getByRole('button', { name: 'Send the link' }))

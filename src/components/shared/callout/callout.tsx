@@ -14,6 +14,8 @@ const TONE_CLASS_NAMES: Readonly<Record<CalloutTone, string>> = {
   [CalloutTones.BRAND]: 'bg-paper-rose text-ink',
   [CalloutTones.WARNING]: 'bg-raised text-ink shadow-[inset_0_0_0_1.5px_var(--warning)]',
   [CalloutTones.SUMMARY]: 'bg-paper-lilac text-ink',
+  [CalloutTones.GLASS]:
+    'bg-raised/10 text-ink inset-ring inset-ring-raised/70 backdrop-blur-sm dark:inset-ring-ink/20',
 }
 
 const ICON_CLASS_NAMES: Readonly<Record<CalloutTone, string>> = {
@@ -21,6 +23,7 @@ const ICON_CLASS_NAMES: Readonly<Record<CalloutTone, string>> = {
   [CalloutTones.BRAND]: 'text-brand',
   [CalloutTones.WARNING]: 'text-warning',
   [CalloutTones.SUMMARY]: 'text-brand',
+  [CalloutTones.GLASS]: 'text-ink',
 }
 
 const BODY_CLASS_NAMES: Readonly<Record<CalloutTone, string>> = {
@@ -28,6 +31,7 @@ const BODY_CLASS_NAMES: Readonly<Record<CalloutTone, string>> = {
   [CalloutTones.BRAND]: 'text-small',
   [CalloutTones.WARNING]: 'text-small',
   [CalloutTones.SUMMARY]: 'text-[15px] leading-[22px] font-semibold',
+  [CalloutTones.GLASS]: 'text-small',
 }
 
 const BOW_TONES: ReadonlySet<CalloutTone> = new Set([CalloutTones.BRAND, CalloutTones.SUMMARY])

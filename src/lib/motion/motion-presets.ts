@@ -108,6 +108,17 @@ export const unfold: MotionPreset = {
   transition: { duration: MotionDurations.L, ease: MotionEasings.SOFT_OUT },
 }
 
+export const foldAway: MotionPreset = {
+  exit: {
+    height: 0,
+    opacity: 0,
+    transition: {
+      height: { duration: MotionDurations.L, ease: MotionEasings.STANDARD },
+      opacity: { duration: MotionDurations.S, ease: MotionEasings.STANDARD },
+    },
+  },
+}
+
 export function seq(position: number): MotionPreset {
   return {
     initial: { scale: 0 },

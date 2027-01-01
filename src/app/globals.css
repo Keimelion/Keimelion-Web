@@ -57,6 +57,10 @@
   --color-raised: var(--raised);
   --color-sunken: var(--sunken);
   --color-photo-surface: var(--photo-surface);
+  --color-field: var(--field);
+  --color-provider-button: var(--provider-button);
+  --color-provider-button-rule: var(--provider-button-rule);
+  --color-on-provider-button: var(--on-provider-button);
   --color-rule: var(--rule);
   --color-rule-strong: var(--rule-strong);
   --color-ink: var(--ink);

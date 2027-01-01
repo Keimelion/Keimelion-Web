@@ -21,6 +21,7 @@ const buttonVariants = cva(
           'bg-danger text-on-danger shadow-[inset_0_-3px_0_var(--danger-deep)] hover:bg-danger-deep',
       },
       size: {
+        lg: 'min-h-14 px-7 text-[17px] leading-6 [&_svg]:size-5',
         md: 'min-h-12 px-[22px] text-base leading-5 [&_svg]:size-5',
         sm: 'touch-target min-h-9 px-3.5 text-sm leading-5 [&_svg]:size-4',
         icon: 'size-12 [&_svg]:size-5',

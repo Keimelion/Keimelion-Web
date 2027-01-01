@@ -16,6 +16,9 @@ export async function ButtonSection(): Promise<React.JSX.Element> {
       {VARIANTS.map((variant) => (
         <KitSpecimen key={variant} label={variant} className="rounded-card bg-sunken p-4">
           <Button variant={variant}>{t('dev.kit.buttons.reserve')}</Button>
+          <Button variant={variant} size="lg">
+            {t('dev.kit.buttons.large')}
+          </Button>
           <Button variant={variant} size="sm">
             {t('dev.kit.buttons.small')}
           </Button>

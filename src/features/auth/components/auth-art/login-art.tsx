@@ -7,7 +7,7 @@ import { doNothing } from '@/lib/utils'
 
 export function LoginArt(): React.JSX.Element {
   return (
-    <div className="relative h-[104px] w-[250px]">
+    <div className="light relative h-[104px] w-[250px]">
       <span className="absolute top-[30px] left-0 flex size-[54px] -rotate-8 items-center justify-center rounded-xl bg-paper-mint text-ink">
         <PlantIcon className="size-[33px]" />
       </span>
