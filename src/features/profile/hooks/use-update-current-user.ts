@@ -2,12 +2,15 @@
 
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import type { UseMutationResult } from '@tanstack/react-query'
-import type { UserDetailParsed, UsersUpdateProfileRequestInput } from '@keimelion/sdk/schemas'
+import type {
+  CurrentUserDetailParsed,
+  UsersUpdateProfileRequestInput,
+} from '@keimelion/sdk/schemas'
 import { updateCurrentUser } from '@/data-access/users/users.api'
 import { writeCurrentUser } from '@/features/profile/current-user-cache'
 
 export function useUpdateCurrentUser(): UseMutationResult<
-  UserDetailParsed,
+  CurrentUserDetailParsed,
   Error,
   UsersUpdateProfileRequestInput
 > {

@@ -20,6 +20,8 @@ const USER_RESPONSE = {
     email: 'admin@keimelion.app',
     username: 'admin',
     authProvider: 'email',
+    hasPassword: true,
+    linkedProviders: [],
     role: 'admin',
     avatarImageId: null,
     avatar: null,

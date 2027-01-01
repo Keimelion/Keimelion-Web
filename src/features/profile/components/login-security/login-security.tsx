@@ -1,20 +1,15 @@
 'use client'
 
-import type { UserDetailParsed } from '@keimelion/sdk/schemas'
+import type { CurrentUserDetailParsed } from '@keimelion/sdk/schemas'
 import { useState } from 'react'
-import { LockIcon } from '@/components/icons'
-import { EXTERNAL_PROVIDER_DETAILS } from '@/features/auth/external-providers'
 import { ChangeEmailDialog } from '@/features/profile/components/change-email'
 import { ChangePasswordDialog } from '@/features/profile/components/change-password'
-import { findExternalProvider } from '@/features/profile/profile-user'
-import { useTranslate } from '@/lib/i18n/use-translate'
-import { cn } from '@/lib/utils'
-import { ChangeButton } from './change-button'
+import { SetPasswordDialog } from '@/features/profile/components/set-password'
+import { useLoginMethodsSentence } from '@/features/profile/hooks/use-login-methods-sentence'
+import { useProfileRequest } from '@/features/profile/hooks/use-profile-request'
 import { ConfirmedEmailRow } from './confirmed-email-row'
-import { SecurityRow } from './security-row'
+import { PasswordRow } from './password-row'
 import { UnconfirmedEmailRow } from './unconfirmed-email-row'
-
-const MASKED_PASSWORD = '••••••••••'
 
 const SecurityDialogs = {
   EMAIL: 'email',
@@ -24,26 +19,22 @@ const SecurityDialogs = {
 type SecurityDialog = (typeof SecurityDialogs)[keyof typeof SecurityDialogs]
 
 interface LoginSecurityProps {
-  user: UserDetailParsed
+  user: CurrentUserDetailParsed
+  onSignInChanged: () => void
 }
 
-export function LoginSecurity({ user }: LoginSecurityProps): React.JSX.Element {
-  const t = useTranslate()
+export function LoginSecurity({ user, onSignInChanged }: LoginSecurityProps): React.JSX.Element {
   const [openDialog, setOpenDialog] = useState<SecurityDialog | null>(null)
-  const externalProvider = findExternalProvider(user)
-  const canChange = externalProvider === null
+  const { isPasswordRequested, clearRequest } = useProfileRequest()
+  const loginMethods = useLoginMethodsSentence(user)
+  const isPasswordOpen = openDialog === SecurityDialogs.PASSWORD
   const closeDialog = (): void => {
     setOpenDialog(null)
+    clearRequest()
   }
   return (
     <div className="flex flex-col">
-      <p className={cn('text-sm text-muted-foreground lg:-mt-3', canChange && 'max-lg:hidden')}>
-        {externalProvider === null
-          ? t('profile.security.description')
-          : t('profile.security.description_without_password', {
-              provider: EXTERNAL_PROVIDER_DETAILS[externalProvider].name,
-            })}
-      </p>
+      <p className="text-sm text-muted-foreground max-lg:hidden lg:-mt-3">{loginMethods}</p>
       <ul className="flex flex-col">
         {user.emailVerifiedAt === null ? (
           <UnconfirmedEmailRow email={user.email} />
@@ -51,7 +42,7 @@ export function LoginSecurity({ user }: LoginSecurityProps): React.JSX.Element {
           <ConfirmedEmailRow
             email={user.email}
             onChange={
-              canChange
+              user.hasPassword
                 ? () => {
                     setOpenDialog(SecurityDialogs.EMAIL)
                   }
@@ -59,25 +50,12 @@ export function LoginSecurity({ user }: LoginSecurityProps): React.JSX.Element {
             }
           />
         )}
-        {canChange ? (
-          <SecurityRow
-            icon={LockIcon}
-            label={t('profile.password.row_title')}
-            value={
-              <span aria-hidden="true" className="tracking-[0.15em]">
-                {MASKED_PASSWORD}
-              </span>
-            }
-            action={
-              <ChangeButton
-                labelId="profile.password.change"
-                onClick={() => {
-                  setOpenDialog(SecurityDialogs.PASSWORD)
-                }}
-              />
-            }
-          />
-        ) : null}
+        <PasswordRow
+          hasPassword={user.hasPassword}
+          onEdit={() => {
+            setOpenDialog(SecurityDialogs.PASSWORD)
+          }}
+        />
       </ul>
       <ChangeEmailDialog
         currentEmail={user.email}
@@ -86,8 +64,17 @@ export function LoginSecurity({ user }: LoginSecurityProps): React.JSX.Element {
       />
       <ChangePasswordDialog
         email={user.email}
-        open={openDialog === SecurityDialogs.PASSWORD}
+        open={user.hasPassword && isPasswordOpen}
         onClose={closeDialog}
+      />
+      <SetPasswordDialog
+        user={user}
+        open={!user.hasPassword && (isPasswordOpen || isPasswordRequested)}
+        onClose={closeDialog}
+        onSaved={() => {
+          setOpenDialog(null)
+          onSignInChanged()
+        }}
       />
     </div>
   )

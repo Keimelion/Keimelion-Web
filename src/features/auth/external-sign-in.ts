@@ -9,8 +9,9 @@ const WEB_APP_URL = process.env.NEXT_PUBLIC_WEB_APP_URL ?? ''
 const ACCESS_DENIED_ERROR = 'access_denied'
 const PENDING_SIGN_IN_KEY = 'keimelion_external_sign_in'
 const RANDOM_TOKEN_BYTES = 32
+const LINKING_STATE_PREFIX = 'link.'
 
-const startPathSchema = z.enum([AppPaths.LOGIN, AppPaths.SIGNUP])
+const startPathSchema = z.enum([AppPaths.LOGIN, AppPaths.SIGNUP, AppPaths.PROFILE])
 
 const pendingSignInSchema = z.object({
   provider: z.string(),
@@ -18,18 +19,20 @@ const pendingSignInSchema = z.object({
   codeVerifier: z.string(),
   returnPath: z.string().nullable(),
   startPath: startPathSchema,
+  linkingUserId: z.string().nullable().default(null),
 })
 
 type StartPath = z.infer<typeof startPathSchema>
 
 type PendingSignIn = z.infer<typeof pendingSignInSchema>
 
-export interface ExternalSignInOptions {
+export interface ExternalAttempt {
   returnPath: string | null
   startPath: StartPath
+  linkingUserId: string | null
 }
 
-interface ExternalSignInRequest extends OfferedProvider, ExternalSignInOptions {
+interface ExternalSignInRequest extends OfferedProvider, ExternalAttempt {
   locale: Locale
 }
 
@@ -38,11 +41,6 @@ export const ExternalReturnKinds = {
   ABANDONED: 'abandoned',
   UNUSABLE: 'unusable',
 } as const
-
-export interface ExternalAttempt {
-  returnPath: string | null
-  startPath: StartPath
-}
 
 export interface AuthorizedExternalReturn extends ExternalAttempt {
   kind: typeof ExternalReturnKinds.AUTHORIZED
@@ -59,12 +57,13 @@ export async function prepareExternalSignIn({
   clientId,
   returnPath,
   startPath,
+  linkingUserId,
   locale,
 }: ExternalSignInRequest): Promise<string> {
-  const state = createRandomToken()
+  const state = `${linkingUserId === null ? '' : LINKING_STATE_PREFIX}${createRandomToken()}`
   const codeVerifier = createRandomToken()
   const codeChallenge = await hashCodeVerifier(codeVerifier)
-  storePendingSignIn({ provider, state, codeVerifier, returnPath, startPath })
+  storePendingSignIn({ provider, state, codeVerifier, returnPath, startPath, linkingUserId })
   const { authorizationUrl, buildAuthorizationQuery } = EXTERNAL_PROVIDER_DETAILS[provider]
   const query = new URLSearchParams({
     ...buildAuthorizationQuery({ locale }),
@@ -78,6 +77,10 @@ export async function prepareExternalSignIn({
   return `${authorizationUrl}?${query.toString()}`
 }
 
+export function isLinkingState(state: string | null): boolean {
+  return state?.startsWith(LINKING_STATE_PREFIX) ?? false
+}
+
 export function takeExternalReturn(
   provider: ExternalProvider,
 ): AuthorizedExternalReturn | FruitlessExternalReturn {
@@ -86,6 +89,7 @@ export function takeExternalReturn(
   const attempt = {
     returnPath: pendingSignIn?.returnPath ?? null,
     startPath: pendingSignIn?.startPath ?? AppPaths.LOGIN,
+    linkingUserId: pendingSignIn?.linkingUserId ?? null,
   }
   if (query.size === 0 || query.get('error') === ACCESS_DENIED_ERROR) {
     return { kind: ExternalReturnKinds.ABANDONED, ...attempt }

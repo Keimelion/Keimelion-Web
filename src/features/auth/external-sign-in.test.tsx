@@ -9,11 +9,13 @@ import { createQueryClient } from '@/lib/query-client'
 import { createIntlWrapper, renderWithQueryClient } from '@/test/test-utils'
 import { mockDesktopViewport } from '@/test/viewport-mock'
 import { ExternalCallbackScreen } from './components/external-callback-screen'
-import { ForgotPasswordScreen } from './components/forgot-password-screen'
+import { PasswordRemovedBanner } from './components/password-removed-banner'
+import { SignInNoticeBanner } from './components/sign-in-notice-banner'
 import { LoginScreen } from './components/login-screen'
 import { SignupScreen } from './components/signup-screen'
 import { readExternalSignInFailure } from './external-sign-in-failure'
 import type { ExternalSignInFailure } from './external-sign-in-failure'
+import { clearSignInNotice } from './sign-in-notice-store'
 import { findOfferedProvider, listOfferedProviders } from './offered-providers'
 import type { OfferedProvider } from './offered-providers'
 
@@ -30,8 +32,9 @@ const USER = { id: 'user-1', email: 'lea@example.com', role: 'user', locale: 'en
 
 const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }))
 const authStorage = vi.hoisted(() => ({
-  getStoredUser: vi.fn(() => null),
+  getStoredUser: vi.fn<() => { id: string } | null>(() => null),
   getRefreshToken: vi.fn(() => null),
+  saveStoredUser: vi.fn(),
   saveSession: vi.fn(),
   clearSession: vi.fn(),
 }))
@@ -40,6 +43,7 @@ const authApi = vi.hoisted(() => ({
   login: vi.fn(),
   register: vi.fn(),
 }))
+const usersApi = vi.hoisted(() => ({ linkProvider: vi.fn(), fetchCurrentUser: vi.fn() }))
 const fullPageNavigation = vi.hoisted(() => ({
   navigateWithFullReload: vi.fn<(path: string) => void>(),
   stopNavigation: vi.fn(),
@@ -49,9 +53,10 @@ const fullPageNavigation = vi.hoisted(() => ({
 vi.hoisted(() => {
   process.env.NEXT_PUBLIC_WEB_APP_URL = 'https://app.example.com'
 })
-vi.mock('next/navigation', () => ({ useRouter: () => router }))
+vi.mock('next/navigation', () => ({ useRouter: () => router, usePathname: () => '/lists' }))
 vi.mock('@/data-access/_shared/auth-storage', () => authStorage)
 vi.mock('@/data-access/auth/auth.api', () => authApi)
+vi.mock('@/data-access/users/users.api', () => usersApi)
 vi.mock('@/lib/hold-at-least', () => ({ holdAtLeast: async (task: Promise<unknown>) => task }))
 vi.mock('@/lib/full-page-navigation', () => fullPageNavigation)
 
@@ -61,6 +66,7 @@ interface PendingSignIn {
   codeVerifier: string
   returnPath: string | null
   startPath: string
+  linkingUserId: string | null
 }
 
 function readPendingSignIn(): PendingSignIn {
@@ -76,6 +82,7 @@ function storePendingSignIn(
   provider: string,
   returnPath: string | null,
   startPath = '/auth/login',
+  linkingUserId: string | null = null,
 ): void {
   const pendingSignIn: PendingSignIn = {
     provider,
@@ -83,6 +90,7 @@ function storePendingSignIn(
     codeVerifier: CODE_VERIFIER,
     returnPath,
     startPath,
+    linkingUserId,
   }
   sessionStorage.setItem(PENDING_SIGN_IN_KEY, JSON.stringify(pendingSignIn))
 }
@@ -98,6 +106,17 @@ function answerWithSession(isNewAccount: boolean, locale = 'en'): void {
     refreshToken: 'refresh',
     user: { ...USER, locale },
     isNewAccount,
+  })
+}
+
+function answerWithLink(link: { isPasswordRemoved: boolean; hasPassword: boolean }): void {
+  authApi.loginWithProvider.mockResolvedValue({
+    accessToken: 'access',
+    refreshToken: 'refresh',
+    user: { ...USER, hasPassword: link.hasPassword, linkedProviders: ['google'] },
+    isNewAccount: false,
+    isNewlyLinked: true,
+    isPasswordRemoved: link.isPasswordRemoved,
   })
 }
 
@@ -124,6 +143,9 @@ beforeEach(() => {
   sessionStorage.clear()
   localStorage.clear()
   answerWithSession(false)
+  clearSignInNotice()
+  authStorage.getStoredUser.mockReturnValue(null)
+  vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined)
   mockDesktopViewport(false)
 })
 
@@ -280,7 +302,8 @@ describe('coming back without a session', () => {
   it.each([
     {
       code: ErrorCode.OAUTH_EMAIL_TAKEN,
-      message: 'An account already exists with this email. Log in with your password.',
+      message:
+        'You already have an account. This address is already in use. Log in the way you usually do, then link Google from your profile.',
     },
     {
       code: ErrorCode.OAUTH_EMAIL_NOT_VERIFIED,
@@ -330,10 +353,10 @@ describe('coming back without a session', () => {
 })
 
 describe('ExternalCallbackScreen', () => {
-  function renderCallback(): void {
+  function renderCallback(isLinking = false): void {
     render(
       <QueryClientProvider client={createQueryClient()}>
-        <ExternalCallbackScreen provider="google" />
+        <ExternalCallbackScreen provider="google" isLinking={isLinking} />
       </QueryClientProvider>,
       { wrapper: createIntlWrapper(), reactStrictMode: true },
     )
@@ -470,19 +493,118 @@ describe('ExternalCallbackScreen', () => {
     expect(authStorage.saveSession).not.toHaveBeenCalled()
     expect(authStorage.clearSession).not.toHaveBeenCalled()
   })
-})
 
-describe('ForgotPasswordScreen', () => {
-  it('tells accounts created with a provider they have no password, once one is offered', () => {
-    const { unmount } = renderWithQueryClient(<ForgotPasswordScreen offeredProviders={[]} />)
-    expect(screen.queryByText(/no password to reset/)).not.toBeInTheDocument()
+  it('says that the provider was added to the account it was linked to', async () => {
+    answerWithLink({ isPasswordRemoved: false, hasPassword: true })
+    returnFromGoogle({ code: CODE, state: STATE })
+    renderCallback()
+    await waitFor(() => {
+      expect(router.replace).toHaveBeenCalledWith('/lists')
+    })
+
+    renderWithQueryClient(<SignInNoticeBanner />)
+
+    expect(screen.getByText('Google was added to your account')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Dismiss' }))
+    await waitFor(() => {
+      expect(screen.queryByText('Google was added to your account')).not.toBeInTheDocument()
+    })
+  })
+
+  it('reminds that the old password was removed, until the reader closes it for good', async () => {
+    answerWithLink({ isPasswordRemoved: true, hasPassword: false })
+    returnFromGoogle({ code: CODE, state: STATE })
+    renderCallback()
+    await waitFor(() => {
+      expect(router.replace).toHaveBeenCalledWith('/lists')
+    })
+    authStorage.getStoredUser.mockReturnValue(USER)
+    usersApi.fetchCurrentUser.mockResolvedValue({
+      ...USER,
+      hasPassword: false,
+      linkedProviders: ['google'],
+    })
+
+    const { unmount } = renderWithQueryClient(<PasswordRemovedBanner />)
+    expect(await screen.findByText('Log in with Google from now on')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Set a password' })).toHaveAttribute(
+      'href',
+      '/profile?set-password=true',
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'Dismiss' }))
+    await waitFor(() => {
+      expect(screen.queryByText('Log in with Google from now on')).not.toBeInTheDocument()
+    })
     unmount()
 
-    renderWithQueryClient(<ForgotPasswordScreen offeredProviders={[GOOGLE]} />)
-    expect(
-      screen.getByText(
-        "If you signed up with Google, there's no password to reset: log in the same way.",
-      ),
-    ).toBeVisible()
+    renderWithQueryClient(<PasswordRemovedBanner />)
+    expect(screen.queryByText('Log in with Google from now on')).not.toBeInTheDocument()
+  })
+
+  describe('when a signed-in user links the provider', () => {
+    const LINKED_USER = { ...USER, hasPassword: true, linkedProviders: ['google'] }
+
+    beforeEach(() => {
+      authStorage.getStoredUser.mockReturnValue(USER)
+      storePendingSignIn('google', null, '/profile', USER.id)
+    })
+
+    it('links it to the current account without opening another session', async () => {
+      usersApi.linkProvider.mockResolvedValue(LINKED_USER)
+      openCallback({ code: CODE, state: STATE })
+
+      renderCallback(true)
+
+      expect(screen.getByRole('heading', { level: 1, name: 'Linking Google…' })).toBeInTheDocument()
+      await waitFor(() => {
+        expect(router.replace).toHaveBeenCalledExactlyOnceWith('/profile')
+      })
+      expect(usersApi.linkProvider).toHaveBeenCalledExactlyOnceWith('google', {
+        code: CODE,
+        codeVerifier: CODE_VERIFIER,
+      })
+      expect(authApi.loginWithProvider).not.toHaveBeenCalled()
+      expect(authStorage.saveSession).not.toHaveBeenCalled()
+      renderWithQueryClient(<SignInNoticeBanner />)
+      expect(screen.getByText('Google is linked')).toBeInTheDocument()
+    })
+
+    it('never links it to somebody who signed in meanwhile', async () => {
+      authStorage.getStoredUser.mockReturnValue({ id: 'user-2' })
+      openCallback({ code: CODE, state: STATE })
+
+      renderCallback(true)
+
+      await waitFor(() => {
+        expect(router.replace).toHaveBeenCalledExactlyOnceWith(
+          '/profile?provider=google&error=INVALID_OAUTH_CODE#linked-accounts',
+        )
+      })
+      expect(usersApi.linkProvider).not.toHaveBeenCalled()
+    })
+
+    it('brings a refusal back to the linked accounts', async () => {
+      usersApi.linkProvider.mockRejectedValue(apiError(409, ErrorCode.OAUTH_ACCOUNT_IN_USE))
+      openCallback({ code: CODE, state: STATE })
+
+      renderCallback(true)
+
+      await waitFor(() => {
+        expect(router.replace).toHaveBeenCalledExactlyOnceWith(
+          '/profile?provider=google&error=OAUTH_ACCOUNT_IN_USE#linked-accounts',
+        )
+      })
+    })
+
+    it('goes back to the linked accounts without an error when the visitor cancels', async () => {
+      openCallback({ error: 'access_denied', state: STATE })
+
+      renderCallback(true)
+
+      await waitFor(() => {
+        expect(router.replace).toHaveBeenCalledExactlyOnceWith('/profile#linked-accounts')
+      })
+      expect(usersApi.linkProvider).not.toHaveBeenCalled()
+    })
   })
 })

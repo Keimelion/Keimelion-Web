@@ -1020,7 +1020,7 @@ describe('SignupScreen', () => {
 describe('ForgotPasswordScreen', () => {
   it('confirms the link was sent without telling whether the account exists', async () => {
     const user = userEvent.setup()
-    renderWithQueryClient(<ForgotPasswordScreen offeredProviders={[]} />)
+    renderWithQueryClient(<ForgotPasswordScreen />)
 
     await user.type(screen.getByLabelText('Email'), STORED_EMAIL)
     await user.click(screen.getByRole('button', { name: 'Send the link' }))
@@ -1034,7 +1034,7 @@ describe('ForgotPasswordScreen', () => {
   it('shows a rate limit inline', async () => {
     authApi.requestPasswordReset.mockRejectedValue(apiError(429, ErrorCode.RATE_LIMIT_EXCEEDED))
     const user = userEvent.setup()
-    renderWithQueryClient(<ForgotPasswordScreen offeredProviders={[]} />)
+    renderWithQueryClient(<ForgotPasswordScreen />)
 
     await user.type(screen.getByLabelText('Email'), STORED_EMAIL)
     await user.click(screen.getByRole('button', { name: 'Send the link' }))

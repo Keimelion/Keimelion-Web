@@ -39,6 +39,8 @@ export const CURRENT_USER_RESPONSE: UsersGetProfileResponseInput = {
     email: 'lea@example.com',
     username: 'Léa',
     authProvider: 'email',
+    hasPassword: true,
+    linkedProviders: [],
     role: 'user',
     avatarImageId: null,
     avatar: null,
