@@ -52,6 +52,7 @@ vi.hoisted(() => {
 vi.mock('next/navigation', () => ({ useRouter: () => router }))
 vi.mock('@/data-access/_shared/auth-storage', () => authStorage)
 vi.mock('@/data-access/auth/auth.api', () => authApi)
+vi.mock('@/lib/hold-at-least', () => ({ holdAtLeast: async (task: Promise<unknown>) => task }))
 vi.mock('@/lib/full-page-navigation', () => fullPageNavigation)
 
 interface PendingSignIn {

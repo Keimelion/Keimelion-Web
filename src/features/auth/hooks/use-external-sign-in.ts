@@ -7,7 +7,10 @@ import { prepareExternalSignIn } from '@/features/auth/external-sign-in'
 import type { ExternalSignInOptions } from '@/features/auth/external-sign-in'
 import type { OfferedProvider } from '@/features/auth/offered-providers'
 import { navigateWithFullReload, stopNavigation } from '@/lib/full-page-navigation'
+import { holdAtLeast } from '@/lib/hold-at-least'
 import { useLocale } from '@/lib/i18n/use-locale'
+
+const MIN_DEPARTURE_MS = 1200
 
 interface ExternalSignIn {
   leavingFor: ExternalProvider | null
@@ -19,7 +22,10 @@ export function useExternalSignIn(options: ExternalSignInOptions): ExternalSignI
   const locale = useLocale()
   const { mutate, reset, variables, isPending, isSuccess } = useMutation({
     mutationFn: async (offeredProvider: OfferedProvider) =>
-      prepareExternalSignIn({ ...offeredProvider, ...options, locale }),
+      holdAtLeast(
+        prepareExternalSignIn({ ...offeredProvider, ...options, locale }),
+        MIN_DEPARTURE_MS,
+      ),
   })
 
   useEffect(() => {
