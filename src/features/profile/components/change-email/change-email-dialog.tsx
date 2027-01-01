@@ -1,19 +1,18 @@
 'use client'
 
-import type { UserDetailParsed } from '@keimelion/sdk/schemas'
 import { useState } from 'react'
 import { ResponsiveDialog, ResponsiveDialogSizes } from '@/components/shared/responsive-dialog'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { ChangeEmailPanel } from './change-email-panel'
 
 interface ChangeEmailDialogProps {
-  user: UserDetailParsed
+  currentEmail: string
   open: boolean
   onClose: () => void
 }
 
 export function ChangeEmailDialog({
-  user,
+  currentEmail,
   open,
   onClose,
 }: ChangeEmailDialogProps): React.JSX.Element {
@@ -35,16 +34,12 @@ export function ChangeEmailDialog({
       footer={null}
       size={ResponsiveDialogSizes.DEFAULT}
     >
-      {user.emailVerifiedAt === null ? (
-        <p className="text-body text-muted-foreground">{t('profile.email.verify_first')}</p>
-      ) : (
-        <ChangeEmailPanel
-          currentEmail={user.email}
-          sentTo={sentTo}
-          onSent={setSentTo}
-          onDone={onClose}
-        />
-      )}
+      <ChangeEmailPanel
+        currentEmail={currentEmail}
+        sentTo={sentTo}
+        onSent={setSentTo}
+        onDone={onClose}
+      />
     </ResponsiveDialog>
   )
 }

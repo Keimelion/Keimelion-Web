@@ -247,6 +247,8 @@
   "dev.kit.navigation.section_body": "Scroll the page: the side nav follows the section in view.",
   "dev.kit.activity.title": "Callouts and list activity",
   "dev.kit.activity.kicker": "say it once, say it well",
+  "dev.kit.activity.glass_title": "Confirm your email",
+  "dev.kit.activity.glass_body": "Frosted glass: the picture behind stays visible.",
   "dev.kit.activity.info_title": "Only you can see this list",
   "dev.kit.activity.info_body": "Share the link when you're ready.",
   "dev.kit.activity.brand_title": "In short",

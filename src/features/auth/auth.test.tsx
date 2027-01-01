@@ -327,7 +327,9 @@ describe('EmailVerificationGraceBanner', () => {
       window.dispatchEvent(new StorageEvent('storage'))
     })
 
-    expect(screen.queryByText('Confirm your email, 5 days left')).not.toBeInTheDocument()
+    await waitFor(() => {
+      expect(screen.queryByText('Confirm your email, 5 days left')).not.toBeInTheDocument()
+    })
   })
 
   it('resends to the account email with the neutral message and the cooldown', async () => {
@@ -359,7 +361,9 @@ describe('EmailVerificationGraceBanner', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Dismiss' }))
 
-    expect(screen.queryByText('Confirm your email, 5 days left')).not.toBeInTheDocument()
+    await waitFor(() => {
+      expect(screen.queryByText('Confirm your email, 5 days left')).not.toBeInTheDocument()
+    })
     unmount()
     renderWithQueryClient(<EmailVerificationGraceBanner />)
     expect(screen.queryByText('Confirm your email, 5 days left')).not.toBeInTheDocument()
