@@ -129,7 +129,7 @@ for (const colorScheme of COLOR_SCHEMES) {
     const viewport = VIEWPORT_BY_THEME[colorScheme]
     const size = `${String(viewport.width)} px`
 
-    test(`a visitor's home shows the landing sections and sends the call to action to sign up at ${size}`, async ({
+    test(`a visitor's home shows its sections and sends the call to action to sign up at ${size}`, async ({
       page,
     }) => {
       await page.setViewportSize(viewport)
