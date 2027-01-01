@@ -1,3 +1,14 @@
+## [1.5.0](https://github.com/Keimelion/Keimelion-Web/compare/v1.4.0...v1.5.0) (2027-01-01)
+
+### Features
+
+* /auth/google/callback, /profile ask before creating an account (KEI-319) ([#197](https://github.com/Keimelion/Keimelion-Web/issues/197)) ([4ac601a](https://github.com/Keimelion/Keimelion-Web/commit/4ac601a0bd0270bf279cc9a4694c3cd5044b39a8))
+* /profile, /auth/login link and unlink Google, set a first password (KEI-319) ([#183](https://github.com/Keimelion/Keimelion-Web/issues/183)) ([e445ec3](https://github.com/Keimelion/Keimelion-Web/commit/e445ec3d2f21921a1f2e0e2820966a37ebe58e25))
+
+### Bug Fixes
+
+* /profile, /lists say sign-in changes with toasts (KEI-319) ([#198](https://github.com/Keimelion/Keimelion-Web/issues/198)) ([b416fe0](https://github.com/Keimelion/Keimelion-Web/commit/b416fe03b974d0de4687017bcf782d653e586261))
+
 ## [1.4.0](https://github.com/Keimelion/Keimelion-Web/compare/v1.3.0...v1.4.0) (2027-01-01)
 
 ### Features
