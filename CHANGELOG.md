@@ -1,3 +1,15 @@
+## [1.4.0](https://github.com/Keimelion/Keimelion-Web/compare/v1.3.0...v1.4.0) (2027-01-01)
+
+### Features
+
+* /auth/login, /auth/signup continue with Google (KEI-6) ([#164](https://github.com/Keimelion/Keimelion-Web/issues/164)) ([efa0b38](https://github.com/Keimelion/Keimelion-Web/commit/efa0b3883c1f967b8c962d08c3d81cfe244d8004))
+* /auth/login, /auth/signup create the Google account in one step (KEI-6) ([#179](https://github.com/Keimelion/Keimelion-Web/issues/179)) ([74dbf52](https://github.com/Keimelion/Keimelion-Web/commit/74dbf529232c17770550c095227648378afed67a))
+* /lists, /profile soften the email reminder and resend it from the profile ([#167](https://github.com/Keimelion/Keimelion-Web/issues/167)) ([df049aa](https://github.com/Keimelion/Keimelion-Web/commit/df049aac0af857a0a4865921939ec7eb51faeed6))
+
+### Bug Fixes
+
+* release, deploy publish the web app on keimelion.app (KEI-320) ([#180](https://github.com/Keimelion/Keimelion-Web/issues/180)) ([5441725](https://github.com/Keimelion/Keimelion-Web/commit/5441725ed12d955f5d8017c94c3f70ad1db6fd78))
+
 ## [1.3.0](https://github.com/Keimelion/Keimelion-Web/compare/v1.2.0...v1.3.0) (2026-12-29)
 
 ### Features
