@@ -5,6 +5,7 @@ import { AppLink } from '@/components/shared/app-link'
 import { LegalDocumentSheet } from '@/features/legal/components/legal-document-sheet'
 import type { OpenLegalDocument } from '@/features/legal/components/legal-document-sheet'
 import { LEGAL_PAGE_DETAILS, LegalPages } from '@/features/legal/legal-pages'
+import type { MessageId } from '@/lib/i18n/messages'
 import { useTranslateRich } from '@/lib/i18n/use-translate-rich'
 
 const PRIMARY_MOUSE_BUTTON = 0
@@ -18,9 +19,15 @@ export interface SignupLegalDocuments {
 
 interface SignupTermsProps {
   legalDocuments: SignupLegalDocuments
+  messageId?: MessageId
+  providers?: string
 }
 
-export function SignupTerms({ legalDocuments }: SignupTermsProps): React.JSX.Element {
+export function SignupTerms({
+  legalDocuments,
+  messageId = 'auth.signup.terms',
+  providers = '',
+}: SignupTermsProps): React.JSX.Element {
   const translateRich = useTranslateRich()
   const [openLegalDocument, setOpenLegalDocument] = useState<OpenLegalDocument | null>(null)
   const renderDocumentLink =
@@ -41,7 +48,8 @@ export function SignupTerms({ legalDocuments }: SignupTermsProps): React.JSX.Ele
   return (
     <>
       <p className="text-center text-sm text-muted-foreground">
-        {translateRich('auth.signup.terms', {
+        {translateRich(messageId, {
+          providers,
           terms: renderDocumentLink({ page: LegalPages.TERMS, content: legalDocuments.terms }),
           privacy: renderDocumentLink({
             page: LegalPages.PRIVACY,

@@ -689,6 +689,7 @@ describe('LoginScreen', () => {
       <LoginScreen
         returnPath="/lists/42"
         signupHref="/auth/signup"
+        legalDocuments={{ terms: null, privacy: null }}
         offeredProviders={[]}
         failure={null}
       />,

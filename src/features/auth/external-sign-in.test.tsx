@@ -60,7 +60,7 @@ interface PendingSignIn {
   state: string
   codeVerifier: string
   returnPath: string | null
-  acceptsTerms: boolean
+  startPath: string
 }
 
 function readPendingSignIn(): PendingSignIn {
@@ -75,14 +75,14 @@ function returnFromGoogle(query: Record<string, string>, returnPath: string | nu
 function storePendingSignIn(
   provider: string,
   returnPath: string | null,
-  acceptsTerms = false,
+  startPath = '/auth/login',
 ): void {
   const pendingSignIn: PendingSignIn = {
     provider,
     state: STATE,
     codeVerifier: CODE_VERIFIER,
     returnPath,
-    acceptsTerms,
+    startPath,
   }
   sessionStorage.setItem(PENDING_SIGN_IN_KEY, JSON.stringify(pendingSignIn))
 }
@@ -153,6 +153,7 @@ function renderLogin(
     <LoginScreen
       returnPath={returnPath}
       signupHref="/auth/signup"
+      legalDocuments={LEGAL_DOCUMENTS}
       offeredProviders={[GOOGLE]}
       failure={failure}
     />,
@@ -257,22 +258,17 @@ describe('leaving for the provider', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Log in' })).toBeInTheDocument()
   })
 
-  it('never accepts the terms from the login page, which does not show them', async () => {
+  it('says on the login page that a first visit creates an account and accepts the terms', () => {
     renderLogin()
-    expect(screen.queryByRole('link', { name: 'Terms of use' })).not.toBeInTheDocument()
 
-    await leaveThrough('Continue with Google')
-
-    expect(readPendingSignIn().acceptsTerms).toBe(false)
+    expect(screen.getByText(/^No account yet\? Continuing with Google creates one/)).toBeVisible()
+    expect(screen.getByRole('link', { name: 'Terms of use' })).toBeInTheDocument()
   })
 
-  it('accepts the terms from the sign-up page, which shows them once', async () => {
+  it('shows the terms once on the sign-up page', () => {
     renderSignup()
+
     expect(screen.getByRole('link', { name: 'Terms of use' })).toBeInTheDocument()
-
-    await leaveThrough('Continue with Google')
-
-    expect(readPendingSignIn().acceptsTerms).toBe(true)
   })
 })
 
@@ -337,7 +333,7 @@ describe('ExternalCallbackScreen', () => {
   function renderCallback(): void {
     render(
       <QueryClientProvider client={createQueryClient()}>
-        <ExternalCallbackScreen offeredProvider={GOOGLE} legalDocuments={LEGAL_DOCUMENTS} />
+        <ExternalCallbackScreen provider="google" />
       </QueryClientProvider>,
       { wrapper: createIntlWrapper(), reactStrictMode: true },
     )
@@ -355,7 +351,7 @@ describe('ExternalCallbackScreen', () => {
     expect(authApi.loginWithProvider).toHaveBeenCalledExactlyOnceWith('google', {
       code: CODE,
       codeVerifier: CODE_VERIFIER,
-      acceptsTerms: false,
+      acceptsTerms: true,
     })
     expect(authStorage.saveSession).toHaveBeenCalledWith('access', 'refresh', USER)
     expect(router.refresh).toHaveBeenCalledOnce()
@@ -377,27 +373,6 @@ describe('ExternalCallbackScreen', () => {
     })
   })
 
-  it('asks before creating an account, then goes through the same Google account again', async () => {
-    authApi.loginWithProvider.mockRejectedValue(apiError(404, ErrorCode.OAUTH_ACCOUNT_NOT_FOUND))
-    returnFromGoogle({ code: CODE, state: STATE }, '/lists/42')
-
-    renderCallback()
-
-    expect(
-      await screen.findByRole('heading', { level: 1, name: 'Create an account' }),
-    ).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Back to log in' })).toHaveAttribute(
-      'href',
-      '/auth/login?next=%2Flists%2F42',
-    )
-    expect(screen.getByRole('link', { name: 'Terms of use' })).toBeInTheDocument()
-
-    const url = await leaveThrough('Create my account with Google')
-
-    expect(url.searchParams.has('prompt')).toBe(false)
-    expect(readPendingSignIn()).toMatchObject({ returnPath: '/lists/42', acceptsTerms: true })
-  })
-
   it('applies the account language on the device', async () => {
     answerWithSession(false, 'fr')
     returnFromGoogle({ code: CODE, state: STATE })
@@ -409,22 +384,20 @@ describe('ExternalCallbackScreen', () => {
     })
   })
 
-  it.each([
-    { startPath: '/auth/login', acceptsTerms: false },
-    { startPath: '/auth/signup', acceptsTerms: true },
-  ])('goes back to $startPath without an error when the visitor cancels', async (start) => {
-    storePendingSignIn('google', '/lists/42', start.acceptsTerms)
-    openCallback({ error: 'access_denied', state: STATE })
+  it.each([{ startPath: '/auth/login' }, { startPath: '/auth/signup' }])(
+    'goes back to $startPath without an error when the visitor cancels',
+    async ({ startPath }) => {
+      storePendingSignIn('google', '/lists/42', startPath)
+      openCallback({ error: 'access_denied', state: STATE })
 
-    renderCallback()
+      renderCallback()
 
-    await waitFor(() => {
-      expect(router.replace).toHaveBeenCalledExactlyOnceWith(
-        `${start.startPath}?next=%2Flists%2F42`,
-      )
-    })
-    expect(authApi.loginWithProvider).not.toHaveBeenCalled()
-  })
+      await waitFor(() => {
+        expect(router.replace).toHaveBeenCalledExactlyOnceWith(`${startPath}?next=%2Flists%2F42`)
+      })
+      expect(authApi.loginWithProvider).not.toHaveBeenCalled()
+    },
+  )
 
   it('goes back to the login page without an error when it is opened by itself', async () => {
     openCallback({})
@@ -477,21 +450,21 @@ describe('ExternalCallbackScreen', () => {
   })
 
   it.each([
-    { error: apiError(409, ErrorCode.OAUTH_EMAIL_TAKEN), acceptsTerms: false, startPath: 'login' },
-    { error: apiError(409, ErrorCode.OAUTH_EMAIL_TAKEN), acceptsTerms: true, startPath: 'signup' },
-    { error: apiError(403, ErrorCode.ACCOUNT_BANNED), acceptsTerms: false, startPath: 'login' },
-    { error: apiError(401, ErrorCode.UNAUTHORIZED), acceptsTerms: false, startPath: 'login' },
-    { error: apiError(0, ClientErrorCode.NETWORK_ERROR), acceptsTerms: true, startPath: 'signup' },
+    { error: apiError(409, ErrorCode.OAUTH_EMAIL_TAKEN), startPath: '/auth/login' },
+    { error: apiError(409, ErrorCode.OAUTH_EMAIL_TAKEN), startPath: '/auth/signup' },
+    { error: apiError(403, ErrorCode.ACCOUNT_BANNED), startPath: '/auth/login' },
+    { error: apiError(401, ErrorCode.UNAUTHORIZED), startPath: '/auth/login' },
+    { error: apiError(0, ClientErrorCode.NETWORK_ERROR), startPath: '/auth/signup' },
   ])('takes $error.code back to $startPath, where the visitor started', async (refusal) => {
     authApi.loginWithProvider.mockRejectedValue(refusal.error)
-    storePendingSignIn('google', '/lists/42', refusal.acceptsTerms)
+    storePendingSignIn('google', '/lists/42', refusal.startPath)
     openCallback({ code: CODE, state: STATE })
 
     renderCallback()
 
     await waitFor(() => {
       expect(router.replace).toHaveBeenCalledExactlyOnceWith(
-        `/auth/${refusal.startPath}?provider=google&error=${refusal.error.code}&next=%2Flists%2F42`,
+        `${refusal.startPath}?provider=google&error=${refusal.error.code}&next=%2Flists%2F42`,
       )
     })
     expect(authStorage.saveSession).not.toHaveBeenCalled()

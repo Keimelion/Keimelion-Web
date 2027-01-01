@@ -2,8 +2,7 @@
 
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useRouter } from 'next/navigation'
-import { useEffect, useRef, useState } from 'react'
-import { ErrorCode } from '@keimelion/sdk/enums'
+import { useEffect, useRef } from 'react'
 import type { ExternalProvider } from '@keimelion/sdk/enums'
 import type { UserDetailParsed } from '@keimelion/sdk/schemas'
 import { saveSession } from '@/data-access/_shared/auth-storage'
@@ -11,30 +10,26 @@ import { loginWithProvider } from '@/data-access/auth/auth.api'
 import { buildFailedSignInParams } from '@/features/auth/external-sign-in-failure'
 import { ExternalReturnKinds, takeExternalReturn } from '@/features/auth/external-sign-in'
 import type { AuthorizedExternalReturn, ExternalAttempt } from '@/features/auth/external-sign-in'
-import { hasErrorCode } from '@/lib/api-errors'
 import { AppPaths } from '@/lib/app-paths'
+import { holdAtLeast } from '@/lib/hold-at-least'
 import { useLocaleStore } from '@/lib/i18n/locale-store'
 import { buildAuthPathKeepingReturn } from '@/lib/login-return-path'
 
-interface ExternalCallback {
-  isAccountMissing: boolean
-  returnPath: string | null
-}
+const MIN_SIGNING_IN_MS = 1500
 
 interface ExternalSession {
   user: UserDetailParsed
   nextPath: string
 }
 
-export function useExternalCallback(provider: ExternalProvider): ExternalCallback {
+export function useExternalCallback(provider: ExternalProvider): void {
   const router = useRouter()
   const queryClient = useQueryClient()
   const setLocale = useLocaleStore((state) => state.setLocale)
-  const [returnPath, setReturnPath] = useState<string | null>(null)
   const hasReadUrlRef = useRef(false)
-  const { mutate, error } = useMutation({
+  const { mutate } = useMutation({
     mutationFn: async (externalReturn: AuthorizedExternalReturn) =>
-      openExternalSession(provider, externalReturn),
+      holdAtLeast(openExternalSession(provider, externalReturn), MIN_SIGNING_IN_MS),
     meta: { silent: true, skipUnauthorizedRedirect: true },
     onSuccess: ({ user, nextPath }) => {
       setLocale(user.locale)
@@ -43,7 +38,6 @@ export function useExternalCallback(provider: ExternalProvider): ExternalCallbac
       router.refresh()
     },
     onError: (loginError, attempt) => {
-      if (isAccountMissing(loginError)) return
       router.replace(buildStartPath(attempt, buildFailedSignInParams(provider, loginError)))
     },
   })
@@ -52,7 +46,6 @@ export function useExternalCallback(provider: ExternalProvider): ExternalCallbac
     if (hasReadUrlRef.current) return
     hasReadUrlRef.current = true
     const externalReturn = takeExternalReturn(provider)
-    setReturnPath(externalReturn.returnPath)
     switch (externalReturn.kind) {
       case ExternalReturnKinds.AUTHORIZED:
         mutate(externalReturn)
@@ -64,31 +57,24 @@ export function useExternalCallback(provider: ExternalProvider): ExternalCallbac
         router.replace(buildStartPath(externalReturn, buildFailedSignInParams(provider, null)))
     }
   }, [mutate, provider, router])
-
-  return { isAccountMissing: isAccountMissing(error), returnPath }
 }
 
 async function openExternalSession(
   provider: ExternalProvider,
-  { code, codeVerifier, acceptsTerms, returnPath }: AuthorizedExternalReturn,
+  { code, codeVerifier, returnPath }: AuthorizedExternalReturn,
 ): Promise<ExternalSession> {
   const { accessToken, refreshToken, user, isNewAccount } = await loginWithProvider(provider, {
     code,
     codeVerifier,
-    acceptsTerms,
+    acceptsTerms: true,
   })
   saveSession(accessToken, refreshToken, user)
   return { user, nextPath: returnPath ?? (isNewAccount ? AppPaths.NEW_LIST : AppPaths.LISTS) }
 }
 
-function isAccountMissing(error: Error | null): boolean {
-  return hasErrorCode(error, ErrorCode.OAUTH_ACCOUNT_NOT_FOUND)
-}
-
 function buildStartPath(
-  { acceptsTerms, returnPath }: ExternalAttempt,
+  { startPath, returnPath }: ExternalAttempt,
   failureParams?: Record<string, string>,
 ): string {
-  const startPath = acceptsTerms ? AppPaths.SIGNUP : AppPaths.LOGIN
   return buildAuthPathKeepingReturn(startPath, returnPath, failureParams)
 }

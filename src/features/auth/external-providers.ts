@@ -3,7 +3,6 @@ import type { Locale } from '@/lib/i18n/locale'
 
 interface AuthorizationContext {
   locale: Locale
-  hasChosenAccount: boolean
 }
 
 interface ExternalProviderDetails {
@@ -18,10 +17,10 @@ export const EXTERNAL_PROVIDER_DETAILS: Record<ExternalProvider, ExternalProvide
     name: 'Google',
     logoPath: '/google-logo.png',
     authorizationUrl: 'https://accounts.google.com/o/oauth2/v2/auth',
-    buildAuthorizationQuery: ({ locale, hasChosenAccount }) => ({
+    buildAuthorizationQuery: ({ locale }) => ({
       scope: 'openid email profile',
       hl: locale,
-      ...(hasChosenAccount ? {} : { prompt: 'select_account' }),
+      prompt: 'select_account',
     }),
   },
 }

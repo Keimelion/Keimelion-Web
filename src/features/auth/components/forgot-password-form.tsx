@@ -6,9 +6,9 @@ import { Form } from '@/components/ui/form'
 import { AuthAlert } from '@/features/auth/components/auth-alert'
 import { AuthTextField } from '@/features/auth/components/auth-fields'
 import { STANDALONE_AUTH_LINK_CLASS_NAME } from '@/features/auth/components/auth-link-styles'
+import { formatProviderNames } from '@/features/auth/format-provider-names'
 import { useForgotPasswordForm } from '@/features/auth/hooks/use-forgot-password-form'
 import type { OfferedProvider } from '@/features/auth/offered-providers'
-import { EXTERNAL_PROVIDER_DETAILS } from '@/features/auth/external-providers'
 import { AppPaths } from '@/lib/app-paths'
 import { useLocale } from '@/lib/i18n/use-locale'
 import { useTranslate } from '@/lib/i18n/use-translate'
@@ -65,8 +65,7 @@ interface NoPasswordHintProps {
 function NoPasswordHint({ offeredProviders }: NoPasswordHintProps): React.JSX.Element {
   const t = useTranslate()
   const locale = useLocale()
-  const names = offeredProviders.map(({ provider }) => EXTERNAL_PROVIDER_DETAILS[provider].name)
-  const providers = new Intl.ListFormat(locale, { type: 'disjunction' }).format(names)
+  const providers = formatProviderNames(offeredProviders, locale)
   return (
     <p className="text-small text-muted-foreground">
       {t('auth.external.no_password_to_reset', { providers })}
