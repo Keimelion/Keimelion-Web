@@ -15,7 +15,6 @@ export const AppPaths = {
   LISTS: '/lists',
   NEW_LIST: '/lists/new',
   PROFILE: '/profile',
-  SET_PASSWORD: '/profile?set-password=true',
   GOODBYE: '/goodbye',
   FEEDBACK: '/feedback',
   LEGAL: '/legal',
@@ -42,8 +41,6 @@ export const LOGIN_RETURN_PARAM = 'next'
 export const SIGN_IN_PROVIDER_PARAM = 'provider'
 
 export const SIGN_IN_ERROR_PARAM = 'error'
-
-export const SET_PASSWORD_PARAM = 'set-password'
 
 export const CREATED_LIST_PARAM = 'created'
 

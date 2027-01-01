@@ -58,13 +58,8 @@ async function openOnMobile(page: Page, row: RegExp): Promise<void> {
   if (await rowButton.isVisible()) await rowButton.click()
 }
 
-async function expectBannerAlignedWithCards(page: Page): Promise<void> {
-  const readRightEdge = (selector: string): Promise<number> =>
-    page
-      .locator(selector)
-      .first()
-      .evaluate((element) => Math.round(element.getBoundingClientRect().right))
-  expect(await readRightEdge('main aside')).toBe(await readRightEdge('#linked-accounts'))
+async function expectToast(page: Page, message: string): Promise<void> {
+  await expect(page.locator('[data-sonner-toast]', { hasText: message })).toBeInViewport()
 }
 
 for (const colorScheme of COLOR_SCHEMES) {
@@ -98,10 +93,8 @@ for (const colorScheme of COLOR_SCHEMES) {
       await expectNoAccessibilityViolations(page)
       await dialog.getByRole('button', { name: 'Save' }).click()
 
-      const notice = page.getByRole('complementary', { name: 'Your password is ready' })
-      await expect(notice).toBeInViewport()
+      await expectToast(page, 'Password created')
       await expect(page.getByRole('dialog')).toHaveCount(0)
-      await expect(notice).toBeInViewport()
     })
 
     test(`linking Google comes back to the profile and unlinking asks for the password at ${size}`, async ({
@@ -122,7 +115,7 @@ for (const colorScheme of COLOR_SCHEMES) {
       api.respond(CURRENT_USER_ROUTE, { status: HTTP_OK, body: { user: LINKED_USER } })
 
       await expect(page).toHaveURL('/profile')
-      await expect(page.getByRole('complementary', { name: 'Google is linked' })).toBeInViewport()
+      await expectToast(page, 'Google is linked')
       await expectNoAccessibilityViolations(page)
 
       api.respond(UNLINK_ROUTE, { status: HTTP_OK, body: { user: PASSWORD_USER } })
@@ -133,7 +126,7 @@ for (const colorScheme of COLOR_SCHEMES) {
       await expectNoAccessibilityViolations(page)
       await dialog.getByRole('button', { name: 'Unlink Google' }).click()
 
-      await expect(page.getByRole('complementary', { name: 'Google is unlinked' })).toBeInViewport()
+      await expectToast(page, 'Google is unlinked')
       await expect(page.getByRole('dialog')).toHaveCount(0)
     })
 
@@ -160,23 +153,15 @@ for (const colorScheme of COLOR_SCHEMES) {
       consoleErrors.length = 0
     })
 
-    test(`a removed password is explained and leads to a new one at ${size}`, async ({
-      page,
-      api,
-    }) => {
+    test(`a removed password is explained at ${size}`, async ({ page, api }) => {
       api.respond(GOOGLE_LOGIN_ROUTE, { status: HTTP_OK, body: PASSWORD_REMOVED_RESPONSE })
       api.respond(CURRENT_USER_ROUTE, { status: HTTP_OK, body: { user: GOOGLE_ONLY_USER } })
       await answerAsGoogle(page, { code: 'code' })
       await page.goto('/auth/login')
       await page.getByRole('button', { name: 'Continue with Google' }).click()
 
-      const banner = page.getByRole('complementary', { name: 'Log in with Google from now on' })
-      await expect(banner).toBeVisible()
-      await expectNoAccessibilityViolations(page)
-      await banner.getByRole('link', { name: 'Set a password' }).click()
-
-      await expect(page.getByRole('dialog', { name: /Set a password/ })).toBeVisible()
-      if (colorScheme === 'dark') await expectBannerAlignedWithCards(page)
+      await expectToast(page, 'Log in with Google from now on')
+      await expect(page).toHaveURL('/lists')
     })
   })
 }

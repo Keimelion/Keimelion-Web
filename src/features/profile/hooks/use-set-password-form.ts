@@ -13,15 +13,12 @@ import {
   resolveRequestErrorId,
 } from '@/features/auth/auth-form-errors'
 import type { AuthFormError } from '@/features/auth/auth-form-errors'
-import { formatProviderNames } from '@/features/auth/format-provider-names'
-import { SignInNoticeKinds, showSignInNotice } from '@/features/auth/sign-in-notice-store'
+import { notifyPasswordSet } from '@/features/auth/sign-in-notices'
 import { writeCurrentUser } from '@/features/profile/current-user-cache'
 import { setPasswordInputSchema } from '@/features/profile/profile.input-schemas'
 import type { SetPasswordInput } from '@/features/profile/profile.input-schemas'
 import { hasErrorCode } from '@/lib/api-errors'
 import { translate } from '@/lib/i18n/translate'
-import { useLocale } from '@/lib/i18n/use-locale'
-import { forgetPasswordRemoved } from '@/lib/password-removed-reminder'
 
 const SET_PASSWORD_FIELDS = ['newPassword'] as const
 
@@ -35,7 +32,6 @@ interface SetPasswordForm {
 
 export function useSetPasswordForm(onSaved: () => void): SetPasswordForm {
   const queryClient = useQueryClient()
-  const locale = useLocale()
   const { mutate, isPending } = useMutation({ mutationFn: setPassword, meta: { silent: true } })
   const form = useForm<SetPasswordInput>({
     resolver: zodResolver(setPasswordInputSchema),
@@ -49,11 +45,7 @@ export function useSetPasswordForm(onSaved: () => void): SetPasswordForm {
         onSuccess: (user) => {
           onSaved()
           writeCurrentUser(queryClient, user)
-          forgetPasswordRemoved(user.id)
-          showSignInNotice({
-            kind: SignInNoticeKinds.PASSWORD_SET,
-            providerName: formatProviderNames(user.linkedProviders, locale),
-          })
+          notifyPasswordSet()
         },
         onError: (error) => {
           const { field, message } = resolveSetPasswordError(error)

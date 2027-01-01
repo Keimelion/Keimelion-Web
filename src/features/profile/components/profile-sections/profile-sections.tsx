@@ -22,7 +22,7 @@ import { Identity } from '@/features/profile/components/identity'
 import { LinkedAccounts } from '@/features/profile/components/linked-accounts'
 import { LoginSecurity } from '@/features/profile/components/login-security'
 import { ProfileSectionIds } from '@/features/profile/profile-sections'
-import { useProfileRequest } from '@/features/profile/hooks/use-profile-request'
+import { clearProfileQuery } from '@/features/profile/clear-profile-query'
 import type { LinkableProvider } from '@/features/profile/profile-user'
 import { AppPaths } from '@/lib/app-paths'
 import { useTranslate } from '@/lib/i18n/use-translate'
@@ -39,7 +39,6 @@ export function ProfileSections({
   linkableProviders,
 }: ProfileSectionsProps): React.JSX.Element {
   const t = useTranslate()
-  const { clearRequest } = useProfileRequest()
   const hasLinkedAccounts = linkableProviders.length > 0
   const sections: readonly ScrollSpySection[] = [
     {
@@ -111,7 +110,7 @@ export function ProfileSections({
           title={t('profile.security.title')}
           kicker={null}
         >
-          <LoginSecurity user={user} onSignInChanged={clearRequest} />
+          <LoginSecurity user={user} onSignInChanged={clearProfileQuery} />
         </ProfileSectionCard>
         {hasLinkedAccounts ? (
           <ProfileSectionCard
@@ -122,7 +121,7 @@ export function ProfileSections({
             <LinkedAccounts
               user={user}
               linkableProviders={linkableProviders}
-              onSignInChanged={clearRequest}
+              onSignInChanged={clearProfileQuery}
             />
           </ProfileSectionCard>
         ) : null}

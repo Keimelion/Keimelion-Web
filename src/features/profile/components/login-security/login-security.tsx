@@ -6,7 +6,6 @@ import { ChangeEmailDialog } from '@/features/profile/components/change-email'
 import { ChangePasswordDialog } from '@/features/profile/components/change-password'
 import { SetPasswordDialog } from '@/features/profile/components/set-password'
 import { useLoginMethodsSentence } from '@/features/profile/hooks/use-login-methods-sentence'
-import { useProfileRequest } from '@/features/profile/hooks/use-profile-request'
 import { ConfirmedEmailRow } from './confirmed-email-row'
 import { PasswordRow } from './password-row'
 import { UnconfirmedEmailRow } from './unconfirmed-email-row'
@@ -25,12 +24,10 @@ interface LoginSecurityProps {
 
 export function LoginSecurity({ user, onSignInChanged }: LoginSecurityProps): React.JSX.Element {
   const [openDialog, setOpenDialog] = useState<SecurityDialog | null>(null)
-  const { isPasswordRequested, clearRequest } = useProfileRequest()
   const loginMethods = useLoginMethodsSentence(user)
   const isPasswordOpen = openDialog === SecurityDialogs.PASSWORD
   const closeDialog = (): void => {
     setOpenDialog(null)
-    clearRequest()
   }
   return (
     <div className="flex flex-col">
@@ -69,7 +66,7 @@ export function LoginSecurity({ user, onSignInChanged }: LoginSecurityProps): Re
       />
       <SetPasswordDialog
         email={user.email}
-        open={!user.hasPassword && (isPasswordOpen || isPasswordRequested)}
+        open={!user.hasPassword && isPasswordOpen}
         onClose={closeDialog}
         onSaved={() => {
           setOpenDialog(null)
