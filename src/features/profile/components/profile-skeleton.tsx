@@ -63,7 +63,7 @@ function DesktopSkeleton(): React.JSX.Element {
           <Skeleton key={navKey} className="h-11 w-full" />
         ))}
       </div>
-      <div className="flex flex-col gap-5">
+      <div className="flex max-w-[860px] flex-col gap-5">
         {DESKTOP_CARD_KEYS.map((cardKey) => (
           <div key={cardKey} className="flex flex-col gap-4 rounded-card bg-raised px-7 py-[26px]">
             <Skeleton className="h-7 w-48" />

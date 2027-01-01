@@ -27,7 +27,7 @@ export function PageBanner({
   return (
     <motion.div
       {...(shouldReduceMotion ? {} : { ...unfold, ...foldAway })}
-      className="relative z-10 overflow-clip lg:in-[main:has([data-page-stage])]:mx-12"
+      className="relative z-10 overflow-clip lg:in-[main:has([data-page-stage])]:mx-12 lg:in-[main:has([data-profile-page])]:max-w-[1156px]"
     >
       <div className="pt-4 lg:pt-6">
         <Callout

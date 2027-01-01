@@ -58,6 +58,15 @@ async function openOnMobile(page: Page, row: RegExp): Promise<void> {
   if (await rowButton.isVisible()) await rowButton.click()
 }
 
+async function expectBannerAlignedWithCards(page: Page): Promise<void> {
+  const readRightEdge = (selector: string): Promise<number> =>
+    page
+      .locator(selector)
+      .first()
+      .evaluate((element) => Math.round(element.getBoundingClientRect().right))
+  expect(await readRightEdge('main aside')).toBe(await readRightEdge('#linked-accounts'))
+}
+
 for (const colorScheme of COLOR_SCHEMES) {
   test.describe(`${colorScheme} theme`, () => {
     test.use({ colorScheme })
@@ -167,6 +176,7 @@ for (const colorScheme of COLOR_SCHEMES) {
       await banner.getByRole('link', { name: 'Set a password' }).click()
 
       await expect(page.getByRole('dialog', { name: /Set a password/ })).toBeVisible()
+      if (colorScheme === 'dark') await expectBannerAlignedWithCards(page)
     })
   })
 }
