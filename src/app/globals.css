@@ -251,6 +251,16 @@
   }
 }
 
+@utility scroll-edge-fade {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black var(--fade-start, 0px),
+    black calc(100% - var(--fade-end, 0px)),
+    transparent
+  );
+}
+
 @utility fab-slot {
   position: fixed;
   right: var(--spacing-fab-inset);
