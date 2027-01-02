@@ -19,6 +19,7 @@ import { ReserveSheet } from '@/features/reserve/components/reserve-sheet'
 import type { PublicList } from '@/features/public-list/public-list'
 import { getReservedProgress } from '@/features/public-list/reserved-progress'
 import { useTranslate } from '@/lib/i18n/use-translate'
+import { CONTENT_CHANGE_TRANSITION, useAnimatedHeight } from '@/lib/motion'
 import { getOccasionPaper } from '@/lib/occasions/occasion-paper'
 import { useIsScrolledPast } from '@/lib/use-is-scrolled-past'
 import { cn } from '@/lib/utils'
@@ -41,6 +42,12 @@ export function PublicListView({
     budget: giftFilter.budget,
     lastIds: useReservedOnArrival(list.items),
   })
+  const { containerRef, animateChange } = useAnimatedHeight(CONTENT_CHANGE_TRANSITION)
+  const selectFilter = (filter: string): void => {
+    animateChange(() => {
+      giftFilter.selectFilter(filter)
+    })
+  }
   const filterOptions = useBudgetOptions(list.items, giftFilter.budget)
   const myReservations = useMyGiftReservations(list.slug, isSignedIn)
   const reservedByMeIds = useMemo(() => new Set(myReservations.keys()), [myReservations])
@@ -74,25 +81,33 @@ export function PublicListView({
               options={filterOptions}
               filter={giftFilter.filter}
               sort={giftSort.sort}
-              onFilterChange={giftFilter.selectFilter}
-              onSortChange={giftSort.selectSort}
+              onFilterChange={selectFilter}
+              onSortChange={(sort) => {
+                animateChange(() => {
+                  giftSort.selectSort(sort)
+                })
+              }}
             />
           ) : null}
-          <PublicGifts
-            list={list}
-            paper={paper}
-            visibleItems={giftSort.sortedItems}
-            mode={{
-              reservedByMeIds,
-              justReservedIds: reserving.justReservedIds,
-              onReserve: reserving.open,
-              unwrappingId: cancellation.unwrappingId,
-              releasedId: cancellation.releasedId,
-              onUnwrapped: cancellation.markUnwrapped,
-              onCancel: cancellation.open,
-            }}
-            onShowAll={giftFilter.showAll}
-          />
+          <div ref={containerRef} className="min-w-0">
+            <PublicGifts
+              list={list}
+              paper={paper}
+              visibleItems={giftSort.sortedItems}
+              mode={{
+                reservedByMeIds,
+                justReservedIds: reserving.justReservedIds,
+                onReserve: reserving.open,
+                unwrappingId: cancellation.unwrappingId,
+                releasedId: cancellation.releasedId,
+                onUnwrapped: cancellation.markUnwrapped,
+                onCancel: cancellation.open,
+              }}
+              onShowAll={() => {
+                animateChange(giftFilter.showAll)
+              }}
+            />
+          </div>
         </div>
       </div>
       {cancellation.listItem === null || cancelledReservation === null ? null : (
@@ -117,7 +132,7 @@ export function PublicListView({
           onCancelled={cancellation.markCancelled}
           onShowAvailable={() => {
             reserving.setIsOpen(false)
-            if (hasFilterBar) giftFilter.selectFilter(GiftFilters.AVAILABLE)
+            if (hasFilterBar) selectFilter(GiftFilters.AVAILABLE)
           }}
         />
       )}

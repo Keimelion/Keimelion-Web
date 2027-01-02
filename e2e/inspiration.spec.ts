@@ -41,6 +41,7 @@ import {
   GRADIENT_ID_BY_OCCASION,
   TOP_BAR_LINK_SELECTOR,
 } from './support/landscape-checks'
+import { recordFrames } from './support/height-recorder'
 import { expect, expectNoAccessibilityViolations, test } from './support/test'
 
 const HTTP_OK = 200
@@ -450,7 +451,13 @@ test('the creator, their note and the category filter are on the list page', asy
   const aside = page.getByRole('complementary', { name: 'À propos de la liste' })
   await expect(aside.getByText(FRENCH_LIST_NOTE)).toBeVisible()
   await expect(aside).toContainText(`${String(FRENCH_GIFT_COUNT)} cadeaux, mise à jour le`)
-  await page.getByRole('button', { name: 'Table, 5' }).click()
+  const list = page.getByRole('list', { name: 'Cadeaux' })
+  const frames = await recordFrames(page, list, () =>
+    page.getByRole('button', { name: 'Table, 5' }).click(),
+  )
+  const heights = frames.map(({ height }) => height)
+  expect(new Set(heights).size).toBeGreaterThan(2)
+  expect(heights).toEqual(heights.toSorted((first, second) => second - first))
   await expect(page.getByRole('button', { name: /^Ajouter / })).toHaveCount(5)
 })
 
