@@ -147,7 +147,6 @@ function giftCard(name: string): HTMLElement {
 function shownGiftNames(): (string | undefined)[] {
   return within(screen.getByRole('list', { name: 'Gifts' }))
     .getAllByRole('listitem')
-    .filter((card) => !card.hasAttribute('inert'))
     .map((card) => card.querySelector('p')?.textContent)
 }
 

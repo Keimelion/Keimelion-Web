@@ -5,11 +5,10 @@ import { LockIcon, TrashIcon } from '@/components/icons'
 import { AnimatedList, AnimatedListItem } from '@/components/shared/animated-list'
 import { Callout, CalloutTones } from '@/components/shared/callout'
 import { PageBanner } from '@/components/shared/page-banner'
-import { SlidingGrid } from '@/components/shared/sliding-grid'
 import { Button } from '@/components/ui/button'
 import type { MessageId } from '@/lib/i18n/messages'
 import { useTranslate } from '@/lib/i18n/use-translate'
-import { REARRANGE_TRANSITION, useAnimatedHeight } from '@/lib/motion'
+import { CONTENT_CHANGE_TRANSITION, useAnimatedHeight } from '@/lib/motion'
 import { notifySuccess } from '@/lib/notify'
 import { KitSection } from './kit-section'
 import { KitSpecimen } from './kit-specimen'
@@ -97,7 +96,7 @@ export function ListActivitySection(): React.JSX.Element {
         </div>
       </div>
       <ActivityList />
-      <ReorderedGrid />
+      <ResizedList />
     </KitSection>
   )
 }
@@ -151,49 +150,34 @@ function ActivityList(): React.JSX.Element {
   )
 }
 
-function ReorderedGrid(): React.JSX.Element {
+function ResizedList(): React.JSX.Element {
   const t = useTranslate()
-  const { containerRef, animateChange } = useAnimatedHeight(REARRANGE_TRANSITION)
-  const [isReversed, setIsReversed] = useState(false)
-  const [isFirstHidden, setIsFirstHidden] = useState(false)
-  const shownIds = isFirstHidden ? INITIAL_GIFT_IDS.slice(1) : INITIAL_GIFT_IDS
-  const gifts = shownIds.map((id) => ({ id, name: t(id) }))
+  const { containerRef, animateChange } = useAnimatedHeight(CONTENT_CHANGE_TRANSITION)
+  const [isFiltered, setIsFiltered] = useState(false)
+  const giftIds = isFiltered ? INITIAL_GIFT_IDS.slice(1) : INITIAL_GIFT_IDS
   return (
-    <KitSpecimen label={t('dev.kit.activity.grid')} className="flex-col items-stretch">
+    <KitSpecimen label={t('dev.kit.activity.resized')} className="flex-col items-stretch">
       <div ref={containerRef}>
-        <SlidingGrid
-          label={t('dev.kit.activity.grid')}
-          items={isReversed ? gifts.toReversed() : gifts}
-          renderItem={({ name }) => (
-            <p className="rounded-card bg-raised p-4 font-bold shadow-card">{name}</p>
-          )}
-          className="grid-cols-2 gap-3"
-        />
+        <ul aria-label={t('dev.kit.activity.resized')} className="grid gap-2">
+          {giftIds.map((giftId) => (
+            <li key={giftId} className="rounded-card bg-raised p-4 font-bold shadow-card">
+              {t(giftId)}
+            </li>
+          ))}
+        </ul>
       </div>
-      <div className="flex flex-wrap gap-2">
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => {
-            animateChange(() => {
-              setIsReversed((current) => !current)
-            })
-          }}
-        >
-          {t('dev.kit.activity.grid_reverse')}
-        </Button>
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => {
-            animateChange(() => {
-              setIsFirstHidden((current) => !current)
-            })
-          }}
-        >
-          {t('dev.kit.activity.grid_toggle')}
-        </Button>
-      </div>
+      <Button
+        variant="ghost"
+        size="sm"
+        className="self-start"
+        onClick={() => {
+          animateChange(() => {
+            setIsFiltered((current) => !current)
+          })
+        }}
+      >
+        {t('dev.kit.activity.resized_toggle')}
+      </Button>
     </KitSpecimen>
   )
 }

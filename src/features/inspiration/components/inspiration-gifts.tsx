@@ -1,7 +1,6 @@
 'use client'
 
 import { EmptyState } from '@/components/shared/empty-state'
-import { SlidingGrid } from '@/components/shared/sliding-grid'
 import { InspirationGiftCard } from '@/features/inspiration/components/inspiration-gift-card'
 import type { InspirationGiftMode } from '@/features/inspiration/components/inspiration-gift-card'
 import { useCategoryOptions } from '@/features/inspiration/hooks/use-category-options'
@@ -10,7 +9,7 @@ import { useGiftFilter } from '@/features/public-list/hooks/use-gift-filter'
 import { useGiftSort } from '@/features/public-list/hooks/use-gift-sort'
 import type { PublicListItem } from '@/features/public-list/public-list'
 import { useTranslate } from '@/lib/i18n/use-translate'
-import { REARRANGE_TRANSITION, useAnimatedHeight } from '@/lib/motion'
+import { CONTENT_CHANGE_TRANSITION, useAnimatedHeight } from '@/lib/motion'
 
 const NO_LAST_IDS: ReadonlySet<string> = new Set()
 
@@ -27,7 +26,7 @@ export function InspirationGifts({ items, mode }: InspirationGiftsProps): React.
     budget,
     lastIds: NO_LAST_IDS,
   })
-  const { containerRef, animateChange } = useAnimatedHeight(REARRANGE_TRANSITION)
+  const { containerRef, animateChange } = useAnimatedHeight(CONTENT_CHANGE_TRANSITION)
   const categoryOptions = useCategoryOptions(items)
   if (items.length === 0) {
     return (
@@ -62,12 +61,14 @@ export function InspirationGifts({ items, mode }: InspirationGiftsProps): React.
       )}
       <h2 className="sr-only">{t('inspiration.list.gifts_title', { count: items.length })}</h2>
       <div ref={containerRef} className="min-w-0">
-        <SlidingGrid
-          label={t('public_list.items.label')}
-          items={sortedItems}
-          renderItem={(listItem) => <InspirationGiftCard listItem={listItem} mode={mode} />}
-          className="grid-cols-2 gap-2.5 lg:gap-5 min-[82rem]:grid-cols-3"
-        />
+        <ul
+          aria-label={t('public_list.items.label')}
+          className="grid min-w-0 grid-cols-2 gap-2.5 lg:gap-5 min-[82rem]:grid-cols-3"
+        >
+          {sortedItems.map((listItem) => (
+            <InspirationGiftCard key={listItem.id} listItem={listItem} mode={mode} />
+          ))}
+        </ul>
       </div>
     </>
   )

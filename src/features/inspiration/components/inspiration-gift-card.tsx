@@ -26,7 +26,7 @@ export function InspirationGiftCard({
   mode,
 }: InspirationGiftCardProps): React.JSX.Element {
   return (
-    <div
+    <li
       className={cn(
         'relative flex min-w-0 flex-col rounded-[20px] bg-raised p-1.5 shadow-card lg:rounded-[26px] lg:p-[9px]',
         getShopUrl(listItem) !== null && 'lg:hover:shadow-float',
@@ -52,7 +52,7 @@ export function InspirationGiftCard({
         <AddButton listItem={listItem} mode={mode} />
       </div>
       {listItem.creatorNote === null ? null : <CreatorNote note={listItem.creatorNote} />}
-    </div>
+    </li>
   )
 }
 

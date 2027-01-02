@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react'
 import { animate } from 'motion/react'
 import type { AnimationPlaybackControls } from 'motion/react'
 import { flushSync } from 'react-dom'
-import type { TimedEasing } from './motion-tokens'
+import type { HeightTransition } from './motion-tokens'
 import { useShouldReduceMotion } from './use-should-reduce-motion'
 
 const ANIMATED_STYLES = ['height', 'overflow-y'] as const
@@ -21,14 +21,16 @@ interface AnimatedHeight {
   animateChange: (applyChange: () => void) => void
 }
 
-export function useAnimatedHeight({ duration, ease }: TimedEasing): AnimatedHeight {
+export function useAnimatedHeight({ duration, ease, fadeFrom }: HeightTransition): AnimatedHeight {
   const shouldReduceMotion = useShouldReduceMotion()
   const containerRef = useRef<HTMLDivElement>(null)
   const animationRef = useRef<AnimationPlaybackControls | null>(null)
+  const fadeRef = useRef<AnimationPlaybackControls | null>(null)
 
   useEffect(
     () => () => {
       animationRef.current?.stop()
+      fadeRef.current?.stop()
     },
     [],
   )
@@ -42,18 +44,32 @@ export function useAnimatedHeight({ duration, ease }: TimedEasing): AnimatedHeig
       return
     }
     holdHeight(container, from)
-    animationRef.current = animate(
-      container,
-      { height: [from, to] },
-      {
-        duration,
-        ease,
-        onComplete: () => {
-          onSettled()
-          releaseHeight(container)
-        },
+    animationRef.current = animate(from, to, {
+      duration,
+      ease,
+      onUpdate: (height) => {
+        container.style.height = `${String(height)}px`
       },
-    )
+      onComplete: () => {
+        onSettled()
+        releaseHeight(container)
+      },
+    })
+  }
+
+  const fadeIn = (container: HTMLElement, startOpacity: number): void => {
+    fadeRef.current?.stop()
+    container.style.opacity = String(startOpacity)
+    fadeRef.current = animate(startOpacity, 1, {
+      duration,
+      ease,
+      onUpdate: (opacity) => {
+        container.style.opacity = String(opacity)
+      },
+      onComplete: () => {
+        container.style.removeProperty('opacity')
+      },
+    })
   }
 
   const animateChange = (applyChange: () => void): void => {
@@ -66,6 +82,7 @@ export function useAnimatedHeight({ duration, ease }: TimedEasing): AnimatedHeig
     animationRef.current?.stop()
     holdHeight(container, from)
     flushSync(applyChange)
+    if (fadeFrom !== null) fadeIn(container, fadeFrom)
     animateHeight({ from, to: measureNaturalHeight(container, from), onSettled: doNothing })
   }
 

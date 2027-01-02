@@ -4,7 +4,11 @@ import { useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { MotionDurations, MotionEasings, useAnimatedHeight } from '@/lib/motion'
 
-const UNFOLD_TRANSITION = { duration: MotionDurations.L, ease: MotionEasings.SOFT_OUT }
+const UNFOLD_TRANSITION = {
+  duration: MotionDurations.L,
+  ease: MotionEasings.SOFT_OUT,
+  fadeFrom: null,
+}
 
 interface Unfold {
   containerRef: React.RefObject<HTMLDivElement | null>

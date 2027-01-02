@@ -276,6 +276,10 @@ test('the gifts area follows the filters smoothly and ends on the last one', asy
   await expect(gifts(page).getByRole('listitem')).toHaveCount(4)
   await expect(list.locator('xpath=..')).toHaveAttribute('style', '')
   await expect(list.locator('> li')).toHaveCount(4)
+
+  await page.getByRole('combobox', { name: 'Sort' }).click()
+  await page.getByRole('option', { name: 'Price: high to low' }).click()
+  await expect(list.locator('xpath=..')).toHaveAttribute('style', '')
 })
 
 test('choosing a filter from the compact bar scrolls up without a jump', async ({ page }) => {

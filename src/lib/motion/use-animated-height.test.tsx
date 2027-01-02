@@ -2,10 +2,10 @@ import { useState } from 'react'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { REARRANGE_TRANSITION } from './motion-tokens'
+import { CONTENT_CHANGE_TRANSITION } from './motion-tokens'
 import { useAnimatedHeight } from './use-animated-height'
 
-const TRANSITION = { ...REARRANGE_TRANSITION, duration: 0.05 }
+const TRANSITION = { ...CONTENT_CHANGE_TRANSITION, duration: 0.05 }
 const LINE_HEIGHT_PX = 100
 const reducedMotion = vi.hoisted(() => ({ isOn: false }))
 
@@ -69,12 +69,13 @@ describe('useAnimatedHeight', () => {
     })
   })
 
-  it('does not animate when the height stays the same', async () => {
+  it('only fades when the height stays the same', async () => {
     render(<Lines />)
 
     await choose(3)
 
     expect(screen.getByTestId('container').style.height).toBe('')
+    expect(screen.getByTestId('container').style.opacity).not.toBe('')
   })
 
   it('changes at once under reduced motion', async () => {

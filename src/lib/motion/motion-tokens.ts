@@ -19,14 +19,16 @@ export const MotionDurations = {
   GIFT: 1.2,
 } as const
 
-export interface TimedEasing {
+export interface HeightTransition {
   duration: number
   ease: CubicBezier
+  fadeFrom: number | null
 }
 
-export const REARRANGE_TRANSITION: TimedEasing = {
-  duration: MotionDurations.M,
+export const CONTENT_CHANGE_TRANSITION: HeightTransition = {
+  duration: 0.4,
   ease: MotionEasings.STANDARD,
+  fadeFrom: 0.4,
 }
 
 export const TOAST_LIFETIME_MS = 4000

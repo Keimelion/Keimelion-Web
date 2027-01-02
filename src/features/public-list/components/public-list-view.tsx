@@ -19,7 +19,7 @@ import { ReserveSheet } from '@/features/reserve/components/reserve-sheet'
 import type { PublicList } from '@/features/public-list/public-list'
 import { getReservedProgress } from '@/features/public-list/reserved-progress'
 import { useTranslate } from '@/lib/i18n/use-translate'
-import { REARRANGE_TRANSITION, useAnimatedHeight } from '@/lib/motion'
+import { CONTENT_CHANGE_TRANSITION, useAnimatedHeight } from '@/lib/motion'
 import { getOccasionPaper } from '@/lib/occasions/occasion-paper'
 import { useIsScrolledPast } from '@/lib/use-is-scrolled-past'
 import { cn } from '@/lib/utils'
@@ -42,7 +42,7 @@ export function PublicListView({
     budget: giftFilter.budget,
     lastIds: useReservedOnArrival(list.items),
   })
-  const { containerRef, animateChange } = useAnimatedHeight(REARRANGE_TRANSITION)
+  const { containerRef, animateChange } = useAnimatedHeight(CONTENT_CHANGE_TRANSITION)
   const selectFilter = (filter: string): void => {
     animateChange(() => {
       giftFilter.selectFilter(filter)
