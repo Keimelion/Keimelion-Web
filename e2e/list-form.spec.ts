@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 import type {
   ApiErrorBodyInput,
   ListsCreateResponseInput,
@@ -48,6 +48,9 @@ const LIST: ListFixture = {
   updatedAt: FIXTURE_TIMESTAMP,
 }
 
+const DESCRIPTION_LINES = Array.from({ length: 12 }, (_, index) => `Line ${String(index + 1)}`)
+const LONG_DESCRIPTION = DESCRIPTION_LINES.join('\n')
+
 const NO_ITEMS: ListsGetItemsResponseInput = { items: [] }
 
 const TITLE_REJECTED_BODY: ApiErrorBodyInput = {
@@ -63,6 +66,13 @@ function respondWithEditor(api: MockApi, list: ListFixture): void {
 
 function listForm(page: Page, name: string): ReturnType<Page['getByRole']> {
   return page.getByRole('dialog', { name })
+}
+
+async function expectWholeTextVisible(field: Locator): Promise<void> {
+  const hiddenHeight = await field.evaluate(
+    (element) => element.scrollHeight - element.clientHeight,
+  )
+  expect(hiddenHeight).toBeLessThanOrEqual(0)
 }
 
 test.beforeEach(async ({ context, baseURL }) => {
@@ -173,3 +183,31 @@ test.describe('desktop', () => {
     await expect(page.getByText('“Ben turns six” has been deleted.')).toBeVisible()
   })
 })
+
+for (const viewport of Object.values(VIEWPORT_BY_THEME)) {
+  test(`a long description fits its field and keeps its line breaks at ${String(viewport.width)} px`, async ({
+    page,
+    api,
+  }) => {
+    await page.setViewportSize(viewport)
+    respondWithEditor(api, LIST)
+    await page.goto(`/lists/${LIST_ID}`)
+
+    await page.getByRole('button', { name: '+ add a description' }).click()
+    const inlineField = page.getByRole('textbox', { name: 'Edit the description' })
+    await inlineField.fill(LONG_DESCRIPTION)
+    await expectWholeTextVisible(inlineField)
+
+    const describedList = { ...LIST, description: LONG_DESCRIPTION }
+    api.respond(UPDATE_ROUTE, { status: HTTP_OK, body: { list: describedList } })
+    await page.keyboard.press('Control+Enter')
+    const description = page.getByRole('button', { name: /^Line 1 / })
+    await expect(description).toHaveText(LONG_DESCRIPTION, { useInnerText: true })
+    expect((await description.innerText()).trim().split('\n')).toEqual(DESCRIPTION_LINES)
+
+    await page.getByRole('button', { name: 'Edit the list details' }).click()
+    const formField = listForm(page, 'Edit list').getByRole('textbox', { name: 'Description' })
+    await expect(formField).toHaveValue(LONG_DESCRIPTION)
+    await expectWholeTextVisible(formField)
+  })
+}
