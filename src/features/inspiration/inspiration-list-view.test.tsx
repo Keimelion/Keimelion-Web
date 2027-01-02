@@ -182,7 +182,9 @@ describe('InspirationListView', () => {
     expect(within(filters).getByRole('button', { name: 'All', pressed: true })).toBeInTheDocument()
     await userEvent.click(within(filters).getByRole('button', { name: 'Kitchen, 1' }))
 
-    expect(screen.queryByRole('button', { name: ADD_STROLLER })).not.toBeInTheDocument()
+    await waitFor(() => {
+      expect(screen.queryByRole('button', { name: ADD_STROLLER })).not.toBeInTheDocument()
+    })
     expect(screen.getByRole('button', { name: /Stoneware/ })).toBeInTheDocument()
   })
 

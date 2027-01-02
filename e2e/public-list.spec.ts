@@ -19,6 +19,7 @@ import {
   OCCASIONS,
   TOP_BAR_LINK_SELECTOR,
 } from './support/landscape-checks'
+import { recordFrames } from './support/height-recorder'
 import { expect, expectNoAccessibilityViolations, test } from './support/test'
 
 const HTTP_OK = 200
@@ -250,6 +251,51 @@ test('on mobile the filters stay at hand and bring back the first results', asyn
   await expect(filters(page)).toHaveCount(1)
   await expect(filters(page)).toBeInViewport()
   await expect(gifts(page).getByRole('listitem')).toHaveCount(3)
+})
+
+test('the gifts area follows the filters smoothly and ends on the last one', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto(WEDDING_PATH)
+  const list = page.locator('ul[aria-label="Gifts"]')
+  const choose = (name: string): Promise<void> =>
+    filters(page).getByRole('button', { name }).click()
+
+  const shrinking = (await recordFrames(page, list, () => choose('Under €50'))).map(
+    ({ height }) => height,
+  )
+  const tallest = Math.max(...shrinking)
+  const shortest = Math.min(...shrinking)
+  expect(shrinking[0]).toBe(tallest)
+  expect(shrinking.at(-1)).toBe(shortest)
+  expect(shrinking.some((height) => height > shortest && height < tallest)).toBe(true)
+  expect(shrinking).toEqual(shrinking.toSorted((first, second) => second - first))
+
+  await choose('Available')
+  await choose('€50 and up')
+  await choose('All')
+  await expect(gifts(page).getByRole('listitem')).toHaveCount(4)
+  await expect(list.locator('xpath=..')).toHaveAttribute('style', '')
+  await expect(list.locator('> li')).toHaveCount(4)
+})
+
+test('choosing a filter from the compact bar scrolls up without a jump', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 600 })
+  await page.goto(WEDDING_PATH)
+  await page.getByRole('contentinfo').scrollIntoViewIfNeeded()
+  await expect(filters(page)).toHaveCount(2)
+
+  const frames = await recordFrames(page, page.locator('ul[aria-label="Gifts"]'), () =>
+    filters(page).last().getByRole('button', { name: 'Under €50' }).click(),
+  )
+
+  const positions = frames.map(({ scrollTop }) => scrollTop)
+  const [start = 0] = positions
+  const end = positions.at(-1) ?? 0
+  expect(end).toBeLessThan(start)
+  expect(positions.some((position) => position < start && position > end)).toBe(true)
+  expect(positions).toEqual(positions.toSorted((first, second) => second - first))
+  await expect(filters(page)).toHaveCount(1)
+  await expect(filters(page)).toBeInViewport()
 })
 
 test('the description is the only word of the owner on the page', async ({ page }) => {

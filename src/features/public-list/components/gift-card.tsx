@@ -42,7 +42,7 @@ interface GiftCardProps {
 export function GiftCard({ listItem, paper, mode }: GiftCardProps): React.JSX.Element {
   const view = resolveGiftView(listItem, mode)
   return (
-    <li
+    <div
       className={cn(
         'relative flex min-w-0 flex-col rounded-[20px] bg-raised p-2 shadow-card lg:rounded-card',
         view.shopUrl !== null && 'lg:hover:shadow-float',
@@ -77,7 +77,7 @@ export function GiftCard({ listItem, paper, mode }: GiftCardProps): React.JSX.El
           <GiftAction listItem={listItem} view={view} mode={mode} />
         </div>
       </div>
-    </li>
+    </div>
   )
 }
 
