@@ -124,7 +124,7 @@ function MessageField({ form, isMessageOptional }: MessageFieldProps): React.JSX
                   ? 'feedback.message.placeholder_optional'
                   : 'feedback.message.placeholder',
               )}
-              className="min-h-[108px]"
+              className="max-h-60 min-h-[108px]"
               {...field}
             />
           </FormControl>

@@ -11,6 +11,8 @@ export function ListDescription({
   className,
 }: ListDescriptionProps): React.JSX.Element {
   return (
-    <p className={cn(LIST_DESCRIPTION_CLASS_NAME, 'wrap-anywhere', className)}>{description}</p>
+    <p className={cn(LIST_DESCRIPTION_CLASS_NAME, 'whitespace-pre-line wrap-anywhere', className)}>
+      {description}
+    </p>
   )
 }

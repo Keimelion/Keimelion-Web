@@ -54,7 +54,9 @@ export function InlineEdit({
           className,
         )}
       >
-        <span className="min-w-0 flex-1 wrap-anywhere">{value === '' ? placeholder : value}</span>
+        <span className={cn('min-w-0 flex-1 wrap-anywhere', isMultiline && 'whitespace-pre-line')}>
+          {value === '' ? placeholder : value}
+        </span>
         <span id={hintId} hidden>
           {label}
         </span>
@@ -147,7 +149,10 @@ function InlineEditField({
           onChange={(event) => {
             onDraftChange(event.target.value)
           }}
-          className={cn(fieldProps.className, 'resize-none py-1')}
+          className={cn(
+            fieldProps.className,
+            'field-sizing-content min-h-[calc(3lh+0.5rem)] resize-none py-1',
+          )}
         />
       ) : (
         <input

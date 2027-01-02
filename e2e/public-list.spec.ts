@@ -256,7 +256,9 @@ test('the description is the only word of the owner on the page', async ({ page 
   await page.goto(WEDDING_PATH)
 
   const about = page.getByRole('complementary', { name: 'About this list' })
-  await expect(about.getByText(WEDDING_LIST_RESPONSE.list.description ?? '')).toBeVisible()
+  const description = about.getByText(WEDDING_LIST_RESPONSE.list.description ?? '')
+  await expect(description).toBeVisible()
+  expect(await description.innerText()).toBe(WEDDING_LIST_RESPONSE.list.description)
   await expect(page.getByText('Thank you for being there with us.')).toHaveCount(0)
 })
 

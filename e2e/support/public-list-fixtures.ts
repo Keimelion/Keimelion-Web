@@ -135,7 +135,7 @@ function publicList(
 export const WEDDING_LIST_RESPONSE = publicList({
   slug: WEDDING_SLUG,
   title: WEDDING_TITLE,
-  description: 'Thank you for being part of it. Reserve a gift so nobody buys it twice.',
+  description: 'Thank you for being part of it.\nReserve a gift so nobody buys it twice.',
   occasionTypeId: occasionTypeId('wedding'),
   eventDate: calendarDateIn(WEDDING_IN_DAYS),
   isInspiration: false,

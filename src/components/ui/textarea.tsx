@@ -7,7 +7,11 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, React.ComponentProps<'tex
   ({ className, ...props }, ref) => {
     return (
       <textarea
-        className={cn(FIELD_CONTROL_CLASS_NAME, 'min-h-28 resize-y py-3.5 break-words', className)}
+        className={cn(
+          FIELD_CONTROL_CLASS_NAME,
+          'field-sizing-content min-h-28 resize-y py-3.5 break-words',
+          className,
+        )}
         ref={ref}
         {...props}
       />
